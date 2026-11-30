@@ -166,22 +166,16 @@ function conferirP12(nome, css, pagina) {
   }
 }
 // Nenhuma página publicada sem a regra de segurança: as da lista do scripts/csp.mjs, a Central (a dela) e as fontes da
-// Central e do painel (que não rodam nada sozinhas). Exceção: a demonstração antiga, que não recebe mais mudanças; só as páginas que
-// existem hoje nela (uma página nova ali também precisa da regra).
+// Central e do painel (que não rodam nada sozinhas).
 {
   const { PAGINAS } = await import('./csp.mjs');
-  const ANTIGA = 'demo/drandrepontes/';
-  const ANTIGA_PAGINAS = ['app/clean/index.html', 'app/couro/index.html', 'app/cyber/index.html', 'app/index.html', 'datalog/index.html', 'escopo/index.html',
-    'escopo/resumo/index.html', 'fluxo/index.html', 'index.html', 'painel/clean/index.html', 'painel/couro/index.html', 'painel/cyber/index.html', 'painel/index.html',
-    'questionario/index.html'].map(f => ANTIGA + f);
   for (const f of htmls.map(h => h.split(path.sep).join('/').replace(/^\.\//, ''))) {
-    if (PAGINAS[f] || f === 'central/index.html' || ANTIGA_PAGINAS.includes(f)) continue;
+    if (PAGINAS[f] || f === 'central/index.html') continue;
     if (f === 'painel/fonte/pagina.html') { if (!/<meta http-equiv="Content-Security-Policy" content="default-src 'none'; \{\{CSP\}\}">/.test(fs.readFileSync(f, 'utf8'))) erro(`${f}: a fonte do painel precisa da regra default-src 'none' (que a montagem troca pela de verdade)`); continue; }
     if (f === 'guias/_fonte/molde.html') { if (!/<meta http-equiv="Content-Security-Policy" content="default-src 'none'; \{\{CSP\}\}">/.test(fs.readFileSync(f, 'utf8'))) erro(`${f}: o molde dos guias precisa da regra default-src 'none' (que a montagem troca pela de verdade)`); continue; }
     if (f === 'central/fonte/pagina.html') { if (!/<meta http-equiv="Content-Security-Policy" content="default-src 'none'; \{\{CSP\}\}">/.test(fs.readFileSync(f, 'utf8'))) erro(`${f}: a fonte da Central precisa da regra default-src 'none' (que a montagem troca pela de verdade)`); continue; }
     erro(`${f}: página sem a regra de segurança; ponha na lista PAGINAS do scripts/csp.mjs e rode node scripts/csp.mjs`);
   }
-  for (const f of ANTIGA_PAGINAS) if (!fs.existsSync(f)) erro(`${f}: saiu da demonstração antiga; tire da lista ANTIGA_PAGINAS do verificar_site.mjs`);
 }
 // A página do painel antigo saiu (rxsync-sistema DEC-213): o arquivo não volta, e nada no site aponta para ele.
 if (fs.existsSync('autoedicao' + '.html')) erro('a página do painel antigo saiu (rxsync-sistema DEC-213); o painel é o painel/');
@@ -365,10 +359,10 @@ for (const arq of ['painel/index.html']) {
   if (!fs.existsSync(css)) erro(`${css}: não existe`);
   else for (const m of fs.readFileSync(css, 'utf8').matchAll(/url\('([^']+)'\)/g)) if (!fs.existsSync(path.join('.', m[1]))) erro(`${css}: a fonte ${m[1]} não existe`);
 }
-// Bibliotecas no próprio site (rxsync-sistema#104; Política, seção 9): nenhuma página fora da demo/ carrega script de
+// Bibliotecas no próprio site (rxsync-sistema#104; Política, seção 9): nenhuma página carrega script de
 // CDN (cdnjs, jsDelivr, unpkg). O Chart.js do painel fica em assets/vendor/.
 {
-  for (const f of todos.filter(f => /\.(html|js)$/.test(f) && !f.startsWith('demo' + path.sep) && !f.startsWith('demo/') && !f.startsWith('scripts'))) {
+  for (const f of todos.filter(f => /\.(html|js)$/.test(f) && !f.startsWith('scripts'))) {
     const t = fs.readFileSync(f, 'utf8');
     for (const m of t.matchAll(/https?:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|unpkg\.com)[^"'\s]*/g)) erro(`${f}: carrega ${m[0]} de fora; guarde a biblioteca em assets/vendor/ (rxsync-sistema#104)`);
   }
@@ -419,10 +413,10 @@ let avisosTermos = 0;
 }
 // Preços do site com espaço fixo entre "R$" e o número (rxsync-sistema DEC-202): "R$&nbsp;299" no texto e 'R$\u00a0' nos
 // scripts, para o valor nunca quebrar a linha longe do "R$"; desde a DEC-203, também no app do painel. Ficam de fora a
-// Central, os Termos (texto jurídico, com versão própria) e a demonstração do Dr. André (DEC-153).
+// Central e os Termos (texto jurídico, com versão própria).
 for (const f of htmls) {
   const g = f.split(path.sep).join('/').replace(/^\.\//, '');
-  if (/^(central|termos|demo)\//.test(g)) continue;   // o painel entra desde a DEC-203
+  if (/^(central|termos)\//.test(g)) continue;   // o painel entra desde a DEC-203
   const n = (fs.readFileSync(f, 'utf8').match(/R\$ /g) || []).length;
   if (n) erro(`${g}: ${n} preço(s) com "R$ " e espaço comum; use "R$&nbsp;" no texto e 'R$\\u00a0' nos scripts (DEC-202)`);
 }
@@ -498,7 +492,7 @@ if (avisosTermos) console.log(`⚠️ ${avisosTermos} citação(ões) de Termos 
       const dia = rasos.has(hash) ? '' : data;
       if (dia && dia > m[2]) erro(`sitemap.xml: ${arq} mudou em ${dia}, mas o lastmod está em ${m[2]}; atualize o lastmod`);
     }
-    for (const f of todos.filter(f => f.endsWith('.html') && !/^(demo|scripts|node_modules)\//.test(f) && !/(^|\/)_fonte\/|\/fonte\//.test(f)))
+    for (const f of todos.filter(f => f.endsWith('.html') && !/^(scripts|node_modules)\//.test(f) && !/(^|\/)_fonte\/|\/fonte\//.test(f)))
       if (/<meta name="robots" content="index/.test(fs.readFileSync(f, 'utf8')) && !noMapa.has(f)) erro(`sitemap.xml: ${f} pede para ser indexada (index) e não está no sitemap`);
   }
   // robots.txt (rxsync-sistema DEC-210, GEO): os buscadores, as buscas dos assistentes de IA e os robôs de treino escolhidos
@@ -513,7 +507,7 @@ if (avisosTermos) console.log(`⚠️ ${avisosTermos} citação(ões) de Termos 
     }
     if (!/^Disallow:\s*\/\s*$/m.test(grupoDe('Bytespider'))) erro('robots.txt: o Bytespider fica barrado (Disallow: /)');
     const fora = [...grupoDe('*').matchAll(/^Disallow:\s*(\S+)/gm)].map(m => m[1]);
-    for (const p of ['/painel/', '/central/', '/demo/', '/onboarding.html', '/conectar.html', '/contratar.html', '/conta-excluir.html', '/teste.html'])
+    for (const p of ['/painel/', '/central/', '/onboarding.html', '/conectar.html', '/contratar.html', '/conta-excluir.html', '/teste.html'])
       if (!fora.includes(p)) erro(`robots.txt: ${p} (página de uso) fica fora (Disallow) para todos`);
     for (const p of fora) {   // tudo o que fica fora também tem noindex (vale para quem chega por um link de fora)
       const arq = p.endsWith('/') ? p.slice(1) + (fs.existsSync(p.slice(1) + 'index.html') ? 'index.html' : '') : p.slice(1);
@@ -592,7 +586,7 @@ if (avisosTermos) console.log(`⚠️ ${avisosTermos} citação(ões) de Termos 
     if (/type:\s*['"](pie|doughnut|polarArea)['"]/.test(fs.readFileSync(path.join(d, f), 'utf8'))) erro(`${d}/${f}: gráfico de pizza ou rosca; use barra ou linha (método de produto, regra 23)`);
 }
 // O mesmo atributo duas vezes na mesma tag: o navegador usa só o primeiro e ignora o resto (o destaque some calado).
-for (const f of todos.filter(f => /\.html$/.test(f) && !/^demo\/drandrepontes\//.test(f))) {
+for (const f of todos.filter(f => /\.html$/.test(f))) {
   const h = fs.readFileSync(f, 'utf8').replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' ');
   for (const t of h.matchAll(/<[a-z][a-z0-9-]*\s([^<>]*)>/gi)) {
     const nomes = [...t[1].matchAll(/(?:^|\s)([a-z][a-z0-9:-]*)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'>]+)/gi)].map(m => m[1].toLowerCase());
@@ -601,7 +595,7 @@ for (const f of todos.filter(f => /\.html$/.test(f) && !/^demo\/drandrepontes\//
   }
 }
 // Confirmação pelos níveis de 0 a 3, nunca a caixa do navegador (método de produto, regra de confirmação): sem confirm(),
-// alert() nem prompt() no painel e na Central (a demonstração do Dr. André, que não muda, fica de fora; DEC-153).
+// alert() nem prompt() no painel e na Central.
 for (const d of ['painel/fonte', 'central/fonte'])
   if (fs.existsSync(d)) for (const f of fs.readdirSync(d).filter(x => x.endsWith('.js'))) {
     const s = fs.readFileSync(path.join(d, f), 'utf8').replace(/\/\/.*$/gm, ' ');

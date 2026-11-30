@@ -20,7 +20,6 @@ User-agent: Meta-ExternalAgent
 User-agent: *
 Disallow: /painel/
 Disallow: /central/
-Disallow: /demo/
 Disallow: /onboarding.html
 Disallow: /conectar.html
 Disallow: /contratar.html
