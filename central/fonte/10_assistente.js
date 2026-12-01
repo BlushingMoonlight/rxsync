@@ -174,7 +174,8 @@ async function descartarProposta(p) {
 
 // ---------------------------------------------------------------- Análise › Métricas (DEC-146)
 // Preço da OpenAI por mil tokens (entrada e saída), para o custo de IA em reais (custo_ia_preco_salvar), só com os 2 preços.
-const precoReais = v => String(v || '').trim().replace(/\./g, '').replace(',', '.');
+// "0,0015" (vírgula, o teclado do iPad) ou "0.0015" (ponto) viram "0.0015"; com vírgula, os pontos são de milhar.
+const precoReais = v => { const t = String(v || '').trim(); return t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t; };
 function precoOpenAI() {
   return fazer('custo_ia_preco_salvar', {}, { titulo: 'Preço da OpenAI', texto: 'Por mil tokens, em reais (ex.: 0,0015). Vale para o custo de IA da Central.',
     campos: [{ k: 'entrada', rot: 'Mil tokens de entrada (R$)', inputmode: 'decimal', obrig: true, erro: 'Digite o preço (ex.: 0,0015).' },

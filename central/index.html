@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-O2bqPYQ+SV8KEh6weI0VR/zTDiM2UxrM26Os4F6FwU8='; style-src 'sha256-vnkufg2OktMpe8Lk7nwEZqIFyamEkA+LLO8ZDgSy7aI='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8n-e38038-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-E4GZ2k3NiELg8Q4tT4sevku0rgTUiezRRnrakKHEN/M='; style-src 'sha256-Sbd3dm/q0Tllo4czjPjFbbSBM2ApV+DNXyfgLU1ymNc='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8n-e38038-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -420,15 +420,6 @@ table.ad td.depois { font-weight: 600; color: var(--texto); }
 .menu-acoes .separador { border-top: 1px solid var(--borda); margin: var(--e-2) 0; }
 .linha.cli.sel { cursor: pointer; }
 .linha.cli.sel input { width: 22px; height: 22px; flex: none; accent-color: var(--primaria); }
-
-/* Avisos, notificações e instalar o app */
-.acoes-fim { display: flex; flex-wrap: wrap; gap: var(--e-2); justify-content: space-between; }
-.passos-instalar { margin: var(--e-3) 0; padding-left: 1.25rem; display: grid; gap: var(--e-2); }
-.opcoes-assuntos { display: flex; flex-wrap: wrap; gap: var(--e-1) var(--e-4); margin: var(--e-3) 0; }
-/* Avisos agrupados por dia (auditoria de 01/11/2026, FD-24) */
-.aviso-dia { margin: 0; padding: var(--e-3) var(--e-4) var(--e-1); font-size: var(--t-2); line-height: var(--l-2); font-weight: 600; color: var(--texto-2); }
-.aviso-dia:not(:first-child) { border-top: 1px solid var(--borda); }
-.aviso-dia::first-letter { text-transform: uppercase; }
 /* ---------- IA da Central (DEC-145): o assistente ao lado (1180 px ou mais) ou em tela cheia (iPad em pé e celular) ---------- */
 .painel-ia { display: none; }
 .casca.com-assistente .painel-ia { display: flex; flex-direction: column; position: fixed; inset: 0; z-index: 60; background: var(--superficie); min-width: 0;
@@ -2150,7 +2141,8 @@ async function descartarProposta(p) {
 
 // ---------------------------------------------------------------- Análise › Métricas (DEC-146)
 // Preço da OpenAI por mil tokens (entrada e saída), para o custo de IA em reais (custo_ia_preco_salvar), só com os 2 preços.
-const precoReais = v => String(v || '').trim().replace(/\./g, '').replace(',', '.');
+// "0,0015" (vírgula, o teclado do iPad) ou "0.0015" (ponto) viram "0.0015"; com vírgula, os pontos são de milhar.
+const precoReais = v => { const t = String(v || '').trim(); return t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t; };
 function precoOpenAI() {
   return fazer('custo_ia_preco_salvar', {}, { titulo: 'Preço da OpenAI', texto: 'Por mil tokens, em reais (ex.: 0,0015). Vale para o custo de IA da Central.',
     campos: [{ k: 'entrada', rot: 'Mil tokens de entrada (R$)', inputmode: 'decimal', obrig: true, erro: 'Digite o preço (ex.: 0,0015).' },

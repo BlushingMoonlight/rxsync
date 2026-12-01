@@ -314,12 +314,3 @@ table.ad td.depois { font-weight: 600; color: var(--texto); }
 .menu-acoes .separador { border-top: 1px solid var(--borda); margin: var(--e-2) 0; }
 .linha.cli.sel { cursor: pointer; }
 .linha.cli.sel input { width: 22px; height: 22px; flex: none; accent-color: var(--primaria); }
-
-/* Avisos, notificações e instalar o app */
-.acoes-fim { display: flex; flex-wrap: wrap; gap: var(--e-2); justify-content: space-between; }
-.passos-instalar { margin: var(--e-3) 0; padding-left: 1.25rem; display: grid; gap: var(--e-2); }
-.opcoes-assuntos { display: flex; flex-wrap: wrap; gap: var(--e-1) var(--e-4); margin: var(--e-3) 0; }
-/* Avisos agrupados por dia (auditoria de 01/11/2026, FD-24) */
-.aviso-dia { margin: 0; padding: var(--e-3) var(--e-4) var(--e-1); font-size: var(--t-2); line-height: var(--l-2); font-weight: 600; color: var(--texto-2); }
-.aviso-dia:not(:first-child) { border-top: 1px solid var(--borda); }
-.aviso-dia::first-letter { text-transform: uppercase; }

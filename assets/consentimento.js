@@ -38,12 +38,12 @@
   function ler() { try { return localStorage.getItem('rx_cookies'); } catch (e) { return null; } }
   function gravar(v) { try { localStorage.setItem('rx_cookies', v); } catch (e) { /* aba privada: vale só nesta página */ } }
 
-  // Endereço sem o ?t= (e sem o #): o que sobra da query fica na mesma ordem.
+  // Endereço sem o ?t= e sem o ?ref= de links antigos (e sem o #): o que sobra da query fica na mesma ordem.
   function semToken(u) {
     if (!u) return '';
     try {
       var url = new URL(u);
-      url.searchParams.delete('t'); url.hash = '';
+      url.searchParams.delete('t'); url.searchParams.delete('ref'); url.hash = '';
       return url.toString();
     } catch (e) { return ''; }
   }
