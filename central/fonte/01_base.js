@@ -170,26 +170,22 @@ function mostrarSegredo(titulo, valor, texto) {
 function nivelDe(acao, d) {
   d = d || {};
   if (acao === 'editar_limites' && String((d.campos || {}).limitar_franquia || '').toUpperCase() === 'SIM') return 2;
-  // Prospecção (sql/031, DEC-078): as mesmas regras de rx_central_nivel. Desligar ou pausar é um toque.
   // IA da Central (sql/061, DEC-145): ligar o assistente (tela_assistente) é nível 2.
   // Termos v7 (sql/063): ligar a termos_v7 é nível 3. Chave que o servidor sobe sem estar aqui: mudarChave pergunta de novo.
   if (acao === 'ligar_chave') return d.valor !== 'SIM' ? 1 : NIVEL_CHAVE[d.chave] || 1;
-  if (acao === 'prosp_ligar') return d.valor === 'NAO' ? 1 : d.tipo === 'campanha' ? 3 : 2;
-  // Públicos (sql/036, DEC-088): tirar um contato é um toque (pôr de volta num público em uso: a página passa o nível 2).
-  if (acao === 'prosp_publico_contato_marcar' && d.valor === 'NAO') return 1;
   if (acao === 'cobranca_teste_definir' && !d.cliente_id) return 2;
   if (acao === 'sair_todos') return 2;
   const n = Number((est.niveis.acoes || {})[acao]);
   return n >= 1 && n <= 3 ? n : 2; // ação sem nível conhecido: pede pelo menos o Confirmar
 }
 // Ligar estas chaves pede nível (desligar é sempre um toque). No nível 3, o nome que se digita é o do servidor.
-const NIVEL_CHAVE = { prosp_busca: 2, prosp_ia: 2, tela_assistente: 2, prosp_disparo: 3, termos_v7: 3 };
-const NOME_NIVEL3_CHAVE = { prosp_disparo: 'Disparo de prospecção', termos_v7: 'Termos v7' };
+const NIVEL_CHAVE = { tela_assistente: 2, termos_v7: 3 };
+const NOME_NIVEL3_CHAVE = { termos_v7: 'Termos v7' };
 // Pede o que a ação precisa (campos, antes/depois, nome da clínica) e devolve os dados prontos para mandar, ou null.
 // op: { titulo, texto, linhas, campos: [{k, rot, tipo, valor, opcoes, longo, obrig, minimo, erro, ajuda, min, max, ph}], nome, botao, perigo }
 function pedirAcao(acao, d, op) {
   op = op || {};
-  const nivel = op.nivel || nivelDe(acao, d); // op.nivel: a página sabe que a camada está ativa (o servidor confere de novo)
+  const nivel = op.nivel || nivelDe(acao, d); // op.nivel: a página já sabe o nível (o servidor confere de novo)
   const campos = op.campos || [];
   if (nivel === 1 && !campos.length) return Promise.resolve({ ...d }); // nível 1: o próprio Salvar já é a confirmação
   return new Promise(resolver => {

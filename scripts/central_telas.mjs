@@ -4,7 +4,7 @@
 // campos com pelo menos 44 px, nenhum "null" ou "undefined" escrito na tela (links do caminho, 32 px), contraste do texto (4,5:1; texto grande 3:1) e nenhum erro no console.
 // Uso (precisa do Playwright): node scripts/central_telas.mjs [pasta das fotos]   ·   sem fotos: node scripts/central_telas.mjs - sem-fotos
 import fs from 'node:fs';
-import { abrirNavegador, servirSite, entrar, CHAVES_LIGADAS, ESTADO } from './central_simulado.mjs';
+import { abrirNavegador, servirSite, entrar, CHAVES_LIGADAS } from './central_simulado.mjs';
 const OUT = process.argv[2] && process.argv[2] !== '-' ? process.argv[2] : 'fotos-central', FOTOS = process.argv[3] !== 'sem-fotos';
 if (FOTOS) fs.mkdirSync(OUT, { recursive: true });
 let falhas = 0; const ok = (c, m) => { if (!c) { console.log('✗ ' + m); falhas++; } return c; };
@@ -13,14 +13,6 @@ const TELAS = [['hoje', 'Hoje'], ['clientes', 'Clientes'], ['clientes/CLI-001', 
   ['clientes/CLI-001/cadastro', FICHA, 'protegidos'], ['clientes/CLI-001/historico', FICHA], ['financeiro', 'Financeiro'], ['sistema', 'Saúde do sistema'], ['crescimento', 'Crescimento'],
   ['crescimento/90', 'Crescimento'], ['uso', 'Uso e limites'], ['avisos', 'Avisos'], ['agregados', 'Agregados de pacientes'], ['seguranca', 'Segurança'], ['seguranca/registro', 'Segurança'],
   ['api', 'API (Enterprise)'], ['ajustes', 'Ajustes da Central'], ['mais', 'Mais'], ['clientes/CLI-001/cobranca', FICHA, 'janela'],
-  // Marketing › Prospecção (sql/031 e sql/032)
-  ['prospeccao', 'Prospecção'], ['prospeccao/campanha/CMP-0001', 'Odonto Sul'], ['prospeccao/conjunto/CJ-0001', 'Dentistas Curitiba'], ['prospeccao/anuncio/AN-0001', 'A · Pergunta do WhatsApp'],
-  ['prospeccao/campanha/novo', 'Nova campanha'], ['prospeccao/editar/CMP-0001', 'Odonto Sul'], ['prospeccao/numeros', 'Números de WhatsApp'], ['prospeccao/numeros', 'Números de WhatsApp', 'qr'], ['prospeccao/leads', 'Leads'], ['prospeccao/conversas', 'Conversas'],
-  ['prospeccao/lead/PX-AAAAA', 'Clínica Sorriso Batel'], ['prospeccao/prompt/CMP-0001', 'Prompt da IA'], ['prospeccao/relatorio', 'Relatório'], ['prospeccao/conversas', 'Conversas'],
-  ['prospeccao', 'Prospecção', 'segurado'], ['ajustes', 'Ajustes da Central', 'segurado'],
-  // Públicos (sql/036, DEC-088)
-  ['prospeccao/publicos', 'Públicos'], ['prospeccao/publico/PB-0001', 'Dentistas Curitiba'], ['prospeccao/publico/PB-0001/configuracao', 'Dentistas Curitiba'], ['prospeccao/publico/novo', 'Novo público'],
-  ['prospeccao/publico/PB-0002', 'Ortodontia Joinville'],
   // IA da Central e Métricas (rxsync-sistema sql/061, DEC-145 e DEC-146): a tela Métricas e o assistente aberto, com uma
   // resposta e as 3 propostas (níveis 1, 2 e 3), em cima da ficha da clínica.
   ['metricas', 'Métricas'], ['clientes/CLI-001', FICHA, 'assistente']];
@@ -80,7 +72,6 @@ for (const tema of TEMAS) for (const [nomeAp, vp, toque] of APARELHOS) {
     if (rota === 'mais' && nomeAp !== 'celular') continue;
     await page.evaluate(() => { const j = document.querySelector('#camada .janela'); if (j) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); });
     await page.evaluate(() => { const f = document.querySelector('#assistente [aria-label="Fechar o assistente"]'); if (f) f.click(); });
-    ESTADO.segurado = extra === 'segurado';   // sinal de vida: disparo ligado e o 52 parado
     await page.evaluate(r => { location.hash = r; }, rota);
     await page.waitForFunction(t => document.title.startsWith(t) && !document.querySelector('#conteudo .esq'), titulo, { timeout: 8000 }).catch(() => {});
     await page.waitForTimeout(200);
@@ -88,8 +79,6 @@ for (const tema of TEMAS) for (const [nomeAp, vp, toque] of APARELHOS) {
     if (extra === 'assistente') { await page.locator('#btn-assistente').click(); await page.fill('#ia-texto', 'Quantas clínicas estão no ar?'); await page.click('#ia-enviar');
       await page.waitForSelector('#assistente .ia-proposta'); await page.waitForTimeout(250); }
     if (extra === 'janela') { await page.getByRole('button', { name: 'Trocar o plano' }).first().click(); await page.waitForSelector('#camada .janela'); await page.waitForTimeout(250); }
-    if (extra === 'qr') { await page.getByRole('button', { name: 'Mostrar o código' }).first().click(); await page.waitForSelector('#camada .janela button[type=submit]'); await page.locator('#camada .janela button[type=submit]').click();
-      await page.waitForSelector('#camada img.p-qr'); await page.waitForTimeout(250); }
     await page.evaluate(() => document.querySelectorAll('#conteudo details').forEach(d => { d.open = true; }));
     const med = await page.evaluate(medir);
     const titOk = await page.evaluate(t => document.title.startsWith(t), titulo);
@@ -104,7 +93,7 @@ for (const tema of TEMAS) for (const [nomeAp, vp, toque] of APARELHOS) {
     if (FOTOS) {
       // Foto da página inteira: a janela do navegador cresce até a altura da página (assim a barra de baixo e o menu
       // lateral ficam no lugar certo, em vez de aparecerem no meio da foto). A janela de confirmação sai do tamanho da tela.
-      const alto = extra === 'janela' || extra === 'qr' || extra === 'assistente' ? vp.height : Math.max(vp.height, await page.evaluate(() => document.documentElement.scrollHeight));
+      const alto = extra === 'janela' || extra === 'assistente' ? vp.height : Math.max(vp.height, await page.evaluate(() => document.documentElement.scrollHeight));
       if (alto !== vp.height) { await page.setViewportSize({ width: vp.width, height: alto }); await page.waitForTimeout(150); }
       await page.screenshot({ path: `${OUT}/${pre}_${String(n).padStart(2, '0')}_${rota.replace(/\//g, '-')}${extra ? '_' + extra : ''}.png` }); fotos++;
       if (alto !== vp.height) await page.setViewportSize(vp);

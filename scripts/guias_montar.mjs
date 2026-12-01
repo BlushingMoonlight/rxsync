@@ -37,9 +37,7 @@ function inline(t) {
 const textoPuro = t => String(t).replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\[([^\[\]]+)\]\([^)]*\)/g, '$1').trim();
 export const ancora = t => textoPuro(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'secao';
 const data = iso => iso.split('-').reverse().join('/');
-// A origem do clique (o cadastro aceita só letras minúsculas, números e "_", até 30): guia_<endereço com "_">.
-export const origemParam = end => ('guia_' + end.replace(/-/g, '_')).slice(0, 30);
-const linkTeste = origem => `/contratar.html?plano=gestao&amp;ciclo=mensal&amp;origem=${origem}`;
+const LINK_TESTE = '/contratar.html?plano=gestao&amp;ciclo=mensal';
 
 // ---------------------------------------------------------------- fontes
 export function lerCabecalho(txt, arq) {
@@ -71,12 +69,6 @@ export function lerCabecalho(txt, arq) {
 export function lerFontes() {
   const guias = fs.readdirSync(FONTE).filter(f => f.endsWith('.md') && !/^LEIA-ME/i.test(f)).sort()
     .map(f => ({ arquivo: path.join('guias', '_fonte', f), ...lerCabecalho(fs.readFileSync(path.join(FONTE, f), 'utf8'), f) }));
-  const vistos = new Map();
-  for (const g of guias) {
-    const o = origemParam(g.cab.endereco);
-    if (vistos.has(o)) throw new Error(`${g.arquivo}: a origem do clique (${o}) fica igual à de ${vistos.get(o)}; encurte um dos endereços`);
-    vistos.set(o, g.arquivo);
-  }
   return guias;
 }
 export function lerMolde() {
@@ -132,7 +124,7 @@ function paginaGuia(g, ctx) {
     if (!o) throw new Error(`${g.arquivo}: cartão para o guia "${end}", que não existe`);
     return preencher(pecas['cartao-de-guia'], { ENDERECO: end, TEMA_NOME: esc(TEMAS[o.cab.tema][1]), TITULO: esc(o.cab.titulo), DESCRICAO: esc(o.cab.descricao) });
   };
-  const origem = 'guia-' + cab.endereco, link = linkTeste(origemParam(cab.endereco));
+  const origem = 'guia-' + cab.endereco, link = LINK_TESTE;
   const usadas = new Set(), h2 = [], partes = [];
   const linhas = g.corpo.replace(/\r\n/g, '\n').split('\n');
   let solto = [];
@@ -212,7 +204,7 @@ function paginaGuias(ctx) {
   const conteudo = preencher(pecas['pagina-guias'], {
     TEMAS_LINKS: temas.map(t => `<li><a href="#${t.id}">${esc(t.nome)}</a></li>`).join(''),
     TEMAS: temas.map(t => preencher(pecas.tema, { TEMA_ID: t.id, TEMA_NOME: esc(t.nome), CARTOES: t.guias.map(cartao).join('') })).join('\n'),
-    CHAMADA: preencher(pecas.chamada, { TITULO: 'Veja a assistente atender no WhatsApp da sua clínica', TEXTO: 'Ela responde, marca e lembra as consultas. Você acompanha tudo pelo painel.', LINK_TESTE: linkTeste('guias'), ORIGEM: 'guias' }) });
+    CHAMADA: preencher(pecas.chamada, { TITULO: 'Veja a assistente atender no WhatsApp da sua clínica', TEXTO: 'Ela responde, marca e lembra as consultas. Você acompanha tudo pelo painel.', LINK_TESTE, ORIGEM: 'guias' }) });
   const url = `${SITE}/guias/`;
   const dados = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'CollectionPage', name: 'Guias', url, inLanguage: 'pt-BR', description: 'Guias da RXSync sobre o atendimento da clínica pelo WhatsApp, a agenda e as regras.' },
@@ -246,8 +238,8 @@ export function menuSiteCom(html, tem) {
 }
 
 // O topo e o rodapé do site na página do painel (/painel-da-clinica/, rxsync-sistema DEC-200): os mesmos do molde, entre as
-// marcas "topo do site" e "rodapé do site", com a origem própria no "Começar grátis" (a Central conta os cadastros vindos
-// dali) e o botão "Preferências de cookies" (a página tem Google Analytics; os guias não). O resto da página não muda.
+// marcas "topo do site" e "rodapé do site", com o data-origem próprio no "Começar grátis" (só para o evento do Google
+// Analytics, depois do "Aceitar") e o botão "Preferências de cookies" (a página tem Google Analytics; os guias não). O resto da página não muda.
 export const PAGINA_PAINEL = 'painel-da-clinica/index.html';
 export function topoRodapeCom(html, ctx) {
   const v = { ...linksSite(ctx), ORIGEM_TOPO: 'painel_pagina_menu',

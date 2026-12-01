@@ -6,7 +6,7 @@
 // Confere também: interruptor de Ajustes num toque, com Desfazer; dados protegidos fora do armazenamento do navegador
 // e escondidos quando a Central vai para o fundo; Desfazer do registro e da mensagem rápida.
 // Uso (precisa do Playwright): node scripts/central_acoes.mjs
-import { abrirNavegador, servirSite, entrar, CHAVES_LIGADAS, NIVEIS, ficha, CFG, ESTADO } from './central_simulado.mjs';
+import { abrirNavegador, servirSite, entrar, CHAVES_LIGADAS, NIVEIS, ficha } from './central_simulado.mjs';
 let falhas = 0, feitos = 0; const ok = (c, m) => { if (!c) { console.log('✗ ' + m); falhas++; } return c; };
 const NOME = 'Clínica Sorriso Odontologia Integrada';
 const hoje = new Date().toISOString().slice(0, 10), daqui = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
@@ -71,11 +71,7 @@ async function caso({ acao, rota, extra, abrirCom, campos = {}, nome, espera = {
 }
 const ordenar = o => o && typeof o === 'object' && !Array.isArray(o) ? Object.fromEntries(Object.keys(o).sort().map(k => [k, ordenar(o[k])])) : o;
 const C = { cliente_id: 'CLI-001' }, M = 'motivo de teste';
-const P = 'prospeccao', ABORD = 'Olá! Sou a assistente virtual da {marca}. Vi a {nome} no Google Maps: posso te contar como respondemos pacientes à noite?';
-const chave = nome => page.locator('#conteudo').getByRole('switch', { name: nome, exact: true }).first();
 const F = 'clientes/CLI-001';
-// Abre um grupo (details) do editor da camada pelo título.
-const abrirGrupo = titulo => page.locator('#conteudo details.grupo summary', { hasText: titulo }).first().click();
 // Formulário de grupo (details): abre, muda um campo, Salvar.
 const grupo = (titulo, campo, valor) => async () => {
   const g = page.locator('#conteudo details.grupo', { has: page.locator('summary', { hasText: titulo }) }).first();
@@ -157,65 +153,8 @@ const CASOS = [
   { acao: 'chave_api_criar', rota: 'api', abrirCom: () => botao('Criar chave').click(), campos: { cliente_id: 'CLI-004', nome: 'Painel novo' }, espera: { cliente_id: 'CLI-004', nome: 'Painel novo' } },
   // Segurança
   { acao: 'desfazer', rota: 'seguranca/registro', abrirCom: () => botao('Desfazer').click(), espera: { registro_id: 50 } },
-  // Prospecção (sql/031 e sql/032): camadas, números, leads, relatórios, buscas, regras e custos
-  { acao: 'prosp_campanha_salvar', nivel: 2, rota: P + '/editar/CMP-0001', antes: () => page.fill('#p-marca', 'RXSync Saúde'), abrirCom: () => botao('Salvar a versão nova').click(),
-    espera: { id: 'CMP-0001', nome: 'Odonto Sul', config: { ...CFG.campanha, marca: 'RXSync Saúde' } } },
-  { acao: 'prosp_conjunto_salvar', nivel: 3, rota: P + '/conjunto/CJ-0001', antes: () => page.selectOption('#p-numero', '2'), abrirCom: () => botao('Salvar a versão nova').click(), nome: 'Dentistas Curitiba',
-    espera: { id: 'CJ-0001', nome: 'Dentistas Curitiba', config: CFG.conjunto, numero_id: '2' } },
-  { acao: 'prosp_anuncio_salvar', rota: P + '/anuncio/novo/CJ-0001', antes: async () => { await page.fill('#p-nome', 'D · Teste'); await page.fill('#p-abordagem', ABORD); }, abrirCom: () => botao('Criar').click(),
-    espera: { id: '', nome: 'D · Teste', config: { ...CFG.anuncio, abordagem: ABORD }, conjunto_id: 'CJ-0001' } },
-  // A campanha em 5 passos e "Ligar a campanha" (rxsync-sistema DEC-211).
-  { acao: 'prosp_campanha_nova', rota: P + '/campanha/novo', antes: async () => {
-      const seguir = () => page.locator('#conteudo button[type=submit]').click();
-      await page.fill('#n-termos', 'cardiologista'); await page.fill('#n-lugares', 'Florianópolis'); await seguir();
-      await page.waitForSelector('#n-abordagem'); await page.fill('#n-abordagem', ABORD); await seguir();
-      await page.waitForSelector('#n-produto'); await page.fill('#n-produto', 'Assistente virtual que atende pacientes no WhatsApp e marca consultas.'); await seguir();
-      await page.waitForSelector('#n-numero'); await page.selectOption('#n-numero', '1'); await seguir();
-      await page.waitForSelector('#n-nome'); }, abrirCom: () => botao('Salvar sem ligar').click(),
-    espera: { nome: 'cardiologista Florianópolis', publico: { config: { busca: { termos: ['cardiologista'], lugares: ['Florianópolis'], avaliacoes_min: 0, sem_nota: 'aceitar', nota_min: 4, nota_max: 5, telefone_fixo: 'conferir' }, fuso: 'America/Sao_Paulo' } },
-      campanha: { config: { marca: 'RXSync', produto: 'Assistente virtual que atende pacientes no WhatsApp e marca consultas.' } }, conjunto: { numero_id: '1', config: {} },
-      anuncio: { config: { abordagem: ABORD, texto_saida: 'Se não quiser receber mensagens, responda SAIR.', followups: [] } } } },
-  { acao: 'prosp_ligar_tudo', rota: P + '/campanha/CMP-0002', abrirCom: () => botao('Ligar a campanha').click(), nome: 'Dermatologia (rascunho)', espera: { campanha_id: 'CMP-0002' } },
-  { acao: 'prosp_duplicar', rota: P + '/campanha/CMP-0001', abrirCom: () => botao('Duplicar').click(), espera: { tipo: 'campanha', id: 'CMP-0001' } },
-  { acao: 'prosp_apagar_rascunho', rota: P + '/campanha/CMP-0002', abrirCom: () => botao('Apagar o rascunho').click(), espera: { tipo: 'campanha', id: 'CMP-0002' } },
-  { acao: 'prosp_encerrar', rota: P + '/campanha/CMP-0001', abrirCom: () => botao('Encerrar').click(), nome: 'Odonto Sul', espera: { tipo: 'campanha', id: 'CMP-0001' } },
-  { acao: 'prosp_ligar', nivel: 1, rota: P, abrirCom: () => chave('Pausar Odonto Sul').click(), espera: { tipo: 'campanha', id: 'CMP-0001', valor: 'NAO' } },
-  { acao: 'prosp_ligar_tudo', nivel: 3, rota: P, abrirCom: () => chave('Ligar Dermatologia (rascunho)').click(), nome: 'Dermatologia (rascunho)', espera: { campanha_id: 'CMP-0002' } },
-  { acao: 'prosp_ligar', nivel: 2, rota: P + '/campanha/CMP-0001', antes: () => page.locator('#conteudo details.grupo summary', { hasText: 'Avançado' }).click(), abrirCom: () => chave('Ligar Ortodontistas Joinville').click(), espera: { tipo: 'conjunto', id: 'CJ-0002', valor: 'SIM' } },
-  { acao: 'prosp_ligar', nivel: 1, rota: P + '/numeros', abrirCom: () => chave('Pausar prospec-01').click(), espera: { tipo: 'numero', id: 1, valor: 'NAO' } },
-  { acao: 'prosp_numero_criar', rota: P + '/numeros', abrirCom: () => botao('Novo número').click(), campos: { nome: 'Prospecção 3' }, espera: { nome: 'Prospecção 3' } },
-  { acao: 'prosp_numero_qr', rota: P + '/numeros', abrirCom: () => botao('Mostrar o código').click(), espera: { id: 2 } },
-  { acao: 'prosp_numero_situacao', rota: P + '/numeros', abrirCom: () => botao('Situação agora').click(), espera: { id: 1 } },
-  { acao: 'prosp_numero_teto', rota: P + '/numeros', abrirCom: () => botao('Teto').click(), campos: { teto: '30' }, espera: { id: 1, teto: '30' } },
-  { acao: 'prosp_numero_desconectar', rota: P + '/numeros', abrirCom: () => botao('Desconectar').click(), espera: { id: 1 } },
-  { acao: 'prosp_numero_webhook', rota: P + '/numeros', abrirCom: () => botao('Webhook de novo').click(), espera: { id: 1 } },
-  { acao: 'prosp_numero_apagar', rota: P + '/numeros', abrirCom: () => botao('Apagar').click(), nome: 'prospec-01', espera: { id: 1 } },
-  { acao: 'prosp_exportar', rota: P + '/leads', abrirCom: async () => { await abrirGrupo('Avançado'); await botao('Exportar CSV').click(); }, espera: { conjunto_id: '', situacao: '' } },
-  { acao: 'prosp_lead_assumir', rota: P + '/lead/PX-AAAAA', abrirCom: () => botao('Assumir a conversa').click(), espera: { id: 'PX-AAAAA' } },
-  { acao: 'prosp_lead_devolver', rota: P + '/lead/PX-DDDDD', abrirCom: () => botao('Devolver à IA').click(), espera: { id: 'PX-DDDDD' } },
-  { acao: 'prosp_lead_marcar', rota: P + '/lead/PX-AAAAA', abrirCom: () => botao('Marcar').click(), campos: { situacao: 'recusou' }, espera: { id: 'PX-AAAAA', situacao: 'recusou' } },
-  { acao: 'prosp_lead_nao_contatar', rota: P + '/lead/PX-AAAAA', abrirCom: () => botao('Não contatar').click(), espera: { id: 'PX-AAAAA' } },
-  // Públicos (sql/036, DEC-088): o conjunto escolhe; o público guarda a busca e os contatos
-  { acao: 'prosp_conjunto_salvar', nivel: 3, rota: P + '/conjunto/CJ-0001', antes: () => page.locator('#conteudo .p-pub[data-id="PB-0002"]').click(), abrirCom: () => botao('Salvar a versão nova').click(), nome: 'Dentistas Curitiba',
-    espera: { id: 'CJ-0001', nome: 'Dentistas Curitiba', config: { ...CFG.conjunto, publicos: ['PB-0001', 'PB-0002'] }, numero_id: '1' } },
-  { acao: 'prosp_conjunto_salvar', nivel: 1, rota: P + '/conjunto/novo/CMP-0002', antes: async () => { await page.fill('#p-nome', 'Joinville novo'); await page.locator('#conteudo .p-pub[data-id="PB-0002"]').click(); },
-    abrirCom: () => botao('Criar').click(), espera: { id: '', nome: 'Joinville novo', config: { ...CFG.conjunto, publicos: ['PB-0001', 'PB-0002'] }, numero_id: '', campanha_id: 'CMP-0002' } },
-  { acao: 'prosp_publico_salvar', nivel: 2, rota: P + '/publico/PB-0001/configuracao', antes: async () => { await abrirGrupo('Fuso, créditos e contatos novos'); await page.fill('#p-creditos_mes', '150'); }, abrirCom: () => botao('Salvar a versão nova').click(),
-    espera: { id: 'PB-0001', nome: 'Dentistas Curitiba', config: { ...CFG.publico, creditos_mes: 150 } } },
-  { acao: 'prosp_publico_salvar', rota: P + '/publico/novo', antes: async () => { await page.fill('#p-nome', 'Dentistas Londrina'); await page.fill('#p-busca-lugares', 'Londrina'); }, abrirCom: () => botao('Criar').click(),
-    espera: { id: '', nome: 'Dentistas Londrina', config: { ...CFG.publico, busca: { ...CFG.publico.busca, lugares: ['Londrina'] } } } },
-  { acao: 'prosp_publico_renomear', rota: P + '/publico/PB-0002/configuracao', antes: () => page.fill('#p-nome', 'Ortodontia Joinville e região'), abrirCom: () => botao('Salvar a versão nova').click(),
-    espera: { id: 'PB-0002', nome: 'Ortodontia Joinville e região' } },
-  { acao: 'prosp_publico_duplicar', rota: P + '/publico/PB-0001', abrirCom: () => botao('Duplicar').click(), espera: { id: 'PB-0001' } },
-  { acao: 'prosp_publico_buscar', rota: P + '/publico/PB-0001', abrirCom: () => botao('Buscar de novo').click(), espera: { id: 'PB-0001' } },
-  { acao: 'prosp_publico_contato_marcar', rota: P + '/publico/PB-0001', abrirCom: () => chave('Tirar Sorriso Batel').click(), espera: { id: 'PB-0001', contato_id: 9101, valor: 'NAO' } },
-  { acao: 'prosp_publico_contato_marcar', nivel: 2, rota: P + '/publico/PB-0001', abrirCom: () => chave('Pôr de volta Clínica Tirada').click(), espera: { id: 'PB-0001', contato_id: 9102, valor: 'SIM' } },
-  { acao: 'prosp_publico_contatos_lote', rota: P + '/publico/PB-0001', abrirCom: () => botao('Selecionar todos').click(), espera: { id: 'PB-0001', valor: 'SIM', todos: true } },
-  { acao: 'prosp_publico_contatos_lote', rota: P + '/publico/PB-0001', abrirCom: () => botao('Tirar todos').click(), espera: { id: 'PB-0001', valor: 'NAO', todos: true } },
-  { acao: 'prosp_publico_arquivar', rota: P + '/publico/PB-0002', abrirCom: () => botao('Arquivar').click(), espera: { id: 'PB-0002', valor: 'SIM' } },
-  { acao: 'prosp_creditos_teto_salvar', rota: P + '/publicos', abrirCom: () => botao('Mudar o teto').click(), campos: { valor: '500' }, espera: { valor: '500' } },
-  // O preço da OpenAI (rxsync-sistema DEC-211): a folha do cartão "Custo de IA", em Métricas; só os 2 preços.
-  { acao: 'prosp_custos_salvar', rota: 'metricas', abrirCom: () => botao('Mudar o preço').click(), campos: { entrada: '0,02', saida: '0,08' },
+  // O preço da OpenAI: a folha do cartão "Custo de IA", em Métricas; só os 2 preços.
+  { acao: 'custo_ia_preco_salvar', rota: 'metricas', abrirCom: () => botao('Mudar o preço').click(), campos: { entrada: '0,02', saida: '0,08' },
     espera: { itens: [{ tipo: 'preco_mil_tokens_entrada', valor: '0.02', descricao: '' }, { tipo: 'preco_mil_tokens_saida', valor: '0.08', descricao: '' }] } },
   { acao: 'sair_todos', nivel: 2, rota: 'seguranca', abrirCom: () => botao('Sair de todos os aparelhos').click(), espera: {} }
 ];
@@ -226,10 +165,7 @@ for (const k of CASOS) {
 }
 // Toda ação com nível no servidor foi testada pela tela.
 const testadas = new Set(CASOS.map(k => k.acao));
-// Fora da tela desde a DEC-211 do rxsync-sistema (regras próprias, "Anotar" e as colunas salvas do relatório): as ações
-// continuam no servidor (e o assistente da Central ainda as alcança), mas nenhum botão da Central as chama.
-const FORA_DA_TELA = ['prosp_regra_salvar', 'prosp_regra_ligar', 'prosp_anotar', 'prosp_relatorio_salvar'];
-for (const a of Object.keys(NIVEIS)) if (!FORA_DA_TELA.includes(a)) ok(testadas.has(a), `${a}: ação sem teste pela tela`);
+for (const a of Object.keys(NIVEIS)) ok(testadas.has(a), `${a}: ação sem teste pela tela`);
 
 // Entra de novo para os testes que sobram.
 await page.fill('input[type=email]', 'jean@exemplo.com'); await page.fill('input[type=password]', 'senha-de-teste-123'); await page.click('button[type=submit]');
@@ -303,94 +239,21 @@ await page.fill('input.codigo', '123456'); await page.click('button[type=submit]
   await abrir('seguranca'); const desde = chamadas.length; await botao('Encerrar').click();
   const d = await chamada('encerrar_sessao', desde); ok(d && d.id === 2 && Object.keys(d).length === 1, `encerrar_sessao (${JSON.stringify(d)})`); feitos++;
 }
-// Públicos: a lista do público mostra o telefone só com os 4 últimos dígitos; o conjunto não escolhe público de outro fuso;
-// Leads, Relatórios e Buscas filtram por público.
-{
-  await abrir(P + '/publico/PB-0001');
-  const txt = await page.locator('#conteudo').innerText();
-  ok(/•••• 2001/.test(txt) && !/\d{8,}/.test(txt.replace(/\s/g, '')), 'públicos: telefone só com os 4 últimos dígitos (nenhum número inteiro na tela)');
-  await abrir(P + '/conjunto/CJ-0001');
-  ok(await page.locator('#conteudo .p-pub[data-id="PB-0003"]').isDisabled() && !(await page.locator('#conteudo .p-pub[data-id="PB-0002"]').isDisabled()), 'conjunto: público de outro fuso (Manaus) não dá para escolher');
-  ok(await page.locator('#conteudo .p-pub[data-id="PB-0004"]').count() === 0, 'conjunto: público arquivado não aparece para escolher');
-  await abrirGrupo('Entrega'); await page.selectOption('#p-entrega-fuso', 'America/Manaus');
-  ok(await page.locator('#conteudo .p-pub[data-id="PB-0003"]').isEnabled() && await page.locator('#conteudo .p-pub[data-id="PB-0002"]').isDisabled() && await page.locator('#conteudo .p-pub[data-id="PB-0001"]').isEnabled(),
-    'conjunto: trocar o fuso da entrega troca os públicos que dá para escolher (o já escolhido fica, o servidor recusa)');
-  const filtrou = async (rota, sel, valor, acao, campo, avancado) => { await abrir(rota); if (avancado) await abrirGrupo('Avançado'); const desde = chamadas.length; await page.selectOption(sel, valor);
-    for (let i = 0; i < 60; i++) { const c = chamadas.slice(desde).find(x => x.acao === acao); if (c) return c.dados[campo]; await page.waitForTimeout(50); } return null; };
-  // Leads (decisão 11 do plano, DEC-211): o "Exportar CSV" e os filtros por conjunto e por público num "Avançado" fechado, no fim.
-  await abrir(P + '/leads');
-  ok(!(await botao('Exportar CSV').isVisible()) && !(await page.locator('#conteudo select[aria-label="Público"]').isVisible()) && !(await page.locator('#conteudo select[aria-label="Conjunto"]').isVisible()),
-    'leads: "Exportar CSV" e os filtros por conjunto e por público fora da vista normal');
-  ok(await page.evaluate(() => { const d = [...document.querySelectorAll('#conteudo details.grupo')].find(x => x.querySelector('summary').textContent === 'Avançado'), l = document.querySelector('#conteudo .lista');
-    return !!d && !d.open && !!l && !!(l.compareDocumentPosition(d) & Node.DOCUMENT_POSITION_FOLLOWING) && !d.nextElementSibling; }),
-    'leads: o "Avançado" fechado, no fim da lista');
-  await page.setViewportSize({ width: 390, height: 844 }); await abrir(P + '/leads');
-  const caixas = await page.locator('#conteudo .lista button.linha').evaluateAll(bs => bs.map(b => { const s = b.querySelector(':scope > svg.icone'), n = b.querySelector('.cresce'); const rs = s.getBoundingClientRect(), rn = n.getBoundingClientRect(), rb = b.getBoundingClientRect();
-    return rs.left >= rn.right - 1 && rs.top < rn.bottom && rs.bottom > rn.top && rb.right - rs.right < 24; }));
-  ok(caixas.length > 0 && caixas.every(Boolean), 'leads a 390 px: a setinha à direita do nome, na mesma linha');
-  await page.setViewportSize({ width: 1180, height: 820 });
-  ok(await filtrou(P + '/leads', '#conteudo select[aria-label="Público"]', 'PB-0001', 'prosp_leads', 'publico_id', true) === 'PB-0001', 'leads: filtro por público (no "Avançado")');
-  // Prompt da IA: um número só, o da versão da campanha (nada de "Prompt nº").
-  await abrir(P + '/prompt/CMP-0001'); await page.waitForTimeout(200);
-  const conv = await page.locator('#conteudo .cartao', { hasText: 'Conversas de cada versão' }).innerText();
-  ok(/Versão 2/.test(conv) && /Versão 1/.test(conv) && !/nº/.test(await page.locator('#conteudo').innerText()), 'prompt: "Conversas de cada versão" com o número da versão da campanha');
-  await abrir(P + '/relatorio'); const desde = chamadas.length; await page.getByRole('button', { name: '90 dias' }).click();
-  const d = await chamada('prosp_relatorio', desde);
-  ok(d && d.nivel === 'campanha' && !d.detalhar, `relatório simples: por campanha, sem detalhar (${JSON.stringify(d)})`);
-  await page.waitForTimeout(200);
-  ok(await page.locator('#conteudo table th[scope=row]', { hasText: 'Odonto Sul' }).count() >= 1, 'relatório: linha por campanha, com o nome');
-  feitos += 9;
-}
-// Prospecção: o QR só na tela. Aparece na janela; nada dele vai para o armazenamento do navegador ou o endereço; some ao
-// fechar a janela e quando a Central vai para o fundo.
-{
-  const qrNaTela = async () => { await abrir(P + '/numeros'); await botao('Mostrar o código').click(); await page.waitForSelector(janela + ' button[type=submit]'); await page.locator(janela + ' button[type=submit]').click();
-    await page.waitForSelector('#camada img.p-qr'); };
-  await qrNaTela();
-  ok(await page.evaluate(() => /^data:image\/png;base64,/.test(document.querySelector('#camada img.p-qr').src)), 'QR: aparece na janela');
-  const guardado = await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }) + location.href + document.cookie + history.length);
-  ok(!/base64|iVBOR/.test(guardado), 'QR: nada no localStorage, sessionStorage, cookie ou endereço');
-  await page.keyboard.press('Escape'); await page.waitForTimeout(200);
-  ok(await page.locator('img.p-qr').count() === 0, 'QR: some ao fechar a janela');
-  await qrNaTela();
-  await page.evaluate(() => { Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
-  await page.waitForTimeout(200);
-  ok(await page.locator('img.p-qr').count() === 0, 'QR: some quando a Central vai para o fundo');
-  await page.evaluate(() => { Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true }); });
-  feitos++;
-}
-// Ajustes da prospecção: desligar a IA é um toque; ligar pede o nível 2; o disparo fica travado sem a Política v10 e o balanceamento.
+// Ajustes: desligar o assistente é um toque; ligar pede o nível 2.
 {
   await abrir('ajustes'); let desde = chamadas.length;
-  await page.getByRole('switch', { name: 'IA de resposta', exact: true }).click();
+  await page.getByRole('switch', { name: 'Assistente (IA da Central)', exact: true }).click();
   let d = await chamada('ligar_chave', desde);
-  ok(d && d.chave === 'prosp_ia' && d.valor === 'NAO' && d.confirmacao === undefined && await page.locator(janela).count() === 0, `prosp_ia: desligar num toque (${JSON.stringify(d)})`);
+  ok(d && d.chave === 'tela_assistente' && d.valor === 'NAO' && d.confirmacao === undefined && await page.locator(janela).count() === 0, `tela_assistente: desligar num toque (${JSON.stringify(d)})`);
   await page.waitForTimeout(300); await abrir('ajustes'); desde = chamadas.length;
-  await page.getByRole('switch', { name: 'IA de resposta', exact: true }).click();
+  await page.getByRole('switch', { name: 'Assistente (IA da Central)', exact: true }).click();
   await page.waitForSelector(janela); await page.locator(janela + ' button[type=submit]').click();
   d = await chamada('ligar_chave', desde);
-  ok(d && d.chave === 'prosp_ia' && d.valor === 'SIM' && d.confirmacao === 'CONFIRMAR', `prosp_ia: ligar pede o nível 2 (${JSON.stringify(d)})`);
-  ok(await page.getByRole('switch', { name: 'Disparo de prospecção' }).count() === 0 && await page.locator('#conteudo').getByText('Travado até a Política v10').count() === 1, 'prosp_disparo: travado, sem interruptor');
+  ok(d && d.chave === 'tela_assistente' && d.valor === 'SIM' && d.confirmacao === 'CONFIRMAR', `tela_assistente: ligar pede o nível 2 (${JSON.stringify(d)})`);
   feitos += 2;
 }
-// Sinal de vida do 52 e do 53 (DEC-087): sem disparo, o cartão mostra quem rodou, sem aviso; com o disparo ligado e o 52
-// parado, a tela inicial e os Ajustes dizem "Disparo parado: o workflow 52 … não roda desde …".
-{
-  const motor = () => page.locator('#conteudo .cartao', { has: page.getByRole('heading', { name: 'Sinal de vida' }) });
-  ESTADO.segurado = false; await abrir('prospeccao');
-  ok(await motor().count() === 1 && await motor().getByText('52 · Respostas e IA').count() === 1 && await motor().getByText('ainda não rodou').count() === 1, 'sinal de vida: o cartão mostra o 52 e o 53');
-  ok(await page.locator('#conteudo [role=alert]', { hasText: 'Disparo parado' }).count() === 0, 'sinal de vida: sem disparo ligado, nenhum aviso de disparo parado');
-  ESTADO.segurado = true; await abrir('prospeccao');
-  const aviso = page.locator('#conteudo [role=alert]', { hasText: 'Disparo parado' });
-  ok(await aviso.count() === 1 && /o workflow 52 \(Respostas e IA\) não roda desde \d{2}\/\d{2}/.test(await aviso.innerText()), 'sinal de vida: disparo parado na tela inicial, com o workflow e desde quando');
-  ok(await page.locator('#conteudo .etq', { hasText: 'disparo parado' }).count() >= 1, 'sinal de vida: a etiqueta do disparo diz "disparo parado"');
-  await abrir('ajustes');
-  ok(await motor().count() === 1 && await page.locator('#conteudo [role=alert]', { hasText: 'Disparo parado: o workflow 52' }).count() === 1, 'sinal de vida: o mesmo aviso nos Ajustes, abaixo das chaves da prospecção');
-  ESTADO.segurado = false;
-  feitos += 3;
-}
-// PR 2 de 22/10/2026 (DEC-131, DEC-133, DEC-134, DEC-136): Histórico do painel na ficha (com IP), mini testes no
-// Funil e "fora da saúde" nos públicos (sem "pôr de volta"). A chave do link do painel saiu dos Ajustes (rxsync-sistema DEC-212).
+// PR 2 de 22/10/2026 (DEC-131, DEC-133, DEC-134, DEC-136): Histórico do painel na ficha (com IP) e mini testes no
+// Funil. A chave do link do painel saiu dos Ajustes (rxsync-sistema DEC-212).
 {
   await abrir('clientes/CLI-001/historico');
   const hist = page.locator('#conteudo .cartao', { has: page.getByRole('heading', { name: 'Acessos recentes' }) });
@@ -402,13 +265,9 @@ await page.fill('input.codigo', '123456'); await page.click('button[type=submit]
   ok(await mt.getByText('Clínica Exemplo · Odontologia').count() === 1 && /marcou consulta/.test(await mt.innerText()), 'mini testes: a clínica, a especialidade e se marcou');
   await mt.getByText('Ver a conversa').click();
   ok(await mt.getByText('Assistente: Claro! Tenho terça às 10h. Pode ser?').isVisible(), 'mini testes: a conversa abre ao tocar');
-  await abrir('prospeccao/publico/PB-0001');
-  const linha = page.locator('#conteudo li', { hasText: 'Salão Bela Vista' });
-  ok(await linha.getByText('fora da saúde').count() >= 1, 'públicos: a situação "fora da saúde" com nome');
-  ok(await linha.getByRole('button', { name: /Pôr de volta|Tirar/ }).count() === 0, 'públicos: "fora da saúde" sem botão de tirar ou pôr de volta');
   await abrir('ajustes');
   ok(await page.getByRole('switch', { name: /link\s+antigo/ }).count() === 0 && await page.getByRole('switch').count() > 5, 'ajustes: a chave do link do painel saiu, e as outras continuam');
-  feitos += 4;
+  feitos += 3;
 }
 // Chaves com nível do servidor (rxsync-sistema sql/063): ligar a termos_v7 abre a janela do nível 3 ("Termos v7"),
 // depois pede a senha (a última há mais de 12 horas) e repete uma vez; uma chave que o servidor sobe de nível sem a página

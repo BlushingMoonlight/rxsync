@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------- entrada (DEC-062, sem mudança de lógica)
 // E-mail (só o nome de usuário; quem confere é o servidor) + senha → o código de 6 dígitos que o servidor manda ao e-mail
-// de cadastro da Central (DEC-186; sem app autenticador e sem Telegram). "Criar senha" e "Esqueci a senha" usam o mesmo código.
+// de cadastro da Central (DEC-186; sem app autenticador). "Criar senha" e "Esqueci a senha" usam o mesmo código.
 function telaEntrada(...filhos) { $('app').hidden = true; $('entrada').hidden = false; trocar($('entrada-corpo'), ...filhos); const i = $('entrada-corpo').querySelector('input:not([hidden])'); if (i) i.focus(); }
 const msgErro = () => el('p', { class: 'erro', role: 'alert' });
 // Mostrar ou esconder a senha: um botão dentro do campo, que troca o tipo do campo (DEC-203, o mesmo do painel).
@@ -125,7 +125,6 @@ async function carregarConfig() {
   est.chaves = Object.fromEntries((r.chaves || []).map(k => [k.chave, k.valor]));
   est.listaChaves = r.chaves || [];
   est.niveis = r.niveis || { acoes: {} };
-  est.prospMotor = r.prosp_motor || null;   // sinal de vida do 52 e do 53 (DEC-087)
   if (!ligada('tela_assistente')) fecharAssistente();
   return r;
 }

@@ -5,7 +5,7 @@
 //   2. a regra de segurança (CSP) não bloqueia nada;
 //   3. o chat do assistente de gestão: com "reduzir movimento", aparece inteiro na hora; sem, se escreve sozinho, a
 //      confirmação é o toque no botão "Confirmar" (nunca uma mensagem digitada) e termina com o resumo da agenda;
-//   4. os botões levam a origem do clique ao contratar (painel_pagina_topo e painel_pagina_final);
+//   4. os botões levam ao contratar sem a origem no endereço (o data-origem vai só ao Google Analytics);
 //   5. nenhum telefone completo na página, e a página inicial tem o link no rodapé;
 //   6. o resumo da manhã do chat diz quantas consultas há e lista exatamente essas;
 //   7. o topo e o rodapé do site (DEC-200): o menu do celular abre sem script e tem "O painel da clínica"; o rodapé tem o link,
@@ -66,7 +66,7 @@ for (const w of [390, 820, 1024]) {
   ok(n === linhas, `o resumo da manhã diz ${n} consultas e lista ${linhas}`);
   // botões e telefones
   const hrefs = await p.evaluate(() => [...document.querySelectorAll('a[data-origem]')].map(a => [a.dataset.origem, a.getAttribute('href')]));
-  ok(hrefs.length === 3 && hrefs.every(([o, h]) => h.includes('origem=' + o)) && hrefs.map(x => x[0]).join() === 'painel_pagina_menu,painel_pagina_topo,painel_pagina_final', 'os botões levam a origem do clique (painel_pagina_menu, painel_pagina_topo e painel_pagina_final)');
+  ok(hrefs.length === 3 && hrefs.every(([, h]) => h === '/contratar.html?plano=gestao&ciclo=mensal') && hrefs.map(x => x[0]).join() === 'painel_pagina_menu,painel_pagina_topo,painel_pagina_final', 'os botões levam ao contratar sem a origem no endereço (o data-origem vai só ao Google Analytics: painel_pagina_menu, painel_pagina_topo e painel_pagina_final)');
   const corpo = await p.evaluate(() => document.body.innerText);
   ok(!/\(?\b\d{2}\)?\s?9?\d{4}-?\d{4}\b/.test(corpo), 'nenhum telefone completo no texto da página');
   await ctx.close();

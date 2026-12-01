@@ -5,18 +5,18 @@
 //      topo e nenhuma barra fixa embaixo;
 //   2. o índice do celular e o menu abrem e fecham (sem JavaScript: <details>);
 //   3. a tabela (se houver) não deixa a página rolar para o lado: o que não cabe rola dentro da caixa;
-//   4. a chamada leva a origem do clique (data-origem="guia-<endereço>" e origem=guia_<endereço> no endereço do contratar);
+//   4. a chamada tem o data-origem="guia-<endereço>" e leva ao contratar sem a origem no endereço;
 //   5. nenhum script roda na página (só os dados estruturados) e a regra de segurança não bloqueia nada;
 //   6. a página Guias (temas e cartões) e o "Guias" no menu e no rodapé da página inicial cabem em 360, 1024 e 1280 px
 //      (com os rascunhos tratados como publicados, para ver também os guias que ainda vão sair).
 // Roda no Chrome e, com NAVEGADOR=webkit, no motor do Safari. Uso (precisa do Playwright): node scripts/guias_telas.mjs
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
-import { montar, origemParam } from './guias_montar.mjs';
+import { montar } from './guias_montar.mjs';
 let falhas = 0; const ok = (c, m) => { if (!c) { console.log('✗ ' + m); falhas++; } else console.log('✓ ' + m); return c; };
 const site = await servirSite(); const browser = await abrirNavegador();
 const { arquivos: previa, publicados } = montar({ previa: true });
 const real = montar().publicados;
-const G = (real[0] || publicados[0]).cab, ROTA = `/guias/${G.endereco}/`, ORIGEM = origemParam(G.endereco);
+const G = (real[0] || publicados[0]).cab, ROTA = `/guias/${G.endereco}/`;
 async function abrir(largura, rota, { publicada = false } = {}) {
   const ctx = await browser.newContext({ viewport: { width: largura, height: 800 }, deviceScaleFactor: 2, isMobile: largura < 700, hasTouch: largura < 1024 });
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
@@ -88,10 +88,10 @@ for (const w of [360, 390, 820, 1280]) {
     ok((tab.cabe || tab.rolaDentro) && tab.pagina, 'a tabela cabe ou rola só dentro da caixa (a página não rola para o lado)');
   }
   const ch = page.locator('.p-chamada a.btn');
-  ok(await ch.getAttribute('data-origem') === 'guia-' + G.endereco && new URL(await ch.getAttribute('href'), site.base).searchParams.get('origem') === ORIGEM, `a chamada leva a origem (data-origem="guia-${G.endereco}" e origem=${ORIGEM})`);
+  ok(await ch.getAttribute('data-origem') === 'guia-' + G.endereco && !new URL(await ch.getAttribute('href'), site.base).searchParams.has('origem'), `a chamada tem o data-origem="guia-${G.endereco}" e o endereço do contratar sem a origem`);
   ok(await page.evaluate(() => [...document.scripts].every(s => s.type === 'application/ld+json')), 'nenhum script na página, só os dados estruturados');
   await ch.click(); await page.waitForURL(/contratar\.html/);
-  ok(new URL(page.url()).searchParams.get('origem') === ORIGEM, 'tocar na chamada abre o contratar com a origem');
+  ok(new URL(page.url()).searchParams.get('plano') === 'gestao' && !new URL(page.url()).searchParams.has('origem'), 'tocar na chamada abre o contratar (Gestão), sem a origem no endereço');
   await ctx.close();
 }
 

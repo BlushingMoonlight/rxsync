@@ -100,22 +100,18 @@ function conferirP12(nome, css, pagina) {
       for (const re of [/'(?:[^'\\\n]|\\.)*'/g, /`(?:[^`\\]|\\.)*`/g])   // só nos textos: entre aspas e entre crases (sem o ${…})
         for (const t of fs.readFileSync(path.join('central/fonte', f), 'utf8').matchAll(re))
           for (const m of t[0].replace(/\$\{[^}]*\}/g, '').matchAll(/[a-zà-ú]+\((?:s|es|ões|ns)\)/gi)) erro(`central/fonte/${f}: "${m[0]}" na tela; use pl(n, 'singular', 'plural')`);
-    // Toda ação de edição tem nível no servidor (sql/030, sql/031 e sql/036, rx_central_niveis). Ação nova precisa entrar lá e aqui.
-    // ligar_chave: um toque (DEC-066); as chaves do motor da prospecção sobem para 2 ou 3 ao ligar (rx_central, sql/031).
+    // Toda ação de edição tem nível no servidor (sql/030, rx_central_niveis). Ação nova precisa entrar lá e aqui.
+    // ligar_chave: um toque (DEC-066); algumas chaves sobem para 2 ou 3 ao ligar (NIVEL_CHAVE).
     // Sem nível na rx_central_niveis, mas conferida no servidor pela rx_central_extra (sql/082): avisos_apagar_lidos é nível 2.
     const NIVEIS = { 1: ['cliente_editar_assistente', 'cliente_editar_configuracoes', 'cliente_editar_recursos', 'editar_limites', 'franquia_aviso_registrar', 'chave_api_limites', 'asaas_foto_atualizar', 'ligar_chave',
-        'prosp_campanha_salvar', 'prosp_conjunto_salvar', 'prosp_anuncio_salvar', 'prosp_duplicar', 'prosp_campanha_nova', 'prosp_custos_salvar', 'prosp_numero_situacao', 'prosp_lead_aprovar', 'prosp_lead_marcar', 'prosp_lead_assumir',
-        'prosp_publico_salvar', 'prosp_publico_renomear', 'prosp_publico_duplicar', 'prosp_publico_contato_marcar'],
+        'custo_ia_preco_salvar'],
       2: ['avisos_apagar_lidos', 'situacao_pausar', 'situacao_retomar', 'situacao_reativar', 'cancelamento_desfazer', 'link_painel_reenviar', 'link_conectar_reenviar', 'reenviar_onboarding', 'recurso_liberar', 'recurso_revogar',
         'chave_api_criar', 'aviso_destino_definir', 'aviso_destino_desligar', 'desfazer', 'sair_todos', 'aparelho_esquecer',
-        'prosp_ligar', 'prosp_apagar_rascunho', 'prosp_numero_criar', 'prosp_numero_qr', 'prosp_numero_desconectar', 'prosp_numero_webhook', 'prosp_numero_teto', 'prosp_lead_nao_contatar', 'prosp_lead_devolver', 'prosp_exportar',
-        'prosp_publico_buscar', 'prosp_publico_contatos_lote', 'prosp_publico_arquivar', 'prosp_creditos_teto_salvar',
         'conversas_enviar', 'cliente_congelar_renovar', 'cliente_editar_cadastro'],
       3: ['cliente_excluir', 'cliente_excluir_lote', 'cliente_marcar_teste', 'cliente_congelar', 'cliente_descongelar', 'plano_trocar', 'situacao_suspender', 'cancelamento_agendar', 'preco_especial', 'cobranca_proxima_data', 'cobranca_vencimento', 'implantacao_isentar', 'pagamento_receber_dinheiro',
-        'teste_estender', 'link_painel_novo', 'chave_api_revogar', 'cobranca_teste_definir', 'prosp_encerrar', 'prosp_numero_apagar', 'prosp_ligar_tudo'] };
+        'teste_estender', 'link_painel_novo', 'chave_api_revogar', 'cobranca_teste_definir'] };
     // proposta_confirmar (IA da Central, sql/061, DEC-145): o nível é o da ação proposta, que o servidor manda com a proposta.
-    // pagina_confirmar: só a confirmação na tela, nada vai ao servidor (o "Começar do texto atual" da prospecção).
-    const conhecidas = new Set([...Object.values(NIVEIS).flat(), 'proposta_confirmar', 'pagina_confirmar']);
+    const conhecidas = new Set([...Object.values(NIVEIS).flat(), 'proposta_confirmar']);
     // O assistente espera as 4 rodadas do 06 (até 60 segundos cada) com folga, e só então diz que não respondeu.
     const espera = Number((s.match(/const ESPERA_ASSISTENTE = (\d+);/) || [])[1]);
     if (!(espera >= 240000 && espera <= 300000)) erro(`${arq}: ESPERA_ASSISTENTE precisa ficar entre 4 e 5 minutos (o 06 faz até 4 rodadas de 60 segundos)`);
@@ -610,7 +606,7 @@ for (const f of [...todos.filter(f => /\.(html|css|js|mjs|md|xml|txt)$/.test(f))
 }
 // Guias do site (guias/, decisão da seção Guias no rxsync-sistema): as páginas são exatamente o que o
 // scripts/guias_montar.mjs gera a partir de guias/_fonte/; o texto não promete ("melhor", "garante", "100%"); todo número
-// tem a fonte no mesmo bloco ("(fonte: …)"); endereço publicado nunca muda; nenhum JavaScript; a chamada leva a origem;
+// tem a fonte no mesmo bloco ("(fonte: …)"); endereço publicado nunca muda; nenhum JavaScript; a chamada tem o data-origem;
 // o estilo segue o Âncora. "Revisado em" com mais de 6 meses só avisa.
 let avisosGuias = 0;
 if (fs.existsSync('guias/_fonte')) {
@@ -644,7 +640,8 @@ if (fs.existsSync('guias/_fonte')) {
       const f = `guias/${c.endereco}/index.html`, s = r.arquivos[f] || '';
       if (c.rascunho !== /<meta name="robots" content="noindex, nofollow">/.test(s)) erro(`${f}: ${c.rascunho ? 'rascunho precisa de noindex' : 'guia publicado não pode ter noindex'}`);
       if (/<script(?![^>]*type="application\/ld\+json")/.test(s)) erro(`${f}: nenhum JavaScript nos guias (só os dados estruturados)`);
-      if (!s.includes(`data-origem="guia-${c.endereco}"`) || !s.includes(`origem=${G.origemParam(c.endereco)}"`)) erro(`${f}: a chamada precisa levar a origem (data-origem="guia-${c.endereco}" e origem=${G.origemParam(c.endereco)} no endereço)`);
+      if (!s.includes(`data-origem="guia-${c.endereco}"`)) erro(`${f}: a chamada precisa do data-origem="guia-${c.endereco}"`);
+      if (/contratar\.html\?[^"]*origem=/.test(s)) erro(`${f}: o endereço do contratar vai sem ?origem=`);
       for (const m of s.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
         let d = null; try { d = JSON.parse(m[1]); } catch (e) { erro(`${f}: dados estruturados inválidos (${e.message})`); continue; }
         const faq = (d['@graph'] || []).find(x => x['@type'] === 'FAQPage');

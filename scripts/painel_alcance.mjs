@@ -325,7 +325,7 @@ if (!SO || SO === 'central') for (const largura of LARGURAS_CENTRAL) {
       const h = (hash != null ? hash : await p.evaluate(() => location.hash.slice(1) || 'hoje')).replace(/^#/, '');
       const [nome, sub] = h.split('/');
       if (!TELAS_CENTRAL.includes(nome)) return hash != null ? null : 'hoje';
-      return sub && ['clientes', 'seguranca', 'prospeccao'].includes(nome) ? nome + '/' + decodeURIComponent(sub) : nome;
+      return sub && ['clientes', 'seguranca'].includes(nome) ? nome + '/' + decodeURIComponent(sub) : nome;
     },
     repor: async (p, hash) => {
       await p.keyboard.press('Escape').catch(() => {});

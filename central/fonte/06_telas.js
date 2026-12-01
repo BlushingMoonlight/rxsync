@@ -77,9 +77,6 @@ TELAS.crescimento = async (c, [periodo]) => {
       el('div', { class: 'grade-2 iguais' },
         cartao('Cadastros por origem', null, lst(d.cadastros_por_origem, x => el('li', {}, el('div', { class: 'linha' }, el('div', { class: 'cresce t1', text: x.origem }), el('div', { class: 'direita' }, el('span', { class: 'mudo num', text: fmtNum(x.cadastros) })))))),
         cartao('Cadastros parados (mais de 14 dias)', null, listaCli(d.cadastros_parados, x => `${x.status} · ${x.dias} dias`, 'geral', 'Nenhum cadastro parado.'))),
-      // S15 (sql/073): o botão do site que levou ao cadastro (data-origem), nos últimos 90 dias.
-      cartao('Testes grátis por origem do clique', null, lst(d.testes_por_origem_90d, x => el('li', {}, el('div', { class: 'linha' }, el('div', { class: 'cresce t1', text: x.origem }),
-        el('div', { class: 'direita' }, el('span', { class: 'mudo num', text: `${pl(x.testes, 'teste', 'testes')} · ${pl(x.contratacoes, 'contratação', 'contratações')}` })))))),
       cartao('Onboarding vencido', null, listaCli(d.onboarding_vencido, x => 'venceu ' + fmtData(x.venceu), 'cadastro', 'Nenhum onboarding vencido.')),
       el('p', { class: 'mudo peq', text: `Testes encerrados sem contrato: ${fmtNum(d.testes_encerrados_sem_contrato)}.` })));
     return;
@@ -95,7 +92,7 @@ TELAS.crescimento = async (c, [periodo]) => {
       el('div', { class: 'cresce' }, el('div', { class: 't1', text: `${p.nome} · ${p.clinica}` }),
         el('div', { class: 't2', text: `${fmtHora(p.criado_em)} · ${p.email} · ${p.telefone}${p.sistema_atual ? ' · usa ' + p.sistema_atual : ''} · plano: ${p.plano_interesse || 'indeciso'}` })),
       wa(p.telefone) ? el('div', { class: 'direita' }, el('a', { class: 'btn sec', href: wa(p.telefone), target: '_blank', rel: 'noopener noreferrer', text: 'WhatsApp' })) : null)))) : vazio('Nenhum pedido nos últimos 180 dias.', 'crescimento')),
-    // Mini testes do site (sql/059, DEC-134): os dados que antes iam ao Telegram ficam só aqui, por 90 dias.
+    // Mini testes do site (sql/059, DEC-134): os dados ficam só aqui, por 90 dias.
     cartao('Mini testes do site', el('span', { class: 'mudo peq', text: 'os 50 mais novos · guardados por 90 dias' }), (d.mini_testes || []).length ? el('ul', { class: 'lista' }, d.mini_testes.map(m => el('li', {}, el('div', { class: 'linha' },
       el('div', { class: 'cresce' }, el('div', { class: 't1', text: [m.clinica, m.especialidade].filter(Boolean).join(' · ') || 'Mini teste' }),
         el('div', { class: 't2', text: [fmtHora(m.criado_em), m.telefone, pl(m.mensagens, 'mensagem', 'mensagens'), m.agendamento ? 'marcou consulta' : 'não marcou', m.origem ? 'origem: ' + m.origem : ''].filter(Boolean).join(' · ') }),
@@ -118,7 +115,7 @@ TELAS.uso = async c => {
     })) : vazio())));
 };
 
-// A central de avisos (sql/082, DEC-179): o texto de cada aviso (o mesmo que antes ia ao Telegram), os não lidos em destaque,
+// A central de avisos (sql/082, DEC-179): o texto de cada aviso, os não lidos em destaque,
 // a busca, marcar como lidos e apagar. Agrupados por dia, 50 de cada vez (auditoria de 01/11/2026, FD-24); o "Mandar alerta
 // de teste" fica em Mais › Segurança, junto das notificações (FD-23).
 TELAS.avisos = async (c, [cat]) => {
