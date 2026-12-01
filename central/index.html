@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-N56P5r9R9V2h0rnBzkxVnXdiKBJOZeW4S+0JTDckJ1U='; style-src 'sha256-vnkufg2OktMpe8Lk7nwEZqIFyamEkA+LLO8ZDgSy7aI='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8n-e38038-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-O2bqPYQ+SV8KEh6weI0VR/zTDiM2UxrM26Os4F6FwU8='; style-src 'sha256-vnkufg2OktMpe8Lk7nwEZqIFyamEkA+LLO8ZDgSy7aI='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8n-e38038-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -1321,7 +1321,15 @@ function abaCobranca(c, x, pode) {
   if (pode('editar_preco')) acoesPlano.push(btn('Preço especial', () => fazer('preco_especial', { cliente_id: x.cliente_id }, { titulo: 'Preço especial para ' + x.nome, nome: x.nome, ok: 'Preço especial gravado.',
     texto: 'Fica em "Combinados" e a clínica recebe um e-mail. O Asaas muda pela fila.',
     campos: [{ k: 'valor', rot: 'Valor mensal novo', inputmode: 'decimal', obrig: true }, MOTIVO, { k: 'combinado', rot: 'Como foi combinado com a clínica', longo: true, obrig: true, minimo: 5, erro: 'Escreva como foi combinado (obrigatório).' }] })));
-  anexar(c, cartao('Plano e preço', null, corpo(dados([['Plano', x.plano], ['Valor mensal', fmtReal(x.valor_mensal)], ['Implantação', fmtReal(x.valor_setup)], ['Ciclo', x.ciclo], ['Forma', x.forma_pagamento]]),
+  // Pix combinado fora do Asaas (DEC-223, DEC-226): nível 3, com motivo; para marcar, também o combinado. Marcar só a contratada.
+  if (pode('editar_cobranca') && x.pagamento_fora_asaas) acoesPlano.push(btn('Voltar a cobrar pelo Asaas', () => fazer('cobranca_pix_combinado', { cliente_id: x.cliente_id, valor: 'NAO' }, { titulo: 'Voltar a cobrar ' + x.nome + ' pelo Asaas', nome: x.nome,
+    texto: 'A clínica volta ao atraso e à suspensão de sempre, pelas cobranças do Asaas, e o painel volta a mostrar as cobranças.',
+    campos: [MOTIVO] }), 'perigo-sec'));
+  else if (pode('editar_cobranca') && x.modalidade === 'contratado') acoesPlano.push(btn('Marcar Pix combinado', () => fazer('cobranca_pix_combinado', { cliente_id: x.cliente_id, valor: 'SIM' }, { titulo: 'Pix combinado fora do Asaas para ' + x.nome, nome: x.nome,
+    texto: 'A clínica paga por Pix combinado com a RXSync: não recebe atraso, aviso de suspensão nem suspensão; a mensalidade vencida só avisa você. O painel mostra "Pagamento por Pix combinado com a RXSync".',
+    campos: [MOTIVO, { k: 'combinado', rot: 'Como foi combinado com a clínica', longo: true, obrig: true, minimo: 5, erro: 'Escreva como foi combinado.' }] })));
+  anexar(c, cartao('Plano e preço', null, corpo(dados([['Plano', x.plano], ['Valor mensal', fmtReal(x.valor_mensal)], ['Implantação', fmtReal(x.valor_setup)], ['Ciclo', x.ciclo], ['Forma', x.forma_pagamento],
+      ['Pagamento', x.pagamento_fora_asaas ? 'Pix combinado fora do Asaas' : 'Pelo Asaas']]),
     acoesPlano.length ? el('div', { class: 'acoes mt' }, acoesPlano) : null)));
   // Cobranças (foto diária do Asaas; a Central só mexe em cobrança que está na foto).
   const verAsaas = pode('tela_cliente_asaas'), editar = pode('editar_cobranca');
@@ -1810,7 +1818,7 @@ const NOMES_EVENTO = { entrada: 'Entrada', entrada_errada: 'Tentativa errada', b
   codigo_pedido: 'Código de entrada pedido', codigo_perdido: 'Código perdido (5 erros)', codigo_nao_enviado: 'Código que não saiu por e-mail', senha_criada: 'Senha criada', senha_trocada: 'Senha trocada', reinicio_por_sql: 'Reinício por SQL',
   viu_dados_sensiveis: 'Viu os dados protegidos', edicao_empresa: 'Empresa editada', edicao_assistente: 'Assistente editada', edicao_configuracoes: 'Configurações editadas', edicao_recursos: 'Botões dos recursos editados',
   aviso_limitacao_franquia: 'Aviso de limitação da franquia', recurso_liberado: 'Recurso liberado', recurso_revogado: 'Liberação revogada', plano_trocado: 'Plano trocado', preco_especial: 'Preço especial',
-  cobranca_proxima_data: 'Próxima cobrança mudada', cobranca_vencimento: 'Vencimento mudado', implantacao_isentar: 'Cobrança da implantação cancelada', pagamento_receber_dinheiro: 'Recebido em dinheiro',
+  cobranca_proxima_data: 'Próxima cobrança mudada', cobranca_vencimento: 'Vencimento mudado', implantacao_isentar: 'Cobrança da implantação cancelada', cobranca_pix_combinado: 'Pix combinado fora do Asaas mudado', pagamento_receber_dinheiro: 'Recebido em dinheiro',
   teste_estendido: 'Teste estendido', situacao_suspender: 'Suspensa', situacao_reativar: 'Reativada', situacao_pausar: 'Assistente pausada', situacao_retomar: 'Assistente retomada',
   cancelamento_agendar: 'Cancelamento agendado', cancelamento_desfazer: 'Cancelamento desfeito', link_reenviado: 'Link reenviado', token_painel_novo: 'Link novo do painel',
   cobranca_teste_cliente: 'Clínica de teste da cobrança', chave_api_limites: 'Limites da chave da API' };

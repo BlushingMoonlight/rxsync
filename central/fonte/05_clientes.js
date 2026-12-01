@@ -217,7 +217,15 @@ function abaCobranca(c, x, pode) {
   if (pode('editar_preco')) acoesPlano.push(btn('Preço especial', () => fazer('preco_especial', { cliente_id: x.cliente_id }, { titulo: 'Preço especial para ' + x.nome, nome: x.nome, ok: 'Preço especial gravado.',
     texto: 'Fica em "Combinados" e a clínica recebe um e-mail. O Asaas muda pela fila.',
     campos: [{ k: 'valor', rot: 'Valor mensal novo', inputmode: 'decimal', obrig: true }, MOTIVO, { k: 'combinado', rot: 'Como foi combinado com a clínica', longo: true, obrig: true, minimo: 5, erro: 'Escreva como foi combinado (obrigatório).' }] })));
-  anexar(c, cartao('Plano e preço', null, corpo(dados([['Plano', x.plano], ['Valor mensal', fmtReal(x.valor_mensal)], ['Implantação', fmtReal(x.valor_setup)], ['Ciclo', x.ciclo], ['Forma', x.forma_pagamento]]),
+  // Pix combinado fora do Asaas (DEC-223, DEC-226): nível 3, com motivo; para marcar, também o combinado. Marcar só a contratada.
+  if (pode('editar_cobranca') && x.pagamento_fora_asaas) acoesPlano.push(btn('Voltar a cobrar pelo Asaas', () => fazer('cobranca_pix_combinado', { cliente_id: x.cliente_id, valor: 'NAO' }, { titulo: 'Voltar a cobrar ' + x.nome + ' pelo Asaas', nome: x.nome,
+    texto: 'A clínica volta ao atraso e à suspensão de sempre, pelas cobranças do Asaas, e o painel volta a mostrar as cobranças.',
+    campos: [MOTIVO] }), 'perigo-sec'));
+  else if (pode('editar_cobranca') && x.modalidade === 'contratado') acoesPlano.push(btn('Marcar Pix combinado', () => fazer('cobranca_pix_combinado', { cliente_id: x.cliente_id, valor: 'SIM' }, { titulo: 'Pix combinado fora do Asaas para ' + x.nome, nome: x.nome,
+    texto: 'A clínica paga por Pix combinado com a RXSync: não recebe atraso, aviso de suspensão nem suspensão; a mensalidade vencida só avisa você. O painel mostra "Pagamento por Pix combinado com a RXSync".',
+    campos: [MOTIVO, { k: 'combinado', rot: 'Como foi combinado com a clínica', longo: true, obrig: true, minimo: 5, erro: 'Escreva como foi combinado.' }] })));
+  anexar(c, cartao('Plano e preço', null, corpo(dados([['Plano', x.plano], ['Valor mensal', fmtReal(x.valor_mensal)], ['Implantação', fmtReal(x.valor_setup)], ['Ciclo', x.ciclo], ['Forma', x.forma_pagamento],
+      ['Pagamento', x.pagamento_fora_asaas ? 'Pix combinado fora do Asaas' : 'Pelo Asaas']]),
     acoesPlano.length ? el('div', { class: 'acoes mt' }, acoesPlano) : null)));
   // Cobranças (foto diária do Asaas; a Central só mexe em cobrança que está na foto).
   const verAsaas = pode('tela_cliente_asaas'), editar = pode('editar_cobranca');

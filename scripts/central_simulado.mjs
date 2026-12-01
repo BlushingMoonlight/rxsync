@@ -115,7 +115,7 @@ export const DADOS = {
 export const NIVEIS = { cliente_editar_assistente: 1, cliente_editar_configuracoes: 1, cliente_editar_recursos: 1, editar_limites: 1, franquia_aviso_registrar: 1, chave_api_limites: 1, asaas_foto_atualizar: 1,
   situacao_pausar: 2, situacao_retomar: 2, situacao_reativar: 2, cancelamento_desfazer: 2, link_painel_reenviar: 2, link_conectar_reenviar: 2, reenviar_onboarding: 2, recurso_liberar: 2, recurso_revogar: 2,
   chave_api_criar: 2, aviso_destino_definir: 2, aviso_destino_desligar: 2, desfazer: 2,
-  plano_trocar: 3, situacao_suspender: 3, cancelamento_agendar: 3, preco_especial: 3, cobranca_proxima_data: 3, cobranca_vencimento: 3, implantacao_isentar: 3, pagamento_receber_dinheiro: 3,
+  plano_trocar: 3, situacao_suspender: 3, cancelamento_agendar: 3, preco_especial: 3, cobranca_proxima_data: 3, cobranca_vencimento: 3, implantacao_isentar: 3, pagamento_receber_dinheiro: 3, cobranca_pix_combinado: 3,
   teste_estender: 3, link_painel_novo: 3, chave_api_revogar: 3, cobranca_teste_definir: 3,
   // o preço da OpenAI (custo de IA da Central, em Métricas)
   custo_ia_preco_salvar: 1,
