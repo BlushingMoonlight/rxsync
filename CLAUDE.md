@@ -15,6 +15,8 @@ Este repositório segue os padrões de `saas-standards` (fonte única da verdade
 
 ## Específico deste SaaS (RXSync, site)
 
+O que vem abaixo vale só para este repositório e segue o bloco acima.
+
 ## Método de produto (obrigatório)
 
 Antes de qualquer mudança de tela, botão, texto ou função nova, leia o método completo no `docs/front/metodo.md` do
