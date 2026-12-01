@@ -1,1 +1,15 @@
+# Modelo do saas-standards (templates/.gitignore, rxsync-sistema DEC-222). O .env.example fica de fora do ignore.
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+dist/
+build/
+.DS_Store
+.vscode/
+__pycache__/
+*.pyc
+
+# Deste site
 fotos-central/

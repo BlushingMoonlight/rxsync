@@ -28,7 +28,7 @@ Os workflows do n8n e o banco ficam no repositório privado `rxsync-sistema`.
 1. O Claude abre um **pull request** com as mudanças e a explicação.
 2. O GitHub confere links, imagens, endereços, a regra de segurança, os ícones e o visual de cada página e roda os testes
    de tela, no Chrome e no Safari (✓ verde no pull request).
-3. Você revisa e clica em **Merge**.
+3. Um revisor independente confere e o orquestrador (a sessão do `saas-standards`) dá o **Merge**, com a CI verde.
 4. Em 1 ou 2 minutos o site está atualizado.
 
 Para desfazer: no pull request, botão **Revert**, e depois Merge do pull request de reversão.
