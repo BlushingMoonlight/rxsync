@@ -97,6 +97,9 @@ const CASOS = [
   { acao: 'asaas_foto_atualizar', rota: F + '/cobranca', abrirCom: () => botao('Atualizar a foto agora').click(), espera: C },
   { acao: 'cobranca_proxima_data', rota: F + '/cobranca', abrirCom: () => botao('Data da próxima cobrança').click(), campos: { data: daqui(20), motivo: M }, nome: NOME, espera: { ...C, data: daqui(20), motivo: M } },
   { acao: 'implantacao_isentar', rota: F + '/cobranca', abrirCom: () => botao('Cancelar a cobrança da implantação').click(), campos: { motivo: M, combinado: 'na reunião' }, nome: NOME, espera: { ...C, motivo: M, combinado: 'na reunião' } },
+  // Pix combinado fora do Asaas (DEC-226): marcar só na contratada (com o combinado); desmarcar na marcada (só o motivo)
+  { acao: 'cobranca_pix_combinado', rota: F + '/cobranca', extra: { modalidade: 'contratado' }, abrirCom: () => botao('Marcar Pix combinado').click(), campos: { motivo: M, combinado: 'por telefone' }, nome: NOME, espera: { ...C, valor: 'SIM', motivo: M, combinado: 'por telefone' } },
+  { acao: 'cobranca_pix_combinado', rota: F + '/cobranca', extra: { modalidade: 'contratado', pagamento_fora_asaas: true }, abrirCom: () => botao('Voltar a cobrar pelo Asaas').click(), campos: { motivo: M }, nome: NOME, espera: { ...C, valor: 'NAO', motivo: M } },
   { acao: 'teste_estender', rota: F + '/cobranca', abrirCom: () => botao('Estender o teste').click(), campos: { dias: '5', motivo: M }, nome: NOME, espera: { ...C, dias: '5', motivo: M, combinado: '' } },
   // Plano e recursos
   { acao: 'recurso_liberar', rota: F + '/recursos', abrirCom: () => botao('Liberar um recurso').click(), campos: { recurso: 'pesquisa', ate: daqui(30), motivo: M }, espera: { ...C, recurso: 'pesquisa', ate: daqui(30), motivo: M } },

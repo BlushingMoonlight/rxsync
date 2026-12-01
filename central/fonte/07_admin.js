@@ -9,6 +9,8 @@ const NOMES_EVENTO = { entrada: 'Entrada', entrada_errada: 'Tentativa errada', b
   teste_estendido: 'Teste estendido', situacao_suspender: 'Suspensa', situacao_reativar: 'Reativada', situacao_pausar: 'Assistente pausada', situacao_retomar: 'Assistente retomada',
   cancelamento_agendar: 'Cancelamento agendado', cancelamento_desfazer: 'Cancelamento desfeito', link_reenviado: 'Link reenviado', token_painel_novo: 'Link novo do painel',
   cobranca_teste_cliente: 'Clínica de teste da cobrança', chave_api_limites: 'Limites da chave da API' };
+// O Pix combinado (DEC-226) diz se foi marcado ou desmarcado, pelo valor gravado no registro.
+const nomeEvento = x => x.evento === 'cobranca_pix_combinado' ? (x.detalhe && x.detalhe.valor === 'NAO' ? 'Pix combinado desmarcado' : 'Pix combinado marcado') : (NOMES_EVENTO[x.evento] || x.evento);
 const DESFAZIVEIS = ['edicao_limites', 'chave_api_criada', 'edicao_assistente', 'edicao_configuracoes', 'edicao_recursos', 'recurso_liberado'];
 const resumoDetalhe = d => { if (!d || typeof d !== 'object') return ''; const p = []; if (d.cliente_id) p.push(d.cliente_id); if (d.chave) p.push(`${d.chave}: ${d.antes} → ${d.depois}`); if (d.motivo) p.push(d.motivo); if (d.como) p.push(d.como);
   if (d.finalidade) p.push(d.finalidade === 'senha' ? 'troca de senha' : 'entrada'); if (d.prefixo) p.push(d.prefixo + '…');
@@ -22,7 +24,7 @@ TELAS.seguranca = async (c, [aba]) => {
   if (registro) {
     const r = await chamar('registro'); if (falhou(c, r, 'Registro')) return;
     trocar(c, cabecalho('Segurança', 'registro de 12 meses'), el('div', { class: 'pilha' }, abas, cartao(null, null, r.dados.registro.length ? el('ul', { class: 'lista' }, r.dados.registro.map(x => el('li', {}, el('div', { class: 'linha' },
-      el('div', { class: 'cresce' }, el('div', { class: 't1', text: (NOMES_EVENTO[x.evento] || x.evento) + (x.desfeito_em ? ' (desfeita)' : '') }),
+      el('div', { class: 'cresce' }, el('div', { class: 't1', text: nomeEvento(x) + (x.desfeito_em ? ' (desfeita)' : '') }),
         el('div', { class: 't2', text: `${fmtHora(x.quando)} · ${x.navegador || '?'} · IP ${x.ip || '?'}${resumoDetalhe(x.detalhe) ? ' · ' + resumoDetalhe(x.detalhe) : ''}` })),
       DESFAZIVEIS.includes(x.evento) && !x.desfeito_em ? el('div', { class: 'direita' }, btn('Desfazer', () => desfazer(x.id))) : null)))) : vazio('Nada no registro.', 'seguranca'))));
     return;
