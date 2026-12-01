@@ -1,5 +1,22 @@
 # Instruções para o Claude neste repositório
 
+<!-- bloco-saas-standards v6 — início (copiado do saas-standards; não editar à mão). ADICIONADO no topo do CLAUDE.md do repo; o conteúdo local continua abaixo. -->
+Este repositório segue os padrões de `saas-standards` (fonte única da verdade).
+**Em conflito entre este bloco e o conteúdo local abaixo, o bloco vence** (ex.: fluxo, PR, revisão, merge).
+
+- **Fluxograma primeiro:** toda feature nova **ou mudança de comportamento** passa pelo fluxograma antes do design. Depois: pesquisa → Figma → código. O fluxograma é fluxo/dados/conexões/toques, não visual.
+- **Git é a única via de escrita em produção;** MCP é leitura/rascunho.
+- **Tudo por PR em português, com revisor independente; nunca push na `main`.** Quem dá o merge é o **orquestrador** (sessão do `saas-standards`), com a CI verde; PR que apaga dado em produção precisa do ok do Jean antes. Esta sessão abre o PR e para; não mergeia.
+- **Alinhamento perfeito:** o PR escreve a doc no estado de **depois do merge** ("saiu", "concluída", nunca "aberto" sobre si mesmo); o último PR de um trabalho fecha tudo; Issues e índice são atualizados logo depois do merge.
+- **Transversal é ADR; local é DEC; ADR vence DEC.**
+- **Banco:** o **destino** é Supabase (ADR 0002). **Até a migração deste repo acontecer por plano aprovado, o banco atual segue valendo** — não migre nem adapte por conta própria.
+- **Recurso compartilhado: pare e pergunte.** Qualquer coisa que não seja só deste site (servidor, automações, banco, formulários que chamam o sistema) é transversal; confira no repositório privado do sistema antes de mexer.
+<!-- bloco-saas-standards v6 — fim -->
+
+## Específico deste SaaS (RXSync, site)
+
+O que vem abaixo vale só para este repositório e segue o bloco acima.
+
 ## Método de produto (obrigatório)
 
 Antes de qualquer mudança de tela, botão, texto ou função nova, leia o método completo no `docs/front/metodo.md` do
@@ -33,7 +50,7 @@ o lugar natural, quantos toques), o encaixe (árvore, molde, nomes do dicionári
 ## O resto
 
 - Site público da RXSync (GitHub Pages, domínio em `CNAME`). Tudo aqui é público: nunca coloque token, senha ou dado de cliente.
-- O dono (Jean) trabalha só pelo iPad. Toda entrega é um **pull request** em português, com resumo do que muda e o que conferir. Nunca faça merge nem push direto na `main`.
+- O dono (Jean) trabalha só pelo iPad. Toda entrega é um **pull request** em português, com resumo do que muda e o que conferir, e passa por um revisor independente antes do Merge. Nunca faça push direto na `main`. Esta sessão abre o PR e para: quem dá o Merge é o **orquestrador** (a sessão do `saas-standards`), com a CI verde e o revisor sem bloqueio; PR que apaga dado em produção precisa antes do ok do Jean (rxsync-sistema DEC-222).
 - Webhooks do n8n: `https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/...` (cabeçalho `x-rxsync-origem: rxsync-site-2026`). Os workflows ficam em `BlushingMoonlight/rxsync-sistema`; mudança que envolve site e n8n vira um pull request em cada repositório, avisando a ordem do Merge.
 - Os ícones ficam em `assets/icones/` (`rxsync-32.png`, `rxsync-180.png` para a Tela de Início, `rxsync-192.png` e `rxsync-512.png`), gerados do logo `assets/logo-rxsync.png`. O logo dos e-mails é `assets/email/rxsync-email.png`. Toda página precisa de favicon, ícone da Tela de Início e `theme-color` branco; as públicas, também da prévia de compartilhamento (o `verificar_site.mjs` confere).
 - Visual: o Âncora. As cores e os tamanhos de todas as telas ficam só em `assets/ancora/tokens.css`; as páginas do site usam também `assets/ancora/site.css` (depois do estilo de cada página). Branco predominante, Inter (Figtree só nos títulos do site), pesos até 600, sem sombra de cartão nem degradê, escuro só pela escolha da pessoa.
