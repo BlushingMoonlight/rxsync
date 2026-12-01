@@ -54,7 +54,9 @@ async function assinAcao(acao, dados, conf, b) {
   }).catch(() => { if (b) b.disabled = false; rapida('Erro de conexão. Tente de novo.'); });
 }
 function assinRender(a) {
-  const SIT = { em_dia: ['Em dia', 'ok'], atrasada: ['Pagamento em atraso', 'atencao'], suspensa: ['Suspensa por falta de pagamento', 'perigo'], teste: ['Teste grátis', 'marca'], teste_encerrado: ['Teste encerrado', ''], cancelada: ['Cancelada', ''] };
+  const SIT = { em_dia: ['Em dia', 'ok'], atrasada: ['Pagamento em atraso', 'atencao'], suspensa: ['Suspensa por falta de pagamento', 'perigo'], teste: ['Teste grátis', 'marca'], teste_encerrado: ['Teste encerrado', ''], cancelada: ['Cancelada', ''],
+    // rxsync-sistema DEC-223: a clínica paga por Pix combinado com a RXSync; o servidor não manda cobranças nem atraso.
+    pix_combinado: ['Pagamento por Pix combinado com a RXSync', 'ok'] };
   const sit = SIT[a.situacao] || SIT.em_dia, encerrada = a.situacao === 'cancelada' || a.situacao === 'teste_encerrado';
   const abertas = (a.abertas && a.abertas.length) ? a.abertas : (a.proxima ? [a.proxima] : []);
   const blocos = [el('div', { class: 'cartao pad bloco' }, el('div', { class: 'item-cab' }, el('div', { class: 'tx' }, el('p', { class: 'legenda', text: 'Sua assinatura RXSync' }), el('h2', { text: a.plano || '—' }),
@@ -63,7 +65,8 @@ function assinRender(a) {
     a.implantacao_suporte_ate ? el('p', { class: 'mudo', text: 'Implantação completa: suporte no WhatsApp até ' + String(a.implantacao_suporte_ate).split('-').reverse().join('/') + '.' }) : null), etq(sit[0], sit[1])),
     a.cancelar_em ? aviso('atencao', 'Cancelamento agendado para ' + a.cancelar_em + '. Até lá tudo funciona normalmente.') : null,
     a.situacao === 'teste' ? el('p', { class: 'dica', text: a.trial_fim ? 'O teste grátis vai até ' + a.trial_fim + '. Nada é cobrado sem você confirmar.' : 'Os 7 dias grátis começam quando a assistente entrar no ar, depois que você conectar o WhatsApp.' }) : null,
-    a.situacao === 'teste_encerrado' ? el('p', { class: 'dica', text: 'O teste terminou e a assistente está parada. Pague abaixo para ela voltar ao ar.' }) : null)];
+    a.situacao === 'teste_encerrado' ? el('p', { class: 'dica', text: 'O teste terminou e a assistente está parada. Pague abaixo para ela voltar ao ar.' }) : null,
+    a.situacao === 'pix_combinado' ? el('p', { class: 'dica', text: 'As mensalidades são pagas por Pix, como combinado com a RXSync. Não há nada para pagar por aqui.' }) : null)];
   abertas.forEach(p => blocos.push(el('div', { class: 'cartao pad bloco' }, el('p', { class: 'legenda', text: p.vencida ? 'Cobrança vencida' : 'Cobrança em aberto' }),
     el('p', { class: 'tit-bloco', text: 'R$\u00a0' + p.valor + ' · ' + (p.vencida ? 'venceu em ' : 'vence em ') + p.vencimento }), p.descricao ? el('p', { class: 'mudo peq', text: p.descricao }) : null,
     p.link ? el('div', { class: 'pilha' }, el('a', { class: 'btn pri plena', href: p.link, target: '_blank', rel: 'noopener', text: 'Pagar agora' }), el('p', { class: 'dica', text: 'Pix, boleto ou cartão, na página segura do Asaas.' })) : null)));
@@ -124,7 +127,7 @@ tela('conta/whatsapp', {
 let zapEspera = null;
 function zapQr(r) {
   const img = $('zapQrImg'), msg = $('zapQrMsg');
-  if (r && r.ok && r.status === 'conectado') { clearInterval(zapEspera); zapEspera = null; img.hidden = true; img.removeAttribute('src'); msg.textContent = 'WhatsApp conectado. A assistente volta a responder em instantes.'; $('btnReconectar').disabled = false; return; }
+  if (r && r.ok && r.status === 'conectado') { clearInterval(zapEspera); zapEspera = null; if (CONTA && CONTA.whatsapp_desconectado) { CONTA.whatsapp_desconectado = false; faixasAtualizar(); } img.hidden = true; img.removeAttribute('src'); msg.textContent = 'WhatsApp conectado. A assistente volta a responder em instantes.'; $('btnReconectar').disabled = false; return; }
   if (r && r.ok && r.qr) { img.src = r.qr.indexOf('data:image') === 0 ? r.qr : 'data:image/png;base64,' + r.qr; img.hidden = false; msg.textContent = 'Aponte a câmera do WhatsApp da clínica para o código.'; return; }
   clearInterval(zapEspera); zapEspera = null; img.hidden = true; $('btnReconectar').disabled = false;
   msg.textContent = (r && r.mensagem) || 'Não consegui gerar o código. Tente de novo.';
