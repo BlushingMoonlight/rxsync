@@ -17,7 +17,7 @@ function responder(caminho, b, op) {
   }
   if (caminho === 'conectar') return op.conectado ? { ok: true, status: 'conectado' } : { ok: true, status: 'aguardando', qr: 'data:image/png;base64,iVBORw0KGgo=' };
   if (caminho === 'autoedicao') {
-    if (b.acao === 'abrir') return { ok: true, papel: 'dono', editaveis: { nome_exibicao: 'Clínica Sorriso', fuso_horario: 'America/Sao_Paulo' },
+    if (b.acao === 'abrir') return { ok: true, papel: op.equipe ? 'equipe' : 'dono', editaveis: { nome_exibicao: 'Clínica Sorriso', fuso_horario: 'America/Sao_Paulo' },
       somenteLeitura: { plano: 'Essencial', numero_whatsapp: '5548999990000', razao_social: 'Sorriso Ltda' }, recursos: {}, limite_catalogo: 2000,
       conta: { situacao: 'ativo', no_ar: true, whatsapp_desconectado: !!op.caiu } };
     if (b.acao === 'assinatura_ver') return { ok: true, assinatura: op.pix
@@ -73,6 +73,15 @@ const faixa = page => page.locator('#faixaWhatsapp');
 {
   const { ctx, page } = await abrir({ caiu: false });
   for (const t of ['hoje', 'conta']) { await ir(page, t); ok(!(await faixa(page).isVisible()), `com o WhatsApp no ar, a faixa não aparece em ${t}`); }
+  await ctx.close();
+}
+
+{
+  // a equipe vê a faixa, mas sem o botão: só o dono reconecta
+  const { ctx, page } = await abrir({ caiu: true, equipe: true });
+  await ir(page, 'hoje');
+  ok(await faixa(page).isVisible() && (await faixa(page).innerText()).includes('Avise o dono da conta.'), 'para a equipe, a faixa pede para avisar o dono');
+  ok(!(await faixa(page).getByRole('button', { name: 'Reconectar' }).count()), 'para a equipe, a faixa não tem o botão Reconectar');
   await ctx.close();
 }
 
