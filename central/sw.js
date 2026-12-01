@@ -2,7 +2,7 @@
 // só pelos números (push_resumo, com a chave desta inscrição, guardada no IndexedDB do aparelho; nunca a sessão) e a
 // notificação é mostrada. Se a pergunta falhar, uma frase geral. Tocar abre Avisos.
 const N8N = 'https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/central';
-const NOMES = { alertas: 'Alertas', falhas: 'Falhas', clientes: 'Clientes', financeiro: 'Financeiro', vendas: 'Vendas', suporte: 'Suporte', painel: 'Painel', sistema: 'Sistema', entradas: 'Entradas', avx: 'AVX' };
+const NOMES = { alertas: 'Alertas', falhas: 'Falhas', clientes: 'Clientes', financeiro: 'Financeiro', vendas: 'Vendas', suporte: 'Suporte', painel: 'Painel', sistema: 'Sistema', entradas: 'Entradas' };
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 const ler = () => new Promise(ok => { try { const q = indexedDB.open('rxsync-central', 1); q.onupgradeneeded = () => q.result.createObjectStore('push');
