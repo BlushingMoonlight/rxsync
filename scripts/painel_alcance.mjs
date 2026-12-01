@@ -248,7 +248,7 @@ function comGrupos(cam, arestas, pai, r, botoes) {
 }
 
 const site = await servirSite(); const browser = await abrirNavegador();
-const todosCaminhos = { painel: new Set(), central: new Set(), demo: new Set() };
+const todosCaminhos = { painel: new Set(), central: new Set() };
 const todosBotoes = { painel: {}, central: {} }, lugarDoCampo = new Map(), todasTelas = { painel: new Set(), central: new Set() };
 // Nomes que só existem nos dados inventados deste teste (o paciente, o médico, a clínica): no caminho, valem por
 // "qualquer nome daquele lugar". As assistentes (rxsync-sistema, workflows 06 e 13) recebem a lista para não citá-los.
