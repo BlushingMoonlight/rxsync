@@ -8,7 +8,7 @@ import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath }
 import { abrirNavegador, servirSite, entrar as entrarCentral, CHAVES_LIGADAS } from './central_simulado.mjs';
 let falhas = 0; const ok = (c, m) => { if (!c) { console.log('✗ ' + m); falhas++; } else console.log('✓ ' + m); return c; };
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SO = process.argv.slice(2).find(a => ['painel', 'central', 'demo'].includes(a));
+const SO = process.argv.slice(2).find(a => ['painel', 'central'].includes(a));
 const GRAVAR = process.argv.includes('--gravar');
 const LARGURAS = process.env.ALCANCE_LARGURA ? [Number(process.env.ALCANCE_LARGURA)] : [360, 820, 1280];
 // A Central é a mais demorada (cada seção espera os dados). No Safari (NAVEGADOR=webkit, a segunda rodada do GitHub),

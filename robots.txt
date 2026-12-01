@@ -1,5 +1,5 @@
 # RXSync: o site público (página inicial, painel da clínica, guias e Política) é aberto a buscadores e assistentes
-# de IA. As páginas de uso (painel, Central, demonstração, contratação e conexão) ficam fora.
+# de IA. As páginas de uso (painel, Central, contratação e conexão) ficam fora.
 
 # Buscadores, as buscas dos assistentes de IA e os robôs de treino liberados
 User-agent: Googlebot
