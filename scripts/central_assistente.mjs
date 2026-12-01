@@ -210,7 +210,7 @@ async function chamada(page, chamadas, acao, desde) {
   ok(/enviado/.test(await env.innerText()) && /1\.840 mensagens/.test(await env.innerText()) && /falhou/.test(await env.innerText()) && /recusou o anexo/.test(await env.innerText()), 'ficha: os envios das conversas com a situação, as mensagens e o motivo');
   // Métricas.
   await page.evaluate(() => { location.hash = 'metricas'; });
-  await page.getByRole('heading', { name: 'Custo de IA (Central e prospecção)' }).waitFor();
+  await page.getByRole('heading', { name: 'Custo de IA (assistente da Central)' }).waitFor();
   const txt = await page.locator('#conteudo').innerText();
   ok(/MRR/.test(txt) && /Pagantes no ar/.test(txt) && /Ticket médio/.test(txt) && /Cancelamentos do mês/.test(txt) && /44,4%/.test(txt) && /6,5/.test(txt), 'Métricas: MRR, pagantes, ticket médio, cancelamentos, conversão e go-live');
   ok(/Mensagens do atendimento no mês/.test(txt) && /24\.830/.test(txt) && /O atendimento das clínicas não entra/.test(txt), 'Métricas: o custo de IA com as mensagens do atendimento ao lado e o aviso');

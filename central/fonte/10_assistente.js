@@ -51,7 +51,7 @@ function tiqueAssistente() {
 
 function desenharAssistente() {
   const a = $('assistente');
-  const texto = el('textarea', { class: 'entrada', id: 'ia-texto', rows: '3', maxlength: '500', autocomplete: 'off', 'aria-describedby': 'ia-conta', placeholder: 'Pergunte sobre as clínicas, o dinheiro, o uso ou a prospecção…', value: ia.rascunho });
+  const texto = el('textarea', { class: 'entrada', id: 'ia-texto', rows: '3', maxlength: '500', autocomplete: 'off', 'aria-describedby': 'ia-conta', placeholder: 'Pergunte sobre as clínicas, o dinheiro ou o uso…', value: ia.rascunho });
   texto.value = ia.rascunho;
   const conta = el('span', { class: 'ajuda', id: 'ia-conta', text: ia.rascunho.length + '/500' });
   texto.addEventListener('input', () => { ia.rascunho = texto.value; conta.textContent = texto.value.length + '/500'; });
@@ -72,7 +72,7 @@ function desenharAssistente() {
 function desenharFalas() {
   const lista = $('ia-falas'); if (!lista) return;
   trocar(lista, ia.falas.length ? ia.falas.map(fala) : el('div', { class: 'ia-vazio' }, el('p', { class: 'mudo', text: 'Exemplos:' }),
-    el('ul', {}, ['Quantas clínicas estão no ar e quanto entra por mês?', 'Quais testes grátis terminam nesta semana?', 'Como está a prospecção hoje?'].map(t => el('li', {},
+    el('ul', {}, ['Quantas clínicas estão no ar e quanto entra por mês?', 'Quais testes grátis terminam nesta semana?', 'Quais clínicas estão perto da franquia?'].map(t => el('li', {},
       el('button', { class: 'ia-exemplo', type: 'button', text: t, onclick: () => { ia.rascunho = t; const x = $('ia-texto'); if (x && !x.disabled) { x.value = t; x.focus(); x.dispatchEvent(new Event('input')); } } }))))));
   const p = $('ia-pensando');
   trocar(p, ia.esperando ? [el('span', { class: 'ia-ponto', 'aria-hidden': 'true' }), el('span', { text: 'Pensando… pode levar até uns 4 minutos.' }), el('span', { class: 'mudo num', id: 'ia-tempo', 'aria-hidden': 'true', text: '0:00' })] : []);
@@ -150,7 +150,7 @@ function cartaoProposta(p) {
 async function confirmarProposta(p, nivelPedido) {
   const nivel = nivelPedido || Number(p.nivel) || 2;
   const v = await pedirAcao('proposta_confirmar', { proposta_id: String(p.id) }, { nivel, titulo: p.resumo || 'Confirmar a proposta', linhas: linhasProposta(p), nome: p.nome_nivel3,
-    rotuloNome: p.acao === 'ligar_chave' || /^prosp_/.test(p.acao) ? 'o nome' : 'o nome da clínica',
+    rotuloNome: p.acao === 'ligar_chave' ? 'o nome' : 'o nome da clínica',
     texto: 'Proposta do assistente. Roda como o botão da tela, com o mesmo nível, e fica no registro com "via assistente".' });
   if (!v) return;
   const r = await chamar('proposta_confirmar', v);
@@ -173,11 +173,11 @@ async function descartarProposta(p) {
 }
 
 // ---------------------------------------------------------------- Análise › Métricas (DEC-146)
-// Preço da OpenAI por mil tokens (entrada e saída), para o custo de IA em reais. Grava pela mesma ação de antes da página
-// Custos da Prospecção (prosp_custos_salvar), só com os 2 preços (rxsync-sistema DEC-211).
-const precoReais = v => String(v || '').trim().replace(/\./g, '').replace(',', '.');
+// Preço da OpenAI por mil tokens (entrada e saída), para o custo de IA em reais (custo_ia_preco_salvar), só com os 2 preços.
+// "0,0015" (vírgula, o teclado do iPad) ou "0.0015" (ponto) viram "0.0015"; com vírgula, os pontos são de milhar.
+const precoReais = v => { const t = String(v || '').trim(); return t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t; };
 function precoOpenAI() {
-  return fazer('prosp_custos_salvar', {}, { titulo: 'Preço da OpenAI', texto: 'Por mil tokens, em reais (ex.: 0,0015). Vale para o custo de IA da Central e da prospecção.',
+  return fazer('custo_ia_preco_salvar', {}, { titulo: 'Preço da OpenAI', texto: 'Por mil tokens, em reais (ex.: 0,0015). Vale para o custo de IA da Central.',
     campos: [{ k: 'entrada', rot: 'Mil tokens de entrada (R$)', inputmode: 'decimal', obrig: true, erro: 'Digite o preço (ex.: 0,0015).' },
       { k: 'saida', rot: 'Mil tokens de saída (R$)', inputmode: 'decimal', obrig: true, erro: 'Digite o preço (ex.: 0,006).' }],
     preparar: v => { const { entrada, saida, ...resto } = v;
@@ -198,15 +198,15 @@ TELAS.metricas = async c => {
       cartao('Teste grátis e go-live (90 dias)', null, corpo(dados([['Testes começados', fmtNum(conv.testes)], ['Viraram contrato', fmtNum(conv.viraram_contrato)],
         ['Conversão', conv.percentual == null ? '—' : String(conv.percentual).replace('.', ',') + '%'], ['Dias até o go-live (média)', d.dias_ate_go_live_90d == null ? '—' : String(d.dias_ate_go_live_90d).replace('.', ',')]]),
         regra(conv.regra), regra(can.regra)))),
-    cartao(ci.nome || 'Custo de IA (Central e prospecção)', ci.preco_preenchido ? null : etq('sem o preço', 'atencao'), corpo(
+    cartao(ci.nome || 'Custo de IA (assistente da Central)', ci.preco_preenchido ? null : etq('sem o preço', 'atencao'), corpo(
       el('div', { class: 'grade-2 iguais' },
         dados([['Central (assistente)', tok(ci.central) + (ci.preco_preenchido ? ' · ' + fmtReal((ci.central || {}).reais) : '')],
-          ['Prospecção', tok(ci.prospeccao) + (ci.preco_preenchido ? ' · ' + fmtReal((ci.prospeccao || {}).reais) : '')], ['Total do mês', ci.preco_preenchido ? fmtReal(ci.total_reais) : '—']]),
+          ['Total do mês', ci.preco_preenchido ? fmtReal(ci.total_reais) : '—']]),
         el('div', { class: 'cartao kpi ia-mensagens' }, el('div', { class: 'rot', text: 'Mensagens do atendimento no mês' }), el('div', { class: 'val num', text: fmtNum(ci.mensagens_atendimento_mes) }),
           el('div', { class: 'var', text: 'todas as clínicas; fora do custo acima' }))),
       el('div', { class: 'aviso info mt' }, icone('info'), el('div', { text: ci.aviso || 'O atendimento das clínicas não entra: o banco só conta as mensagens, não os tokens.' })),
-      // O preço da OpenAI (rxsync-sistema DEC-211: a página Custos da Prospecção saiu): uma folha só com os 2 preços.
+      // O preço da OpenAI: uma folha só com os 2 preços.
       ci.preco_preenchido ? null : el('div', { class: 'aviso atencao mt' }, icone('alerta'), el('div', {}, 'Para ver o custo em reais, preencha o preço por mil tokens (entrada e saída).')),
-      ligada('editar_prospeccao') ? el('div', { class: 'acoes mt' }, btn(ci.preco_preenchido ? 'Mudar o preço' : 'Preencher o preço', precoOpenAI, 'sec')) : null)),
+      ligada('tela_metricas') ? el('div', { class: 'acoes mt' }, btn(ci.preco_preenchido ? 'Mudar o preço' : 'Preencher o preço', precoOpenAI, 'sec')) : null)),
     cartao('Uso do assistente no mês', null, corpo(dados([['Perguntas', fmtNum(uso.perguntas)], ['Propostas', fmtNum(uso.propostas)], ['Confirmadas', fmtNum(uso.confirmadas)]])))));
 };

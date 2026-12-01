@@ -48,7 +48,7 @@ Cada peça abre com `:::nome` e fecha com `:::`, sozinhos na linha.
 | `:::modelo-de-mensagem Legenda` | o texto da mensagem para copiar |
 | `:::imagem` | linhas `src:` (arquivo do site), `alt:`, `legenda:`, `largura:` e `altura:` |
 | `:::perguntas` | vazia: usa as perguntas do cabeçalho |
-| `:::chamada` | vazia: o botão "Testar 7 dias grátis", com a origem do clique `guia-<endereço>` |
+| `:::chamada` | vazia: o botão "Testar 7 dias grátis" (`data-origem="guia-<endereço>"`) |
 | `:::cartao-de-guia endereço` | o cartão de outro guia publicado |
 
 O guia de exemplo, com as 10 peças, saiu quando o primeiro guia foi publicado (28/10/2026); ele continua no histórico do

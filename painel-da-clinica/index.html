@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-o9aO2ZRhgp2xLXnQPLotWHoyJ/pam7GIHHVM92nGXUM=' 'self' https://*.googletagmanager.com; style-src 'sha256-Z5TMAdoCPSaK04J/q4Hyiv87+Olzax0dCwMluMRNwl0=' 'self'; font-src 'self'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mma3sSS9e/v5oUJ+0UTu+7rJKP8XbNA0FJK1dLz8k0E=' 'self' https://*.googletagmanager.com; style-src 'sha256-Z5TMAdoCPSaK04J/q4Hyiv87+Olzax0dCwMluMRNwl0=' 'self'; font-src 'self'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="only light">
 <meta name="theme-color" content="#FFFFFF">
@@ -125,7 +125,7 @@
     </nav>
     <div class="topo-acoes">
       <a href="/painel/" class="link-entrar">Já sou cliente</a>
-      <a href="/contratar.html?plano=gestao&amp;ciclo=mensal&amp;origem=painel_pagina_menu" class="btn btn-prim topo-cta" data-origem="painel_pagina_menu">Começar grátis</a>
+      <a href="/contratar.html?plano=gestao&amp;ciclo=mensal" class="btn btn-prim topo-cta" data-origem="painel_pagina_menu">Começar grátis</a>
       <details class="menu-m">
         <summary aria-label="Abrir menu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg><span class="sr">Menu</span></summary>
         <div class="menu-m-lista">
@@ -151,7 +151,7 @@
     <h1>A agenda, os pacientes e a assistente da clínica, num lugar só.</h1>
     <p class="lead">No painel, a clínica vê a agenda, o que precisa de atenção hoje e os resultados, e muda na hora o que a assistente responde.</p>
     <div class="acoes">
-      <a class="chamada" href="/contratar.html?plano=gestao&amp;ciclo=mensal&amp;origem=painel_pagina_topo" data-origem="painel_pagina_topo">Começar 7 dias grátis</a>
+      <a class="chamada" href="/contratar.html?plano=gestao&amp;ciclo=mensal" data-origem="painel_pagina_topo">Começar 7 dias grátis</a>
       <a class="link-sec" href="#assistente-de-gestao">Ver o painel por dentro</a>
     </div>
     <p class="nota">Funciona no celular, no iPad e no computador, sem instalar nada.</p>
@@ -256,7 +256,7 @@ Responda aqui para perguntar ou mudar algo na agenda.</div>
   <section class="fim"><div class="dentro">
     <h2>Teste o painel com a sua clínica por 7 dias.</h2>
     <p>Sem cartão. Os 7 dias contam a partir do dia em que a assistente entra no ar.</p>
-    <a class="chamada" href="/contratar.html?plano=gestao&amp;ciclo=mensal&amp;origem=painel_pagina_final" data-origem="painel_pagina_final">Começar 7 dias grátis</a>
+    <a class="chamada" href="/contratar.html?plano=gestao&amp;ciclo=mensal" data-origem="painel_pagina_final">Começar 7 dias grátis</a>
     <p class="ver-antes">Prefere ver antes? <a href="/#contato">Peça uma demonstração</a></p>
   </div></section>
 </main>
@@ -340,7 +340,7 @@ Responda aqui para perguntar ou mudar algo na agenda.</div>
       });
     }, { passive: true });
   })();
-  // A origem do clique vai no endereço do contratar (cadastro.origem_clique) e no Google Analytics, só depois do "Aceitar".
+  // O botão tocado (data-origem) vai só ao Google Analytics, como parâmetro do evento, e só depois do "Aceitar".
   document.querySelectorAll('a[data-origem]').forEach(function (a) {
     a.addEventListener('click', function () {
       if (typeof window.gtag === 'function') window.gtag('event', 'iniciar_teste', { plan_selected: 'gestao', ciclo: 'mensal', origem: a.getAttribute('data-origem'), transport_type: 'beacon' });

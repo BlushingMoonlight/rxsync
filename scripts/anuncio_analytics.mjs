@@ -1,9 +1,9 @@
 // A página do anúncio e o Google Analytics (rxsync-sistema DEC-190 e DEC-191), com o Google SIMULADO (nada sai):
-//   1. sem o "Aceitar", nada vai ao Google; a origem do anúncio fica só na aba;
+//   1. sem o "Aceitar", nada vai ao Google; o endereço de chegada fica só na aba;
 //   2. com o "Aceitar", o Consent Mode básico vem antes de tudo (negado por padrão; o "Aceitar" libera só a medição e
 //      ad_personalization fica sempre negado), o aviso cita o Google Ads, e a primeira
 //      página vista leva o endereço de chegada (com o gclid e as UTMs), uma vez por aba;
-//   3. a origem curta ("google / cpc / campanha") fica na aba, sem o gclid, e a contratação a usa;
+//   3. o contratar não guarda nem manda a origem do anúncio ao cadastro;
 //   4. o contratar manda o begin_checkout (com o valor do plano e BRL) uma vez, ao sair do passo 1;
 //   5. a página do anúncio tem noindex, uma chamada principal e a regra de segurança ligada, sem bloqueio.
 // Uso (precisa do Playwright): node scripts/anuncio_analytics.mjs
@@ -19,13 +19,13 @@ let { ctx } = await contextoCsp(browser, {});
 let page = ctx.pages()[0];
 await page.goto(site.base + CHEGADA); await page.waitForTimeout(500);
 ok((await fila(page)).length === 0, 'sem o "Aceitar": nada na fila do Google');
-ok(await page.evaluate(() => sessionStorage.getItem('rx_origem_campanha')) === 'google / cpc / clinicas-sp', 'a origem curta fica na aba: "google / cpc / clinicas-sp"');
-ok(!/TESTE123/.test(await page.evaluate(() => sessionStorage.getItem('rx_origem_campanha'))), 'a origem curta não leva o gclid');
+ok(/gclid=TESTE123/.test(await page.evaluate(() => sessionStorage.getItem('rx_chegada')) || ''), 'o endereço de chegada fica só na aba, para o Google ler depois do "Aceitar"');
+ok(await page.evaluate(() => Object.keys(sessionStorage).every(k => k === 'rx_chegada')), 'nada mais da chegada fica guardado na aba');
 ok(await page.locator('meta[name="robots"][content^="noindex"]').count() === 1, 'a página do anúncio tem noindex');
 ok(await page.locator('main a.chamada').first().textContent() === 'Testar 7 dias grátis, sem cartão', 'a chamada principal: "Testar 7 dias grátis, sem cartão"');
 ok(/default-src 'none'/.test(await regraDa(page)) && !(await bloqueios(page)).length, 'a regra de segurança está ligada e nada é bloqueado');
 // 2. O "Aceitar" na página seguinte: o Google lê o endereço de chegada
-await page.goto(site.base + '/contratar.html?plano=gestao&ciclo=mensal&origem=anuncio');
+await page.goto(site.base + '/contratar.html?plano=gestao&ciclo=mensal');
 ok((await page.locator('.rxc-aviso').textContent()).includes('Google Analytics e do Google Ads para medir as visitas e os anúncios, só se você aceitar'), 'o aviso de cookies cita o Google Analytics e o Google Ads');
 await page.getByRole('button', { name: 'Aceitar' }).click();
 await page.waitForFunction(() => (window.dataLayer || []).some(a => a[0] === 'config'));
@@ -36,7 +36,7 @@ ok(iDef >= 0 && iUpd > iDef && iCfg > iUpd && f[iDef][2].ad_storage === 'denied'
 ok(f[iUpd][2].ad_storage === 'granted' && f[iUpd][2].ad_user_data === 'granted' && f[iUpd][2].ad_personalization === 'denied' && f[iDef][2].ad_personalization === 'denied',
   'o "Aceitar" libera só a medição (analytics_storage, ad_storage, ad_user_data); ad_personalization fica sempre negado');
 ok(/gclid=TESTE123/.test(f[iCfg][2].page_location) && /utm_campaign=Clinicas/.test(f[iCfg][2].page_location), 'a primeira página vista depois do "Aceitar" leva o endereço de chegada (gclid e UTMs)');
-ok(await page.evaluate(() => typeof ORIGEM_CAMPANHA !== 'undefined' && ORIGEM_CAMPANHA) === 'google / cpc / clinicas-sp', 'o contratar usa a origem da campanha guardada na aba');
+ok(await page.evaluate(() => Object.keys(sessionStorage).every(k => k === 'rx_chegada')), 'o contratar não guarda nada da chegada para o cadastro');
 await page.locator('section[data-etapa="1"] .proximo').click(); f = await fila(page);
 const bc = f.filter(a => a[0] === 'event' && a[1] === 'begin_checkout');
 ok(bc.length === 1 && bc[0][2].currency === 'BRL' && bc[0][2].value === 599, 'begin_checkout uma vez, com o valor do plano (599) e BRL');

@@ -1,6 +1,6 @@
 {
   "_sobre": "Gerado por node scripts/painel_prints.mjs. painel_sha256 é o painel/index.html do dia dos prints: o verificar_site.mjs avisa quando o painel mudar.",
-  "painel_sha256": "dcf2d4d6b6be4e08aec745cd002037e30d2bfe182ccfb6c274becf92577cbd25",
+  "painel_sha256": "420f48559a0ab7763514df3d25612845c8cce537b6176c0cb27c0e805840cfd7",
   "prints": [
     {
       "nome": "hoje-celular",
