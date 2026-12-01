@@ -153,12 +153,14 @@ function assistenteAcoes(depois) {
 }
 
 // ---------------------------------------------------------------- faixas no alto (uma por vez)
-// Ordem: sem conexão › suspensa › pausada › atendendo só no teste › Termos.
+// Ordem: sem conexão › WhatsApp desconectado › suspensa › pausada › atendendo só no teste › Termos.
 function faixaEl(id, tom, ic) { let f = $(id); if (!f) { f = el('div', { id, class: 'faixa ' + (tom || ''), role: 'status', hidden: true }); $('faixas').append(f); } return f; }
 function faixasAtualizar() {
   if (!$('faixas')) return;
   const fx = {
     faixaConexao: () => CONEXAO.caiu,
+    // rxsync-sistema DEC-223: a vigia do 23 confirmou a queda do WhatsApp da clínica; some quando a conexão volta.
+    faixaWhatsapp: () => !!(CONTA || {}).whatsapp_desconectado,
     faixaConta: () => (CONTA || {}).situacao === 'suspenso',
     faixaPausa: () => pausada(),
     faixaTeste: () => TESTE.aberto && !semWhats(),
@@ -166,7 +168,7 @@ function faixasAtualizar() {
   };
   let mostrou = false;
   for (const [id, cond] of Object.entries(fx)) {
-    const f = faixaEl(id, id === 'faixaConexao' || id === 'faixaConta' ? 'erro' : '');
+    const f = faixaEl(id, id === 'faixaConexao' || id === 'faixaWhatsapp' || id === 'faixaConta' ? 'erro' : '');
     const vale = !mostrou && cond();
     if (vale) { mostrou = true; faixaMontar(id, f); }
     f.hidden = !vale;
@@ -175,6 +177,9 @@ function faixasAtualizar() {
 function faixaMontar(id, f) {
   if (id === 'faixaConexao') trocar(f, icone('alerta'), el('div', { class: 'txt' }, el('strong', { text: 'Sem conexão. ' }), 'O que você mudar agora não é salvo até a internet voltar.'),
     el('div', { class: 'acoes' }, btn('Tentar de novo', () => location.reload(), 'sec')));
+  // Só o dono reconecta (o código aparece em Conta › Assinatura e WhatsApp › WhatsApp da clínica); a equipe avisa o dono.
+  if (id === 'faixaWhatsapp') trocar(f, icone('alerta'), el('div', { class: 'txt' }, el('strong', { text: 'WhatsApp desconectado: ' }), 'a assistente não está respondendo.' + (ehDono() ? '' : ' Avise o dono da conta.')),
+    ehDono() ? el('div', { class: 'acoes' }, btn('Reconectar', () => ir('conta/whatsapp'), 'sec')) : null);
   if (id === 'faixaConta') trocar(f, icone('alerta'), el('div', { class: 'txt' }, el('strong', { text: 'Assistente suspensa. ' }), 'As mensagens chegam para a equipe. Ela volta sozinha quando o pagamento cair.'),
     ehDono() ? el('div', { class: 'acoes' }, btn('Pagar', () => ir('conta/assinatura'), 'sec')) : null);
   if (id === 'faixaPausa') {
