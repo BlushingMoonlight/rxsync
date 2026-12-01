@@ -5,10 +5,12 @@ const NOMES_EVENTO = { entrada: 'Entrada', entrada_errada: 'Tentativa errada', b
   codigo_pedido: 'Código de entrada pedido', codigo_perdido: 'Código perdido (5 erros)', codigo_nao_enviado: 'Código que não saiu por e-mail', senha_criada: 'Senha criada', senha_trocada: 'Senha trocada', reinicio_por_sql: 'Reinício por SQL',
   viu_dados_sensiveis: 'Viu os dados protegidos', edicao_empresa: 'Empresa editada', edicao_assistente: 'Assistente editada', edicao_configuracoes: 'Configurações editadas', edicao_recursos: 'Botões dos recursos editados',
   aviso_limitacao_franquia: 'Aviso de limitação da franquia', recurso_liberado: 'Recurso liberado', recurso_revogado: 'Liberação revogada', plano_trocado: 'Plano trocado', preco_especial: 'Preço especial',
-  cobranca_proxima_data: 'Próxima cobrança mudada', cobranca_vencimento: 'Vencimento mudado', implantacao_isentar: 'Cobrança da implantação cancelada', cobranca_pix_combinado: 'Pix combinado fora do Asaas mudado', pagamento_receber_dinheiro: 'Recebido em dinheiro',
+  cobranca_proxima_data: 'Próxima cobrança mudada', cobranca_vencimento: 'Vencimento mudado', implantacao_isentar: 'Cobrança da implantação cancelada', pagamento_receber_dinheiro: 'Recebido em dinheiro',
   teste_estendido: 'Teste estendido', situacao_suspender: 'Suspensa', situacao_reativar: 'Reativada', situacao_pausar: 'Assistente pausada', situacao_retomar: 'Assistente retomada',
   cancelamento_agendar: 'Cancelamento agendado', cancelamento_desfazer: 'Cancelamento desfeito', link_reenviado: 'Link reenviado', token_painel_novo: 'Link novo do painel',
   cobranca_teste_cliente: 'Clínica de teste da cobrança', chave_api_limites: 'Limites da chave da API' };
+// O Pix combinado (DEC-226) diz se foi marcado ou desmarcado, pelo valor gravado no registro.
+const nomeEvento = x => x.evento === 'cobranca_pix_combinado' ? (x.detalhe && x.detalhe.valor === 'NAO' ? 'Pix combinado desmarcado' : 'Pix combinado marcado') : (NOMES_EVENTO[x.evento] || x.evento);
 const DESFAZIVEIS = ['edicao_limites', 'chave_api_criada', 'edicao_assistente', 'edicao_configuracoes', 'edicao_recursos', 'recurso_liberado'];
 const resumoDetalhe = d => { if (!d || typeof d !== 'object') return ''; const p = []; if (d.cliente_id) p.push(d.cliente_id); if (d.chave) p.push(`${d.chave}: ${d.antes} → ${d.depois}`); if (d.motivo) p.push(d.motivo); if (d.como) p.push(d.como);
   if (d.finalidade) p.push(d.finalidade === 'senha' ? 'troca de senha' : 'entrada'); if (d.prefixo) p.push(d.prefixo + '…');
@@ -22,7 +24,7 @@ TELAS.seguranca = async (c, [aba]) => {
   if (registro) {
     const r = await chamar('registro'); if (falhou(c, r, 'Registro')) return;
     trocar(c, cabecalho('Segurança', 'registro de 12 meses'), el('div', { class: 'pilha' }, abas, cartao(null, null, r.dados.registro.length ? el('ul', { class: 'lista' }, r.dados.registro.map(x => el('li', {}, el('div', { class: 'linha' },
-      el('div', { class: 'cresce' }, el('div', { class: 't1', text: (NOMES_EVENTO[x.evento] || x.evento) + (x.desfeito_em ? ' (desfeita)' : '') }),
+      el('div', { class: 'cresce' }, el('div', { class: 't1', text: nomeEvento(x) + (x.desfeito_em ? ' (desfeita)' : '') }),
         el('div', { class: 't2', text: `${fmtHora(x.quando)} · ${x.navegador || '?'} · IP ${x.ip || '?'}${resumoDetalhe(x.detalhe) ? ' · ' + resumoDetalhe(x.detalhe) : ''}` })),
       DESFAZIVEIS.includes(x.evento) && !x.desfeito_em ? el('div', { class: 'direita' }, btn('Desfazer', () => desfazer(x.id))) : null)))) : vazio('Nada no registro.', 'seguranca'))));
     return;
