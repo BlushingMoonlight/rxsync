@@ -1,6 +1,6 @@
 # Instruções para o Claude neste repositório
 
-<!-- bloco-saas-standards v7 — início (copiado do saas-standards; não editar à mão). ADICIONADO no topo do CLAUDE.md do repo; o conteúdo local continua abaixo. -->
+<!-- bloco-saas-standards v8 — início (copiado do saas-standards; não editar à mão). ADICIONADO no topo do CLAUDE.md do repo; o conteúdo local continua abaixo. -->
 Este repositório segue os padrões de `saas-standards` (fonte única da verdade).
 **Em conflito entre este bloco e o conteúdo local abaixo, o bloco vence** (ex.: fluxo, PR, revisão, merge).
 
@@ -11,7 +11,7 @@ Este repositório segue os padrões de `saas-standards` (fonte única da verdade
 - **Transversal é ADR; local é DEC; ADR vence DEC.**
 - **Banco:** mora no projeto de cada um no Dokploy, no Postgres do modelo "n8n with Postgres", num banco separado do banco do n8n (ADR 0012). **Sem Supabase.** Mudança de banco só por plano aprovado — não migre nem adapte por conta própria.
 - **Recurso compartilhado: pare e pergunte.** Qualquer coisa que não seja só deste site (servidor, automações, banco, formulários que chamam o sistema) é transversal; confira no repositório privado do sistema antes de mexer.
-<!-- bloco-saas-standards v7 — fim -->
+<!-- bloco-saas-standards v8 — fim -->
 
 ## Específico deste SaaS (RXSync, site)
 
