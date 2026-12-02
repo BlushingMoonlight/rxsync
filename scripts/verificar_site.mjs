@@ -711,5 +711,15 @@ for (const arq of ['painel/app.js', 'painel/sw.js', 'painel/tour.js', 'painel/fa
   if (!/\.topo-f \{[^}]*background: var\(--fundo\)/.test(css)) erro('assets/ancora/site.css: o cabeçalho das páginas da contratação (.topo-f) é branco (var(--fundo))'); }
 { const c = fs.readFileSync('conectar.html', 'utf8');
   if (/class="[^"]*\b(bg-gradient-|from-|shadow-(sm|md|lg|xl))/.test(c)) erro('conectar.html: sem degradê nem sombra de cartão (P12, #225, item 20)'); }
+// Fase 4 (rxsync-sistema DEC-233): os endereços automáticos novos só existem depois que o Jean os pede no Dokploy. Até lá,
+// os PRs da Fase 4 levam a marca PREENCHER-…-NOVO, que o scripts/fase4_enderecos.mjs do rxsync-sistema troca pelo endereço
+// de verdade. Página ou script com a marca não pode entrar na main.
+{ const { execFileSync } = await import('node:child_process');
+  let arqs = []; try { arqs = execFileSync('git', ['ls-files'], { encoding: 'utf8' }).split('\n').filter(Boolean); } catch { arqs = []; }
+  for (const f of arqs) {
+    if (f === 'scripts/verificar_site.mjs' || !/\.(html|js|mjs|json|css|md|xml|txt)$/.test(f) || !fs.existsSync(f)) continue;
+    const m = fs.readFileSync(f, 'utf8').match(/PREENCHER-(CHATWOOT|EVOLUTION|N8N)-NOVO/);
+    if (m) erro(`${f}: falta o endereço novo (${m[0]}); rode o scripts/fase4_enderecos.mjs do rxsync-sistema com --pasta (Fase 4)`);
+  } }
 console.log(erros ? `${erros} problema(s).` : `Tudo certo (${htmls.length} páginas).`);
 process.exit(erros ? 1 : 0);

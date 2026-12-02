@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RsCtL+ZeuIw4WhIowEzgxtXOAe7SAbeQVbWCAHidJKk=' https://app.rxsync.com.br; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://app.rxsync.com.br; connect-src https://app.rxsync.com.br wss://app.rxsync.com.br; frame-src https://app.rxsync.com.br; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zlXp1egLzygEjrLqU8QZiUl77muqsYgD3CP5Zbf0WBg=' https://PREENCHER-CHATWOOT-NOVO; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://PREENCHER-CHATWOOT-NOVO; connect-src https://PREENCHER-CHATWOOT-NOVO wss://PREENCHER-CHATWOOT-NOVO; frame-src https://PREENCHER-CHATWOOT-NOVO; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="only light">
 <meta name="theme-color" content="#FFFFFF">
@@ -80,11 +80,11 @@
     erro('O chat não carregou. Recarregue a página. Se continuar, avise o suporte.');
   }, 15000);
 
-  var BASE_URL = 'https://app.rxsync.com.br';
+  var BASE_URL = 'https://PREENCHER-CHATWOOT-NOVO';
   var g = d.createElement(t), s = d.getElementsByTagName(t)[0];
   g.src = BASE_URL + '/packs/js/sdk.js';
   g.async = true;
-  g.onerror = function () { clearTimeout(demora); erro('Não foi possível carregar o chat (app.rxsync.com.br). Confira a internet e recarregue.'); };
+  g.onerror = function () { clearTimeout(demora); erro('Não foi possível carregar o chat. Confira a internet e recarregue.'); };
   s.parentNode.insertBefore(g, s);
   g.onload = function () {
     try { window.chatwootSDK.run({ websiteToken: token, baseUrl: BASE_URL }); }
