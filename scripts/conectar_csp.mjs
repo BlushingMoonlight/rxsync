@@ -35,7 +35,7 @@ await semBloqueio(page, '"Prefiro testar antes" com o link do teste');
 const [nova] = await Promise.all([ctx.waitForEvent('page'), page.click('.rxc-chat')]);
 await nova.waitForLoadState('domcontentloaded').catch(() => {});
 ok(/\/\?suporte=1$/.test(nova.url()), 'o botão do chat abre a página inicial com o chat numa aba nova (' + nova.url().replace(site.base, '') + ')');
-ok(await page.evaluate(() => !document.querySelector('script[src*="PREENCHER-CHATWOOT-NOVO"]')), 'o chat não carrega nesta página');
+ok(await page.evaluate(() => !document.querySelector('script[src*="rxsync-chatwoot-7680ea-187-127-49-110.sslip.io"]')), 'o chat não carrega nesta página');
 await semBloqueio(page, 'o botão do chat');
 estado.status = 'conectado';
 await page.getByText('Conectado!').waitFor({ timeout: 10000 });
