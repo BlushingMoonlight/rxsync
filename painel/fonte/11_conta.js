@@ -127,27 +127,30 @@ tela('conta/whatsapp', {
 let zapEspera = null;
 // O que a página diz quando o código não vem (rxsync-sistema DEC-243): nunca só "tente de novo"; diz o que fazer.
 const ZAP_ENQUANTO = ' Enquanto isso, as mensagens dos pacientes continuam chegando no WhatsApp da clínica: responda por lá.';
-function zapParar() { clearInterval(zapEspera); zapEspera = null; $('btnReconectar').disabled = false; }
+function zapParar() { clearInterval(zapEspera); zapEspera = null; const b = $('btnReconectar'); if (b) b.disabled = false; }
 function zapQr(r) {
   const img = $('zapQrImg'), msg = $('zapQrMsg');
+  if (!img || !msg) { zapParar(); return; }   // a clínica saiu da tela: a espera para
   if (r && r.ok && r.status === 'conectado') { zapParar(); if (CONTA && CONTA.whatsapp_desconectado) { CONTA.whatsapp_desconectado = false; faixasAtualizar(); } img.hidden = true; img.removeAttribute('src'); msg.textContent = 'WhatsApp conectado. A assistente volta a responder em instantes.'; return; }
   if (r && r.ok && r.qr) { img.src = r.qr.indexOf('data:image') === 0 ? r.qr : 'data:image/png;base64,' + r.qr; img.hidden = false; msg.textContent = 'Aponte a câmera do WhatsApp da clínica para o código.'; return; }
   // O servidor ainda não tem o código (a Evolution leva alguns segundos para gerar): a página continua esperando.
-  if (r && r.ok && r.status === 'gerando') { if (img.hidden) msg.textContent = 'Gerando o código… pode levar até 1 minuto.'; return; }
+  if (r && r.ok && r.status === 'gerando') { msg.textContent = img.hidden ? 'Gerando o código… pode levar até 1 minuto.' : 'Gerando um código novo…'; return; }
   zapParar(); img.hidden = true;
   msg.textContent = (r && r.mensagem) || 'O código não veio. Escreva para contato@rxsync.com.br e a RXSync resolve com você.' + ZAP_ENQUANTO;
 }
 // Uns 45 segundos sem nenhum código: a página para, avisa a RXSync (o 23 manda o alerta ao Jean) e diz à clínica o que fazer.
 function zapSemCodigo() {
-  zapParar(); $('zapQrImg').hidden = true;
-  const msg = $('zapQrMsg'); msg.textContent = 'O código não veio. Avisando a RXSync…';
-  const fim = avisado => { msg.textContent = (avisado ? 'O código não veio. A RXSync já recebeu um aviso e fala com você pelo e-mail da clínica.'
+  zapParar();
+  const img = $('zapQrImg'), msg = $('zapQrMsg');
+  if (img) img.hidden = true;
+  if (msg) msg.textContent = 'O código não veio. Avisando a RXSync…';
+  const fim = avisado => { if (!msg || !msg.isConnected) return; msg.textContent = (avisado ? 'O código não veio. A RXSync já recebeu um aviso e fala com você pelo e-mail da clínica.'
     : 'O código não veio. Escreva para contato@rxsync.com.br e a RXSync resolve com você.') + ZAP_ENQUANTO + ' Se quiser, toque em “Reconectar ou trocar o número” de novo daqui a alguns minutos.'; };
   c23('qr_nao_veio').then(r => fim(!!(r && r.ok && r.avisado))).catch(() => fim(false));
 }
 // O código aparece aqui mesmo; a página confere a situação a cada 4 segundos, por até 3 minutos.
 function reconectar() {
-  let voltas = 0, viuCodigo = false; const b = $('btnReconectar');
+  let voltas = 0, viuCodigo = false, perguntando = false; const b = $('btnReconectar');
   b.disabled = true; $('zapQrBox').hidden = false; $('zapQrImg').hidden = true; $('zapQrMsg').textContent = 'Gerando o código…';
   const tratar = r => {
     if (!zapEspera && voltas) return;   // a espera já terminou (conectou, expirou ou o código não veio)
@@ -160,8 +163,11 @@ function reconectar() {
     zapEspera = setInterval(() => {
       ++voltas;
       if (!viuCodigo && voltas > 11) { zapSemCodigo(); return; }
+      if (!$('zapQrMsg')) { zapParar(); return; }   // a clínica saiu da tela
       if (voltas > 45) { zapParar(); $('zapQrImg').hidden = true; $('zapQrMsg').textContent = 'O código venceu sem ser lido. Toque em “Reconectar ou trocar o número” para gerar outro.'; return; }
-      c23('status').then(tratar).catch(() => {});
+      if (perguntando) return;   // uma pergunta de cada vez (o servidor pode levar até 20 segundos)
+      perguntando = true;
+      c23('status').then(tratar).catch(() => {}).finally(() => { perguntando = false; });
     }, 4000);
   }).catch(() => zapQr({ ok: false, mensagem: 'Este aparelho está sem internet agora. Confira a conexão e toque em “Reconectar ou trocar o número” de novo.' }));
 }
