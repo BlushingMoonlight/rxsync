@@ -1,6 +1,7 @@
 // Conferência do site em todo pull request: links e imagens internos existem, JSON válido,
 // todas as páginas apontam para o mesmo n8n e nenhuma aponta para endereço de teste.
 import fs from 'node:fs'; import path from 'node:path';
+import { CHAT } from './csp.mjs';
 const N8N = 'https://rxsync-n8n-e38038-187-127-49-110.sslip.io';
 const LIMITE_PAINEL_KB = 400;
 let erros = 0; const erro = m => { erros++; console.log('::error::' + m); };
@@ -26,7 +27,8 @@ for (const f of htmls) {
     if (fs.existsSync(alvo) && fs.statSync(alvo).isDirectory()) alvo = path.join(alvo, 'index.html');
     if (!fs.existsSync(alvo) && !fs.existsSync(alvo + '.html')) erro(`${f}: link para "${m[1]}", que não existe no repositório`);
   }
-  for (const m of s.matchAll(/https?:\/\/[a-z0-9.-]*sslip\.io/gi)) if (m[0] !== N8N) erro(`${f}: aponta para outro n8n (${m[0]})`);
+  // Fase 4 (rxsync-sistema DEC-235): o chat do site também mora num endereço sslip.io, o do CHAT de scripts/csp.mjs.
+  for (const m of s.matchAll(/https?:\/\/[a-z0-9.-]*sslip\.io/gi)) if (m[0] !== N8N && m[0] !== CHAT) erro(`${f}: aponta para outro n8n (${m[0]})`);
   if (/https?:\/\/(localhost|127\.0\.0\.1)/i.test(s)) erro(`${f}: tem endereço de teste (localhost)`);
 }
 // Regras da P12 que dá para conferir lendo o estilo (rxsync-sistema docs/mapa/painel-novo.md, seção 11): valem para o

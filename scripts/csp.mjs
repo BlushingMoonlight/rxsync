@@ -15,7 +15,7 @@ export const GA = {
 // - Chat da RXSync (PREENCHER-CHATWOOT-NOVO): o script do chat, a janela da conversa (frame), a conexão ao vivo (wss) e as
 //   imagens do botão. O chat põe os estilos dele na página (um <style> e style= no botão), por isso as duas páginas
 //   com o chat dentro têm estilo livre; os scripts continuam presos à lista.
-const CHAT = 'https://PREENCHER-CHATWOOT-NOVO';
+export const CHAT = 'https://PREENCHER-CHATWOOT-NOVO';
 export const CHAT_DENTRO = { script: CHAT, frame: CHAT, connect: `${CHAT} wss://PREENCHER-CHATWOOT-NOVO`, img: CHAT, estiloLivre: true };
 // - BrasilAPI: a busca do CEP e do CNPJ na contratação.
 export const BRASILAPI = 'https://brasilapi.com.br';
