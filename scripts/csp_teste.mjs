@@ -36,8 +36,8 @@ export async function contextoCsp(browser, { responder = () => ({ ok: true }), o
     }
     const outra = outras(url, q);
     if (outra) return r.fulfill({ headers: { 'access-control-allow-origin': '*' }, ...outra });
-    if (url === 'https://app.rxsync.com.br/packs/js/sdk.js') return r.fulfill({ status: 200, contentType: 'text/javascript', body: SDK_SIMULADO });
-    if (url.startsWith('https://app.rxsync.com.br/widget')) return r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>chat</title><p>chat simulado</p>' });
+    if (url === 'https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/packs/js/sdk.js') return r.fulfill({ status: 200, contentType: 'text/javascript', body: SDK_SIMULADO });
+    if (url.startsWith('https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/widget')) return r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>chat</title><p>chat simulado</p>' });
     if (url.startsWith('https://www.googletagmanager.com/gtag/js')) return r.fulfill({ status: 200, contentType: 'text/javascript', body: GTAG_SIMULADO });
     if (/^https:\/\/([a-z0-9-]+\.)*google-analytics\.com\//.test(url)) return r.fulfill({ status: 204, body: '' });
     return r.abort();

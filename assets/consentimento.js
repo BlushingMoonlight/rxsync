@@ -11,7 +11,7 @@
 // anterior; o resto da query (plano, ciclo) continua.
 (function () {
   var GA_ID = 'G-G5ZS8DRHNM';
-  var CHAT_URL = 'https://app.rxsync.com.br';
+  var CHAT_URL = 'https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io';
   var CHAT_TOKEN = 'umo8eLwQSe9QsAzdQAMKAQVu';
   var tag = document.currentScript || {};
   var temGA = !(tag.hasAttribute && tag.hasAttribute('data-sem-ga'));

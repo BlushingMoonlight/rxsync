@@ -12,11 +12,11 @@ export const GA = {
   img: 'https://*.google-analytics.com https://*.googletagmanager.com',
   connect: 'https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com',
 };
-// - Chat da RXSync (app.rxsync.com.br): o script do chat, a janela da conversa (frame), a conexão ao vivo (wss) e as
+// - Chat da RXSync (rxsync-chatwoot-7680ea-187-127-49-110.sslip.io): o script do chat, a janela da conversa (frame), a conexão ao vivo (wss) e as
 //   imagens do botão. O chat põe os estilos dele na página (um <style> e style= no botão), por isso as duas páginas
 //   com o chat dentro têm estilo livre; os scripts continuam presos à lista.
-const CHAT = 'https://app.rxsync.com.br';
-export const CHAT_DENTRO = { script: CHAT, frame: CHAT, connect: `${CHAT} wss://app.rxsync.com.br`, img: CHAT, estiloLivre: true };
+export const CHAT = 'https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io';
+export const CHAT_DENTRO = { script: CHAT, frame: CHAT, connect: `${CHAT} wss://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io`, img: CHAT, estiloLivre: true };
 // - BrasilAPI: a busca do CEP e do CNPJ na contratação.
 export const BRASILAPI = 'https://brasilapi.com.br';
 export const juntar = (...xs) => xs.filter(Boolean).join(' ');
@@ -65,6 +65,8 @@ export const PAGINAS = {
   'termos/2026-11-v8.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
   // Termos v9 (rxsync-sistema DEC-219): o mesmo da v8.
   'termos/2026-11-v9.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
+  // Termos v10 (rxsync-sistema DEC-237): o mesmo da v9.
+  'termos/2026-12-v10.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
 };
 export const META_CSP = /<meta http-equiv="Content-Security-Policy" content="([^"]*)">/;
 const resumo = t => `'sha256-${crypto.createHash('sha256').update(t, 'utf8').digest('base64')}'`;
