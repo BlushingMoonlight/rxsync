@@ -30,7 +30,7 @@
 <body>
 
 <!-- ============================================================ R1. Agenda: "Ajustes da agenda" sem moldura (Q-223-1) -->
-<section class="tela-p" id="r1" data-titulo="R1 · Agenda (o botão de ajustes fica, sem moldura)">
+<section class="tela-p" id="r1" data-titulo="R1 · Agenda (o botão de ajustes fica, sem moldura; o filtro é o de hoje)">
   <header class="topo"><span class="estado-ia"><span class="ponto on"></span><span>Atendendo</span></span><span class="espaco"></span></header>
   <main class="conteudo">
     <div class="cab-tela"><h1>Agenda</h1>
@@ -38,7 +38,7 @@
       <button class="btn-ic" type="button" aria-label="Mais"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
     </div>
     <div class="abas" role="tablist"><button role="tab" type="button" aria-selected="true">Consultas</button><button role="tab" type="button" aria-selected="false">Lista de espera</button><button role="tab" type="button" aria-selected="false">Documentos</button></div>
-    <div class="filtros bloco"><button type="button" aria-pressed="false">Todas</button><button type="button" aria-pressed="false">Não vistas</button><button type="button" aria-pressed="false">Não pagas</button><button type="button" aria-pressed="false">Reservio (2)</button></div>
+    <div class="controles bloco"><select class="entrada" aria-label="Visão"><option>Lista</option></select><button class="btn sec" type="button">Filtro</button></div>
     <div class="lista bloco">
       <div class="linha"><span class="hora">09:00</span><span class="tx"><span class="t1">Rita S.</span><span class="t2">Consulta online · Dra. Ana Lima · do Reservio</span></span></div>
       <div class="linha"><span class="hora">10:10</span><span class="tx"><span class="t1">Paulo M.</span><span class="t2">Primeira consulta presencial · Dr. Bruno Melo</span></span></div>
@@ -68,12 +68,12 @@
 </section>
 
 <!-- ============================================================ R3. Agenda filtrada: Para fazer no Reservio -->
-<section class="tela-p" id="r3" data-titulo="R3 · Agenda, filtro &quot;Para fazer no Reservio&quot;: cada item com &quot;Já fiz&quot;">
+<section class="tela-p" id="r3" data-titulo="R3 · Agenda, filtro &quot;Para fazer no Reservio&quot; (uma opção a mais na folha do Filtro): cada item com &quot;Já fiz&quot;">
   <header class="topo"><span class="estado-ia"><span class="ponto on"></span><span>Atendendo</span></span><span class="espaco"></span></header>
   <main class="conteudo">
     <div class="cab-tela"><h1>Agenda</h1></div>
-    <div class="filtros bloco"><button type="button" aria-pressed="false">Todas</button><button type="button" aria-pressed="false">Não vistas</button><button type="button" aria-pressed="true">Reservio (2)</button></div>
-    <p class="dica bloco">O Reservio não deixa a integração cancelar nem bloquear. Faça no Reservio e toque em "Já fiz". O que voltar cancelado de lá sai sozinho.</p>
+    <div class="controles bloco"><select class="entrada" aria-label="Visão"><option>Lista</option></select><button class="btn sec" type="button">Filtro: Para fazer no Reservio (2)</button></div>
+    <p class="dica bloco">O que a integração não consegue fazer no Reservio: cancelar, bloquear e tirar a reserva antiga de uma remarcação. Faça lá e toque em "Já fiz". O que voltar cancelado de lá sai sozinho.</p>
     <div class="lista bloco">
       <div class="linha chamado"><span class="tx"><span class="t1">Cancele: Carla S.</span><span class="t2">sáb. 05/12, 09:00 · Dra. Ana Lima · cancelada pela equipe</span></span><div class="linha-botoes"><button class="btn sec" type="button">Já fiz</button></div></div>
       <div class="linha chamado"><span class="tx"><span class="t1">Bloqueie: 14:00 às 15:00</span><span class="t2">qui. 03/12 · Reunião · bloqueado pela equipe</span></span><div class="linha-botoes"><button class="btn sec" type="button">Já fiz</button></div></div>
@@ -105,9 +105,9 @@
       <div class="campo"><label for="q1">Quando usar</label><input class="entrada" id="q1" type="text" value="consulta online, particular"></div>
       <div class="chave-linha"><div class="tx"><div class="t1">De convênio</div><p class="dica">Só aparece se o paciente disser o convênio.</p></div><button type="button" class="chave" role="switch" aria-checked="false" aria-label="Consulta online é de convênio"></button></div>
       <label class="marcar"><input type="checkbox"><span>Primeira consulta presencial · 40 min</span></label>
-      <label class="marcar"><input type="checkbox" checked><span>Consulta CarePlus · 55 min</span></label>
-      <div class="campo"><label for="q3">Quando usar</label><input class="entrada" id="q3" type="text" value="pacientes CarePlus"></div>
-      <div class="chave-linha"><div class="tx"><div class="t1">De convênio</div><p class="dica">Só aparece se o paciente disser o convênio.</p></div><button type="button" class="chave" role="switch" aria-checked="true" aria-label="Consulta CarePlus é de convênio"></button></div>
+      <label class="marcar"><input type="checkbox" checked><span>Consulta Convênio Exemplo · 55 min</span></label>
+      <div class="campo"><label for="q3">Quando usar</label><input class="entrada" id="q3" type="text" value="pacientes do Convênio Exemplo"></div>
+      <div class="chave-linha"><div class="tx"><div class="t1">De convênio</div><p class="dica">Só aparece se o paciente disser o convênio.</p></div><button type="button" class="chave" role="switch" aria-checked="true" aria-label="Consulta Convênio Exemplo é de convênio"></button></div>
     </div>
     <h2 class="tit-bloco">Profissional e horários</h2>
     <div class="campos bloco">
@@ -129,7 +129,11 @@
     <div class="campos bloco">
       <div class="chave-linha"><div class="tx"><div class="t1">Consultório Teste <span class="etq perigo">Parada</span></div><p class="dica">Última sincronização: hoje, 08:42.</p></div><button type="button" class="chave" role="switch" aria-checked="true" disabled aria-label="Integração com o Reservio"></button></div>
     </div>
-    <p class="dica bloco">Os serviços e o profissional continuam guardados e voltam a valer quando conectar de novo.</p>
+    <p class="dica bloco">Ao conectar de novo, escolha de novo os serviços que a assistente oferece (passo 2).</p>
+    <div class="lista bloco">
+      <button class="linha" type="button"><span class="tx"><span class="t1">2 para fazer no Reservio</span><span class="t2">Abre na Agenda</span></span><span class="seta"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+    </div>
+    <div class="perigo-zona"><button class="btn perigo-sec plena" type="button">Desconectar do Reservio</button></div>
   </main>
   <nav class="barra"><button type="button">Hoje</button><button type="button" aria-current="page">Agenda</button><button type="button">Pacientes</button><button type="button">Assistente</button></nav>
 </section>
@@ -163,7 +167,7 @@
     <div class="campos bloco">
       <label class="marcar"><input type="checkbox" checked><span>Consulta online · 30 min</span></label>
       <label class="marcar"><input type="checkbox"><span>Primeira consulta presencial · 40 min</span></label>
-      <label class="marcar"><input type="checkbox"><span>Consulta CarePlus · 55 min</span></label>
+      <label class="marcar"><input type="checkbox"><span>Consulta Convênio Exemplo · 55 min</span></label>
     </div>
     <p class="dica bloco">O "quando usar" e o convênio de cada um ficam na página do Reservio, depois de conectar.</p>
     <button class="btn pri acao-fixa" type="button">Concluir</button>
