@@ -7,7 +7,7 @@
 // Uso (precisa do Playwright): node scripts/painel_importar_agenda.mjs
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
 let falhas = 0; const ok = (c, m) => { if (!c) { console.log('✗ ' + m); falhas++; } else console.log('✓ ' + m); return c; };
-const N8N = 'https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/';
+const N8N = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/';
 const SESSAO = 'a'.repeat(64);
 const CSV = 'Data;Hora;Paciente;Telefone;Serviço;Observação;CPF\n20/11/2026;09:00;Ana Souza;(41) 99999-1111;Limpeza;alergia a dipirona;111.222.333-44\n'
   + '21/11/2026;10:30;Bruno Lima;41988882222;Avaliação;;\n32/11/2026;10:00;Data Errada;41977773333;Avaliação;;\n';

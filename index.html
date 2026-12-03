@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hwSwYmtWwkJNZ95Kxnas+m4cQvvm4vrwl6t/zx/oI5I=' 'self' https://*.googletagmanager.com https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io; connect-src https://rxsync-n8n-e38038-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io wss://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io; frame-src https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DNLGX6N7stPDh9nlkYPsFx0By/STpwRKyUCDs2okjkQ=' 'self' https://*.googletagmanager.com https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io wss://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io; frame-src https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="only light">
     <meta name="theme-color" content="#FFFFFF">
@@ -1737,7 +1737,7 @@ h1, h2, h3, h4, .h2, .marca { font-family: 'Figtree', 'Inter', -apple-system, 'S
         var textoBtn = btn.innerHTML;
         btn.innerHTML = 'Enviando...';
         try {
-            var r = await fetch('https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/formulario-site', {
+            var r = await fetch('https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/formulario-site', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'x-rxsync-origem': 'rxsync-site-2026' },
                 body: JSON.stringify({ nome: v('nome'), clinica: v('clinica'), email: v('email'), telefone: v('telefone'),
@@ -1896,7 +1896,7 @@ h1, h2, h3, h4, .h2, .marca { font-family: 'Figtree', 'Inter', -apple-system, 'S
     // ===================== TESTE AO VIVO (mini teste) =====================
     // Conversa de verdade com a IA, limitada a 5 mensagens. Backend: workflow 40 do n8n.
     // O cabeçalho x-rxsync-origem só filtra robôs simples (ele está neste código público); a proteção são os limites no servidor.
-    var MT_API = 'https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/';
+    var MT_API = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/';
     var mt = { sessao: null, restantes: 5, agendamento: null, enviando: false };
 
     function mtPost(rota, dados) {

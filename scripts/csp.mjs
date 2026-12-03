@@ -3,7 +3,7 @@
 // Quem usa: scripts/verificar_site.mjs (confere) e este arquivo (grava). Depois de mudar o script ou o estilo de uma
 // página da lista, rode: node scripts/csp.mjs
 import crypto from 'node:crypto'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
-export const N8N = 'https://rxsync-n8n-e38038-187-127-49-110.sslip.io';
+export const N8N = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io';
 // O que vem de fora, com o motivo de cada endereço:
 // - Google Analytics: o script do Google (googletagmanager) e o envio das visitas (google-analytics e analytics.google).
 //   Só carrega depois do "Aceitar" do aviso de cookies (assets/consentimento.js), mas a regra precisa deixar.

@@ -9,7 +9,7 @@
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
 import { bloqueios, regraDa, provarBloqueio } from './csp_teste.mjs';
 let falhas = 0; const ok = (c, m) => { if (!c) { console.log('✗ ' + m); falhas++; } else console.log('✓ ' + m); return c; };
-const N8N = 'https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/';
+const N8N = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/';
 const LINK = 'ab'.repeat(32); const chamadas = []; const fora = [];
 const estado = { usado: false, falhaConfirmar: false };
 const site = await servirSite(); const browser = await abrirNavegador();

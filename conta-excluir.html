@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-97QkPqouyFwFmmo/ykwU8OoHLEXCllzXqtHHKcVNMZc='; style-src 'sha256-bW6ujR3VTZxPW32DR6Gc0KqvrTOuCI39Ajst0UjkkzI=' 'self'; font-src 'self'; img-src 'self'; connect-src https://rxsync-n8n-e38038-187-127-49-110.sslip.io; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6xIrNwkIdqL8JXV95mqRH21Vh0GZiPJN+kFj9g2yP/w='; style-src 'sha256-bW6ujR3VTZxPW32DR6Gc0KqvrTOuCI39Ajst0UjkkzI=' 'self'; font-src 'self'; img-src 'self'; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="only light">
 <meta name="theme-color" content="#FFFFFF">
@@ -74,7 +74,7 @@
 <script>
 (function () {
   "use strict";
-  var ENTRADA = "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/painel-entrada";
+  var ENTRADA = "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/painel-entrada";
   var el = function (id) { return document.getElementById(id); };
   var link = (location.hash || "").slice(1).toLowerCase();
   try { history.replaceState(null, "", location.pathname); } catch (e) {}   // o link sai do endereço (e do histórico)

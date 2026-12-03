@@ -9,7 +9,7 @@
 // Uso (precisa do Playwright): node scripts/painel_pausa_acessos.mjs
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
 let falhas = 0; const ok = (c, m) => { if (!c) { console.log('✗ ' + m); falhas++; } else console.log('✓ ' + m); return c; };
-const N8N = 'https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/';
+const N8N = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/';
 const SESSAO = 'a'.repeat(64), TOKEN = 'PnlAabcdefghijkmnopqrstuvwxy';
 const chamadas = []; const estado = { papel: 'dono', ativo: true, peloPainel: false };
 const situacao = () => ({ ok: true, ativo: estado.ativo, pausada_pelo_painel: estado.peloPainel, pausada_em: estado.peloPainel ? '2026-10-23 09:15' : null, status: 'Ativo',

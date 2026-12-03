@@ -7,7 +7,7 @@
 // Uso (precisa do Playwright): node scripts/painel_link_pagamento.mjs
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
 let falhas = 0; const ok = (c, m) => { if (!c) { console.log('✗ ' + m); falhas++; } else console.log('✓ ' + m); return c; };
-const N8N = 'https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/';
+const N8N = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/';
 const SESSAO = 'a'.repeat(64);
 const chamadas = []; const estado = { ligado: true, medicos: false };
 const amanha = h => { const d = new Date(Date.now() + 86400000); d.setHours(h, 0, 0, 0); return d.toISOString(); };

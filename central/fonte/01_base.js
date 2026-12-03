@@ -1,6 +1,6 @@
 // Central RXSync (DEC-053 a DEC-068). Contrato: rxsync-sistema/docs/mapa/central.md; desenho: central-design.md.
 // Tudo o que vem do servidor entra na página como TEXTO (textContent), nunca como HTML.
-const N8N = 'https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/central';
+const N8N = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/central';
 const ORIGEM = 'rxsync-site-2026';
 
 // A página não abre dentro de outra (o GitHub Pages não deixa mandar o cabeçalho que bloqueia isso).

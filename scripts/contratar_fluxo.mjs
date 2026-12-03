@@ -13,7 +13,7 @@
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
 import { contextoCsp, bloqueios, regraDa, provarBloqueio } from './csp_teste.mjs';
 let falhas = 0; const ok = (c, m) => { if (!c) { console.log('✗ ' + m); falhas++; } else console.log('✓ ' + m); return c; };
-const N8N = 'https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/';
+const N8N = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/';
 const site = await servirSite(); const browser = await abrirNavegador();
 // A BrasilAPI simulada: o CEP 80000-000 e o CNPJ de exemplo.
 const outras = url => url.startsWith('https://brasilapi.com.br/api/cep/v2/80000000') ? { status: 200, contentType: 'application/json', body: JSON.stringify({ street: 'Rua do CEP', neighborhood: 'Centro', city: 'Curitiba', state: 'PR' }) }

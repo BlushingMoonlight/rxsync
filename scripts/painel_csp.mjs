@@ -8,7 +8,7 @@
 import { abrirNavegador, servirSite, qrDeMentira } from './central_simulado.mjs';
 import { contextoCsp, bloqueios } from './csp_teste.mjs';
 let falhas = 0; const ok = (c, m) => { if (!c) { console.log('✗ ' + m); falhas++; } else console.log('✓ ' + m); return c; };
-const N8N = 'https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/';
+const N8N = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/';
 const SESSAO = 'a'.repeat(64);
 const dia = n => new Date(Date.now() + n * 86400000);
 const CONSULTAS = [1, 2].map(i => ({ id: i, inicio: dia(i).toISOString(), fim: new Date(dia(i).getTime() + 1800000).toISOString(), nome_paciente: 'Paciente Teste ' + i,
