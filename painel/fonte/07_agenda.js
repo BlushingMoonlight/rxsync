@@ -330,11 +330,21 @@ function consultaForm(a) {
   }
   // Reservio (DEC-173): com a integração ligada, o serviço do Reservio e os horários livres dele, com o profissional; o
   // horário escolhido vai com o serviço e o profissional, e o Reservio confere na hora (o fim é o do serviço).
-  const st = INT.status || {}, rsv = !bloq && st.conectado && !st.token_recusado && (st.servicos || []).length;
+  const st = INT.status || {}, rsv = !bloq && ligado('func_reservio') && st.conectado && !st.token_recusado && (st.servicos || []).length;
   // DEC-248: com o Reservio, um campo de serviço só (o do Reservio, obrigatório) e um jeito só de escolher o horário: os
   // horários livres aparecem sozinhos quando o serviço e o dia estão escolhidos. Sem hora à mão e sem "Permitir encaixe"
   // (o Reservio confere na hora). Com o token recusado (rsv falso), fica a folha de sempre, com a hora à mão.
   let rsvRec = '', rsvSel = null, rsvHora = '', rsvPedido = 0;
+  // Remarcar com o Reservio: "Manter" deixa o horário como está (corrigir o nome, o telefone ou as observações); o 24 só
+  // aceita sem o serviço do Reservio quando o início e o fim não mudam. Trocar o médico ou o tipo pede um horário livre.
+  let manter = !!(a && rsv);
+  const manterBtn = a && rsv ? btn('Manter ' + iniPadrao.slice(8, 10) + '/' + iniPadrao.slice(5, 7) + ' às ' + iniPadrao.slice(11, 16), () => manterMarcar(true), 'pri') : null;
+  if (manterBtn) { manterBtn.id = 'agfManter'; manterBtn.setAttribute('aria-pressed', 'true'); }
+  function manterMarcar(v) {
+    manter = v; if (!manterBtn) return;
+    manterBtn.className = 'btn ' + (v ? 'pri' : 'sec'); manterBtn.setAttribute('aria-pressed', String(v));
+    if (v) { rsvHora = ''; rsvRec = ''; salvar.textContent = 'Salvar'; rsvLista.querySelectorAll('button').forEach(x => { x.className = 'btn sec'; x.setAttribute('aria-pressed', 'false'); }); }
+  }
   const rsvLista = el('div', { class: 'linha-botoes', id: 'agfRsvLista', 'aria-live': 'polite' });
   const rsvNomeServ = () => rsvSel && rsvSel.value ? rsvSel.options[rsvSel.selectedIndex].text.replace(/ · \d+ min$/, '') : '';
   const rsvMostrar = lista => trocar(rsvLista, lista.length ? lista.map(h => {
@@ -342,7 +352,7 @@ function consultaForm(a) {
       hora.value = h.inicio.slice(11, 16); data.value = h.inicio.slice(0, 10); rsvRec = h.recurso_id || ''; rsvHora = hora.value;
       dur.value = String(Math.round((new Date(h.fim) - new Date(h.inicio)) / 60000)); atualizarFim(); serv.value = rsvNomeServ();
       rsvLista.querySelectorAll('button').forEach(x => { x.className = 'btn ' + (x === b ? 'pri' : 'sec'); x.setAttribute('aria-pressed', String(x === b)); });
-      salvar.textContent = 'Salvar ' + rsvHora;
+      salvar.textContent = 'Salvar ' + rsvHora; manterMarcar(false);
     }, 'sec');
     b.setAttribute('aria-pressed', 'false'); return b;
   }) : el('p', { class: 'dica', text: 'Nenhum horário livre no Reservio neste dia. Escolha outro dia.' }));
@@ -356,8 +366,10 @@ function consultaForm(a) {
   if (rsv) {
     rsvSel = el('select', { class: 'entrada', id: 'agfRsv' }, el('option', { value: '', text: 'Escolha' }), st.servicos.map(x => el('option', { value: x.id, text: x.nome + (x.duracao_min ? ' · ' + x.duracao_min + ' min' : '') })));
     rsvSel.value = a && a.externo_servico_id ? a.externo_servico_id : '';
-    rsvSel.addEventListener('change', () => { serv.value = rsvNomeServ(); linkMostrar(); rsvCarregar(); });
+    rsvSel.addEventListener('change', () => { serv.value = rsvNomeServ(); linkMostrar(); manterMarcar(false); rsvCarregar(); });
     data.addEventListener('change', rsvCarregar);
+    if (medSel) medSel.addEventListener('change', () => manterMarcar(false));
+    if (tipoSel) tipoSel.addEventListener('change', () => manterMarcar(false));
   }
   // Link de pagamento (DEC-099): na nova consulta, a opção sempre desmarcada ao abrir.
   const linkCb = !a ? el('input', { type: 'checkbox', id: 'agEnviarLink' }) : null;
@@ -371,15 +383,15 @@ function consultaForm(a) {
   const f = folha(a ? (bloq ? 'Editar bloqueio' : 'Remarcar') : 'Nova consulta', el('div', { class: 'form', id: 'agForm' },
     bloq ? null : campo('Nome do paciente', nome), bloq ? null : campo('Telefone com DDD', tel), bloq || rsv ? null : campo('Serviço', serv),
     medSel ? campo('Médico', medSel) : null, tipoCampo, rsv ? campo('Serviço (do Reservio)', rsvSel) : null,
-    rsv ? [campo('Dia', data), el('div', { class: 'campo' }, el('p', { class: 'rot', text: 'Horários livres no Reservio' }), rsvLista)]
+    rsv ? [campo('Dia', data), el('div', { class: 'campo' }, el('p', { class: 'rot', text: 'Horários livres no Reservio' }), manterBtn, rsvLista)]
       : [el('div', { class: 'duas-col' }, campo('Data', data), campo('Horário', hora)), campo('Duração (minutos)', dur), fimTxt],
     campo(bloq ? 'Motivo' : 'Observações', obs), linkLbl, rsv ? null : forcaLbl, erro), { pe: [btn('Cancelar', () => f.fechar(), 'sec'), salvar], foco: bloq ? '#agfData' : '#agfNome' });
   atualizarFim();
   if (rsv) rsvCarregar();
   salvar.addEventListener('click', async () => {
     trocar(erro);
-    if (rsv && !rsvSel.value) { trocar(erro, aviso('perigo', 'Escolha o serviço do Reservio.')); rsvSel.focus(); return; }
-    if (rsv && !rsvHora) { trocar(erro, aviso('perigo', 'Escolha um dos horários livres no Reservio.')); return; }
+    if (rsv && !manter && !rsvSel.value) { trocar(erro, aviso('perigo', 'Escolha o serviço do Reservio.')); rsvSel.focus(); return; }
+    if (rsv && !manter && !rsvHora) { trocar(erro, aviso('perigo', 'Escolha um dos horários livres no Reservio.')); return; }
     const m = parseInt(dur.value, 10);
     if (!data.value || !hora.value || !(m >= 5)) { trocar(erro, aviso('perigo', 'Confira a data, o horário e a duração.')); return; }
     const ini = isoLocal(data.value + 'T' + hora.value);
@@ -390,7 +402,9 @@ function consultaForm(a) {
     if (medSel) d.medico_id = medSel.value;
     if (tipoSel) d.tipo_consulta_id = tipoCampo.hidden ? '' : tipoSel.value;
     if (linkCb && linkCb.checked && !linkLbl.hidden) d.enviar_link = true;
-    if (rsv && rsvSel.value) { d.reservio_servico_id = rsvSel.value; d.reservio_recurso_id = rsvRec; d.forcar = true; }   // quem confere é o Reservio
+    // O mesmo horário, sem médico nem tipo (o 24 mantém os da consulta e o fim que ela tem): nada muda no Reservio.
+    if (rsv && manter) { d.inicio = a.inicio; d.fim = a.fim; d.forcar = true; delete d.medico_id; delete d.tipo_consulta_id; }
+    if (rsv && !manter && rsvSel.value) { d.reservio_servico_id = rsvSel.value; d.reservio_recurso_id = rsvRec; d.forcar = true; }   // quem confere é o Reservio
     if (MED.modo && medSel && !medSel.value && d.servico !== 'BLOQUEIO') { trocar(erro, aviso('perigo', 'Escolha o médico da consulta. "Sem médico" só vale para bloqueio.')); medSel.focus(); return; }
     if (MED.modo && tipoSel && !tipoCampo.hidden && !tipoSel.value && d.servico !== 'BLOQUEIO') { trocar(erro, aviso('perigo', 'Escolha o tipo de consulta.')); tipoSel.focus(); return; }
     salvar.disabled = true; salvar.textContent = 'Salvando…';
@@ -405,7 +419,8 @@ function consultaForm(a) {
         return;
       }
       if (res.erro === 'reservio') { trocar(erro, aviso('perigo', res.mensagem)); if (rsv) { rsvHora = ''; salvar.textContent = 'Salvar'; rsvMostrar(res.horarios_livres || []); } return; }
-      if (res.erro === 'reservio_servico') { trocar(erro, aviso('perigo', 'Com o Reservio conectado, escolha o serviço e um dos horários livres dele.')); return; }
+      // O Reservio foi conectado (ou religado) depois que a folha abriu: a folha volta já com o serviço e os horários dele.
+      if (res.erro === 'reservio_servico') { trocar(erro, aviso('perigo', 'Com o Reservio conectado, escolha o serviço e um dos horários livres dele.')); if (!rsv) intStatus().then(() => trocar(erro, aviso('perigo', 'O Reservio foi conectado agora. Toque em "Cancelar" e abra a folha de novo para escolher o serviço e um dos horários livres dele.'))).catch(() => {}); return; }
       if (res.erro === 'conflito' || res.erro === 'fora_da_grade') forcaLbl.hidden = false;
       trocar(erro, aviso('perigo', res.erro === 'conflito' ? 'Já existe uma consulta nesse horário. Para marcar mesmo assim, marque "Permitir encaixe" e salve de novo.'
         : res.erro === 'fora_da_grade' ? 'Fora dos horários de atendimento. Para marcar mesmo assim, marque "Permitir encaixe" e salve de novo.'

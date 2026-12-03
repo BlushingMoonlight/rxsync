@@ -419,19 +419,19 @@ function intStatus() { return c12('status').then(r => { INT.status = r || {}; re
 // aparecem em Hoje ("Precisa de você") e no "Filtro" da Agenda; a página do Reservio só conta e leva para lá.
 const rsvConectado = () => ligado('func_reservio') && !!(INT.status && INT.status.conectado);
 const rsvTarefas = () => rsvConectado() ? (INT.status.pendencias || []) : [];
-const RSV_QUEM = { paciente: 'o paciente', equipe: 'a equipe', assistente_gestao: 'o assistente de gestão', api: 'o sistema da clínica', sistema: 'a RXSync' };
+const RSV_QUEM = { paciente: 'pelo paciente', equipe: 'pela equipe', assistente_gestao: 'pelo assistente de gestão', api: 'pelo sistema da clínica', sistema: 'pela RXSync' };
 const RSV_TIPO = { cancelar: 'Cancele', cancelar_antiga: 'Cancele a reserva antiga (remarcada)', lancar: 'Lance', bloquear: 'Bloqueie' };
-const rsvRedesenhar = () => { if ($('agLista')) agRender(); if ($('hojeCorpo')) hojeRender(); if ($('intBox') && INT.status) intRender(INT.status); };
+const rsvRedesenhar = () => { if ($('agLista')) agRender(); if ($('hojeCorpo')) hojeRender(); if ($('intBox') && INT.status && !(document.activeElement && $('intBox').contains(document.activeElement) && /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName))) intRender(INT.status); };
 // "Já fiz" sem confirmação, como o "Resolvido" dos chamados; o "Desfazer" da mensagem rápida reabre por até 10 minutos (sql/118).
 function rsvTarefaLinha(p) {
   const quando = p.inicio ? fmtQuando(p.inicio) : '';
   return el('div', { class: 'linha', 'data-tarefa': p.id }, el('div', { class: 'tx' }, el('div', { class: 't1', text: (RSV_TIPO[p.tipo] || p.tipo) + (p.nome ? ': ' + p.nome : '') }),
-    el('div', { class: 't2', text: [quando, p.profissional, p.servico && p.tipo === 'lancar' ? p.servico : null, 'feito por ' + (RSV_QUEM[p.quem] || 'a RXSync')].filter(Boolean).join(' · ') })),
+    el('div', { class: 't2', text: [quando, p.profissional, p.servico && p.tipo === 'lancar' ? p.servico : null, 'feito ' + (RSV_QUEM[p.quem] || 'pela RXSync')].filter(Boolean).join(' · ') })),
     btn('Já fiz', ev => {
       const b = ev.currentTarget; b.disabled = true;
       c12('pendencia_resolver', { id: String(p.id) }).then(x => {
         INT.status = Object.assign({}, INT.status, { pendencias: (x && x.pendencias) || rsvTarefas().filter(q => String(q.id) !== String(p.id)) }); rsvRedesenhar();
-        rapida('Feito.', { desfazer: () => c12('pendencia_reabrir', { id: String(p.id) }).then(() => intStatus()).then(rsvRedesenhar).catch(() => rapida('Não consegui desfazer.')) });
+        rapida('Feito.', { desfazer: () => c12('pendencia_reabrir', { id: String(p.id) }).then(y => { if (y && y.ok === false) rapida('Não deu para desfazer: passou do tempo, ou já há outra igual na lista.', { ms: 6000 }); return intStatus(); }).then(rsvRedesenhar).catch(() => rapida('Não consegui desfazer.')) });
       }).catch(() => { b.disabled = false; rapida('Não consegui.'); });
     }, 'sec'));
 }
@@ -498,7 +498,7 @@ function intRender(r, ultimo) {
       if (teste && !teste.checked) { teste.focus(); rapida('Confirme que a conta do Reservio é só de teste.'); return; }
       ocupado(bt, 'Conectando…');
       c12('conectar', dados).then(x => {
-        if (x && x.ok !== false && x.conectado) { INT.passo1 = dados; INT.antes = r.servicos_ia || []; return intPasso2(x); }
+        if (x && x.ok !== false && x.conectado) { if (!INT.passo1) INT.antes = r.servicos_ia || []; INT.passo1 = dados; return intPasso2(x); }
         intRender(Object.assign({}, x, { conectado: false }), dados);
       }).catch(() => intRender({ ok: false, conectado: false, mensagem: 'Não consegui conectar agora. Tente de novo em instantes.', pedir_confirmacao_teste: r.pedir_confirmacao_teste }, dados));
     });
@@ -511,7 +511,7 @@ function intRender(r, ultimo) {
       el('div', { class: 'pilha' }, bt));
     return;
   }
-  INT.passo = null;
+  INT.passo = null; INT.passo1 = null; INT.antes = null;   // fora do conectar: o próximo começa do que está salvo
   const pend = r.pendencias || [];
   const recusado = !!r.token_recusado, erroTxt = !recusado && r.status === 'erro' && r.ultimo_erro ? r.ultimo_erro : '';
   const { sw } = chaveEl('func_reservio', 'Integração com o ' + nomePlat, { semId: false });
@@ -537,15 +537,34 @@ function intRender(r, ultimo) {
   const estadoServ = (r.servicos || []).map(x => { const m = marcadosIa[x.id]; return { x, marcado: !!m, quando: m ? m.quando_usar || '' : '', convenio: !!(m && m.convenio) }; });
   const sRec = sel('intRec', [['', 'Todos os profissionais']].concat((r.recursos || []).map(x => [x.id, x.nome])), r.recurso_id || '');
   let importar = r.importar_horarios !== false;
-  const salvarCfg = redesenhar => c12('configurar', { servicos_ia: estadoServ.filter(e => e.marcado).map(e => ({ id: e.x.id, quando_usar: e.quando.trim(), convenio: e.convenio })), recurso_id: sRec.value, importar_horarios: importar })
-    .then(x => { if (x && x.ok === false) { rapida(x.mensagem || 'Não consegui salvar.'); return intRender(r); } rapida('Salvo.'); INT.status = Object.assign({}, x, { mensagem: '' }); if (redesenhar) intRender(INT.status); })
-    .catch(() => rapida('Não consegui salvar. Tente de novo.'));
+  // Um "configurar" de cada vez (INT.cfg): o que mudar enquanto um está a caminho vai no seguinte, com tudo o que está
+  // na tela; a página só se redesenha depois do último, com o que está na tela (o texto que está sendo digitado fica).
+  const salvarCfg = redesenhar => {
+    const fila = INT.cfg || (INT.cfg = {});
+    if (redesenhar) fila.redesenhar = true;
+    if (fila.emCurso) { fila.deNovo = true; return; }
+    fila.emCurso = true; fila.deNovo = false;
+    const naTela = () => estadoServ.filter(e => e.marcado).map(e => ({ id: e.x.id, quando_usar: e.quando.trim(), convenio: e.convenio }));
+    const dados = { servicos_ia: naTela(), recurso_id: sRec.value, importar_horarios: importar };
+    c12('configurar', dados)
+      .then(x => {
+        if (x && x.ok === false) { fila.deNovo = false; fila.redesenhar = false; rapida(x.mensagem || 'Não consegui salvar.'); return intRender(r); }
+        INT.status = Object.assign({}, x, { mensagem: '', servicos_ia: naTela() });
+        // Um "Quando usar" com o foco ainda não foi salvo: sai do campo (o change salva) e o redesenho espera o próximo.
+        const foco = document.activeElement;
+        if (fila.redesenhar && foco && $('intBox') && $('intBox').contains(foco) && foco.tagName === 'INPUT' && foco.type === 'text') foco.blur();
+        if (!fila.deNovo) { rapida('Salvo.'); if (fila.redesenhar) { fila.redesenhar = false; intRender(INT.status); } }
+      })
+      .catch(() => { fila.deNovo = false; fila.redesenhar = false; rapida('Não consegui salvar. Tente de novo.'); })
+      .finally(() => { fila.emCurso = false; if (fila.deNovo) salvarCfg(false); });
+  };
   const muitos = estadoServ.filter(e => e.marcado).length > 3;   // com mais de 3, os campos de cada serviço ficam recolhidos
   const servLinhas = estadoServ.map((e, i) => {
     const cb = el('input', { type: 'checkbox', checked: e.marcado, 'aria-label': 'A assistente oferece ' + e.x.nome });
     cb.addEventListener('change', () => { e.marcado = cb.checked; salvarCfg(true); });
     if (!e.marcado) return el('label', { class: 'marcar' }, cb, el('span', { text: e.x.nome + (e.x.duracao_min ? ' · ' + e.x.duracao_min + ' min' : '') }));
     const q = el('input', { class: 'entrada', id: 'intQuando' + i, type: 'text', maxlength: '200', value: e.quando, placeholder: 'Ex.: consulta online, particular' });
+    q.addEventListener('input', () => { e.quando = q.value; });
     q.addEventListener('change', () => { e.quando = q.value; salvarCfg(false); });
     const det = el('div', { hidden: muitos }, campo('Quando usar', q),
       el('div', { class: 'chave-linha' }, el('div', { class: 'tx' }, el('div', { class: 't1', text: 'De convênio' }), el('p', { class: 'dica', text: 'Só aparece se o paciente disser o convênio.' })),

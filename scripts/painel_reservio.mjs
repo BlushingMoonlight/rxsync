@@ -18,7 +18,7 @@ import { abrirNavegador, servirSite } from './central_simulado.mjs';
 let falhas = 0; const ok = (c, m) => { if (!c) { console.log('✗ ' + m); falhas++; } else console.log('✓ ' + m); return c; };
 const N8N = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/';
 const SESSAO = 'b'.repeat(64);
-const chamadas = []; const E = { token_recusado: false, interna: false, recusar: false, resolvida: false, conectar_ok: false };
+const chamadas = []; const E = { token_recusado: false, interna: false, recusar: false, resolvida: false, conectar_ok: false, reabrir_falha: false };
 const dia = (n, h, m = 0) => { const d = new Date(Date.now() + n * 86400000); d.setHours(h, m, 0, 0); return d.toISOString(); };
 const local = iso => { const d = new Date(iso), p = x => String(x).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00-03:00`; };
 const SERVICOS = [{ id: 's30', nome: 'Consulta online', duracao_min: 30 }, { id: 's40', nome: 'Primeira consulta presencial', duracao_min: 40 }, { id: 's55', nome: 'Consulta Convênio Exemplo', duracao_min: 55 }];
@@ -39,12 +39,13 @@ function responder(url, h, b) {
   if (caminho === 'autoedicao' && b.acao === 'agenda_criar') return { ok: true, data: E.recusar
     ? { ok: false, erro: 'reservio', mensagem: 'O Reservio não tem Primeira consulta presencial livre nesse horário. A consulta não foi criada.', horarios_livres: [{ inicio: local(dia(1, 15)), fim: local(dia(1, 15, 40)), recurso_id: 'r1', profissional: 'Dra. Ana Lima' }] }
     : { ok: true, id: 99, aviso_reservio: 'Lançada também no Reservio: Primeira consulta presencial, com Dr. Bruno Melo.' } };
+  if (caminho === 'autoedicao' && b.acao === 'agenda_editar') return { ok: true, data: { ok: true } };
   if (caminho === 'autoedicao' && b.acao === 'agenda_cancelar') return { ok: true, data: { ok: true, aviso_reservio: 'Cancele também no Reservio: Rita Reservio. A integração não consegue cancelar lá.' } };
   if (caminho === 'autoedicao' && b.acao === 'agenda_medicos_listar') return { ok: true, data: { medicos: [] } };
   if (caminho === 'integracao-agenda') {
     if (b.acao === 'horarios') return Object.assign(status(), { horarios_livres: [{ inicio: local(dia(1, 9, 10)), fim: local(dia(1, 9, 50)), recurso_id: 'r2', profissional: 'Dr. Bruno Melo' }] });
     if (b.acao === 'pendencia_resolver') { E.resolvida = true; return Object.assign(status(), { mensagem: 'Pronto. Saiu da lista.' }); }
-    if (b.acao === 'pendencia_reabrir') { E.resolvida = false; return Object.assign(status(), { mensagem: 'Voltou para a lista.' }); }
+    if (b.acao === 'pendencia_reabrir') { if (E.reabrir_falha) return Object.assign(status(), { ok: false, mensagem: 'Voltou para a lista.' }); E.resolvida = false; return Object.assign(status(), { mensagem: 'Voltou para a lista.' }); }
     if (b.acao === 'configurar') return Object.assign(status(), { servicos_ia: (b.dados || {}).servicos_ia || [], mensagem: 'Salvo.' });
     // O 12 guarda os serviços do mesmo negócio, mas a resposta do conectar vem com a lista vazia (ou só o serviço único).
     if (b.acao === 'conectar') return E.conectar_ok ? Object.assign(status(), { token_recusado: false, status: 'ok', servicos_ia: [], mensagem: 'Conectado.' }) : Object.assign(status(), { ok: false, conectado: false, mensagem: 'Conectei (teste).' });
@@ -73,7 +74,7 @@ await page.locator('#hojeReservio').waitFor();
 ok(/1 para fazer no Reservio/.test(await page.locator('#hojeReservio').innerText()), 'Hoje: o que fazer no Reservio aparece em "Precisa de você"');
 await page.locator('#hojeReservio').click();
 await page.locator('#agReservio').getByText('Cancele: Carla Souza').waitFor();
-ok(await page.locator('#agReservio').getByText('feito por a equipe').count() === 1, 'a linha abre a Agenda no filtro "Para fazer no Reservio", com quem fez a mudança');
+ok(await page.locator('#agReservio').getByText('feito pela equipe').count() === 1, 'a linha abre a Agenda no filtro "Para fazer no Reservio", com quem fez a mudança');
 ok(!(await page.locator('.cab-tela').getByRole('button', { name: 'Ajustes da agenda' }).getAttribute('class')).includes('sec'), '"Ajustes da agenda" sem moldura, como o ⋯ (Q-223-1)');
 await page.locator('#agReservio').getByRole('button', { name: 'Já fiz' }).click();
 await page.locator('#toast', { hasText: 'Feito.' }).waitFor();
@@ -83,6 +84,14 @@ await page.getByText('Nada para fazer no Reservio.').waitFor();
 await page.locator('#toast').getByRole('button', { name: 'Desfazer' }).click();
 await page.locator('#agReservio').getByText('Cancele: Carla Souza').waitFor();
 ok(ultima('pendencia_reabrir') && ultima('pendencia_reabrir').dados.id === '77', '"Desfazer" manda pendencia_reabrir e a tarefa volta para a lista');
+E.reabrir_falha = true;
+await page.locator('#agReservio').getByRole('button', { name: 'Já fiz' }).click();
+await page.locator('#toast').getByRole('button', { name: 'Desfazer' }).click();
+await page.locator('#toast', { hasText: 'Não deu para desfazer' }).waitFor();
+ok(true, '"Desfazer" que o servidor não consegue fazer avisa, em vez de dizer que voltou');
+E.reabrir_falha = false; E.resolvida = false;
+await page.evaluate(() => { location.hash = '#hoje'; }); await page.waitForTimeout(200);
+await page.evaluate(() => { location.hash = '#agenda'; }); await page.locator('#agReservio').getByText('Cancele: Carla Souza').waitFor();
 
 // 2. a página do Reservio, só tocando: Agenda › Ajustes da agenda › Integração e planilhas › Reservio (R-13)
 await page.locator('.cab-tela').getByRole('button', { name: 'Ajustes da agenda' }).click();
@@ -117,6 +126,10 @@ E.conectar_ok = true;
 await page.fill('#intToken', 'token-novo-123'); await page.locator('#intConectar').click();
 await page.getByText('Quais serviços a assistente oferece?').waitFor();
 ok(await marca('Consulta online').isChecked(), 'passo 2: os serviços marcados antes continuam marcados (a resposta do conectar veio sem eles)');
+await page.getByRole('button', { name: 'Voltar' }).first().click();
+await page.locator('#intConectar').click();
+await page.getByText('Quais serviços a assistente oferece?').waitFor();
+ok(await marca('Consulta online').isChecked(), 'passo 2 depois do "Voltar" e de conectar de novo: os serviços de antes continuam marcados');
 E.token_recusado = false;
 await page.locator('#intConcluir').click();
 await page.getByText('Serviços que a assistente oferece').waitFor();
@@ -177,6 +190,15 @@ await page.keyboard.press('Escape'); await page.getByRole('button', { name: 'Des
 await page.locator('#calViews').getByRole('button', { name: 'Lista' }).click().catch(() => {});
 await page.locator('#agLista .linha', { hasText: 'Rita Reservio' }).first().locator('.linha-abrir').click();
 ok(await page.getByRole('button', { name: 'Remarcar' }).count() === 1 && await page.getByRole('button', { name: 'Cancelar consulta' }).count() === 1, 'a consulta do Reservio tem Remarcar e Cancelar (R-04, R-05)');
+await page.getByRole('button', { name: 'Remarcar' }).click();
+await page.locator('#agfManter').waitFor();
+ok(await page.locator('#agfManter').getAttribute('aria-pressed') === 'true', 'Remarcar com o Reservio começa em "Manter" o horário');
+await page.fill('#agfTel', '41955554444'); await page.click('#agfSalvar');
+await page.locator('#toast', { hasText: 'Salvo.' }).waitFor();
+const ed = ultima('agenda_editar'), rita = CONSULTAS()[0];
+ok(ed && ed.dados.telefone_paciente === '41955554444' && !ed.dados.reservio_servico_id && ed.dados.inicio === rita.inicio && ed.dados.fim === rita.fim,
+  'corrigir o telefone sem mudar o horário manda o mesmo início e fim, sem o serviço do Reservio');
+await page.locator('#agLista .linha', { hasText: 'Rita Reservio' }).first().locator('.linha-abrir').click();
 await page.getByRole('button', { name: 'Cancelar consulta' }).click(); await page.click('#confOk');
 await page.locator('#toast', { hasText: 'Cancele também no Reservio' }).waitFor();
 ok(true, 'depois de cancelar, aparece "Cancele também no Reservio"');

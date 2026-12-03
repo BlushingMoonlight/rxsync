@@ -100,24 +100,19 @@ await page.waitForFunction(() => document.querySelector('#pagModo button[data-v=
 ok(chamadas.some(c => c.caminho === 'pagamento-clinica' && c.acao === 'desconectar') && !(await visivel(page.locator('#pagAsaas'))), '2. depois de confirmar, desconecta e volta aos links');
 await ctx.close();
 
-// 3 e 4: Conectar o Reservio e a lista de plataformas
+// 3 e 4: Conectar o Reservio (a lista de plataformas saiu, DEC-248)
 for (const largura of [390, 1024]) {
   ({ ctx, page } = await abrir(largura));
   await page.goto(site.base + '/painel/#agenda/horarios/integracao/reservio'); await page.locator('#intToken').waitFor();
-  ok(await visivel(page.locator('#intNeg')) && /ID do negócio \(opcional\)/.test(await page.locator('label[for="intNeg"]').textContent()), `3. ${largura} px: o token e o ID do negócio (opcional) desde o começo`);
+  ok(await visivel(page.locator('#intNeg')) && /ID do negócio/.test(await page.locator('label[for="intNeg"]').textContent()), `3. ${largura} px: o token e o ID do negócio (opcional) desde o começo`);
   ok(!(await visivel(page.locator('#intTeste'))), `3. ${largura} px: a clínica de verdade não vê a confirmação "só de teste"`);
   ok(!(await page.locator('#intBox').textContent()).includes('Por enquanto'), `4. ${largura} px: sem o "Por enquanto, a integração funciona com o Reservio"`);
-  const ops = await page.locator('#intPlat option').allTextContents();
-  ok(['Reservio', 'iClinic', 'Doctoralia', 'Feegow', 'Clinicorp', 'Outro'].every(n => ops.includes(n)), `4. ${largura} px: a lista tem ${ops.join(', ')}`);
-  await page.selectOption('#intPlat', 'iclinic');
-  ok(!(await visivel(page.locator('#intToken'))) && !(await visivel(page.locator('#intNeg'))) && !(await visivel(page.getByRole('button', { name: 'Conectar', exact: true }))), `4. ${largura} px: o iClinic não pede token nem ID`);
-  ok(/Com o iClinic, a assistente pode enviar aos pacientes o link de agendamento/.test(await page.locator('#intSemToken').textContent()), `4. ${largura} px: o texto diz o que a assistente pode fazer, sem prometer integração`);
-  await page.locator('#intSemToken').getByRole('button', { name: 'Link de agendamento do seu sistema' }).click();
+  // DEC-248: a lista de plataformas saiu da tela do Reservio; o link dos outros sistemas fica em "Link de agendamento do seu sistema".
+  ok(await page.locator('#intPlat').count() === 0, `4. ${largura} px: sem o campo "Plataforma" na tela do Reservio (DEC-248)`);
+  await page.goto(site.base + '/painel/#agenda/horarios/integracao/link');
   await page.locator('section[data-tela="agenda/horarios/integracao/link"]').waitFor();
-  ok(true, `4. ${largura} px: o botão leva a "Link de agendamento do seu sistema"`);
-  await page.goBack(); await page.locator('#intPlat').waitFor();
-  await page.selectOption('#intPlat', 'reservio');
-  ok(await visivel(page.locator('#intToken')), `4. ${largura} px: voltando ao Reservio, o token aparece de novo`);
+  ok(true, `4. ${largura} px: "Link de agendamento do seu sistema" continua abrindo`);
+  await page.goto(site.base + '/painel/#agenda/horarios/integracao/reservio'); await page.locator('#intToken').waitFor();
   E.conectar = { ok: false, token_ok: true, pedir_negocio: true, mensagem: 'O token funcionou, mas não consegui descobrir o negócio. Informe o ID do negócio no Reservio.' };
   await page.fill('#intToken', 'tok-de-teste-1234567890');
   await page.getByRole('button', { name: 'Conectar', exact: true }).click();

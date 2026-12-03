@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xgRfg6Gbe+nlTjWNuhEnAKr3MNvmNoLvebJjz+HHmF0=' 'self'; style-src 'sha256-GaMjQuvWiIY0LeOVuwki6yDgJKZDzegx/lWatX1fewY=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Bc9MNOb6hbIzeoLHKMWAaVnR2137AZlLdd7h3LXkdgY=' 'self'; style-src 'sha256-GaMjQuvWiIY0LeOVuwki6yDgJKZDzegx/lWatX1fewY=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -1984,8 +1984,16 @@ function consultaForm(a) {
     medSel.addEventListener('change', () => { tipoMontar(''); linkMostrar(); });
     tipoSel.addEventListener('change', () => { const o = tipoSel.options[tipoSel.selectedIndex]; if (o && o.value) { dur.value = o.getAttribute('data-dur'); atualizarFim(); if (!serv.value.trim()) serv.value = o.getAttribute('data-nome'); } });
   }
-  const st = INT.status || {}, rsv = !bloq && st.conectado && !st.token_recusado && (st.servicos || []).length;
+  const st = INT.status || {}, rsv = !bloq && ligado('func_reservio') && st.conectado && !st.token_recusado && (st.servicos || []).length;
   let rsvRec = '', rsvSel = null, rsvHora = '', rsvPedido = 0;
+  let manter = !!(a && rsv);
+  const manterBtn = a && rsv ? btn('Manter ' + iniPadrao.slice(8, 10) + '/' + iniPadrao.slice(5, 7) + ' às ' + iniPadrao.slice(11, 16), () => manterMarcar(true), 'pri') : null;
+  if (manterBtn) { manterBtn.id = 'agfManter'; manterBtn.setAttribute('aria-pressed', 'true'); }
+  function manterMarcar(v) {
+    manter = v; if (!manterBtn) return;
+    manterBtn.className = 'btn ' + (v ? 'pri' : 'sec'); manterBtn.setAttribute('aria-pressed', String(v));
+    if (v) { rsvHora = ''; rsvRec = ''; salvar.textContent = 'Salvar'; rsvLista.querySelectorAll('button').forEach(x => { x.className = 'btn sec'; x.setAttribute('aria-pressed', 'false'); }); }
+  }
   const rsvLista = el('div', { class: 'linha-botoes', id: 'agfRsvLista', 'aria-live': 'polite' });
   const rsvNomeServ = () => rsvSel && rsvSel.value ? rsvSel.options[rsvSel.selectedIndex].text.replace(/ · \d+ min$/, '') : '';
   const rsvMostrar = lista => trocar(rsvLista, lista.length ? lista.map(h => {
@@ -1993,7 +2001,7 @@ function consultaForm(a) {
       hora.value = h.inicio.slice(11, 16); data.value = h.inicio.slice(0, 10); rsvRec = h.recurso_id || ''; rsvHora = hora.value;
       dur.value = String(Math.round((new Date(h.fim) - new Date(h.inicio)) / 60000)); atualizarFim(); serv.value = rsvNomeServ();
       rsvLista.querySelectorAll('button').forEach(x => { x.className = 'btn ' + (x === b ? 'pri' : 'sec'); x.setAttribute('aria-pressed', String(x === b)); });
-      salvar.textContent = 'Salvar ' + rsvHora;
+      salvar.textContent = 'Salvar ' + rsvHora; manterMarcar(false);
     }, 'sec');
     b.setAttribute('aria-pressed', 'false'); return b;
   }) : el('p', { class: 'dica', text: 'Nenhum horário livre no Reservio neste dia. Escolha outro dia.' }));
@@ -2007,8 +2015,10 @@ function consultaForm(a) {
   if (rsv) {
     rsvSel = el('select', { class: 'entrada', id: 'agfRsv' }, el('option', { value: '', text: 'Escolha' }), st.servicos.map(x => el('option', { value: x.id, text: x.nome + (x.duracao_min ? ' · ' + x.duracao_min + ' min' : '') })));
     rsvSel.value = a && a.externo_servico_id ? a.externo_servico_id : '';
-    rsvSel.addEventListener('change', () => { serv.value = rsvNomeServ(); linkMostrar(); rsvCarregar(); });
+    rsvSel.addEventListener('change', () => { serv.value = rsvNomeServ(); linkMostrar(); manterMarcar(false); rsvCarregar(); });
     data.addEventListener('change', rsvCarregar);
+    if (medSel) medSel.addEventListener('change', () => manterMarcar(false));
+    if (tipoSel) tipoSel.addEventListener('change', () => manterMarcar(false));
   }
   const linkCb = !a ? el('input', { type: 'checkbox', id: 'agEnviarLink' }) : null;
   const linkLbl = linkCb ? el('label', { class: 'marcar' }, linkCb, el('span', { text: 'Enviar link de pagamento ao paciente' })) : null;
@@ -2020,15 +2030,15 @@ function consultaForm(a) {
   const f = folha(a ? (bloq ? 'Editar bloqueio' : 'Remarcar') : 'Nova consulta', el('div', { class: 'form', id: 'agForm' },
     bloq ? null : campo('Nome do paciente', nome), bloq ? null : campo('Telefone com DDD', tel), bloq || rsv ? null : campo('Serviço', serv),
     medSel ? campo('Médico', medSel) : null, tipoCampo, rsv ? campo('Serviço (do Reservio)', rsvSel) : null,
-    rsv ? [campo('Dia', data), el('div', { class: 'campo' }, el('p', { class: 'rot', text: 'Horários livres no Reservio' }), rsvLista)]
+    rsv ? [campo('Dia', data), el('div', { class: 'campo' }, el('p', { class: 'rot', text: 'Horários livres no Reservio' }), manterBtn, rsvLista)]
       : [el('div', { class: 'duas-col' }, campo('Data', data), campo('Horário', hora)), campo('Duração (minutos)', dur), fimTxt],
     campo(bloq ? 'Motivo' : 'Observações', obs), linkLbl, rsv ? null : forcaLbl, erro), { pe: [btn('Cancelar', () => f.fechar(), 'sec'), salvar], foco: bloq ? '#agfData' : '#agfNome' });
   atualizarFim();
   if (rsv) rsvCarregar();
   salvar.addEventListener('click', async () => {
     trocar(erro);
-    if (rsv && !rsvSel.value) { trocar(erro, aviso('perigo', 'Escolha o serviço do Reservio.')); rsvSel.focus(); return; }
-    if (rsv && !rsvHora) { trocar(erro, aviso('perigo', 'Escolha um dos horários livres no Reservio.')); return; }
+    if (rsv && !manter && !rsvSel.value) { trocar(erro, aviso('perigo', 'Escolha o serviço do Reservio.')); rsvSel.focus(); return; }
+    if (rsv && !manter && !rsvHora) { trocar(erro, aviso('perigo', 'Escolha um dos horários livres no Reservio.')); return; }
     const m = parseInt(dur.value, 10);
     if (!data.value || !hora.value || !(m >= 5)) { trocar(erro, aviso('perigo', 'Confira a data, o horário e a duração.')); return; }
     const ini = isoLocal(data.value + 'T' + hora.value);
@@ -2039,7 +2049,8 @@ function consultaForm(a) {
     if (medSel) d.medico_id = medSel.value;
     if (tipoSel) d.tipo_consulta_id = tipoCampo.hidden ? '' : tipoSel.value;
     if (linkCb && linkCb.checked && !linkLbl.hidden) d.enviar_link = true;
-    if (rsv && rsvSel.value) { d.reservio_servico_id = rsvSel.value; d.reservio_recurso_id = rsvRec; d.forcar = true; }   // quem confere é o Reservio
+    if (rsv && manter) { d.inicio = a.inicio; d.fim = a.fim; d.forcar = true; delete d.medico_id; delete d.tipo_consulta_id; }
+    if (rsv && !manter && rsvSel.value) { d.reservio_servico_id = rsvSel.value; d.reservio_recurso_id = rsvRec; d.forcar = true; }   // quem confere é o Reservio
     if (MED.modo && medSel && !medSel.value && d.servico !== 'BLOQUEIO') { trocar(erro, aviso('perigo', 'Escolha o médico da consulta. "Sem médico" só vale para bloqueio.')); medSel.focus(); return; }
     if (MED.modo && tipoSel && !tipoCampo.hidden && !tipoSel.value && d.servico !== 'BLOQUEIO') { trocar(erro, aviso('perigo', 'Escolha o tipo de consulta.')); tipoSel.focus(); return; }
     salvar.disabled = true; salvar.textContent = 'Salvando…';
@@ -2054,7 +2065,7 @@ function consultaForm(a) {
         return;
       }
       if (res.erro === 'reservio') { trocar(erro, aviso('perigo', res.mensagem)); if (rsv) { rsvHora = ''; salvar.textContent = 'Salvar'; rsvMostrar(res.horarios_livres || []); } return; }
-      if (res.erro === 'reservio_servico') { trocar(erro, aviso('perigo', 'Com o Reservio conectado, escolha o serviço e um dos horários livres dele.')); return; }
+      if (res.erro === 'reservio_servico') { trocar(erro, aviso('perigo', 'Com o Reservio conectado, escolha o serviço e um dos horários livres dele.')); if (!rsv) intStatus().then(() => trocar(erro, aviso('perigo', 'O Reservio foi conectado agora. Toque em "Cancelar" e abra a folha de novo para escolher o serviço e um dos horários livres dele.'))).catch(() => {}); return; }
       if (res.erro === 'conflito' || res.erro === 'fora_da_grade') forcaLbl.hidden = false;
       trocar(erro, aviso('perigo', res.erro === 'conflito' ? 'Já existe uma consulta nesse horário. Para marcar mesmo assim, marque "Permitir encaixe" e salve de novo.'
         : res.erro === 'fora_da_grade' ? 'Fora dos horários de atendimento. Para marcar mesmo assim, marque "Permitir encaixe" e salve de novo.'
@@ -2666,18 +2677,18 @@ const VOLTA_INT = ['agenda/horarios/integracao', 'Integração e planilhas'];
 function intStatus() { return c12('status').then(r => { INT.status = r || {}; return INT.status; }).catch(() => ({})); }
 const rsvConectado = () => ligado('func_reservio') && !!(INT.status && INT.status.conectado);
 const rsvTarefas = () => rsvConectado() ? (INT.status.pendencias || []) : [];
-const RSV_QUEM = { paciente: 'o paciente', equipe: 'a equipe', assistente_gestao: 'o assistente de gestão', api: 'o sistema da clínica', sistema: 'a RXSync' };
+const RSV_QUEM = { paciente: 'pelo paciente', equipe: 'pela equipe', assistente_gestao: 'pelo assistente de gestão', api: 'pelo sistema da clínica', sistema: 'pela RXSync' };
 const RSV_TIPO = { cancelar: 'Cancele', cancelar_antiga: 'Cancele a reserva antiga (remarcada)', lancar: 'Lance', bloquear: 'Bloqueie' };
-const rsvRedesenhar = () => { if ($('agLista')) agRender(); if ($('hojeCorpo')) hojeRender(); if ($('intBox') && INT.status) intRender(INT.status); };
+const rsvRedesenhar = () => { if ($('agLista')) agRender(); if ($('hojeCorpo')) hojeRender(); if ($('intBox') && INT.status && !(document.activeElement && $('intBox').contains(document.activeElement) && /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName))) intRender(INT.status); };
 function rsvTarefaLinha(p) {
   const quando = p.inicio ? fmtQuando(p.inicio) : '';
   return el('div', { class: 'linha', 'data-tarefa': p.id }, el('div', { class: 'tx' }, el('div', { class: 't1', text: (RSV_TIPO[p.tipo] || p.tipo) + (p.nome ? ': ' + p.nome : '') }),
-    el('div', { class: 't2', text: [quando, p.profissional, p.servico && p.tipo === 'lancar' ? p.servico : null, 'feito por ' + (RSV_QUEM[p.quem] || 'a RXSync')].filter(Boolean).join(' · ') })),
+    el('div', { class: 't2', text: [quando, p.profissional, p.servico && p.tipo === 'lancar' ? p.servico : null, 'feito ' + (RSV_QUEM[p.quem] || 'pela RXSync')].filter(Boolean).join(' · ') })),
     btn('Já fiz', ev => {
       const b = ev.currentTarget; b.disabled = true;
       c12('pendencia_resolver', { id: String(p.id) }).then(x => {
         INT.status = Object.assign({}, INT.status, { pendencias: (x && x.pendencias) || rsvTarefas().filter(q => String(q.id) !== String(p.id)) }); rsvRedesenhar();
-        rapida('Feito.', { desfazer: () => c12('pendencia_reabrir', { id: String(p.id) }).then(() => intStatus()).then(rsvRedesenhar).catch(() => rapida('Não consegui desfazer.')) });
+        rapida('Feito.', { desfazer: () => c12('pendencia_reabrir', { id: String(p.id) }).then(y => { if (y && y.ok === false) rapida('Não deu para desfazer: passou do tempo, ou já há outra igual na lista.', { ms: 6000 }); return intStatus(); }).then(rsvRedesenhar).catch(() => rapida('Não consegui desfazer.')) });
       }).catch(() => { b.disabled = false; rapida('Não consegui.'); });
     }, 'sec'));
 }
@@ -2736,7 +2747,7 @@ function intRender(r, ultimo) {
       if (teste && !teste.checked) { teste.focus(); rapida('Confirme que a conta do Reservio é só de teste.'); return; }
       ocupado(bt, 'Conectando…');
       c12('conectar', dados).then(x => {
-        if (x && x.ok !== false && x.conectado) { INT.passo1 = dados; INT.antes = r.servicos_ia || []; return intPasso2(x); }
+        if (x && x.ok !== false && x.conectado) { if (!INT.passo1) INT.antes = r.servicos_ia || []; INT.passo1 = dados; return intPasso2(x); }
         intRender(Object.assign({}, x, { conectado: false }), dados);
       }).catch(() => intRender({ ok: false, conectado: false, mensagem: 'Não consegui conectar agora. Tente de novo em instantes.', pedir_confirmacao_teste: r.pedir_confirmacao_teste }, dados));
     });
@@ -2749,7 +2760,7 @@ function intRender(r, ultimo) {
       el('div', { class: 'pilha' }, bt));
     return;
   }
-  INT.passo = null;
+  INT.passo = null; INT.passo1 = null; INT.antes = null;   // fora do conectar: o próximo começa do que está salvo
   const pend = r.pendencias || [];
   const recusado = !!r.token_recusado, erroTxt = !recusado && r.status === 'erro' && r.ultimo_erro ? r.ultimo_erro : '';
   const { sw } = chaveEl('func_reservio', 'Integração com o ' + nomePlat, { semId: false });
@@ -2773,15 +2784,31 @@ function intRender(r, ultimo) {
   const estadoServ = (r.servicos || []).map(x => { const m = marcadosIa[x.id]; return { x, marcado: !!m, quando: m ? m.quando_usar || '' : '', convenio: !!(m && m.convenio) }; });
   const sRec = sel('intRec', [['', 'Todos os profissionais']].concat((r.recursos || []).map(x => [x.id, x.nome])), r.recurso_id || '');
   let importar = r.importar_horarios !== false;
-  const salvarCfg = redesenhar => c12('configurar', { servicos_ia: estadoServ.filter(e => e.marcado).map(e => ({ id: e.x.id, quando_usar: e.quando.trim(), convenio: e.convenio })), recurso_id: sRec.value, importar_horarios: importar })
-    .then(x => { if (x && x.ok === false) { rapida(x.mensagem || 'Não consegui salvar.'); return intRender(r); } rapida('Salvo.'); INT.status = Object.assign({}, x, { mensagem: '' }); if (redesenhar) intRender(INT.status); })
-    .catch(() => rapida('Não consegui salvar. Tente de novo.'));
+  const salvarCfg = redesenhar => {
+    const fila = INT.cfg || (INT.cfg = {});
+    if (redesenhar) fila.redesenhar = true;
+    if (fila.emCurso) { fila.deNovo = true; return; }
+    fila.emCurso = true; fila.deNovo = false;
+    const naTela = () => estadoServ.filter(e => e.marcado).map(e => ({ id: e.x.id, quando_usar: e.quando.trim(), convenio: e.convenio }));
+    const dados = { servicos_ia: naTela(), recurso_id: sRec.value, importar_horarios: importar };
+    c12('configurar', dados)
+      .then(x => {
+        if (x && x.ok === false) { fila.deNovo = false; fila.redesenhar = false; rapida(x.mensagem || 'Não consegui salvar.'); return intRender(r); }
+        INT.status = Object.assign({}, x, { mensagem: '', servicos_ia: naTela() });
+        const foco = document.activeElement;
+        if (fila.redesenhar && foco && $('intBox') && $('intBox').contains(foco) && foco.tagName === 'INPUT' && foco.type === 'text') foco.blur();
+        if (!fila.deNovo) { rapida('Salvo.'); if (fila.redesenhar) { fila.redesenhar = false; intRender(INT.status); } }
+      })
+      .catch(() => { fila.deNovo = false; fila.redesenhar = false; rapida('Não consegui salvar. Tente de novo.'); })
+      .finally(() => { fila.emCurso = false; if (fila.deNovo) salvarCfg(false); });
+  };
   const muitos = estadoServ.filter(e => e.marcado).length > 3;   // com mais de 3, os campos de cada serviço ficam recolhidos
   const servLinhas = estadoServ.map((e, i) => {
     const cb = el('input', { type: 'checkbox', checked: e.marcado, 'aria-label': 'A assistente oferece ' + e.x.nome });
     cb.addEventListener('change', () => { e.marcado = cb.checked; salvarCfg(true); });
     if (!e.marcado) return el('label', { class: 'marcar' }, cb, el('span', { text: e.x.nome + (e.x.duracao_min ? ' · ' + e.x.duracao_min + ' min' : '') }));
     const q = el('input', { class: 'entrada', id: 'intQuando' + i, type: 'text', maxlength: '200', value: e.quando, placeholder: 'Ex.: consulta online, particular' });
+    q.addEventListener('input', () => { e.quando = q.value; });
     q.addEventListener('change', () => { e.quando = q.value; salvarCfg(false); });
     const det = el('div', { hidden: muitos }, campo('Quando usar', q),
       el('div', { class: 'chave-linha' }, el('div', { class: 'tx' }, el('div', { class: 't1', text: 'De convênio' }), el('p', { class: 'dica', text: 'Só aparece se o paciente disser o convênio.' })),
