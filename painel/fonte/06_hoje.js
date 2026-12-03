@@ -1,12 +1,15 @@
 // ---------------------------------------------------------------- Hoje (molde A): está tudo bem e o que eu faço agora?
 // Ordem: estado da conta · primeiros passos (só no começo) · precisa de você · consultas de hoje · amanhã · os 3 números do mês.
-// Usa só o que o servidor já manda: agenda_listar, agenda_documentos, agenda_chamados (S3), assistente_estado, termos_estado, indicadores e abrir.
+// Usa só o que o servidor já manda: agenda_listar, agenda_documentos, agenda_chamados (S3), assistente_estado, termos_estado, indicadores, abrir
+// e, com o Reservio, o status do workflow 12 (as tarefas para fazer no Reservio, DEC-248).
 const HOJE = { docs7: null, naoPagas: null, ind: null, chamados: null, semGestaoFechado: false };
 tela('hoje', {
   montar: () => [el('div', { class: 'cab-tela' }, el('h1', { text: 'Hoje' }), el('span', { class: 'mudo peq', id: 'hojeData' })), el('div', { id: 'hojeCorpo' })],
   entrar: () => { hojeCarregar(); hojeRender(); }
 });
 function hojeCarregar() {
+  // DEC-248: o que fazer no Reservio (cancelar, bloquear, tirar a reserva antiga, lançar) entra em "Precisa de você".
+  if (ligado('func_reservio')) intStatus().then(hojeRender);
   // S3 (rxsync-sistema sql/067): quem pediu uma pessoa ou teve urgência nas últimas 48 horas e ainda não foi resolvido.
   d24('agenda_chamados').then(rows => { HOJE.chamados = Array.isArray(rows) ? rows : []; hojeRender(); }).catch(() => {});
   if (!sem('documentos')) d24('agenda_documentos').then(rows => { const lim = Date.now() - 7 * 86400000; HOJE.docs7 = comoLista(rows).filter(d => new Date(d.recebido_em).getTime() > lim).length; hojeRender(); }).catch(() => {});
@@ -49,6 +52,9 @@ function hojeRender() {
     el('span', { class: 'tx' }, el('span', { class: 't1', text: novos === 1 ? '1 consulta nova para ver' : novos + ' consultas novas para ver' }), el('span', { class: 't2', text: 'Marcadas desde a última vez que alguém olhou' })), el('span', { class: 'seta' }, icone('seta'))));
   if (ligado('func_pagamento_link') && np) precisa.push(el('button', { class: 'linha', type: 'button', onclick: () => { AG.filtro = 'naopagas'; AG.visao = 'lista'; agNaoPagasCarregar(); ir('agenda'); } }, el('span', { class: 'ic' }, icone('dinheiro')),
     el('span', { class: 'tx' }, el('span', { class: 't1', text: np === 1 ? '1 consulta não paga' : np + ' consultas não pagas' }), el('span', { class: 't2', text: 'Confirmadas sem pagamento marcado' })), el('span', { class: 'seta' }, icone('seta'))));
+  const rsvN = rsvTarefas().length;
+  if (rsvN) precisa.push(el('button', { class: 'linha', type: 'button', id: 'hojeReservio', onclick: () => { AG.filtro = 'reservio'; AG.visao = 'lista'; ir('agenda'); } }, el('span', { class: 'ic' }, icone('link')),
+    el('span', { class: 'tx' }, el('span', { class: 't1', text: rsvN + ' para fazer no Reservio' }), el('span', { class: 't2', text: 'Abre na Agenda' })), el('span', { class: 'seta' }, icone('seta'))));
   if (HOJE.docs7) precisa.push(linhaLink(HOJE.docs7 === 1 ? '1 documento recebido' : HOJE.docs7 + ' documentos recebidos', 'De pacientes, nos últimos 7 dias', 'agenda/documentos', 'documento'));
   const colPrincipal = [el('div', { class: 'bloco', id: 'hojeAtencao' }, el('h2', { text: 'Precisa de você' }), precisa.length ? el('div', { class: 'lista' }, precisa) : el('div', { class: 'cartao' }, vazio(null, 'Nada pendente agora.'))),
     el('div', { class: 'bloco' }, el('h2', { class: 'tit-bloco' }, 'Consultas de hoje', el('span', { class: 'extra num', id: 'hojeTotal', text: lista.filter(a => a.servico !== 'BLOQUEIO').length ? pl(lista.filter(a => a.servico !== 'BLOQUEIO').length, 'consulta', 'consultas') : '' })),

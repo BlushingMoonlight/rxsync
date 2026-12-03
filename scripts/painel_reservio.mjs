@@ -1,28 +1,32 @@
-// Painel (painel/, DEC-156): testa pela tela a integração com o Reservio do jeito novo (rxsync-sistema DEC-173, #220),
-// com o n8n SIMULADO aqui (nada sai para a internet):
-//   1. tela da integração: a clínica marca os serviços que a assistente oferece, com o "quando usar" e o convênio
-//      (configurar manda a lista; some a escolha de "um serviço só"); a lista "Para fazer no Reservio" mostra quem fez a
-//      mudança e "Já fiz" manda pendencia_resolver só com o número; token recusado: o aviso e "Conectar de novo" (R-08);
-//   2. clínica de teste: "Conectar" só vai com a confirmação de que a conta é só de teste (R-12);
-//   3. Nova consulta: o serviço do Reservio e os horários livres dele (com o profissional); o horário escolhido vai com o
-//      serviço, o profissional e o encaixe (quem confere é o Reservio); a recusa do Reservio aparece com os horários livres;
-//      o aviso "Lançada também no Reservio" aparece;
-//   4. consulta que veio do Reservio: Remarcar e Cancelar aparecem (R-04, R-05) e o aviso "Cancele também no Reservio"
+// Painel (painel/, DEC-156): testa pela tela a integração com o Reservio (rxsync-sistema DEC-173, #220), no padrão do
+// painel (DEC-248, #223), com o n8n SIMULADO aqui (nada sai para a internet):
+//   1. Hoje e a Agenda: "Ajustes da agenda" sem moldura; o que fazer no Reservio em "Precisa de você", que abre a Agenda no
+//      filtro "Para fazer no Reservio"; "Já fiz" manda pendencia_resolver só com o número e o "Desfazer" manda
+//      pendencia_reabrir;
+//   2. a página do Reservio (molde E): cada campo salva ao sair (configurar manda os serviços marcados, com o "quando
+//      usar" e o convênio), sem "Salvar"; "Sincronizar agora" no ⋯; a linha de contagem; token recusado: a faixa com
+//      "Conectar de novo", a contagem e "Desconectar" (R-08);
+//   3. conectar em 2 passos (molde F): a clínica de teste só conecta com a confirmação (R-12); conectar de novo o mesmo
+//      negócio mantém os serviços marcados no passo 2 (a resposta do conectar vem sem eles);
+//   4. Nova consulta: o serviço do Reservio é obrigatório e os horários livres aparecem sozinhos; sem hora à mão nem
+//      "Permitir encaixe"; o horário escolhido vai com o serviço e o profissional; a recusa do Reservio aparece com os
+//      horários livres; o aviso "Lançada também no Reservio" aparece;
+//   5. consulta que veio do Reservio: Remarcar e Cancelar aparecem (R-04, R-05) e o aviso "Cancele também no Reservio"
 //      aparece depois de cancelar.
 // Uso (precisa do Playwright): node scripts/painel_reservio.mjs   (NAVEGADOR=webkit roda no motor do Safari)
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
 let falhas = 0; const ok = (c, m) => { if (!c) { console.log('✗ ' + m); falhas++; } else console.log('✓ ' + m); return c; };
 const N8N = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/';
 const SESSAO = 'b'.repeat(64);
-const chamadas = []; const E = { token_recusado: false, interna: false, recusar: false };
+const chamadas = []; const E = { token_recusado: false, interna: false, recusar: false, resolvida: false, conectar_ok: false };
 const dia = (n, h, m = 0) => { const d = new Date(Date.now() + n * 86400000); d.setHours(h, m, 0, 0); return d.toISOString(); };
 const local = iso => { const d = new Date(iso), p = x => String(x).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00-03:00`; };
-const SERVICOS = [{ id: 's30', nome: 'Consulta online', duracao_min: 30 }, { id: 's40', nome: 'Primeira consulta presencial', duracao_min: 40 }, { id: 's55', nome: 'Consulta CarePlus', duracao_min: 55 }];
+const SERVICOS = [{ id: 's30', nome: 'Consulta online', duracao_min: 30 }, { id: 's40', nome: 'Primeira consulta presencial', duracao_min: 40 }, { id: 's55', nome: 'Consulta Convênio Exemplo', duracao_min: 55 }];
 const status = () => ({ ok: true, conectado: !E.interna, plataforma: 'reservio', plataforma_nome: 'Reservio', plataformas: { reservio: 'Reservio' }, business_nome: 'Consultório Teste',
   servicos: SERVICOS, recursos: [{ id: 'r1', nome: 'Dra. Ana Lima' }, { id: 'r2', nome: 'Dr. Bruno Melo' }], recurso_id: '',
   servicos_ia: [{ id: 's30', quando_usar: 'consulta online, particular', convenio: false }], importar_horarios: false, status: E.token_recusado ? 'token_recusado' : 'ok',
   token_recusado: E.token_recusado, pedir_confirmacao_teste: E.interna, ultima_sync: new Date().toISOString(),
-  pendencias: [{ id: 77, tipo: 'cancelar', nome: 'Carla Souza', inicio: dia(2, 9), quem: 'equipe', profissional: 'Dra. Ana Lima' }] });
+  pendencias: E.resolvida ? [] : [{ id: 77, tipo: 'cancelar', nome: 'Carla Souza', inicio: dia(2, 9), quem: 'equipe', profissional: 'Dra. Ana Lima' }] });
 const CONSULTAS = () => [
   { id: 31, nome_paciente: 'Rita Reservio', telefone_paciente: '41966664444', servico: 'Consulta online', inicio: dia(3, 9), fim: dia(3, 9, 30), status: 'confirmado', criado_por: 'manual', visto: true,
     origem_externa: 'reservio', externo_plataforma: 'reservio', externo_servico_id: 's30' }];
@@ -39,9 +43,11 @@ function responder(url, h, b) {
   if (caminho === 'autoedicao' && b.acao === 'agenda_medicos_listar') return { ok: true, data: { medicos: [] } };
   if (caminho === 'integracao-agenda') {
     if (b.acao === 'horarios') return Object.assign(status(), { horarios_livres: [{ inicio: local(dia(1, 9, 10)), fim: local(dia(1, 9, 50)), recurso_id: 'r2', profissional: 'Dr. Bruno Melo' }] });
-    if (b.acao === 'pendencia_resolver') return Object.assign(status(), { pendencias: [], mensagem: 'Pronto. Saiu da lista.' });
+    if (b.acao === 'pendencia_resolver') { E.resolvida = true; return Object.assign(status(), { mensagem: 'Pronto. Saiu da lista.' }); }
+    if (b.acao === 'pendencia_reabrir') { E.resolvida = false; return Object.assign(status(), { mensagem: 'Voltou para a lista.' }); }
     if (b.acao === 'configurar') return Object.assign(status(), { servicos_ia: (b.dados || {}).servicos_ia || [], mensagem: 'Salvo.' });
-    if (b.acao === 'conectar') return Object.assign(status(), { ok: false, mensagem: 'Conectei (teste).' });
+    // O 12 guarda os serviços do mesmo negócio, mas a resposta do conectar vem com a lista vazia (ou só o serviço único).
+    if (b.acao === 'conectar') return E.conectar_ok ? Object.assign(status(), { token_recusado: false, status: 'ok', servicos_ia: [], mensagem: 'Conectado.' }) : Object.assign(status(), { ok: false, conectado: false, mensagem: 'Conectei (teste).' });
     return status();
   }
   return { ok: true, data: [] };
@@ -61,47 +67,73 @@ const erros = [];
 const page = await ctx.newPage(); page.setDefaultTimeout(8000); page.on('pageerror', e => erros.push(String(e)));
 const ultima = acao => chamadas.filter(c => c.acao === acao).pop();
 
-// 1. tela da integração, só tocando: Agenda › Ajustes da agenda › Integração e planilhas › Reservio (R-13)
-await page.goto(site.base + '/painel/#agenda');
+// 1. Hoje e a Agenda (DEC-248)
+await page.goto(site.base + '/painel/#hoje');
+await page.locator('#hojeReservio').waitFor();
+ok(/1 para fazer no Reservio/.test(await page.locator('#hojeReservio').innerText()), 'Hoje: o que fazer no Reservio aparece em "Precisa de você"');
+await page.locator('#hojeReservio').click();
+await page.locator('#agReservio').getByText('Cancele: Carla Souza').waitFor();
+ok(await page.locator('#agReservio').getByText('feito por a equipe').count() === 1, 'a linha abre a Agenda no filtro "Para fazer no Reservio", com quem fez a mudança');
+ok(!(await page.locator('.cab-tela').getByRole('button', { name: 'Ajustes da agenda' }).getAttribute('class')).includes('sec'), '"Ajustes da agenda" sem moldura, como o ⋯ (Q-223-1)');
+await page.locator('#agReservio').getByRole('button', { name: 'Já fiz' }).click();
+await page.locator('#toast', { hasText: 'Feito.' }).waitFor();
+const pr = ultima('pendencia_resolver');
+ok(pr && pr.dados.id === '77' && Object.keys(pr.dados).join() === 'id', '"Já fiz" manda pendencia_resolver só com o número, sem confirmação');
+await page.getByText('Nada para fazer no Reservio.').waitFor();
+await page.locator('#toast').getByRole('button', { name: 'Desfazer' }).click();
+await page.locator('#agReservio').getByText('Cancele: Carla Souza').waitFor();
+ok(ultima('pendencia_reabrir') && ultima('pendencia_reabrir').dados.id === '77', '"Desfazer" manda pendencia_reabrir e a tarefa volta para a lista');
+
+// 2. a página do Reservio, só tocando: Agenda › Ajustes da agenda › Integração e planilhas › Reservio (R-13)
 await page.locator('.cab-tela').getByRole('button', { name: 'Ajustes da agenda' }).click();
 await page.getByText('Integração e planilhas').first().click();
 await page.locator('#intIndice').getByText('1 para fazer no Reservio').waitFor();
 ok(true, 'a tela da integração abre só tocando, a partir da Agenda, e o índice mostra o que há para fazer no Reservio');
 await page.locator('#intIndice').getByText('Reservio', { exact: true }).click();
 await page.getByText('Serviços que a assistente oferece').waitFor();
-ok(await page.getByText('Serviço usado quando a assistente marca').count() === 0, 'some a escolha de "um serviço só"');
-const servico = nome => page.locator('#intBox .cartao', { hasText: nome }).first();
-ok(await servico('Consulta online').locator('input[type=checkbox]').first().isChecked(), 'o serviço já marcado aparece marcado, com o "quando usar"');
-await servico('Consulta CarePlus').locator('input[type=checkbox]').first().check();
-await servico('Consulta CarePlus').locator('input[type=text]').fill('pacientes CarePlus');
-await servico('Consulta CarePlus').locator('input[type=checkbox]').nth(1).check();
-await page.getByRole('button', { name: 'Salvar' }).click();
-await page.getByText('Salvo.').first().waitFor();
+ok(await page.getByRole('button', { name: 'Salvar' }).count() === 0 && await page.locator('#intBox .cartao').count() === 0, 'a página não tem "Salvar" nem cartões (molde E)');
+ok(await page.locator('#intPendLinha').getByText('1 para fazer no Reservio').count() === 1, 'a página mostra só a linha de contagem do que fazer no Reservio');
+const marca = nome => page.locator('#intServicos label.marcar', { hasText: nome }).locator('input[type=checkbox]');
+ok(await marca('Consulta online').isChecked() && await page.inputValue('#intQuando0') === 'consulta online, particular', 'o serviço já marcado aparece marcado, com o "quando usar"');
+await marca('Consulta Convênio Exemplo').check();
+await page.locator('#toast', { hasText: 'Salvo.' }).waitFor();
+await page.locator('#intQuando2').fill('pacientes do Convênio Exemplo'); await page.locator('#intQuando2').blur();
+await page.waitForTimeout(300);
+await page.getByRole('switch', { name: 'Consulta Convênio Exemplo é de convênio' }).click();
+await page.waitForTimeout(300);
 const cfg = ultima('configurar');
-ok(cfg && JSON.stringify(cfg.dados.servicos_ia) === JSON.stringify([{ id: 's30', quando_usar: 'consulta online, particular', convenio: false }, { id: 's55', quando_usar: 'pacientes CarePlus', convenio: true }]),
-  'configurar manda os serviços marcados, com o "quando usar" e o convênio');
-ok(await page.getByText('Cancele: Carla Souza').count() === 1 && await page.getByText('feito por a equipe').count() === 1, 'a lista "Para fazer no Reservio" mostra a pendência e quem fez a mudança');
-await page.getByRole('button', { name: 'Já fiz' }).click();
-await page.getByText('Pronto. Saiu da lista.').waitFor();
-const pr = ultima('pendencia_resolver');
-ok(pr && pr.dados.id === '77' && Object.keys(pr.dados).join() === 'id', '"Já fiz" manda pendencia_resolver só com o número');
+ok(cfg && JSON.stringify(cfg.dados.servicos_ia) === JSON.stringify([{ id: 's30', quando_usar: 'consulta online, particular', convenio: false }, { id: 's55', quando_usar: 'pacientes do Convênio Exemplo', convenio: true }]),
+  'cada campo salva ao sair: configurar manda os serviços marcados, com o "quando usar" e o convênio');
 E.token_recusado = true;
+await page.locator('#intMais').click();
 await page.getByRole('button', { name: 'Sincronizar agora' }).click();
-await page.getByText('O Reservio recusou o token. A integração parou').waitFor();
-await page.getByRole('button', { name: 'Conectar de novo' }).click();
-ok(await page.locator('#intToken').isVisible(), 'token recusado: o aviso aparece e "Conectar de novo" abre o formulário do token (R-08)');
+await page.locator('#intFaixa').getByText('O Reservio recusou o token.').waitFor();
+ok(ultima('atualizar_opcoes') && await page.locator('#intPendLinha').count() === 1 && await page.getByRole('button', { name: 'Desconectar do Reservio' }).count() === 1,
+  '"Sincronizar agora" (no ⋯) também atualiza os serviços; com o token recusado ficam a contagem e "Desconectar"');
+await page.locator('#intFaixa').getByRole('button', { name: 'Conectar de novo' }).click();
+ok(await page.locator('#intToken').isVisible(), 'token recusado: a faixa com "Conectar de novo" abre o passo 1, com o token (R-08)');
+// 3. conectar de novo o mesmo negócio: o passo 2 mantém os serviços marcados
+E.conectar_ok = true;
+await page.fill('#intToken', 'token-novo-123'); await page.locator('#intConectar').click();
+await page.getByText('Quais serviços a assistente oferece?').waitFor();
+ok(await marca('Consulta online').isChecked(), 'passo 2: os serviços marcados antes continuam marcados (a resposta do conectar veio sem eles)');
 E.token_recusado = false;
+await page.locator('#intConcluir').click();
+await page.getByText('Serviços que a assistente oferece').waitFor();
+ok(ultima('configurar').dados.servicos_ia.some(x => x.id === 's30' && x.quando_usar === 'consulta online, particular'), '"Concluir" salva os serviços com o "quando usar" de antes');
+E.conectar_ok = false;
 
-// 2. clínica de teste: a confirmação de que a conta é só de teste (R-12)
+// clínica de teste: a confirmação de que a conta é só de teste (R-12)
 E.interna = true;
 await page.evaluate(() => { location.hash = '#agenda'; }); await page.waitForTimeout(200);
 await page.evaluate(() => { location.hash = '#agenda/horarios/integracao/reservio'; });
 await page.locator('#intTeste').waitFor();
+ok(await page.locator('#intPlat').count() === 0, 'o campo "Plataforma" saiu da tela do Reservio (os outros sistemas ficam no "Link de agendamento do seu sistema")');
 await page.fill('#intToken', 'token-de-teste-123');
 const antes = chamadas.filter(c => c.acao === 'conectar').length;
-await page.getByRole('button', { name: 'Conectar' }).click();
+await page.locator('#intConectar').click();
 ok(chamadas.filter(c => c.acao === 'conectar').length === antes, 'sem a confirmação, "Conectar" não manda nada');
-await page.check('#intTeste'); await page.getByRole('button', { name: 'Conectar' }).click();
+await page.check('#intTeste'); await page.locator('#intConectar').click();
 await page.getByText('Conectei (teste).').waitFor();
 ok(ultima('conectar').dados.teste_confirmado === true, 'com a confirmação, conectar vai com teste_confirmado');
 E.interna = false;
@@ -109,32 +141,39 @@ await page.evaluate(() => { location.hash = '#agenda'; }); await page.waitForTim
 await page.evaluate(() => { location.hash = '#agenda/horarios/integracao/reservio'; });
 await page.getByText('Serviços que a assistente oferece').waitFor();   // o estado da integração volta a "conectado"
 
-// 3. Nova consulta com o Reservio
+// 4. Nova consulta com o Reservio (DEC-248)
 await page.evaluate(() => { location.hash = '#agenda'; });
 await page.locator('#agLista, #calViews').first().waitFor();
 await page.locator('.cab-tela').getByRole('button', { name: 'Nova consulta' }).first().click();
 await page.locator('#agfRsv').waitFor();
+ok(await page.locator('#agfHora').count() === 0 && await page.locator('#agfServ').count() === 0 && await page.locator('#agfEncaixe').count() === 0,
+  'sem hora à mão, sem o outro campo de serviço e sem "Permitir encaixe"');
 await page.fill('#agfNome', 'Joana Pereira'); await page.fill('#agfTel', '41977776666');
-await page.selectOption('#agfRsv', 's40');
+await page.click('#agfSalvar');
+await page.getByText('Escolha o serviço do Reservio.').waitFor();
+ok(!ultima('agenda_criar'), 'sem o serviço do Reservio, nada é salvo');
 await page.fill('#agfData', local(dia(1, 9)).slice(0, 10));
-await page.getByRole('button', { name: 'Ver horários livres no Reservio' }).click();
+await page.selectOption('#agfRsv', 's40');
 await page.locator('#agfRsvLista').getByRole('button', { name: /09:10 · Dr\. Bruno Melo/ }).click();
-ok(await page.inputValue('#agfHora') === '09:10' && await page.inputValue('#agfDur') === '40', 'o horário livre do Reservio preenche o horário e a duração do serviço (40 min)');
+ok(await page.locator('#agfSalvar').innerText() === 'Salvar 09:10', 'os horários livres aparecem sozinhos com o serviço e o dia; o escolhido vai no botão');
 await page.click('#agfSalvar');
 await page.locator('#toast', { hasText: 'Lançada também no Reservio' }).waitFor();
 const cr = ultima('agenda_criar');
-ok(cr && cr.dados.reservio_servico_id === 's40' && cr.dados.reservio_recurso_id === 'r2' && cr.dados.forcar === true, 'salvar manda o serviço e o profissional do Reservio (quem confere é o Reservio)');
+ok(cr && cr.dados.reservio_servico_id === 's40' && cr.dados.reservio_recurso_id === 'r2' && cr.dados.forcar === true && cr.dados.servico === 'Primeira consulta presencial'
+  && new Date(cr.dados.fim) - new Date(cr.dados.inicio) === 40 * 60000, 'salvar manda o serviço, o profissional e a duração do Reservio (quem confere é o Reservio)');
 E.recusar = true;
 await page.locator('#toast', { hasText: 'Lançada' }).waitFor({ state: 'hidden', timeout: 15000 });
 await page.locator('.cab-tela').getByRole('button', { name: 'Nova consulta' }).first().click();
 await page.locator('#agfRsv').waitFor();
-await page.fill('#agfNome', 'Joana Pereira'); await page.fill('#agfTel', '41977776666'); await page.selectOption('#agfRsv', 's40');
+await page.fill('#agfNome', 'Joana Pereira'); await page.fill('#agfTel', '41977776666');
+await page.fill('#agfData', local(dia(1, 9)).slice(0, 10)); await page.selectOption('#agfRsv', 's40');
+await page.locator('#agfRsvLista').getByRole('button', { name: /09:10/ }).click();
 await page.click('#agfSalvar');
 await page.getByText('O Reservio não tem Primeira consulta presencial livre').waitFor();
 ok(await page.locator('#agfRsvLista').getByRole('button', { name: /15:00 · Dra\. Ana Lima/ }).count() === 1, 'a recusa do Reservio aparece com os horários livres dele');
 await page.keyboard.press('Escape'); await page.getByRole('button', { name: 'Descartar' }).click(); E.recusar = false;
 
-// 4. consulta que veio do Reservio
+// 5. consulta que veio do Reservio
 await page.locator('#calViews').getByRole('button', { name: 'Lista' }).click().catch(() => {});
 await page.locator('#agLista .linha', { hasText: 'Rita Reservio' }).first().locator('.linha-abrir').click();
 ok(await page.getByRole('button', { name: 'Remarcar' }).count() === 1 && await page.getByRole('button', { name: 'Cancelar consulta' }).count() === 1, 'a consulta do Reservio tem Remarcar e Cancelar (R-04, R-05)');
