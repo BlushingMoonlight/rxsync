@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Bc9MNOb6hbIzeoLHKMWAaVnR2137AZlLdd7h3LXkdgY=' 'self'; style-src 'sha256-GaMjQuvWiIY0LeOVuwki6yDgJKZDzegx/lWatX1fewY=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1zd0P2LY5f7YZX/ttF/WB6jooCHnglmHP8far25YGGg=' 'self'; style-src 'sha256-GaMjQuvWiIY0LeOVuwki6yDgJKZDzegx/lWatX1fewY=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -1989,8 +1989,12 @@ function consultaForm(a) {
   let manter = !!(a && rsv);
   const manterBtn = a && rsv ? btn('Manter ' + iniPadrao.slice(8, 10) + '/' + iniPadrao.slice(5, 7) + ' às ' + iniPadrao.slice(11, 16), () => manterMarcar(true), 'pri') : null;
   if (manterBtn) { manterBtn.id = 'agfManter'; manterBtn.setAttribute('aria-pressed', 'true'); }
+  let restaurando = false;
   function manterMarcar(v) {
+    if (restaurando) return;
     manter = v; if (!manterBtn) return;
+    if (v && medSel && a && medSel.value !== String(a.medico_id || '')) { restaurando = true; medSel.value = String(a.medico_id || ''); medSel.dispatchEvent(new Event('change')); restaurando = false; }
+    if (v && tipoSel && a && a.tipo_consulta_id && tipoSel.value !== String(a.tipo_consulta_id)) { restaurando = true; tipoSel.value = String(a.tipo_consulta_id); restaurando = false; }
     manterBtn.className = 'btn ' + (v ? 'pri' : 'sec'); manterBtn.setAttribute('aria-pressed', String(v));
     if (v) { rsvHora = ''; rsvRec = ''; salvar.textContent = 'Salvar'; rsvLista.querySelectorAll('button').forEach(x => { x.className = 'btn sec'; x.setAttribute('aria-pressed', 'false'); }); }
   }
@@ -2016,7 +2020,7 @@ function consultaForm(a) {
     rsvSel = el('select', { class: 'entrada', id: 'agfRsv' }, el('option', { value: '', text: 'Escolha' }), st.servicos.map(x => el('option', { value: x.id, text: x.nome + (x.duracao_min ? ' · ' + x.duracao_min + ' min' : '') })));
     rsvSel.value = a && a.externo_servico_id ? a.externo_servico_id : '';
     rsvSel.addEventListener('change', () => { serv.value = rsvNomeServ(); linkMostrar(); manterMarcar(false); rsvCarregar(); });
-    data.addEventListener('change', rsvCarregar);
+    data.addEventListener('change', () => { manterMarcar(false); rsvCarregar(); });
     if (medSel) medSel.addEventListener('change', () => manterMarcar(false));
     if (tipoSel) tipoSel.addEventListener('change', () => manterMarcar(false));
   }

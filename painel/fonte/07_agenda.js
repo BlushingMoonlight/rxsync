@@ -340,8 +340,13 @@ function consultaForm(a) {
   let manter = !!(a && rsv);
   const manterBtn = a && rsv ? btn('Manter ' + iniPadrao.slice(8, 10) + '/' + iniPadrao.slice(5, 7) + ' às ' + iniPadrao.slice(11, 16), () => manterMarcar(true), 'pri') : null;
   if (manterBtn) { manterBtn.id = 'agfManter'; manterBtn.setAttribute('aria-pressed', 'true'); }
+  let restaurando = false;
   function manterMarcar(v) {
+    if (restaurando) return;
     manter = v; if (!manterBtn) return;
+    // "Manter" volta o médico e o tipo aos da consulta: o horário mantido é o deles.
+    if (v && medSel && a && medSel.value !== String(a.medico_id || '')) { restaurando = true; medSel.value = String(a.medico_id || ''); medSel.dispatchEvent(new Event('change')); restaurando = false; }
+    if (v && tipoSel && a && a.tipo_consulta_id && tipoSel.value !== String(a.tipo_consulta_id)) { restaurando = true; tipoSel.value = String(a.tipo_consulta_id); restaurando = false; }
     manterBtn.className = 'btn ' + (v ? 'pri' : 'sec'); manterBtn.setAttribute('aria-pressed', String(v));
     if (v) { rsvHora = ''; rsvRec = ''; salvar.textContent = 'Salvar'; rsvLista.querySelectorAll('button').forEach(x => { x.className = 'btn sec'; x.setAttribute('aria-pressed', 'false'); }); }
   }
@@ -367,7 +372,7 @@ function consultaForm(a) {
     rsvSel = el('select', { class: 'entrada', id: 'agfRsv' }, el('option', { value: '', text: 'Escolha' }), st.servicos.map(x => el('option', { value: x.id, text: x.nome + (x.duracao_min ? ' · ' + x.duracao_min + ' min' : '') })));
     rsvSel.value = a && a.externo_servico_id ? a.externo_servico_id : '';
     rsvSel.addEventListener('change', () => { serv.value = rsvNomeServ(); linkMostrar(); manterMarcar(false); rsvCarregar(); });
-    data.addEventListener('change', rsvCarregar);
+    data.addEventListener('change', () => { manterMarcar(false); rsvCarregar(); });
     if (medSel) medSel.addEventListener('change', () => manterMarcar(false));
     if (tipoSel) tipoSel.addEventListener('change', () => manterMarcar(false));
   }
