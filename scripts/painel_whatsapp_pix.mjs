@@ -2,6 +2,7 @@
 //   1. WhatsApp desconectado: com a queda confirmada pela vigia do 23 (conta.whatsapp_desconectado), a faixa "WhatsApp
 //      desconectado: a assistente não está respondendo." aparece no alto de todas as telas, e o "Reconectar" leva a
 //      Conta › Assinatura e WhatsApp › WhatsApp da clínica; sem a queda, a faixa não aparece; ao reconectar pela tela, ela some;
+//   1b. o código que não vem (DEC-243): a página espera, avisa a RXSync e diz à clínica o que fazer;
 //   2. Pix combinado: em Conta › Assinatura e WhatsApp › Plano e pagamento, a clínica que paga por Pix fora do Asaas vê
 //      "Pagamento por Pix combinado com a RXSync", sem "Pagar agora", sem "Pagamento em atraso" e sem cobranças.
 // Roda no Chrome e, com NAVEGADOR=webkit, no motor do Safari. Uso (precisa do Playwright): node scripts/painel_whatsapp_pix.mjs
@@ -15,6 +16,7 @@ function responder(caminho, b, op) {
     if (b.acao === 'assistente_estado') return { ok: true, ativo: true, status: 'Ativo', pode_pausar: true };
     return { ok: true, pendente: false, versao: '2026-10-v7' };
   }
+  if (caminho === 'conectar' && op.semCodigo) { (op.chamadas = op.chamadas || []).push(b.acao); return b.acao === 'qr_nao_veio' ? { ok: true, avisado: true } : { ok: true, status: 'gerando' }; }
   if (caminho === 'conectar') return op.conectado ? { ok: true, status: 'conectado' } : { ok: true, status: 'aguardando', qr: 'data:image/png;base64,iVBORw0KGgo=' };
   if (caminho === 'autoedicao') {
     if (b.acao === 'abrir') return { ok: true, papel: op.equipe ? 'equipe' : 'dono', editaveis: { nome_exibicao: 'Clínica Sorriso', fuso_horario: 'America/Sao_Paulo' },
@@ -42,6 +44,7 @@ async function abrir(op) {
   });
   const page = await ctx.newPage(); page.setDefaultTimeout(15000);
   const erros = []; page.on('pageerror', e => erros.push(e.message));
+  if (op.relogio) await page.clock.install();
   await page.goto(site.base + '/painel/#hoje'); await page.locator('#app').waitFor({ state: 'visible' });
   return { ctx, page, erros };
 }
@@ -68,6 +71,23 @@ const faixa = page => page.locator('#faixaWhatsapp');
   await page.locator('#btnReconectar').click();
   await page.locator('#zapQrMsg').filter({ hasText: 'WhatsApp conectado' }).waitFor();
   ok(await faixa(page).isHidden(), 'ao reconectar pela tela do WhatsApp da clínica, a faixa some');
+  await ctx.close();
+}
+{
+  // DEC-243: o código não vem (a Evolution responde sem ele): a página espera uns 45 segundos, avisa a RXSync e diz o que fazer
+  const op = { caiu: true, semCodigo: true, relogio: true };
+  const { ctx, page, erros } = await abrir(op);
+  await ir(page, 'conta/whatsapp');
+  await page.locator('#btnReconectar').click();
+  await page.locator('#zapQrMsg').filter({ hasText: 'pode levar até 1 minuto' }).waitFor();
+  ok(true, 'sem o código ainda: a página diz que está gerando e continua esperando');
+  for (let i = 0; i < 14; i++) { await page.clock.runFor(4000); await page.waitForTimeout(50); }
+  await page.locator('#zapQrMsg').filter({ hasText: 'já recebeu um aviso' }).waitFor();
+  const txt = await page.locator('#zapQrMsg').innerText();
+  ok(txt.includes('A RXSync já recebeu um aviso') && txt.includes('responda por lá') && !/^Tente de novo/.test(txt), 'sem código: a página diz o que fazer (a RXSync avisada, responder pelo WhatsApp da clínica)');
+  ok((op.chamadas || []).filter(a => a === 'qr_nao_veio').length === 1, 'sem código: o aviso à RXSync sai uma vez só');
+  ok(await page.locator('#btnReconectar').isEnabled(), 'sem código: o "Reconectar ou trocar o número" volta a funcionar');
+  ok(!erros.length, 'sem erro de JavaScript (código que não vem)' + (erros.length ? ': ' + erros.join(' | ') : ''));
   await ctx.close();
 }
 {

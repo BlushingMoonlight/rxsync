@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WaJK3WX5xHpmkl+EcueD1BWjT7bWYdH5lwcQ+25rJ10=' 'self'; style-src 'sha256-GaMjQuvWiIY0LeOVuwki6yDgJKZDzegx/lWatX1fewY=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8n-e38038-187-127-49-110.sslip.io; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-A+U4OfZvg4vccfzHzxAv64liehfE+Cny6aRTqRGG7D4=' 'self'; style-src 'sha256-GaMjQuvWiIY0LeOVuwki6yDgJKZDzegx/lWatX1fewY=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8n-e38038-187-127-49-110.sslip.io; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -3659,21 +3659,47 @@ tela('conta/whatsapp', {
       el('div', { class: 'cartao pad pilha', id: 'zapQrBox', hidden: true }, el('img', { class: 'qr', id: 'zapQrImg', alt: 'Código para conectar o WhatsApp', hidden: true }), el('p', { class: 'mudo', id: 'zapQrMsg', role: 'status', 'aria-live': 'polite' }))) : null]
 });
 let zapEspera = null;
+const ZAP_ENQUANTO = ' Enquanto isso, as mensagens dos pacientes continuam chegando no WhatsApp da clínica: responda por lá.';
+function zapParar() { clearInterval(zapEspera); zapEspera = null; const b = $('btnReconectar'); if (b) b.disabled = false; }
 function zapQr(r) {
   const img = $('zapQrImg'), msg = $('zapQrMsg');
-  if (r && r.ok && r.status === 'conectado') { clearInterval(zapEspera); zapEspera = null; if (CONTA && CONTA.whatsapp_desconectado) { CONTA.whatsapp_desconectado = false; faixasAtualizar(); } img.hidden = true; img.removeAttribute('src'); msg.textContent = 'WhatsApp conectado. A assistente volta a responder em instantes.'; $('btnReconectar').disabled = false; return; }
+  if (!img || !msg) { zapParar(); return; }   // a clínica saiu da tela: a espera para
+  if (r && r.ok && r.status === 'conectado') { zapParar(); if (CONTA && CONTA.whatsapp_desconectado) { CONTA.whatsapp_desconectado = false; faixasAtualizar(); } img.hidden = true; img.removeAttribute('src'); msg.textContent = 'WhatsApp conectado. A assistente volta a responder em instantes.'; return; }
   if (r && r.ok && r.qr) { img.src = r.qr.indexOf('data:image') === 0 ? r.qr : 'data:image/png;base64,' + r.qr; img.hidden = false; msg.textContent = 'Aponte a câmera do WhatsApp da clínica para o código.'; return; }
-  clearInterval(zapEspera); zapEspera = null; img.hidden = true; $('btnReconectar').disabled = false;
-  msg.textContent = (r && r.mensagem) || 'Não consegui gerar o código. Tente de novo.';
+  if (r && r.ok && r.status === 'gerando') { msg.textContent = img.hidden ? 'Gerando o código… pode levar até 1 minuto.' : 'Gerando um código novo…'; return; }
+  zapParar(); img.hidden = true;
+  msg.textContent = (r && r.mensagem) || 'O código não veio. Escreva para contato@rxsync.com.br e a RXSync resolve com você.' + ZAP_ENQUANTO;
+}
+function zapSemCodigo() {
+  zapParar();
+  const img = $('zapQrImg'), msg = $('zapQrMsg');
+  if (img) img.hidden = true;
+  if (msg) msg.textContent = 'O código não veio. Avisando a RXSync…';
+  const fim = avisado => { if (!msg || !msg.isConnected) return; msg.textContent = (avisado ? 'O código não veio. A RXSync já recebeu um aviso e fala com você pelo e-mail da clínica.'
+    : 'O código não veio. Escreva para contato@rxsync.com.br e a RXSync resolve com você.') + ZAP_ENQUANTO + ' Se quiser, toque em “Reconectar ou trocar o número” de novo daqui a alguns minutos.'; };
+  c23('qr_nao_veio').then(r => fim(!!(r && r.ok && r.avisado))).catch(() => fim(false));
 }
 function reconectar() {
-  let voltas = 0; const b = $('btnReconectar');
+  let voltas = 0, viuCodigo = false, perguntando = false; const b = $('btnReconectar');
   b.disabled = true; $('zapQrBox').hidden = false; $('zapQrImg').hidden = true; $('zapQrMsg').textContent = 'Gerando o código…';
+  const tratar = r => {
+    if (!zapEspera && voltas) return;   // a espera já terminou (conectou, expirou ou o código não veio)
+    if (r && r.ok && r.qr) viuCodigo = true;
+    zapQr(r);
+  };
   c23('qr').then(r => {
-    zapQr(r); if (!(r && r.ok && r.qr)) return;
+    tratar(r); if (!(r && r.ok && (r.qr || r.status === 'gerando'))) return;
     clearInterval(zapEspera);
-    zapEspera = setInterval(() => { if (++voltas > 45) { zapQr({ ok: false, mensagem: 'O código expirou. Toque em Reconectar de novo.' }); return; } c23('status').then(zapQr).catch(() => {}); }, 4000);
-  }).catch(() => zapQr({ ok: false, mensagem: 'Sem conexão. Tente de novo.' }));
+    zapEspera = setInterval(() => {
+      ++voltas;
+      if (!viuCodigo && voltas > 11) { zapSemCodigo(); return; }
+      if (!$('zapQrMsg')) { zapParar(); return; }   // a clínica saiu da tela
+      if (voltas > 45) { zapParar(); $('zapQrImg').hidden = true; $('zapQrMsg').textContent = 'O código venceu sem ser lido. Toque em “Reconectar ou trocar o número” para gerar outro.'; return; }
+      if (perguntando) return;   // uma pergunta de cada vez (o servidor pode levar até 20 segundos)
+      perguntando = true;
+      c23('status').then(tratar).catch(() => {}).finally(() => { perguntando = false; });
+    }, 4000);
+  }).catch(() => zapQr({ ok: false, mensagem: 'Este aparelho está sem internet agora. Confira a conexão e toque em “Reconectar ou trocar o número” de novo.' }));
 }
 
 tela('conta/contato', { montar: () => [cabTela('Contato e responsável técnico', { voltar: VOLTA_CONTA, sub: 'Quem responde pela clínica na RXSync e pelo conteúdo da assistente. Mudar o e-mail atualiza o cliente no Asaas.' }),
