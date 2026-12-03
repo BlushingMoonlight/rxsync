@@ -21,6 +21,8 @@ let falhas = 0;
 for (const id of ids) {
   await page.setViewportSize({ width: largura, height: 844 });
   await page.goto(url + '?tela=' + id);
+  // O escuro do Âncora só vale pela escolha da pessoa (data-tema="escuro" no <html>), nunca pelo aparelho.
+  if (escuro) { await page.evaluate(() => document.documentElement.setAttribute('data-tema', 'escuro')); await page.waitForTimeout(500); }   // espera as transições de cor
   const alto = await page.evaluate(() => Math.max(844, document.documentElement.scrollHeight));
   await page.setViewportSize({ width: largura, height: alto });
   const larga = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
