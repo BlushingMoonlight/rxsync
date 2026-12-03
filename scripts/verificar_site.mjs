@@ -172,6 +172,14 @@ function conferirP12(nome, css, pagina) {
     if (f === 'painel/fonte/pagina.html') { if (!/<meta http-equiv="Content-Security-Policy" content="default-src 'none'; \{\{CSP\}\}">/.test(fs.readFileSync(f, 'utf8'))) erro(`${f}: a fonte do painel precisa da regra default-src 'none' (que a montagem troca pela de verdade)`); continue; }
     if (f === 'guias/_fonte/molde.html') { if (!/<meta http-equiv="Content-Security-Policy" content="default-src 'none'; \{\{CSP\}\}">/.test(fs.readFileSync(f, 'utf8'))) erro(`${f}: o molde dos guias precisa da regra default-src 'none' (que a montagem troca pela de verdade)`); continue; }
     if (f === 'central/fonte/pagina.html') { if (!/<meta http-equiv="Content-Security-Policy" content="default-src 'none'; \{\{CSP\}\}">/.test(fs.readFileSync(f, 'utf8'))) erro(`${f}: a fonte da Central precisa da regra default-src 'none' (que a montagem troca pela de verdade)`); continue; }
+    // Pranchetas (ADR 0004, rxsync-sistema #223): desenho para o Jean aprovar pelas fotos. A pasta começa com "_" e o
+    // GitHub Pages não publica; mesmo assim, noindex, e nenhuma página do site aponta para ela.
+    if (f.startsWith('_pranchetas/')) {
+      if (!/<meta name="robots" content="noindex, nofollow">/.test(fs.readFileSync(f, 'utf8'))) erro(`${f}: prancheta sem noindex`);
+      for (const o of htmls.map(h => h.split(path.sep).join('/').replace(/^\.\//, '')).filter(h => !h.startsWith('_pranchetas/')))
+        if (/_pranchetas\//.test(fs.readFileSync(o, 'utf8'))) erro(`${o}: aponta para uma prancheta (_pranchetas/), que não é publicada`);
+      continue;
+    }
     erro(`${f}: página sem a regra de segurança; ponha na lista PAGINAS do scripts/csp.mjs e rode node scripts/csp.mjs`);
   }
 }

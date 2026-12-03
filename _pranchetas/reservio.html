@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Prancheta: telas do Reservio | RXSync</title>
+<!--
+  Prancheta (ADR 0004 do saas-standards; rxsync-sistema #223 e docs/front/reservio-telas.md): as telas do Reservio no
+  padrão do painel, para o Jean aprovar pelas fotos antes de qualquer código. Não é código do painel e não é publicada
+  (a pasta começa com "_", como guias/_fonte/). Usa só o tokens.css e o estilo do painel: nenhuma cor, tamanho ou
+  componente novo. Os dados são inventados.
+  Sem parâmetro: todas as telas lado a lado (cada uma num quadro de 390 px). Com ?tela=ID: só aquela tela, na largura
+  da janela (é o que o scripts/prancheta_fotos.mjs fotografa).
+-->
+<link rel="stylesheet" href="../assets/ancora/tokens.css">
+<link rel="stylesheet" href="../painel/fonte/estilo.css">
+<style>
+  body { background: var(--fundo); }
+  .prancheta { display: flex; flex-wrap: wrap; gap: var(--e-6); padding: var(--e-6); }
+  .prancheta figure { margin: 0; width: 390px; }
+  .prancheta figcaption { font-size: var(--t-2); line-height: var(--l-2); color: var(--texto-2); margin-bottom: var(--e-2); }
+  .prancheta iframe { width: 390px; height: 844px; border: 1px solid var(--borda); border-radius: var(--r-janela); background: var(--superficie); }
+  .tela-p { display: none; }
+  .so-uma .tela-p.ativa { display: block; }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--e-2); }
+  .so-uma .veu { position: fixed; }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ R1. Agenda: "Ajustes da agenda" sem moldura (Q-223-1) -->
+<section class="tela-p" id="r1" data-titulo="R1 · Agenda (o botão de ajustes fica, sem moldura)">
+  <header class="topo"><span class="estado-ia"><span class="ponto on"></span><span>Atendendo</span></span><span class="espaco"></span></header>
+  <main class="conteudo">
+    <div class="cab-tela"><h1>Agenda</h1>
+      <button class="btn fant" type="button"><svg class="icone p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Ajustes da agenda</button>
+      <button class="btn-ic" type="button" aria-label="Mais"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
+    </div>
+    <div class="abas" role="tablist"><button role="tab" type="button" aria-selected="true">Consultas</button><button role="tab" type="button" aria-selected="false">Lista de espera</button><button role="tab" type="button" aria-selected="false">Documentos</button></div>
+    <div class="filtros bloco"><button type="button" aria-pressed="false">Todas</button><button type="button" aria-pressed="false">Não vistas</button><button type="button" aria-pressed="false">Não pagas</button><button type="button" aria-pressed="false">Reservio (2)</button></div>
+    <div class="lista bloco">
+      <div class="linha"><span class="hora">09:00</span><span class="tx"><span class="t1">Rita S.</span><span class="t2">Consulta online · Dra. Ana Lima · do Reservio</span></span></div>
+      <div class="linha"><span class="hora">10:10</span><span class="tx"><span class="t1">Paulo M.</span><span class="t2">Primeira consulta presencial · Dr. Bruno Melo</span></span></div>
+      <div class="linha"><span class="hora">14:00</span><span class="tx"><span class="t1">Horário bloqueado</span><span class="t2">Reunião · bloqueie também no Reservio</span></span></div>
+    </div>
+    <button class="btn pri acao-fixa" type="button">+ Nova consulta</button>
+  </main>
+  <nav class="barra"><button type="button">Hoje</button><button type="button" aria-current="page">Agenda</button><button type="button">Pacientes</button><button type="button">Assistente</button></nav>
+</section>
+
+<!-- ============================================================ R2. Hoje: "Precisa de você" com o Reservio -->
+<section class="tela-p" id="r2" data-titulo="R2 · Hoje: o que fazer no Reservio entra em &quot;Precisa de você&quot; (Q-223-2)">
+  <header class="topo"><span class="estado-ia"><span class="ponto on"></span><span>Atendendo</span></span><span class="espaco"></span></header>
+  <main class="conteudo">
+    <div class="cab-tela"><h1>Hoje</h1></div>
+    <div class="bloco"><h2>Precisa de você</h2>
+      <div class="lista">
+        <button class="linha" type="button"><span class="ic"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span><span class="tx"><span class="t1">2 para fazer no Reservio</span><span class="t2">Cancelar e bloquear lá: a integração não consegue</span></span><span class="seta"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+        <button class="linha" type="button"><span class="ic"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg></span><span class="tx"><span class="t1">3 consultas novas</span><span class="t2">Marcadas pela assistente, ainda não vistas</span></span><span class="seta"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+      </div>
+    </div>
+    <div class="bloco"><h2>Consultas de hoje</h2>
+      <div class="lista"><div class="linha"><span class="hora">09:00</span><span class="tx"><span class="t1">Rita S.</span><span class="t2">Consulta online · Dra. Ana Lima</span></span></div></div>
+    </div>
+  </main>
+  <nav class="barra"><button type="button" aria-current="page">Hoje</button><button type="button">Agenda</button><button type="button">Pacientes</button><button type="button">Assistente</button></nav>
+</section>
+
+<!-- ============================================================ R3. Agenda filtrada: Para fazer no Reservio -->
+<section class="tela-p" id="r3" data-titulo="R3 · Agenda, filtro &quot;Para fazer no Reservio&quot;: cada item com &quot;Já fiz&quot;">
+  <header class="topo"><span class="estado-ia"><span class="ponto on"></span><span>Atendendo</span></span><span class="espaco"></span></header>
+  <main class="conteudo">
+    <div class="cab-tela"><h1>Agenda</h1></div>
+    <div class="filtros bloco"><button type="button" aria-pressed="false">Todas</button><button type="button" aria-pressed="false">Não vistas</button><button type="button" aria-pressed="true">Reservio (2)</button></div>
+    <p class="dica bloco">O Reservio não deixa a integração cancelar nem bloquear. Faça no Reservio e toque em "Já fiz". O que voltar cancelado de lá sai sozinho.</p>
+    <div class="lista bloco">
+      <div class="linha chamado"><span class="tx"><span class="t1">Cancele: Carla S.</span><span class="t2">sáb. 05/12, 09:00 · Dra. Ana Lima · cancelada pela equipe</span></span><div class="linha-botoes"><button class="btn sec" type="button">Já fiz</button></div></div>
+      <div class="linha chamado"><span class="tx"><span class="t1">Bloqueie: 14:00 às 15:00</span><span class="t2">qui. 03/12 · Reunião · bloqueado pela equipe</span></span><div class="linha-botoes"><button class="btn sec" type="button">Já fiz</button></div></div>
+    </div>
+    <button class="btn pri acao-fixa" type="button">+ Nova consulta</button>
+  </main>
+  <nav class="barra"><button type="button">Hoje</button><button type="button" aria-current="page">Agenda</button><button type="button">Pacientes</button><button type="button">Assistente</button></nav>
+</section>
+
+<!-- ============================================================ R4. Reservio conectado (molde E, um assunto) -->
+<section class="tela-p" id="r4" data-titulo="R4 · Reservio (molde E): sem cartões, sem &quot;Salvar&quot;, o raro no ⋯">
+  <header class="topo"><span class="estado-ia"><span class="ponto on"></span><span>Atendendo</span></span><span class="espaco"></span></header>
+  <main class="conteudo">
+    <button class="voltar" type="button"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Integração e planilhas</button>
+    <div class="cab-tela"><h1>Reservio</h1>
+      <button class="btn-ic" type="button" aria-label="Mais: Sincronizar agora, Como funciona"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
+    </div>
+    <p class="subtitulo">O Reservio manda nos horários: a assistente pergunta lá na hora e só confirma depois da reserva feita.</p>
+    <div class="campos bloco">
+      <div class="chave-linha"><div class="tx"><div class="t1">Consultório Teste <span class="etq ok">Conectado</span></div><p class="dica">Sincronizado agora há pouco.</p></div><button type="button" class="chave" role="switch" aria-checked="true" aria-label="Integração com o Reservio"></button></div>
+    </div>
+    <div class="lista bloco">
+      <button class="linha" type="button"><span class="tx"><span class="t1">2 para fazer no Reservio</span><span class="t2">Abre na Agenda</span></span><span class="seta"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+    </div>
+    <h2 class="tit-bloco">Serviços que a assistente oferece</h2>
+    <p class="dica">A assistente escolhe pela conversa e confirma com o paciente. Salva ao sair de cada campo.</p>
+    <div class="campos bloco">
+      <label class="marcar"><input type="checkbox" checked><span>Consulta online · 30 min</span></label>
+      <div class="campo"><label for="q1">Quando usar</label><input class="entrada" id="q1" type="text" value="consulta online, particular"></div>
+      <div class="chave-linha"><div class="tx"><div class="t1">De convênio</div><p class="dica">Só aparece se o paciente disser o convênio.</p></div><button type="button" class="chave" role="switch" aria-checked="false" aria-label="Consulta online é de convênio"></button></div>
+      <label class="marcar"><input type="checkbox"><span>Primeira consulta presencial · 40 min</span></label>
+      <label class="marcar"><input type="checkbox" checked><span>Consulta CarePlus · 55 min</span></label>
+      <div class="campo"><label for="q3">Quando usar</label><input class="entrada" id="q3" type="text" value="pacientes CarePlus"></div>
+      <div class="chave-linha"><div class="tx"><div class="t1">De convênio</div><p class="dica">Só aparece se o paciente disser o convênio.</p></div><button type="button" class="chave" role="switch" aria-checked="true" aria-label="Consulta CarePlus é de convênio"></button></div>
+    </div>
+    <h2 class="tit-bloco">Profissional e horários</h2>
+    <div class="campos bloco">
+      <div class="campo"><label for="pr">Profissional</label><select class="entrada" id="pr"><option>Todos os profissionais</option></select><p class="dica">A assistente oferece o primeiro horário livre de qualquer um e diz com quem é.</p></div>
+      <div class="chave-linha"><div class="tx"><div class="t1">Usar os dias e horários do Reservio</div><p class="dica">Desligada: a grade da RXSync fica como está.</p></div><button type="button" class="chave" role="switch" aria-checked="false" aria-label="Usar os dias e horários do Reservio"></button></div>
+    </div>
+    <div class="perigo-zona"><button class="btn perigo-sec plena" type="button">Desconectar do Reservio</button></div>
+  </main>
+  <nav class="barra"><button type="button">Hoje</button><button type="button" aria-current="page">Agenda</button><button type="button">Pacientes</button><button type="button">Assistente</button></nav>
+</section>
+
+<!-- ============================================================ R5. Token recusado: uma faixa só, com a ação -->
+<section class="tela-p" id="r5" data-titulo="R5 · Reservio, token recusado: a faixa no alto com &quot;Conectar de novo&quot;">
+  <header class="topo"><span class="estado-ia"><span class="ponto on"></span><span>Atendendo</span></span><span class="espaco"></span></header>
+  <main class="conteudo">
+    <div class="faixa erro" role="status"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M12 8v4M12 16h.01"/></svg><div class="txt"><strong>O Reservio recusou o token.</strong> A integração parou e a assistente passa as marcações para a equipe.</div><div class="acoes"><button class="btn sec" type="button">Conectar de novo</button></div></div>
+    <button class="voltar" type="button"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Integração e planilhas</button>
+    <div class="cab-tela"><h1>Reservio</h1></div>
+    <div class="campos bloco">
+      <div class="chave-linha"><div class="tx"><div class="t1">Consultório Teste <span class="etq perigo">Parada</span></div><p class="dica">Última sincronização: hoje, 08:42.</p></div><button type="button" class="chave" role="switch" aria-checked="true" disabled aria-label="Integração com o Reservio"></button></div>
+    </div>
+    <p class="dica bloco">Os serviços e o profissional continuam guardados e voltam a valer quando conectar de novo.</p>
+  </main>
+  <nav class="barra"><button type="button">Hoje</button><button type="button" aria-current="page">Agenda</button><button type="button">Pacientes</button><button type="button">Assistente</button></nav>
+</section>
+
+<!-- ============================================================ R6. Conectar, passo 1 de 2 (molde F) -->
+<section class="tela-p" id="r6" data-titulo="R6 · Conectar, passo 1 de 2 (molde F): o token e o negócio; &quot;Conectar&quot; testa o token">
+  <header class="topo"><span class="estado-ia"><span class="ponto on"></span><span>Atendendo</span></span><span class="espaco"></span></header>
+  <main class="conteudo">
+    <button class="voltar" type="button"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Integração e planilhas</button>
+    <p class="legenda">Passo 1 de 2</p>
+    <div class="cab-tela"><h1>Conectar o Reservio</h1></div>
+    <p class="subtitulo">No Reservio, a API é do plano Pro: peça o token ao suporte deles. Ele vem por e-mail, com o ID do negócio.</p>
+    <div class="campos bloco">
+      <div class="campo"><label for="tk">Token da API</label><input class="entrada" id="tk" type="text" placeholder="Cole aqui o token"><p class="dica">Fica guardado com criptografia e não aparece de novo.</p></div>
+      <div class="campo"><label for="ng">ID do negócio (se veio no e-mail)</label><input class="entrada" id="ng" type="text"><p class="dica">Vazio: a RXSync procura o negócio pelo token.</p></div>
+      <label class="marcar"><input type="checkbox"><span>Esta conta do Reservio é só de teste (aparece só na clínica de teste)</span></label>
+    </div>
+    <button class="btn pri acao-fixa" type="button">Conectar</button>
+  </main>
+  <nav class="barra"><button type="button">Hoje</button><button type="button" aria-current="page">Agenda</button><button type="button">Pacientes</button><button type="button">Assistente</button></nav>
+</section>
+
+<!-- ============================================================ R7. Conectar, passo 2 de 2: os serviços -->
+<section class="tela-p" id="r7" data-titulo="R7 · Conectar, passo 2 de 2: os serviços que a assistente oferece">
+  <header class="topo"><span class="estado-ia"><span class="ponto on"></span><span>Atendendo</span></span><span class="espaco"></span></header>
+  <main class="conteudo">
+    <button class="voltar" type="button"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Voltar</button>
+    <p class="legenda">Passo 2 de 2</p>
+    <div class="cab-tela"><h1>Quais serviços a assistente oferece?</h1></div>
+    <p class="subtitulo">Conectado ao Consultório Teste, com 3 serviços. Marque os que a assistente pode marcar pelo WhatsApp; dá para mudar depois.</p>
+    <div class="campos bloco">
+      <label class="marcar"><input type="checkbox" checked><span>Consulta online · 30 min</span></label>
+      <label class="marcar"><input type="checkbox"><span>Primeira consulta presencial · 40 min</span></label>
+      <label class="marcar"><input type="checkbox"><span>Consulta CarePlus · 55 min</span></label>
+    </div>
+    <p class="dica bloco">O "quando usar" e o convênio de cada um ficam na página do Reservio, depois de conectar.</p>
+    <button class="btn pri acao-fixa" type="button">Concluir</button>
+  </main>
+  <nav class="barra"><button type="button">Hoje</button><button type="button" aria-current="page">Agenda</button><button type="button">Pacientes</button><button type="button">Assistente</button></nav>
+</section>
+
+<!-- ============================================================ R8. Nova consulta (folha H) com o Reservio -->
+<section class="tela-p" id="r8" data-titulo="R8 · Nova consulta (folha): um campo de serviço e um jeito de escolher o horário">
+  <div class="veu"><div class="janela" role="dialog" aria-label="Nova consulta">
+    <div class="cab"><h2>Nova consulta</h2><button class="btn-ic" type="button" aria-label="Fechar"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="corpo"><div class="campos">
+      <div class="campo"><label for="n1">Nome do paciente</label><input class="entrada" id="n1" type="text" value="Joana P."></div>
+      <div class="campo"><label for="n2">Telefone com DDD</label><input class="entrada" id="n2" type="text" value="(41) 9••••-6666"></div>
+      <div class="campo"><label for="n3">Serviço (do Reservio)</label><select class="entrada" id="n3"><option>Primeira consulta presencial · 40 min</option></select></div>
+      <div class="campo"><label for="n4">Dia</label><input class="entrada" id="n4" type="text" value="sex. 04/12/2026"></div>
+      <div class="campo"><span class="rot">Horários livres no Reservio</span>
+        <div class="chips"><button class="btn sec" type="button">08:30 · Dra. Ana Lima</button><button class="btn pri" type="button">09:10 · Dr. Bruno Melo</button><button class="btn sec" type="button">11:00 · Dra. Ana Lima</button><button class="btn sec" type="button">15:00 · Dra. Ana Lima</button></div>
+        <p class="dica">A duração é a do serviço. O Reservio confere de novo ao salvar.</p></div>
+    </div></div>
+    <div class="pe"><button class="btn sec" type="button">Cancelar</button><button class="btn pri" type="button">Salvar 09:10</button></div>
+  </div></div>
+</section>
+
+<!-- ============================================================ R9. Nova consulta: o Reservio recusou -->
+<section class="tela-p" id="r9" data-titulo="R9 · Nova consulta: o Reservio recusou o horário (um aviso, os livres logo abaixo)">
+  <div class="veu"><div class="janela" role="dialog" aria-label="Nova consulta">
+    <div class="cab"><h2>Nova consulta</h2><button class="btn-ic" type="button" aria-label="Fechar"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="corpo"><div class="campos">
+      <div class="aviso atencao"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M12 8v4M12 16h.01"/></svg><div class="tx">O horário das 09:10 acabou de ser ocupado no Reservio. A consulta não foi criada: escolha outro.</div></div>
+      <div class="campo"><label for="m3">Serviço (do Reservio)</label><select class="entrada" id="m3"><option>Primeira consulta presencial · 40 min</option></select></div>
+      <div class="campo"><span class="rot">Horários livres no Reservio · sex. 04/12</span>
+        <div class="chips"><button class="btn sec" type="button">08:30 · Dra. Ana Lima</button><button class="btn sec" type="button">11:00 · Dra. Ana Lima</button><button class="btn sec" type="button">15:00 · Dra. Ana Lima</button></div></div>
+    </div></div>
+    <div class="pe"><button class="btn sec" type="button">Cancelar</button><button class="btn pri" type="button" disabled>Salvar</button></div>
+  </div></div>
+</section>
+
+<!-- ============================================================ R10. Consulta que veio do Reservio (molde C) -->
+<section class="tela-p" id="r10" data-titulo="R10 · Consulta do Reservio (molde C): o aviso em uma linha, o perigo no fim">
+  <div class="veu"><div class="janela" role="dialog" aria-label="Consulta">
+    <div class="cab"><h2>Consulta</h2><button class="btn-ic" type="button" aria-label="Fechar"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="corpo">
+      <h3 class="tit-bloco">Rita S. <span class="etq marca">do Reservio</span></h3>
+      <p class="mudo">dom. 06/12/2026, 09:00 às 09:30</p>
+      <div class="linha-botoes bloco"><button class="btn sec" type="button">Marcar como paga</button><button class="btn sec" type="button">Remarcar</button></div>
+      <p class="dica bloco">Remarcar cria a reserva nova no Reservio. A antiga e o cancelamento você faz lá: entram em "Para fazer no Reservio".</p>
+      <dl class="dados bloco"><dt>Serviço</dt><dd>Consulta online</dd><dt>Profissional</dt><dd>Dra. Ana Lima</dd><dt>Telefone</dt><dd>(41) 9••••-4444</dd></dl>
+      <div class="pilha bloco"><button class="btn sec plena" type="button">Abrir no WhatsApp</button></div>
+      <div class="perigo-zona"><button class="btn perigo-sec plena" type="button">Cancelar consulta</button></div>
+    </div>
+  </div></div>
+</section>
+
+<div class="prancheta" id="prancheta"></div>
+<script>
+  // Com ?tela=ID mostra só aquela tela; sem, todas lado a lado, cada uma num quadro de 390 px.
+  const id = new URLSearchParams(location.search).get('tela');
+  const telas = [...document.querySelectorAll('.tela-p')];
+  if (id) { document.body.classList.add('so-uma'); const t = document.getElementById(id); if (t) t.classList.add('ativa'); document.getElementById('prancheta').remove(); }
+  else for (const t of telas) {
+    const f = document.createElement('figure'), c = document.createElement('figcaption'), q = document.createElement('iframe');
+    c.textContent = t.dataset.titulo; q.src = location.pathname + '?tela=' + t.id; q.title = t.dataset.titulo; f.append(c, q);
+    document.getElementById('prancheta').append(f);
+  }
+</script>
+</body>
+</html>
