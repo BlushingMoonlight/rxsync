@@ -153,6 +153,8 @@ function assistenteAcoes(depois) {
 }
 
 // ---------------------------------------------------------------- faixas no alto (uma por vez)
+// rxsync-sistema DEC-251: o "Reconectar" da faixa pede à tela do WhatsApp da clínica que comece a reconectar ao abrir.
+let ZAP_COMECAR = false;
 // Ordem: sem conexão › WhatsApp desconectado › suspensa › pausada › atendendo só no teste › Termos.
 function faixaEl(id, tom, ic) { let f = $(id); if (!f) { f = el('div', { id, class: 'faixa ' + (tom || ''), role: 'status', hidden: true }); $('faixas').append(f); } return f; }
 function faixasAtualizar() {
@@ -179,7 +181,7 @@ function faixaMontar(id, f) {
     el('div', { class: 'acoes' }, btn('Tentar de novo', () => location.reload(), 'sec')));
   // Só o dono reconecta (o código aparece em Conta › Assinatura e WhatsApp › WhatsApp da clínica); a equipe avisa o dono.
   if (id === 'faixaWhatsapp') trocar(f, icone('alerta'), el('div', { class: 'txt' }, el('strong', { text: 'WhatsApp desconectado: ' }), 'a assistente não está respondendo.' + (ehDono() ? '' : ' Avise o dono da conta.')),
-    ehDono() ? el('div', { class: 'acoes' }, btn('Reconectar', () => ir('conta/whatsapp'), 'sec')) : null);
+    ehDono() ? el('div', { class: 'acoes' }, btn('Reconectar', () => { ZAP_COMECAR = true; ir('conta/whatsapp'); }, 'sec')) : null);   // rxsync-sistema DEC-251: 1 toque, a tela já pede o código
   if (id === 'faixaConta') trocar(f, icone('alerta'), el('div', { class: 'txt' }, el('strong', { text: 'Assistente suspensa. ' }), 'As mensagens chegam para a equipe. Ela volta sozinha quando o pagamento cair.'),
     ehDono() ? el('div', { class: 'acoes' }, btn('Pagar', () => ir('conta/assinatura'), 'sec')) : null);
   if (id === 'faixaPausa') {
