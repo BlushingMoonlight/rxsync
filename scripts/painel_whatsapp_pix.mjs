@@ -3,6 +3,8 @@
 //      desconectado: a assistente não está respondendo." aparece no alto de todas as telas, e o "Reconectar" leva a
 //      Conta › Assinatura e WhatsApp › WhatsApp da clínica; sem a queda, a faixa não aparece; ao reconectar pela tela, ela some;
 //   1b. o código que não vem (DEC-243): a página espera, avisa a RXSync e diz à clínica o que fazer;
+//   1c. DEC-251: o "Reconectar" da faixa já pede o código (1 toque); no celular da clínica (390 px), o código de números,
+//      com "Mostrar o código QR" para trocar; no computador (1280 px), o QR; sem o número no cadastro, o QR e a explicação;
 //   2. Pix combinado: em Conta › Assinatura e WhatsApp › Plano e pagamento, a clínica que paga por Pix fora do Asaas vê
 //      "Pagamento por Pix combinado com a RXSync", sem "Pagar agora", sem "Pagamento em atraso" e sem cobranças.
 // Roda no Chrome e, com NAVEGADOR=webkit, no motor do Safari. Uso (precisa do Playwright): node scripts/painel_whatsapp_pix.mjs
@@ -17,7 +19,14 @@ function responder(caminho, b, op) {
     return { ok: true, pendente: false, versao: '2026-10-v7' };
   }
   if (caminho === 'conectar' && op.semCodigo) { (op.chamadas = op.chamadas || []).push(b.acao); return b.acao === 'qr_nao_veio' ? { ok: true, avisado: true } : { ok: true, status: 'gerando' }; }
-  if (caminho === 'conectar') return op.conectado ? { ok: true, status: 'conectado' } : { ok: true, status: 'aguardando', qr: 'data:image/png;base64,iVBORw0KGgo=' };
+  if (caminho === 'conectar') {
+    (op.pedidos = op.pedidos || []).push({ acao: b.acao, numeros: b.numeros === true });
+    if (op.conectado) return { ok: true, status: 'conectado' };
+    if (b.numeros && op.soQr) return { ok: true, status: 'pendente', qr: 'data:image/png;base64,iVBORw0KGgo=' };
+    if (b.numeros && op.semNumero) return { ok: true, status: 'pendente', qr: 'data:image/png;base64,iVBORw0KGgo=', sem_numero: true };
+    if (b.numeros) return { ok: true, status: 'pendente', codigo_numeros: 'ABCD1234', final_numero: '0000' };
+    return { ok: true, status: 'aguardando', qr: 'data:image/png;base64,iVBORw0KGgo=' };
+  }
   if (caminho === 'autoedicao') {
     if (b.acao === 'abrir') return { ok: true, papel: op.equipe ? 'equipe' : 'dono', editaveis: { nome_exibicao: 'Clínica Sorriso', fuso_horario: 'America/Sao_Paulo' },
       somenteLeitura: { plano: 'Essencial', numero_whatsapp: '5548999990000', razao_social: 'Sorriso Ltda' }, recursos: {}, limite_catalogo: 2000,
@@ -33,13 +42,14 @@ function responder(caminho, b, op) {
 
 const site = await servirSite(); const browser = await abrirNavegador();
 async function abrir(op) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const ctx = await browser.newContext({ viewport: { width: op.largura || 390, height: 844 } });
   await ctx.addInitScript(() => { try { sessionStorage.setItem('painel_sessao', 'a'.repeat(64)); } catch (e) {} });
-  await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => {
+  await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, async r => {
     const q = r.request();
     if (!q.url().startsWith(N8N)) return r.abort();
     if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } });
     let b = {}; try { b = JSON.parse(q.postData() || '{}'); } catch {}
+    if (op.atrasoQr && b.acao === 'qr') await new Promise(f => setTimeout(f, op.atrasoQr));
     return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(responder(q.url().slice(N8N.length), b, op)) });
   });
   const page = await ctx.newPage(); page.setDefaultTimeout(15000);
@@ -62,6 +72,8 @@ const faixa = page => page.locator('#faixaWhatsapp');
   await page.locator('section[data-tela="conta/whatsapp"]').waitFor({ state: 'visible' });
   ok(await page.evaluate(() => location.hash) === '#conta/whatsapp', 'o "Reconectar" da faixa leva a Conta › Assinatura e WhatsApp › WhatsApp da clínica');
   ok(await page.locator('#btnReconectar').isVisible(), 'a tela do WhatsApp da clínica mostra o "Reconectar ou trocar o número"');
+  await page.locator('#zapNumeros').filter({ hasText: 'ABCD-1234' }).waitFor();
+  ok(true, 'DEC-251: o "Reconectar" da faixa já pede o código (1 toque), sem tocar de novo na tela');
   ok(!erros.length, 'sem erro de JavaScript (WhatsApp caiu)' + (erros.length ? ': ' + erros.join(' | ') : ''));
   await ctx.close();
 }
@@ -102,6 +114,69 @@ const faixa = page => page.locator('#faixaWhatsapp');
   await ir(page, 'hoje');
   ok(await faixa(page).isVisible() && (await faixa(page).innerText()).includes('Avise o dono da conta.'), 'para a equipe, a faixa pede para avisar o dono');
   ok(!(await faixa(page).getByRole('button', { name: 'Reconectar' }).count()), 'para a equipe, a faixa não tem o botão Reconectar');
+  await ctx.close();
+}
+
+{
+  // DEC-251: no celular da clínica (390 px), o código de números; "Mostrar o código QR" troca para o QR
+  const op = { caiu: true };
+  const { ctx, page, erros } = await abrir(op);
+  await ir(page, 'conta/whatsapp');
+  await page.locator('#btnReconectar').click();
+  await page.locator('#zapNumeros').filter({ hasText: 'ABCD-1234' }).waitFor();
+  const msg = await page.locator('#zapQrMsg').innerText();
+  ok(msg.includes('Conectar com número de telefone') && msg.includes('terminado em 0000'), 'no celular: o código de números com o passo a passo e o final do número');
+  ok(await page.locator('#zapQrImg').isHidden(), 'no celular: o QR não aparece junto do código de números');
+  ok((op.pedidos || [])[0]?.acao === 'qr' && op.pedidos[0].numeros === true, 'no celular: o pedido do código vai com numeros');
+  await page.getByRole('button', { name: 'Mostrar o código QR' }).click();
+  await page.locator('#zapQrImg').waitFor({ state: 'visible' });
+  ok(await page.locator('#zapNumeros').isHidden(), '"Mostrar o código QR" troca o código de números pelo QR');
+  ok(op.pedidos.at(-1).acao === 'qr' && op.pedidos.at(-1).numeros === false, '"Mostrar o código QR" pede o código de novo, sem numeros');
+  ok(!erros.length, 'sem erro de JavaScript (código de números)' + (erros.length ? ': ' + erros.join(' | ') : ''));
+  await ctx.close();
+}
+{
+  // DEC-251: o "Reconectar" da faixa tocado com o primeiro pedido do código ainda no ar não pede outro (o 23 desfaria a sessão de novo)
+  const op = { caiu: true, atrasoQr: 3000 };
+  const { ctx, page, erros } = await abrir(op);
+  await ir(page, 'conta/whatsapp');
+  await page.locator('#btnReconectar').click();
+  await faixa(page).getByRole('button', { name: 'Reconectar' }).click();
+  await page.locator('#zapNumeros').filter({ hasText: 'ABCD-1234' }).waitFor();
+  await page.waitForTimeout(500);
+  ok(op.pedidos.filter(x => x.acao === 'qr').length === 1, 'a faixa tocada durante o pedido do código não pede outro');
+  ok(!(op.pedidos || []).some(x => x.acao === 'qr_nao_veio'), 'a faixa tocada durante o pedido do código não manda "o código não veio"');
+  ok(!erros.length, 'sem erro de JavaScript (dois Reconectar)' + (erros.length ? ': ' + erros.join(' | ') : ''));
+  await ctx.close();
+}
+{
+  // DEC-251: no celular, um QR sem o código de números continua em "Gerando o código…", com o "Mostrar o código QR"
+  const op = { caiu: true, soQr: true };
+  const { ctx, page } = await abrir(op);
+  await ir(page, 'conta/whatsapp');
+  await page.locator('#btnReconectar').click();
+  await page.locator('#zapTrocarQr').waitFor({ state: 'visible' });
+  ok(await page.locator('#zapQrImg').isHidden() && (await page.locator('#zapQrMsg').innerText()).includes('Gerando o código'), 'no celular: um QR sem o código de números não aparece; a tela continua gerando');
+  await ctx.close();
+}
+{
+  // DEC-251: no computador, o QR, sem numeros
+  const op = { caiu: true, largura: 1280 };
+  const { ctx, page } = await abrir(op);
+  await ir(page, 'conta/whatsapp');
+  await page.locator('#btnReconectar').click();
+  await page.locator('#zapQrImg').waitFor({ state: 'visible' });
+  ok(op.pedidos[0].numeros === false && await page.locator('#zapNumeros').isHidden(), 'no computador: o QR, sem o código de números');
+  await ctx.close();
+}
+{
+  // DEC-251: sem o número no cadastro, o QR e a explicação
+  const op = { caiu: true, semNumero: true };
+  const { ctx, page } = await abrir(op);
+  await ir(page, 'conta/whatsapp');
+  await page.locator('#btnReconectar').click();
+  await page.locator('#zapQrImg').waitFor({ state: 'visible' });
+  ok((await page.locator('#zapQrMsg').innerText()).includes('não está no cadastro'), 'sem o número no cadastro: o QR e a explicação');
   await ctx.close();
 }
 
