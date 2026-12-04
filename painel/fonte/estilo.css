@@ -402,6 +402,7 @@ select.entrada { background-image: linear-gradient(45deg, transparent 50%, curre
 @media (min-width: 1180px) { .painel-chat { left: auto; width: 400px; border-left: 1px solid var(--borda); box-shadow: var(--sombra-janela); } }
 
 /* QR do WhatsApp */
+.codigo-numeros { font-size: var(--t-numero); line-height: var(--l-numero); font-weight: 600; text-align: center; margin: var(--e-3) 0; user-select: all; }   /* rxsync-sistema DEC-251 */
 .qr { display: block; width: 240px; height: 240px; margin: var(--e-3) auto; image-rendering: pixelated; background: #FFFFFF; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
