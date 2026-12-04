@@ -16,7 +16,7 @@ const LARGURAS = process.env.ALCANCE_LARGURA ? [Number(process.env.ALCANCE_LARGU
 // A Central é a mais demorada (cada seção espera os dados). No Safari (NAVEGADOR=webkit, a segunda rodada do GitHub),
 // ela roda só em 820 px; no Chrome, nas três larguras.
 const LARGURAS_CENTRAL = process.env.ALCANCE_LARGURA || process.env.NAVEGADOR !== 'webkit' ? LARGURAS : [820];
-const N8N = 'https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/';
+const N8N = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/';
 const agora = Date.now(), h = n => new Date(agora + n * 3600000).toISOString();
 // As telas de cada app, lidas das fontes (o código da página fica fechado numa função e não é visto daqui):
 // painel = toda tela('rota') e os assuntos do Assistente (GRUPOS_IA); Central = todo TELAS.nome.

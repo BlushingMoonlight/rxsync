@@ -2,7 +2,7 @@
 // Nada sai para a internet: o site é servido em 127.0.0.1 e o n8n é respondido aqui, com dados inventados.
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http'; import zlib from 'node:zlib'; import { fileURLToPath } from 'node:url';
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const N8N = 'https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/central';
+export const N8N = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/central';
 // NAVEGADOR=webkit roda no motor do Safari (o do iPhone e do iPad); sem ele, no Chrome (rxsync-sistema DEC-156).
 export async function abrirNavegador() {
   let pw;

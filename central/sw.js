@@ -1,7 +1,7 @@
 // Service worker da Central (rxsync-sistema #225, DEC-181). A notificação chega SEM conteúdo; aqui a Central é perguntada
 // só pelos números (push_resumo, com a chave desta inscrição, guardada no IndexedDB do aparelho; nunca a sessão) e a
 // notificação é mostrada. Se a pergunta falhar, uma frase geral. Tocar abre Avisos.
-const N8N = 'https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/central';
+const N8N = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/central';
 const NOMES = { alertas: 'Alertas', falhas: 'Falhas', clientes: 'Clientes', financeiro: 'Financeiro', vendas: 'Vendas', suporte: 'Suporte', painel: 'Painel', sistema: 'Sistema', entradas: 'Entradas' };
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JVm45z+uzWr+CMD5ZUPwvM8au5GaQQCmwf1z4PS1MtI='; style-src 'sha256-Sbd3dm/q0Tllo4czjPjFbbSBM2ApV+DNXyfgLU1ymNc='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8n-e38038-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OTOVs65FweuSBXiO/WFKsCwly8vH4IvmDw6R7kxxDWw='; style-src 'sha256-Sbd3dm/q0Tllo4czjPjFbbSBM2ApV+DNXyfgLU1ymNc='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -500,7 +500,7 @@ table.ad td.depois { font-weight: 600; color: var(--texto); }
 // ==== 01_base.js
 // Central RXSync (DEC-053 a DEC-068). Contrato: rxsync-sistema/docs/mapa/central.md; desenho: central-design.md.
 // Tudo o que vem do servidor entra na página como TEXTO (textContent), nunca como HTML.
-const N8N = 'https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/central';
+const N8N = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/central';
 const ORIGEM = 'rxsync-site-2026';
 
 // A página não abre dentro de outra (o GitHub Pages não deixa mandar o cabeçalho que bloqueia isso).

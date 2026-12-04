@@ -2,7 +2,7 @@
 // todas as páginas apontam para o mesmo n8n e nenhuma aponta para endereço de teste.
 import fs from 'node:fs'; import path from 'node:path';
 import { CHAT } from './csp.mjs';
-const N8N = 'https://rxsync-n8n-e38038-187-127-49-110.sslip.io';
+const N8N = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io';
 const LIMITE_PAINEL_KB = 400;
 let erros = 0; const erro = m => { erros++; console.log('::error::' + m); };
 const todos = [];

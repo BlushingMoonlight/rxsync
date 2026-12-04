@@ -13,7 +13,7 @@
 // Uso (precisa do Playwright): node scripts/painel_receber.mjs   (NAVEGADOR=webkit roda no motor do Safari)
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
 let falhas = 0; const ok = (c, m) => { if (!c) { console.log('✗ ' + m); falhas++; } else console.log('✓ ' + m); return c; };
-const N8N = 'https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/';
+const N8N = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/';
 const E = { asaas: false, interna: false, conectar: null };
 const chamadas = [];
 const MEDICOS = () => ({ modo_medicos: true, funcoes_padrao: { paga_consultorio: false }, medicos: [{ id: 1, nome: 'Dra. Ana Teste', ativo: true, funcoes: {}, grade: [{ dia: 1, inicio: '08:00', fim: '12:00' }],

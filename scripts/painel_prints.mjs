@@ -10,7 +10,7 @@ import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SAIDA = path.join(RAIZ, 'assets', 'painel-da-clinica');
-const N8N = 'https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/';
+const N8N = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/';
 // O dia das fotos: quarta, 04/11/2026, 9h30, no fuso da clínica (as fotos não mudam com o dia em que o script roda).
 const AGORA = new Date('2026-11-04T09:30:00-03:00');
 const em = (dia, h, m = 0) => new Date(Date.UTC(2026, 10, dia, h + 3, m)).toISOString();   // dia de novembro, hora de Brasília

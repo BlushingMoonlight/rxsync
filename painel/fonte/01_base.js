@@ -1,6 +1,6 @@
 // Painel da clínica (rxsync-sistema DEC-156). Contrato com o servidor: rxsync-sistema docs/mapa/painel.md e painel-novo.md
 // (seção 12). Tudo o que vem do servidor entra na página como TEXTO (textContent), nunca como HTML.
-const BASE = 'https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/';
+const BASE = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/';
 const EP = { e24: BASE + 'autoedicao', e29: BASE + 'painel-entrada', e13: BASE + 'assistente-dono', e12: BASE + 'integracao-agenda', e23: BASE + 'conectar', e32: BASE + 'pagamento-clinica' };
 const ORIGEM = 'rxsync-site-2026';
 const VERSAO_TERMOS = '2026-12-v10';
