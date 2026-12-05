@@ -72,6 +72,8 @@ export const PAGINAS = {
   'termos/2026-11-v9.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
   // Termos v10 (rxsync-sistema DEC-237): o mesmo da v9.
   'termos/2026-12-v10.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
+  // Termos v11 (rxsync-sistema DEC-276): o mesmo da v10.
+  'termos/2026-12-v11.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
 };
 export const META_CSP = /<meta http-equiv="Content-Security-Policy" content="([^"]*)">/;
 const resumo = t => `'sha256-${crypto.createHash('sha256').update(t, 'utf8').digest('base64')}'`;
