@@ -191,12 +191,12 @@ TELAS.metricas = async c => {
   const regra = t => t ? el('p', { class: 'mudo peq', text: t }) : null;
   const tok = x => x ? `${fmtNum(x.tokens_entrada)} de entrada · ${fmtNum(x.tokens_saida)} de saída` : '—';
   trocar(c, cabecalho('Métricas', 'os números do mês, sem a clínica interna'), el('div', { class: 'pilha' },
-    el('div', { class: 'kpis' }, kpi('MRR', fmtReal(m.total), 'receita recorrente do mês'), kpi('Pagantes no ar', fmtNum(d.pagantes_no_ar)),
+    el('div', { class: 'kpis' }, kpi('Receita do mês', fmtReal(m.total), 'MRR, a receita recorrente'), kpi('Pagantes no ar', fmtNum(d.pagantes_no_ar)),
       kpi('Ticket médio', d.ticket_medio == null ? '—' : fmtReal(d.ticket_medio), 'MRR ÷ pagantes'), kpi('Cancelamentos do mês', fmtNum(can.clinicas), fmtReal(can.receita_perdida) + ' perdidos')),
     el('div', { class: 'grade-2 iguais' },
-      cartao('MRR por tipo', null, corpo(dados([['Mensal', fmtReal(m.mensal)], ['Anual parcelado', fmtReal(m.anual_parcelado)], ['Anual à vista (÷ 12)', fmtReal(m.anual_a_vista_mes)], ['Total', fmtReal(m.total)]]), regra(m.regra))),
-      cartao('Teste grátis e go-live (90 dias)', null, corpo(dados([['Testes começados', fmtNum(conv.testes)], ['Viraram contrato', fmtNum(conv.viraram_contrato)],
-        ['Conversão', conv.percentual == null ? '—' : String(conv.percentual).replace('.', ',') + '%'], ['Dias até o go-live (média)', d.dias_ate_go_live_90d == null ? '—' : String(d.dias_ate_go_live_90d).replace('.', ',')]]),
+      cartao('Receita do mês por tipo', null, corpo(dados([['Mensal', fmtReal(m.mensal)], ['Anual parcelado', fmtReal(m.anual_parcelado)], ['Anual à vista (÷ 12)', fmtReal(m.anual_a_vista_mes)], ['Total', fmtReal(m.total)]]), regra(m.regra))),
+      cartao('Teste grátis e ida ao ar (90 dias)', null, corpo(dados([['Testes começados', fmtNum(conv.testes)], ['Viraram contrato', fmtNum(conv.viraram_contrato)],
+        ['Conversão', conv.percentual == null ? '—' : String(conv.percentual).replace('.', ',') + '%'], ['Dias até ir ao ar (média)', d.dias_ate_go_live_90d == null ? '—' : String(d.dias_ate_go_live_90d).replace('.', ',')]]),
         regra(conv.regra), regra(can.regra)))),
     cartao(ci.nome || 'Custo de IA (assistente da Central)', ci.preco_preenchido ? null : etq('sem o preço', 'atencao'), corpo(
       el('div', { class: 'grade-2 iguais' },

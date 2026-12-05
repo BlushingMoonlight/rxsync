@@ -4,7 +4,7 @@ const linhaCli = (x, direita, aba) => el('li', {}, el('button', { class: 'linha'
 const listaCli = (arr, fn, aba, txtVazio) => arr && arr.length ? el('ul', { class: 'lista' }, arr.map(x => linhaCli(x, fn(x), aba))) : vazio(txtVazio || 'Nada por aqui.', 'clientes');
 
 TELAS.financeiro = async c => {
-  topo('Financeiro', [['Financeiro']]);
+  topo('Financeiro', [['Operação'], ['Financeiro']]);
   const r = await chamar('dinheiro'); if (falhou(c, r, 'Financeiro')) return;
   const d = r.dados;
   trocar(c, cabecalho('Financeiro', 'receita, pagantes e atrasos', d.asaas_ambiente === 'sandbox' ? etq('Asaas no sandbox', 'atencao') : null),
@@ -22,7 +22,7 @@ TELAS.financeiro = async c => {
 };
 
 TELAS.sistema = async c => {
-  topo('Saúde do sistema', [['Saúde do sistema']]);
+  topo('Saúde do sistema', [['Sistema'], ['Saúde do sistema']]);
   const r = await chamar('sistema'); if (falhou(c, r, 'Saúde do sistema')) return;
   const d = r.dados, gh = d.github && d.github.dados;
   const fora = (d.whatsapp || []).filter(w => w.estado !== 'open'), falhas7 = (d.falhas_por_workflow_7d || []).reduce((s, x) => s + Number(x.falhas), 0);
@@ -32,8 +32,7 @@ TELAS.sistema = async c => {
     el('div', { class: 'pilha' },
       el('div', { class: 'aviso ' + (problemas ? 'atencao' : 'ok'), role: 'status' }, icone(problemas ? 'alerta' : 'ok'), el('div', {}, el('b', { text: problemas ? pl(problemas, 'ponto', 'pontos') + ' para olhar. ' : 'Tudo funcionando. ' }),
         `WhatsApp fora: ${fora.length} · falhas em 7 dias: ${falhas7} · agendas com erro: ${integErro}`)),
-      el('div', { class: 'kpis' }, kpi('Último aviso recebido', d.ultimo_aviso_recebido ? fmtHora(d.ultimo_aviso_recebido) : '—'), kpi('Última foto do dia', d.ultima_foto_indicadores ? fmtHora(d.ultima_foto_indicadores) : '—'),
-        kpi('WhatsApp fora', fmtNum(fora.length)), kpi('Falhas em 7 dias', fmtNum(falhas7))),
+      el('div', { class: 'kpis' }, kpi('Último aviso recebido', d.ultimo_aviso_recebido ? fmtHora(d.ultimo_aviso_recebido) : '—'), kpi('Última foto do dia', d.ultima_foto_indicadores ? fmtHora(d.ultima_foto_indicadores) : '—')),
       el('div', { class: 'grade-2 iguais' },
         cartao('Falhas por workflow (7 dias)', null, (d.falhas_por_workflow_7d || []).length ? el('ul', { class: 'lista' }, d.falhas_por_workflow_7d.map(x => el('li', {}, el('div', { class: 'linha' },
           el('div', { class: 'cresce' }, el('div', { class: 't1', text: x.workflow }), el('div', { class: 't2', text: 'última ' + fmtHora(x.ultima) })), el('div', { class: 'direita' }, etq(fmtNum(x.falhas), 'perigo', true)))))) : vazio('Nenhuma falha em 7 dias.', 'ok')),
@@ -69,7 +68,7 @@ TELAS.crescimento = async (c, [periodo]) => {
     const lst = (arr, fn) => arr && arr.length ? el('ul', { class: 'lista' }, arr.map(fn)) : vazio();
     trocar(c, cabecalho('Crescimento', 'funil de 90 dias'), el('div', { class: 'pilha' }, abas,
       el('div', { class: 'kpis' }, kpi('Pedidos', fmtNum(t.pedidos_demonstracao)), kpi('Mini testes', fmtNum(t.mini_testes), fmtNum(t.mini_testes_com_consulta) + ' marcaram consulta'),
-        kpi('Testes que viraram contrato', fmtNum(d.testes_que_viraram_contrato), 'desde o começo'), kpi('Dias até o go-live', d.dias_ate_go_live_media == null ? '—' : String(d.dias_ate_go_live_media), 'média')),
+        kpi('Testes que viraram contrato', fmtNum(d.testes_que_viraram_contrato), 'desde o começo'), kpi('Dias até ir ao ar', d.dias_ate_go_live_media == null ? '—' : String(d.dias_ate_go_live_media), 'média')),
       cartao('Por dia', null, corpo(grafBarras(d.funil_90d.por_dia.map(x => ({ r: diaCurto(x.dia), v: x.pedidos + x.mini_testes + x.cadastros })), 'Pedidos, mini testes e cadastros por dia'))),
       el('div', { class: 'grade-2 iguais' },
         cartao('Mini teste por origem', null, lst(d.mini_teste_por_origem_90d, x => el('li', {}, el('div', { class: 'linha' }, el('div', { class: 'cresce t1', text: x.origem }), el('div', { class: 'direita' }, el('span', { class: 'mudo num', text: `${x.testes} testes · ${x.com_consulta} com consulta` })))))),

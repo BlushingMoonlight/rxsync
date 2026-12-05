@@ -10,7 +10,7 @@ const SECOES = [
   { id: 'financeiro', nome: 'Financeiro', ic: 'financeiro', grupo: 'Operação', chave: 'tela_dinheiro', desc: 'Receita, pagantes e cobranças' },
   { id: 'avisos', nome: 'Avisos', ic: 'avisos', grupo: 'Operação', chave: 'tela_avisos', desc: 'A central de avisos: o que aconteceu, com o texto' },
   { id: 'crescimento', nome: 'Crescimento', ic: 'crescimento', grupo: 'Análise', chave: 'tela_funil', desc: 'Os números do funil e dos leads' },
-  { id: 'metricas', nome: 'Métricas', ic: 'metricas', grupo: 'Análise', chave: 'tela_metricas', desc: 'MRR, ticket médio, conversão e custo de IA' },
+  { id: 'metricas', nome: 'Métricas', ic: 'metricas', grupo: 'Análise', chave: 'tela_metricas', desc: 'Receita do mês, ticket médio, conversão e custo de IA' },
   { id: 'uso', nome: 'Uso e limites', ic: 'uso', grupo: 'Análise', chave: 'tela_uso', desc: 'Mensagens × franquia por clínica' },
   { id: 'agregados', nome: 'Agregados de pacientes', ic: 'agregados', grupo: 'Análise', chave: 'tela_agregados_pacientes', escondeDesligada: true, desc: 'Contagens e médias por clínica' },
   { id: 'sistema', nome: 'Saúde do sistema', curto: 'Sistema', ic: 'sistema', grupo: 'Sistema', chave: 'tela_sistema', desc: 'Falhas, SQL aplicados, WhatsApp e integrações' },
@@ -47,11 +47,15 @@ function montarNav() {
     el('span', { class: 'pilula' }, icone(s.ic)), s.curto || s.nome, cont(s.id))),
     el('button', { type: 'button', 'aria-current': !barra.some(s => s.id === ativa) ? 'page' : null, onclick: () => ir('mais') }, el('span', { class: 'pilula' }, icone('mais')), 'Mais'));
 }
-// Barra de cima: no celular, voltar + título; no iPad e no computador, o caminho e a busca.
+// Barra de cima: no celular, voltar + título; no iPad e no computador, o caminho e a busca. AF-5: a seção que no celular
+// se abre pelo Mais (fora da BARRA) tem o "‹ Voltar" para o Mais, só no celular (o "Mais" da barra continua valendo).
 function topo(titulo, caminho, voltar) {
   document.title = titulo + ' · Central RXSync';
+  const secao = secaoAtiva(), doMais = !voltar && secao !== 'mais' && !BARRA.includes(secao);
   trocar($('topo'), 
-    voltar ? el('button', { class: 'btn-ic', type: 'button', 'aria-label': 'Voltar', onclick: () => ir(voltar) }, icone('voltar')) : el('img', { class: 'marca marca-topo', src: '/assets/icones/rxsync-192.png', alt: '', width: '32', height: '32', 'aria-hidden': 'true' }),
+    voltar ? el('button', { class: 'btn-ic', type: 'button', 'aria-label': 'Voltar', onclick: () => ir(voltar) }, icone('voltar'))
+      : doMais ? el('button', { class: 'btn-ic so-celular', type: 'button', 'aria-label': 'Voltar', title: 'Voltar para Mais', onclick: () => ir('mais') }, icone('voltar'))
+      : el('img', { class: 'marca marca-topo', src: '/assets/icones/rxsync-192.png', alt: '', width: '32', height: '32', 'aria-hidden': 'true' }),
     el('div', { class: 'titulo', text: titulo }),
     el('nav', { class: 'migalhas', 'aria-label': 'Onde estou' }, el('ol', {}, caminho.map(([nome, rota], i) => el('li', {}, i ? icone('seta', 'p') : null,
       rota ? el('a', { href: '#' + rota, text: nome }) : el('span', { 'aria-current': 'page', text: nome }))))),
@@ -71,9 +75,10 @@ async function rotear() {
   try { await TELAS[t](c, resto); } catch (e) { trocar(c, el('div', { class: 'aviso perigo', role: 'alert' }, icone('alerta'), el('div', {}, el('b', { text: 'Algo deu errado nesta tela. ' }), 'Toque em Atualizar para tentar de novo.'))); }
   c.focus({ preventScroll: true });
 }
-// Tela desligada ou com erro: mostra o motivo e o caminho para resolver.
+// Tela desligada ou com erro: mostra o motivo e o caminho para resolver (a chave pelo nome de Ajustes, e o botão leva até
+// ela, AF-16).
 function falhou(c, r, titulo) {
-  if (r.desligada) { trocar(c, cabecalho(titulo || 'Tela desligada'), cartao(null, null, vazio('Esta tela está desligada (chave ' + (r.chave || '') + ').', 'ajustes'), el('div', { class: 'corpo acoes' }, btn('Abrir Ajustes da Central', () => ir('ajustes'), 'pri')))); return true; }
+  if (r.desligada) { trocar(c, cabecalho(titulo || 'Tela desligada'), cartao(null, null, vazio('Esta tela está desligada. Para ver, ligue "' + nomeChave(r.chave) + '" em Ajustes da Central.', 'ajustes'), el('div', { class: 'corpo acoes' }, btn('Abrir Ajustes da Central', () => ir(r.chave ? 'ajustes/' + r.chave : 'ajustes'), 'pri')))); return true; }
   if (!r.ok) { trocar(c, cabecalho(titulo || 'Não consegui carregar'), el('div', { class: 'aviso perigo', role: 'alert' }, icone('alerta'), el('div', { text: r.mensagem || 'Não consegui carregar.' })), el('div', { class: 'acoes mt' }, btn('Tentar de novo', () => rotear(), 'pri'))); return true; }
   return false;
 }

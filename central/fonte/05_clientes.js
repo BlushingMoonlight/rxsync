@@ -4,9 +4,10 @@
 const COBRANCA_TESTE = ['editar_plano', 'editar_preco', 'editar_cobranca', 'editar_teste', 'editar_situacao', 'tela_cliente_asaas'];
 const ehTesteCobranca = x => !!x && !!x.cliente_id && est.chaves.cobranca_teste_cliente === x.cliente_id;
 const podeEm = x => k => ligada(k) || (ehTesteCobranca(x) && COBRANCA_TESTE.includes(k));
-const RECURSOS_NOMES = { documentos: 'Leitura de fotos e PDFs', fila: 'Lista de espera', pesquisa: 'Pesquisa de satisfação e Google', reconhecer: 'Reconhecer quem volta',
-  tipo_visita: '1ª vez ou retorno', empilhamento: 'Agrupar pacientes', preconsulta: 'Perguntas antes de agendar', medicos: 'Agenda por médico',
-  relacionamento: 'Retorno, convite e "não contatar"', assistente_dono: 'Assistente de gestão', pacientes: 'Aba Pacientes' };
+// Os recursos do plano (rx_recursos): os que são uma chave de "O que ela faz" levam o nome do painel (AF-11).
+const RECURSOS_NOMES = { documentos: ROTULOS_PAINEL.func_documentos, fila: ROTULOS_PAINEL.func_fila, pesquisa: 'Pesquisa de satisfação e Google', reconhecer: ROTULOS_PAINEL.func_reconhecer,
+  tipo_visita: ROTULOS_PAINEL.func_tipo_visita, empilhamento: ROTULOS_PAINEL.func_empilhamento, preconsulta: ROTULOS_PAINEL.func_preconsulta, medicos: ROTULOS_PAINEL.func_medicos,
+  relacionamento: 'Retorno, convite e "não contatar"', assistente_dono: ROTULOS_PAINEL.assistente_dono_ativa, pacientes: 'Aba Pacientes' };
 // Campos de cada grupo (os mesmos do servidor, rx_central_campos).
 const GRUPOS = {
   assistente: ['nome_exibicao', 'descricao_curta', 'servicos', 'nao_oferecemos', 'profissionais', 'como_chegar', 'endereco_atendimento', 'horario_funcionamento',
@@ -23,27 +24,18 @@ const GRUPOS = {
   empresa: ['razao_social', 'cnpj', '_tipo_pessoa', '_nome_fantasia', 'representante_nome', 'representante_cpf', 'endereco_faturamento', '_cep', '_logradouro',
     '_numero', '_complemento', '_bairro', '_cidade', '_uf', 'email', 'telefone']
 };
-const ROTULOS = { nome_exibicao: 'Nome da clínica', descricao_curta: 'Descrição curta', servicos: 'Serviços', nao_oferecemos: 'Não oferecemos', profissionais: 'Profissionais',
-  como_chegar: 'Como chegar', endereco_atendimento: 'Endereço de atendimento', horario_funcionamento: 'Horário de funcionamento', horario_humano: 'Horário da equipe',
-  formas_pagamento: 'Formas de pagamento', convenios_parcerias: 'Convênios e parcerias', politica_agendamento: 'Regras de agendamento', politica_precos: 'Preços',
-  tom_de_voz: 'Tom de voz', saudacao: 'Saudação', restricoes: 'Restrições', nunca_dizer: 'Nunca dizer', gatilhos_escalonamento: 'Quando chamar a equipe',
-  gatilhos_urgencia: 'Sinais de urgência', resposta_urgencia: 'Resposta de urgência', mensagem_fora_horario: 'Mensagem fora do horário', telefone_urgencia: 'Telefone de urgência',
-  whatsapp_alerta: 'WhatsApp da equipe (alertas)', catalogo_de_vendas: 'Informações extras', resp_tecnico_nome: 'Responsável técnico', resp_tecnico_conselho: 'Conselho do responsável',
-  sistema_gestao: 'Sistema de gestão', usuarios_painel: 'Usuários do painel', numero_reserva: 'Número reserva',
-  pausa_humano_horas: 'Pausa quando a equipe responde (horas; vazio ou menos de 12 = 12)', fuso_horario: 'Fuso horário', duracao_padrao_min: 'Duração da consulta (min)', antecedencia_minima_h: 'Antecedência mínima (h)',
-  janela_agendamento_dias: 'Agenda aberta (dias)', buffer_min: 'Intervalo entre consultas (min)', numeros_sem_ia: 'Números sem IA', lembrete_horarios: 'Horários dos lembretes',
-  link_privacidade: 'Link da privacidade', pesquisa_horas: 'Pesquisa depois de (h)', pesquisa_nota_minima: 'Nota mínima para o Google',
-  link_avaliacao_google: 'Link de avaliação no Google', dono_whatsapp: 'WhatsApp do dono', briefing_horario: 'Hora do resumo do dia', briefing_dias: 'Dias do resumo',
-  link_agendamento: 'Link de agendamento', retorno_prazo_dias: 'Prazo de retorno (dias)', reativacao_dias: 'Convite para quem sumiu (dias)',
-  func_documentos: 'Ler fotos e PDFs', func_agendamento: 'Agendamento direto', func_briefing: 'Briefing', func_lembretes: 'Lembretes', func_fila: 'Lista de espera',
-  func_feriados: 'Feriados', func_reservio: 'Reservio', func_regras_linguagem: 'Regras de linguagem', func_reconhecer: 'Reconhecer quem volta', func_tipo_visita: '1ª vez ou retorno',
-  func_empilhamento: 'Agrupar pacientes', func_medicos: 'Agenda por médico', func_preconsulta: 'Perguntas antes de agendar', func_retorno: 'Aviso de retorno', func_reativacao: 'Convite para quem sumiu',
-  pesquisa_ativa: 'Pesquisa de satisfação', assistente_dono_ativa: 'Assistente de gestão', dono_pode_editar: 'Dono pode editar pelo WhatsApp', link_agendamento_ativo: 'Link de agendamento ligado',
-  franquia_mensagens: 'Franquia por mês (mínimo 5.000)', limitar_franquia: 'Limitar na franquia', dono_limite_dia: 'Perguntas ao assistente por dia', relac_limite_dia: 'Avisos de relacionamento por dia',
+// Os rótulos (AF-10 e AF-11 do ajuste fino): os campos que o painel também mostra levam o nome do painel, lido do catálogo
+// (ROTULOS_PAINEL, gerado pelo central_montar.mjs de painel/fonte/04_campos_dados.js, pela chave); a unidade vai na
+// ajuda (UNIDADES). Só os campos que o painel não mostra (limites, a nota do Google e a empresa) têm o nome daqui.
+const ROTULOS = { pesquisa_nota_minima: 'Nota mínima para o Google',
+  franquia_mensagens: 'Franquia por mês (mínimo 5.000)', limitar_franquia: 'Limitar na franquia', dono_limite_dia: 'Perguntas ao assistente por dia',
   limite_info_extra: 'Tamanho das informações extras', envio_limite_dia: 'Envios por dia pela API',
   razao_social: 'Razão social', cnpj: 'CNPJ (só números)', _tipo_pessoa: 'Tipo (PJ ou PF)', _nome_fantasia: 'Nome fantasia', representante_nome: 'Representante',
   representante_cpf: 'CPF do representante (só números)', endereco_faturamento: 'Endereço de faturamento', _cep: 'CEP', _logradouro: 'Logradouro', _numero: 'Número',
   _complemento: 'Complemento', _bairro: 'Bairro', _cidade: 'Cidade', _uf: 'UF', email: 'E-mail', telefone: 'Telefone (só números)' };
+for (const g of ['assistente', 'configuracoes', 'recursos', 'limites']) for (const k of GRUPOS[g]) if (ROTULOS_PAINEL[k]) ROTULOS[k] = ROTULOS_PAINEL[k];
+const UNIDADES = { pausa_humano_horas: 'em horas; vazio ou menos de 12 = 12', duracao_padrao_min: 'em minutos', antecedencia_minima_h: 'em horas', janela_agendamento_dias: 'em dias',
+  buffer_min: 'em minutos', pesquisa_horas: 'pesquisa de satisfação: horas depois da consulta', briefing_horario: 'a hora do resumo', retorno_prazo_dias: 'em dias', reativacao_dias: 'em dias' };
 const DICAS = { franquia_mensagens: 'vazio = 5.000', dono_limite_dia: 'vazio = 60', relac_limite_dia: 'vazio = 30', limite_info_extra: 'vazio = pelo plano', envio_limite_dia: 'vazio = 50/200' };
 const LONGOS = new Set(['descricao_curta', 'servicos', 'nao_oferecemos', 'profissionais', 'como_chegar', 'endereco_atendimento', 'horario_funcionamento', 'formas_pagamento',
   'convenios_parcerias', 'politica_agendamento', 'politica_precos', 'tom_de_voz', 'saudacao', 'restricoes', 'nunca_dizer', 'gatilhos_escalonamento', 'gatilhos_urgencia',
@@ -52,7 +44,8 @@ const SIM_NAO = new Set([...GRUPOS.recursos, 'limitar_franquia']);
 const STATUS_COB = { PENDING: ['em aberto', 'atencao'], OVERDUE: ['vencida', 'perigo'], RECEIVED: ['recebida', 'ok'], CONFIRMED: ['confirmada', 'ok'], RECEIVED_IN_CASH: ['recebida em dinheiro', 'ok'], REFUNDED: ['estornada', 'perigo'] };
 const etqCob = s => { const [t, tom] = STATUS_COB[s] || [s || '—', '']; return etq(t, tom); };
 const MOTIVO = { k: 'motivo', rot: 'Motivo (fica no registro)', longo: true, obrig: true, minimo: 5, erro: 'Escreva o motivo (5 letras ou mais).' };
-const nota = (texto, rotaAjustes) => el('div', { class: 'aviso info' }, icone('info'), el('div', {}, texto, rotaAjustes ? [' ', el('a', { href: '#ajustes', text: 'Abrir Ajustes' })] : null));
+// "Abrir Ajustes" leva à chave certa quando a nota diz qual (AF-16); a nota cita a chave pelo nome de Ajustes (nomeChave).
+const nota = (texto, chave) => el('div', { class: 'aviso info' }, icone('info'), el('div', {}, texto, chave ? [' ', el('a', { href: '#ajustes' + (typeof chave === 'string' ? '/' + chave : ''), text: 'Abrir Ajustes' })] : null));
 
 // Formulário de um grupo: mostra os valores atuais e manda só o que mudou (nível 1 = Salvar; "limitar" = SIM sobe para 2).
 function formGrupo(x, grupo, valores, acao, titulo, aberto) {
@@ -64,7 +57,7 @@ function formGrupo(x, grupo, valores, acao, titulo, aberto) {
     else if (LONGOS.has(k)) i = el('textarea', { class: 'entrada', id, rows: '3', autocomplete: 'off', spellcheck: 'false', value: v });
     else i = el('input', { class: 'entrada', id, autocomplete: 'off', spellcheck: 'false', autocapitalize: 'none', value: v || null, placeholder: DICAS[k] || null });
     ins[k] = i;
-    return el('label', { class: 'campo' + (LONGOS.has(k) ? ' largo' : ''), for: id }, el('span', { class: 'rot', text: ROTULOS[k] || k }), i, DICAS[k] ? el('span', { class: 'ajuda', text: DICAS[k] }) : null);
+    return el('label', { class: 'campo' + (LONGOS.has(k) ? ' largo' : ''), for: id }, el('span', { class: 'rot', text: ROTULOS[k] || k }), i, UNIDADES[k] || DICAS[k] ? el('span', { class: 'ajuda', text: [UNIDADES[k], DICAS[k]].filter(Boolean).join('; ') }) : null);
   };
   const enviar = async e => {
     e.preventDefault();
@@ -85,7 +78,7 @@ const FILTROS_CLI = [['todos', 'Todas', x => !x.saiu], ['ar', 'No ar', x => !x.s
   ['implantacao', 'Implantação', x => !x.saiu && ['Pago', 'Aguardando dados', 'Em implantação', 'Aceite registrado'].includes(x.status)], ['suspensas', 'Suspensas', x => !x.saiu && x.status === 'Suspenso'],
   ['congeladas', 'Congeladas', x => x.status === 'Congelado'],
   ['fora', 'Canceladas e excluídas', x => !!x.saiu],
-  ['interna', 'De teste', x => !!x.interna && !['Excluir agora', 'Dados apagados'].includes(x.status)]];
+  ['interna', 'Clínicas de teste', x => !!x.interna && !['Excluir agora', 'Dados apagados'].includes(x.status)]];
 // O selo da clínica: "Pausada" (no ar, com a assistente parada) e "Congelada" no lugar do status do cadastro.
 const saiuHoje = x => !!x.saiu || (!!x.cancelar_em && String(x.cancelar_em) <= hojeISO());
 const rotuloStatus = x => x.status === 'Congelado' ? 'Congelada' : x.status === 'Ativo' && !x.ativo && !saiuHoje(x) ? 'Pausada' : (x.status || '—');
@@ -95,11 +88,12 @@ function listaDeClientes(todos, selecionado) {
   const lista = el('ul', { class: 'lista' }); const filtros = el('div', { class: 'filtros', role: 'toolbar', 'aria-label': 'Filtrar clínicas' }); const acoesLote = el('div', { class: 'acoes' });
   const busca = el('input', { class: 'entrada', type: 'search', placeholder: 'Filtrar por nome ou código', 'aria-label': 'Filtrar por nome ou código', autocomplete: 'off', enterkeyhint: 'search', value: est.buscaCli || null });
   const desenhar = () => {
-    trocar(filtros, ...FILTROS_CLI.map(([k, n, fn]) => el('button', { type: 'button', 'aria-pressed': String(est.filtroCli === k), onclick: () => { est.filtroCli = k; desenhar(); } }, n, el('span', { class: 'n', text: todos.filter(fn).length }))));
+    // AF-23: só os filtros com alguma clínica, mais "Todas" e o escolhido (a fileira cabe no celular sem rolar para o lado).
+    trocar(filtros, ...FILTROS_CLI.filter(([k, , fn]) => k === 'todos' || k === est.filtroCli || todos.some(fn)).map(([k, n, fn]) => el('button', { type: 'button', 'aria-pressed': String(est.filtroCli === k), onclick: () => { est.filtroCli = k; desenhar(); } }, n, el('span', { class: 'n', text: todos.filter(fn).length }))));
     const fn = FILTROS_CLI.find(f => f[0] === est.filtroCli)[2], q = semAcento(busca.value);
     // Com a busca em "Todas", as que saíram também aparecem (com o selo), para achar uma clínica pelo nome.
     const vis = todos.filter(x => (fn(x) || (q && est.filtroCli === 'todos')) && (!q || semAcento(x.nome + ' ' + x.cliente_id).includes(q)));
-    // DEC-190: só no filtro "De teste", "Selecionar" mostra uma caixa em cada linha e "Excluir as selecionadas".
+    // DEC-190: só no filtro "Clínicas de teste", "Selecionar" mostra uma caixa em cada linha e "Excluir as selecionadas".
     const sel = est.filtroCli === 'interna' && est.selCli ? est.selCli : null;
     trocar(acoesLote, ...(est.filtroCli === 'interna' && vis.length && ligada('editar_situacao') ? [
       sel ? btn('Excluir as selecionadas' + (sel.size ? ' (' + sel.size + ')' : ''), () => excluirLote([...sel]), 'perigo-sec', 'fechar') : null,
@@ -110,7 +104,7 @@ function listaDeClientes(todos, selecionado) {
     trocar(lista, ...vis.map(x => el('li', {}, el('button', { class: 'linha cli', type: 'button', 'aria-current': selecionado === x.cliente_id ? 'true' : null, onclick: () => irCliente(x.cliente_id) },
       el('span', { class: 'avatar ' + tomDe(x), text: iniciais(x.nome), 'aria-hidden': 'true' }),
       el('div', { class: 'cresce' }, el('div', { class: 't1', text: x.nome }), el('div', { class: 't2', text: `${x.cliente_id} · ${x.plano || '—'} · ${fmtNum(x.mensagens_mes)} de ${fmtNum(x.franquia)}` + (x.whatsapp && x.whatsapp !== 'open' ? ' · WhatsApp fora' : '') }), barraUso(x.mensagens_mes, x.franquia)),
-      el('div', { class: 'direita' }, x.interna ? etq('interna', '', true) : null, etq(rotuloStatus(x), tomDe(x)))))));
+      el('div', { class: 'direita' }, x.interna ? etq('clínica de teste', '', true) : null, etq(rotuloStatus(x), tomDe(x)))))));
     if (!vis.length) trocar(lista, el('li', {}, vazio('Nenhuma clínica com esse filtro.', 'clientes')));
   };
   busca.oninput = () => { est.buscaCli = busca.value; desenhar(); };
@@ -155,7 +149,7 @@ async function ficha(alvo, id, aba, embutida) {
   const cab = cartao(null, null, corpo(
     el('div', { class: 'ficha-cab' }, el('span', { class: 'avatar ' + tomDe(x), text: iniciais(x.nome), 'aria-hidden': 'true' }),
       el('div', { class: 'texto' }, el(embutida ? 'h2' : 'h1', { class: 'nome-ficha', text: x.nome }),
-        el('div', { class: 'etqs' }, etq(rotuloStatus(x), tomDe(x)), etq(x.plano || '—', 'info', true), etq(x.cliente_id, '', true), x.interna ? etq('clínica interna', '', true) : null, ehTesteCobranca(x) ? etq('teste da cobrança', 'atencao') : null)),
+        el('div', { class: 'etqs' }, etq(rotuloStatus(x), tomDe(x)), etq(x.plano || '—', 'info', true), etq(x.cliente_id, '', true), x.interna ? etq('clínica de teste', '', true) : null, ehTesteCobranca(x) ? etq('teste da cobrança', 'atencao') : null)),
       el('div', { class: 'acoes' }, ligada('tela_assistente') ? btn('Perguntar ao assistente', () => abrirAssistente('Sobre a ' + x.cliente_id + ' (' + x.nome + '): '), 'sec', 'assistente') : null,
         btn('Ações', () => menuAcoes(x), 'sec', 'mais'))),
     el('div', { class: 'abas', role: 'tablist', 'aria-label': 'Partes da ficha' }, ABAS.map(([k, n]) => el('button', { role: 'tab', type: 'button', 'aria-selected': String(aba === k), onclick: () => irCliente(x.cliente_id, k) }, n)))));
@@ -187,8 +181,7 @@ function abaGeral(c, x) {
   const integ = x.integracao;
   anexar(c, 
     el('div', { class: 'kpis' }, kpi('Mensal', fmtReal(x.valor_mensal), x.ciclo ? 'ciclo ' + x.ciclo : null), kpi('Mensagens no mês', fmtNum(x.mensagens_mes) + ' / ' + fmtNum(x.franquia), null, barraUso(x.mensagens_mes, x.franquia)),
-      kpi('WhatsApp', x.whatsapp ? (x.whatsapp.estado === 'open' ? 'conectado' : x.whatsapp.motivo === 'whatsapp' ? 'desconectado pelo WhatsApp, precisa reconectar' : 'desconectado') : '—', x.whatsapp ? 'desde ' + fmtHora(x.whatsapp.desde) : 'não vigiado'),
-      kpi(x.modalidade === 'teste' ? 'Fim do teste' : 'Último pagamento', fmtData(x.modalidade === 'teste' ? x.fim_teste : x.ultimo_pagamento))),
+      kpi('WhatsApp', x.whatsapp ? (x.whatsapp.estado === 'open' ? 'conectado' : x.whatsapp.motivo === 'whatsapp' ? 'desconectado pelo WhatsApp, precisa reconectar' : 'desconectado') : '—', x.whatsapp ? 'desde ' + fmtHora(x.whatsapp.desde) : 'não vigiado')),
     ...avisos,
     el('div', { class: 'grade-2 iguais' },
       cartao('Caminho da clínica', null, corpo(el('div', { class: 'passos' }, passos.map(([t, s, feito], i) => el('div', { class: 'passo ' + (feito ? '' : i === passos.findIndex(p => !p[2]) ? 'agora' : 'depois') },
@@ -199,13 +192,13 @@ function abaGeral(c, x) {
       ['Agenda externa', integ ? `${integ.plataforma} · ${integ.ativo ? 'ligada' : 'desligada'}${integ.ultimo_erro ? ' · erro: ' + integ.ultimo_erro : ''}` : '—'],
       ['Médicos ativos', fmtNum(x.medicos_ativos)], ['Chaves da API ativas', fmtNum(x.chaves_api_ativas)],
       ['Avisos de eventos', x.avisos_eventos ? `${x.avisos_eventos.ativo ? 'ligados' : 'desligados'} · ${x.avisos_eventos.servidor || ''}` : '—'], x.pacientes != null ? ['Pacientes cadastrados', fmtNum(x.pacientes)] : null]))),
-    comp ? null : nota('A ficha completa (cobranças, recursos, histórico) está desligada.', true));
+    comp ? null : nota('A ficha completa (cobranças, recursos, histórico) está desligada.', 'tela_cliente_completa'));
 }
 
 // ---------- Cobrança: plano e preço, foto do Asaas, teste, pedidos e combinados
 function abaCobranca(c, x, pode) {
   const comp = x.completa || null, sit = (comp && comp.situacao) || {};
-  if (x.interna) { anexar(c, nota('A clínica interna não tem cobrança (DEC-020).')); return; }
+  if (x.interna) { anexar(c, nota('A clínica de teste não tem cobrança (DEC-020).')); return; }
   const acoesPlano = [];
   if (pode('editar_plano')) acoesPlano.push(btn('Trocar o plano', () => {
     const atual = semAcento(x.plano).split(' ')[0];
@@ -229,7 +222,7 @@ function abaCobranca(c, x, pode) {
     acoesPlano.length ? el('div', { class: 'acoes mt' }, acoesPlano) : null)));
   // Cobranças (foto diária do Asaas; a Central só mexe em cobrança que está na foto).
   const verAsaas = pode('tela_cliente_asaas'), editar = pode('editar_cobranca');
-  if (!comp) anexar(c, nota('Para ver as cobranças do Asaas, ligue a ficha completa (tela_cliente_completa, só leitura).', true));
+  if (!comp) anexar(c, nota('Para ver as cobranças do Asaas, ligue "' + nomeChave('tela_cliente_completa') + '" em Ajustes (só leitura).', 'tela_cliente_completa'));
   else if (verAsaas || editar) {
     const foto = comp.asaas, cobs = (foto && foto.cobrancas) || [];
     const lista = cobs.length ? el('ul', { class: 'lista' }, cobs.map(cb => el('li', {}, el('div', { class: 'linha' },
@@ -273,7 +266,7 @@ function abaCobranca(c, x, pode) {
   if (!ehTesteCobranca(x) && !['editar_plano', 'editar_preco', 'editar_cobranca', 'editar_teste'].some(ligada)) anexar(c, nota('As edições de dinheiro estão desligadas até o teste no sandbox.', true));
 }
 
-// ---------- Plano e recursos: rx_recursos, liberações, botões, limites, Enterprise
+// ---------- Plano e recursos: rx_recursos, liberações, "O que ela faz", limites, Enterprise
 function abaRecursos(c, x) {
   const comp = x.completa || null;
   if (comp) {
@@ -283,7 +276,7 @@ function abaRecursos(c, x) {
       const ops = (comp.liberaveis || []).filter(k => !rec[k]).map(k => [k, RECURSOS_NOMES[k] || k]);
       if (!ops.length) { rapida('Todos os recursos já estão liberados.'); return; }
       fazer('recurso_liberar', { cliente_id: x.cliente_id }, { titulo: 'Liberar recurso para ' + x.nome, ok: 'Recurso liberado.',
-        texto: 'Os recursos do Enterprise (API, avisos de eventos, envio de mensagens) não se liberam: troque o plano. O botão do recurso continua valendo.',
+        texto: 'Os recursos do Enterprise (API, avisos de eventos, envio de mensagens) não se liberam: troque o plano. A chave do recurso em "O que ela faz" continua valendo.',
         campos: [{ k: 'recurso', rot: 'Recurso', opcoes: ops }, { k: 'ate', rot: 'Até (vazio = sem data de fim)', tipo: 'date', min: somaDias(hojeISO(), 1) }, MOTIVO] });
     }, 'pri'));
     anexar(c, cartao('Recursos', null, el('ul', { class: 'lista' }, Object.keys(RECURSOS_NOMES).map(k => el('li', {}, el('div', { class: 'linha' },
@@ -293,14 +286,14 @@ function abaRecursos(c, x) {
     if (libs.length) anexar(c, cartao('Liberações em vigor', null, el('ul', { class: 'lista' }, libs.map(l => el('li', {}, el('div', { class: 'linha' }, el('div', { class: 'cresce' },
       el('div', { class: 't1', text: RECURSOS_NOMES[l.recurso] || l.recurso }), el('div', { class: 't2', text: 'desde ' + fmtData(l.liberado_em) + (l.ate ? ' · até ' + fmtData(l.ate) : ' · sem data de fim') + ' · ' + (l.motivo || '') })),
       ligada('liberar_recursos') ? el('div', { class: 'direita' }, btn('Revogar', () => fazer('recurso_revogar', { cliente_id: x.cliente_id, id: l.id }, { titulo: 'Revogar ' + (RECURSOS_NOMES[l.recurso] || l.recurso), ok: 'Liberação revogada.', campos: [MOTIVO] }), 'perigo-sec')) : null))))));
-  } else anexar(c, nota('Para ver os recursos e as liberações, ligue a ficha completa (tela_cliente_completa).', true));
+  } else anexar(c, nota('Para ver os recursos e as liberações, ligue "' + nomeChave('tela_cliente_completa') + '" em Ajustes.', 'tela_cliente_completa'));
   const grupos = [];
-  if (comp && ligada('editar_recursos')) grupos.push(formGrupo(x, 'recursos', comp.campos, 'cliente_editar_recursos', 'Botões dos recursos'));
+  if (comp && ligada('editar_recursos')) grupos.push(formGrupo(x, 'recursos', comp.campos, 'cliente_editar_recursos', 'O que ela faz'));
   if (ligada('editar_limites')) grupos.push(formGrupo(x, 'limites', comp ? comp.campos : x.limites, 'editar_limites', 'Limites e franquia'));
   if (grupos.length) anexar(c, cartao('Editar', null, ...grupos));
   if (ligada('editar_limites')) anexar(c, cartao('Limitar na franquia (cláusula 11.4)', null, corpo(el('p', { class: 'mudo', text: 'Só depois de 2 meses seguidos acima da franquia e de 15 dias do aviso à clínica.' }),
     btn('Registrar que avisei a clínica', () => fazer('franquia_aviso_registrar', { cliente_id: x.cliente_id }, { ok: 'Aviso registrado.' })))));
-  if (!grupos.length && !['editar_recursos', 'editar_limites'].some(ligada)) anexar(c, nota('As edições de recursos e limites estão desligadas.', true));
+  if (!grupos.length && !['editar_recursos', 'editar_limites'].some(ligada)) anexar(c, nota('As edições de recursos e limites estão desligadas.', 'editar_recursos'));
   // Enterprise: avisos de eventos (o segredo aparece uma vez só).
   if (ligada('editar_avisos_eventos')) {
     const url = el('input', { class: 'entrada', id: 'av-url', type: 'url', inputmode: 'url', autocomplete: 'off', placeholder: 'https://…', spellcheck: 'false' });
@@ -311,7 +304,7 @@ function abaRecursos(c, x) {
         fazer('aviso_destino_definir', { cliente_id: x.cliente_id, url: url.value.trim() }, { titulo: 'Avisos de eventos de ' + x.nome, texto: 'Gera um segredo novo; o antigo deixa de valer.',
           linhas: [['Servidor', x.avisos_eventos ? x.avisos_eventos.servidor : '—', (url.value.match(/^https:\/\/([^/]+)/) || [])[1] || url.value]],
           depois: async r => { await rotear(); mostrarSegredo('Segredo dos avisos de eventos', r.segredo, r.mensagem); } });
-      }, 'pri'), x.avisos_eventos && x.avisos_eventos.ativo ? btn('Desligar', () => fazer('aviso_destino_desligar', { cliente_id: x.cliente_id }, { titulo: 'Desligar os avisos de eventos de ' + x.nome, linhas: [['Avisos', 'ligados', 'desligados']] }), 'perigo-sec') : null))));
+      }, 'sec'), x.avisos_eventos && x.avisos_eventos.ativo ? btn('Desligar', () => fazer('aviso_destino_desligar', { cliente_id: x.cliente_id }, { titulo: 'Desligar os avisos de eventos de ' + x.nome, linhas: [['Avisos', 'ligados', 'desligados']] }), 'perigo-sec') : null))));
   }
 }
 
@@ -326,11 +319,11 @@ function abaCadastro(c, x) {
   if (comp && ligada('editar_assistente')) grupos.push(formGrupo(x, 'assistente', comp.campos, 'cliente_editar_assistente', 'Assistente (o que o onboarding grava)'));
   if (comp && ligada('editar_configuracoes')) grupos.push(formGrupo(x, 'configuracoes', comp.campos, 'cliente_editar_configuracoes', 'Configurações'));
   if (grupos.length) anexar(c, cartao('Editar', null, ...grupos));
-  else anexar(c, nota(comp ? 'As edições da assistente e das configurações estão desligadas.' : 'Para editar, ligue a ficha completa e as edições em Ajustes.', true));
+  else anexar(c, nota(comp ? 'As edições da assistente e das configurações estão desligadas.' : 'Para editar, ligue "' + nomeChave('tela_cliente_completa') + '" e as edições em Ajustes.', comp ? 'editar_assistente' : 'tela_cliente_completa'));
+  // AF-7: o reenvio tem um nome e um lugar, "Reenviar o onboarding" em Ações; aqui fica a situação.
   anexar(c, cartao('Onboarding', null, corpo(dados([['Situação', x.onboarding], ['Vence', fmtData(x.onboarding_expira)]]),
-    ligada('editar_onboarding') ? el('div', { class: 'acoes mt' }, x.pode_reenviar_onboarding
-      ? btn('Reenviar o link de onboarding', () => fazer('reenviar_onboarding', { cliente_id: x.cliente_id }, { titulo: 'Reenviar o onboarding de ' + x.nome, linhas: [['Link atual', 'vale', 'deixa de valer']], texto: 'O workflow 21 manda o link novo por e-mail em até 10 minutos.' }))
-      : el('p', { class: 'mudo peq', text: 'Só dá para reenviar quando a clínica está em "Aguardando dados".' })) : null)));
+    ligada('editar_onboarding') ? el('p', { class: 'mudo peq mt', text: x.pode_reenviar_onboarding ? 'Para mandar o link de novo, use "Reenviar o onboarding" em Ações.'
+      : 'Só dá para reenviar quando a clínica está em "Aguardando dados".' }) : null)));
   // Dados protegidos (CPF, CNPJ, faturamento, aceite): só com a chave própria, carregados sob pedido, nunca guardados.
   if (ligada('tela_cliente_sensivel')) {
     const area = el('div', {});
@@ -397,7 +390,7 @@ async function editarCadastro(x) {
   if (x.email_entrada) blocos.push(el('h3', { class: 'mt', text: 'Entrada no painel' }),
     campo('email_entrada', 'E-mail de entrada do dono', x.email_entrada, { tipo: 'email', inputmode: 'email', ajuda: 'Trocar pede o nome da clínica para confirmar; o aviso vai ao e-mail antigo e ao novo.' }));
   if (empresa.length) blocos.push(el('h3', { class: 'mt', text: 'Empresa (dados protegidos)' }), ...empresa.map(k => campo(k, ROTULOS[k] || k, e[k])));
-  else if (!sens) blocos.push(nota('Para editar a empresa (CNPJ, razão social, endereço), ligue os dados protegidos em Ajustes.', true));
+  else if (!sens) blocos.push(nota('Para editar a empresa (CNPJ, razão social, endereço), ligue "' + nomeChave('tela_cliente_sensivel') + '" em Ajustes.', 'tela_cliente_sensivel'));
   if (x.interna) blocos.push(el('h3', { class: 'mt', text: 'Clínica de teste' }), campo('modalidade', 'Modalidade', x.modalidade, { opcoes: [['teste', 'Teste grátis'], ['contratado', 'Contratada']] }));
   const form = el('form', { class: 'janela', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'tit-cadastro', onsubmit: salvar },
     el('div', { class: 'alca', 'aria-hidden': 'true' }),
@@ -424,7 +417,7 @@ function abaHistorico(c, x) {
   anexar(c, cartao('Linha do tempo', null, comp ? (lt.length ? el('ul', { class: 'lista' }, lt.map(t => {
     const o = String(t.o_que || ''); const txt = o.startsWith('Aviso: ') ? 'Aviso: ' + rotuloTipo(o.slice(7)) : o.startsWith('Central: ') ? 'Central: ' + (NOMES_EVENTO[o.slice(9)] || o.slice(9)) : o;
     return el('li', {}, el('div', { class: 'linha' }, el('div', { class: 'cresce' }, el('div', { class: 't1', text: txt }), el('div', { class: 't2', text: String(t.quando || '').length > 10 ? fmtHora(t.quando) : fmtData(t.quando) }))));
-  })) : vazio('Nada na linha do tempo.', 'relogio')) : corpo(nota('Ligue a ficha completa para ver a linha do tempo.', true))),
+  })) : vazio('Nada na linha do tempo.', 'relogio')) : corpo(nota('Ligue "' + nomeChave('tela_cliente_completa') + '" em Ajustes para ver a linha do tempo.', 'tela_cliente_completa'))),
   cartao('Últimos avisos desta clínica', null, listaAvisos(x.ultimos_avisos, false)),
   // Envios das conversas ao e-mail do cadastro (sql/059 e sql/061, DEC-131 e DEC-147): só a situação e a contagem.
   cartao('Envios das conversas', el('span', { class: 'mudo peq', text: 'os 5 mais recentes · o arquivo não passa pela Central' }), (x.conversas_envios || []).length
@@ -453,22 +446,32 @@ function maxReativar(x) {
   const anualAvista = String(x.ciclo || '').trim().toLowerCase() === 'anual' && String(x.forma_pagamento || '').trim().toLowerCase() === 'avista';
   return anualAvista && sug > noventa ? sug : noventa;
 }
-// ---------- menu Ações (situação, links, onboarding, teste da cobrança)
+// ---------- menu Ações (AF-4 do ajuste fino): primeiro o de todo dia (o cadastro, os reenvios e os dados), depois a
+// situação leve (pausar, retomar, reativar, renovar), e só depois, separados por uma linha, os perigosos; no fim, como antes,
+// "É uma clínica de teste" e "Excluir a clínica", depois de outra linha.
 function menuAcoes(x) {
   const pode = podeEm(x), itens = [];
   const st = x.status, parada = ['Suspenso', 'Cancelado', 'Teste encerrado', 'Congelado'].includes(st);
   const item = (t, s, fn, perigoso) => itens.push(el('li', {}, el('button', { type: 'button', class: perigoso ? 'perigoso' : null, onclick: () => { fechar(); fn(); } }, el('div', {}, t, el('span', { class: 't2', text: s })))));
-  // rxsync-sistema DEC-206 (sql/093): o cadastro numa folha só (contato, empresa, e-mail de entrada do dono e, na de teste,
-  // a modalidade), no lugar dos botões soltos da aba Cadastro.
+  const linha = () => { if (itens.length && !itens[itens.length - 1].classList.contains('separador')) itens.push(el('li', { class: 'separador', role: 'separator', 'aria-hidden': 'true' })); };
+  // 1) Todo dia.
   if (ligada('editar_empresa') && !['Excluir agora', 'Dados apagados'].includes(st)) item('Editar o cadastro', 'Contato, empresa e o e-mail de entrada do dono.', () => editarCadastro(x));
+  if (ligada('editar_links')) {
+    item('Reenviar o endereço do painel', 'Vai para o e-mail do cadastro, com o endereço e como entrar.', () => fazer('link_painel_reenviar', { cliente_id: x.cliente_id }, { titulo: 'Reenviar o endereço do painel', texto: 'Vai para o e-mail do cadastro de ' + x.nome + ', com o endereço do painel e como entrar. Nada muda no acesso.' }));
+    item('Reenviar o link de conexão', 'Para conectar o WhatsApp.', () => fazer('link_conectar_reenviar', { cliente_id: x.cliente_id }, { titulo: 'Reenviar o link de conexão do WhatsApp', texto: 'Vai para o e-mail do cadastro de ' + x.nome + '.' }));
+  }
+  if (ligada('editar_onboarding') && x.pode_reenviar_onboarding) item('Reenviar o onboarding', 'O workflow 21 manda o link novo em até 10 minutos.', () => fazer('reenviar_onboarding', { cliente_id: x.cliente_id }, { titulo: 'Reenviar o onboarding de ' + x.nome, linhas: [['Link atual', 'vale', 'deixa de valer']], texto: 'O workflow 21 manda o link novo por e-mail em até 10 minutos.' }));
+  // Histórico das conversas a pedido da clínica (sql/059, DEC-131, #67; cláusula 19.2): o 31 monta o CSV e manda direto
+  // ao e-mail do cadastro. O arquivo não passa pela Central. Nível 2.
+  // rxsync-sistema DEC-206 (sql/093): junto com as conversas, a agenda e os pacientes (cláusula 19.2); vale também congelada.
+  if (!['Dados apagados', 'Excluir agora'].includes(st)) item('Enviar os dados ao e-mail do cadastro', 'Nível 2. Conversas, agenda e pacientes, só a pedido da clínica; os arquivos não passam pela Central.', () => fazer('conversas_enviar', { cliente_id: x.cliente_id }, {
+    titulo: 'Enviar os dados de ' + x.nome, ok: 'Pedido na fila.',
+    texto: 'Em até 15 minutos, três planilhas (CSV) vão para o e-mail do cadastro' + (x.email ? ' (' + x.email + ')' : '') + ': o histórico das conversas (uma linha por mensagem, sem as notas internas), a agenda e os pacientes. Os arquivos não passam pela Central nem pelo banco; a Central avisa em Avisos quando sair ou se falhar.' }));
+  // 2) A situação leve.
   if (pode('editar_situacao')) {
-    if (st === 'Suspenso') item('Reativar', 'A assistente volta a atender na hora.', () => fazer('situacao_reativar', { cliente_id: x.cliente_id }, { titulo: 'Reativar ' + x.nome, linhas: [['Situação', 'Suspenso', 'Ativo']], ok: 'Reativada.' }));
     if (x.ativo && !parada) item('Pausar a pedido da clínica', 'Cláusula 8.4: a assistente para; a mensalidade continua.', () => fazer('situacao_pausar', { cliente_id: x.cliente_id }, { titulo: 'Pausar a assistente de ' + x.nome, linhas: [['Assistente', 'atendendo', 'pausada']], ok: 'Pausada.' }));
     if (!x.ativo && !parada) item('Retomar o atendimento', 'A assistente volta a atender.', () => fazer('situacao_retomar', { cliente_id: x.cliente_id }, { titulo: 'Retomar a assistente de ' + x.nome, linhas: [['Assistente', 'pausada', 'atendendo']], ok: 'Retomada.' }));
-    if (!parada) item('Suspender', 'Nível 3. Equipe: só volta pela Central. Inadimplência: volta ao pagar.', () => fazer('situacao_suspender', { cliente_id: x.cliente_id }, { titulo: 'Suspender ' + x.nome, nome: x.nome, botao: 'Suspender a clínica', ok: 'Suspensa.',
-      texto: 'A assistente para de atender os pacientes desta clínica na hora. O aviso vai para Avisos (sem dados pessoais).', linhas: [['Situação', st, 'Suspenso'], ['Assistente', x.ativo ? 'atendendo' : 'parada', 'parada']],
-      campos: [{ k: 'suspensao_motivo', rot: 'Por quê?', opcoes: [['equipe', 'Decisão da equipe (só volta pela Central)'], ['inadimplencia', 'Inadimplência (volta sozinha ao pagar)']] }, MOTIVO] }), true);
-    // rxsync-sistema DEC-206 (sql/093): congelar (90 dias, renovável), renovar e reativar.
+    if (st === 'Suspenso') item('Reativar', 'A assistente volta a atender na hora.', () => fazer('situacao_reativar', { cliente_id: x.cliente_id }, { titulo: 'Reativar ' + x.nome, linhas: [['Situação', 'Suspenso', 'Ativo']], ok: 'Reativada.' }));
     if (st === 'Congelado') {
       item('Reativar', 'Nível 3. Volta ao normal com uma assinatura nova no Asaas; a clínica conecta o WhatsApp pelo painel.', () => fazer('cliente_descongelar', { cliente_id: x.cliente_id }, {
         titulo: 'Reativar ' + x.nome, nome: x.nome, botao: 'Reativar', ok: 'Reativada.',
@@ -481,6 +484,14 @@ function menuAcoes(x) {
         linhas: [['Congelada até', x.congelado ? fmtData(x.congelado.ate) : '—', '90 dias depois']],
         campos: [{ k: 'combinado', rot: 'Como foi combinado com a clínica', ph: 'Ex.: e-mail de 10/11' }] }));
     }
+    if (x.cancelar_em) item('Desfazer o cancelamento', 'A clínica recebe um e-mail.', () => fazer('cancelamento_desfazer', { cliente_id: x.cliente_id }, { titulo: 'Desfazer o cancelamento de ' + x.nome, linhas: [['Cancelamento', fmtData(x.cancelar_em), '(nenhum)']], ok: 'Cancelamento desfeito.' }));
+  }
+  // 3) Os perigosos, depois de uma linha.
+  const antesPerigosos = itens.length;
+  if (pode('editar_situacao')) {
+    if (!parada) item('Suspender', 'Nível 3. Equipe: só volta pela Central. Inadimplência: volta ao pagar.', () => fazer('situacao_suspender', { cliente_id: x.cliente_id }, { titulo: 'Suspender ' + x.nome, nome: x.nome, botao: 'Suspender a clínica', ok: 'Suspensa.',
+      texto: 'A assistente para de atender os pacientes desta clínica na hora. O aviso vai para Avisos (sem dados pessoais).', linhas: [['Situação', st, 'Suspenso'], ['Assistente', x.ativo ? 'atendendo' : 'parada', 'parada']],
+      campos: [{ k: 'suspensao_motivo', rot: 'Por quê?', opcoes: [['equipe', 'Decisão da equipe (só volta pela Central)'], ['inadimplencia', 'Inadimplência (volta sozinha ao pagar)']] }, MOTIVO] }), true);
     if (st === 'Ativo' && x.modalidade === 'contratado' && !x.cancelar_em) item('Congelar', 'Nível 3. Para a cobrança, o painel, a assistente e o WhatsApp; os dados ficam. Por 90 dias.', () => fazer('cliente_congelar', { cliente_id: x.cliente_id }, {
       titulo: 'Congelar ' + x.nome, nome: x.nome, botao: 'Congelar a clínica', ok: 'Congelada.',
       texto: 'A assinatura do Asaas é cancelada (em até 15 minutos), o painel fecha, a assistente e as rotinas param e o WhatsApp é desconectado agora. A agenda, os pacientes, as conversas e a configuração ficam guardados. Vale 90 dias, renovável; a Central avisa 7 dias antes. A clínica recebe um e-mail.',
@@ -488,21 +499,11 @@ function menuAcoes(x) {
       campos: [MOTIVO, { k: 'combinado', rot: 'Como foi combinado com a clínica', obrig: true, minimo: 5, erro: 'Escreva como foi combinado (5 letras ou mais).', ph: 'Ex.: e-mail de 10/11' }] }), true);
     if (!x.cancelar_em && st !== 'Cancelado') item('Agendar o cancelamento', 'Nível 3. No dia, o 31 cancela a assinatura e desconecta o WhatsApp.', () => fazer('cancelamento_agendar', { cliente_id: x.cliente_id }, { titulo: 'Agendar o cancelamento de ' + x.nome, nome: x.nome, botao: 'Agendar o cancelamento', ok: 'Cancelamento agendado.',
       texto: 'A clínica recebe um e-mail agora.', campos: [{ k: 'data', rot: 'Data', tipo: 'date', min: somaDias(hojeISO(), 1), obrig: true }, MOTIVO] }), true);
-    if (x.cancelar_em) item('Desfazer o cancelamento', 'A clínica recebe um e-mail.', () => fazer('cancelamento_desfazer', { cliente_id: x.cliente_id }, { titulo: 'Desfazer o cancelamento de ' + x.nome, linhas: [['Cancelamento', fmtData(x.cancelar_em), '(nenhum)']], ok: 'Cancelamento desfeito.' }));
   }
   if (ligada('editar_links')) {
-    item('Reenviar o endereço do painel', 'Vai para o e-mail do cadastro, com o endereço e como entrar.', () => fazer('link_painel_reenviar', { cliente_id: x.cliente_id }, { titulo: 'Reenviar o endereço do painel', texto: 'Vai para o e-mail do cadastro de ' + x.nome + ', com o endereço do painel e como entrar. Nada muda no acesso.' }));
-    item('Reenviar o link de conexão', 'Para conectar o WhatsApp.', () => fazer('link_conectar_reenviar', { cliente_id: x.cliente_id }, { titulo: 'Reenviar o link de conexão do WhatsApp', texto: 'Vai para o e-mail do cadastro de ' + x.nome + '.' }));
     item('Encerrar todos os acessos', 'Nível 3. Quem está no painel sai e os aparelhos lembrados não valem mais.', () => fazer('link_painel_novo', { cliente_id: x.cliente_id }, { titulo: 'Encerrar todos os acessos ao painel', nome: x.nome, botao: 'Encerrar os acessos',
       linhas: [['Quem está no painel', 'dentro', 'sai'], ['Aparelhos lembrados', 'valem', 'não valem mais']], texto: 'Use se alguém que não devia está com acesso. A senha continua a mesma, e a clínica recebe um e-mail avisando.' }), true);
   }
-  // Histórico das conversas a pedido da clínica (sql/059, DEC-131, #67; cláusula 19.2): o 31 monta o CSV e manda direto
-  // ao e-mail do cadastro. O arquivo não passa pela Central. Nível 2.
-  // rxsync-sistema DEC-206 (sql/093): junto com as conversas, a agenda e os pacientes (cláusula 19.2); vale também congelada.
-  if (!['Dados apagados', 'Excluir agora'].includes(st)) item('Enviar os dados ao e-mail do cadastro', 'Nível 2. Conversas, agenda e pacientes, só a pedido da clínica; os arquivos não passam pela Central.', () => fazer('conversas_enviar', { cliente_id: x.cliente_id }, {
-    titulo: 'Enviar os dados de ' + x.nome, ok: 'Pedido na fila.',
-    texto: 'Em até 15 minutos, três planilhas (CSV) vão para o e-mail do cadastro' + (x.email ? ' (' + x.email + ')' : '') + ': o histórico das conversas (uma linha por mensagem, sem as notas internas), a agenda e os pacientes. Os arquivos não passam pela Central nem pelo banco; a Central avisa em Avisos quando sair ou se falhar.' }));
-  if (ligada('editar_onboarding') && x.pode_reenviar_onboarding) item('Reenviar o onboarding', 'O workflow 21 manda o link novo em até 10 minutos.', () => fazer('reenviar_onboarding', { cliente_id: x.cliente_id }, { titulo: 'Reenviar o onboarding de ' + x.nome, linhas: [['Link atual', 'vale', 'deixa de valer']] }));
   if (est.chaves.asaas_ambiente === 'sandbox' && !x.interna) {
     if (ehTesteCobranca(x)) item('Deixar de ser a clínica de teste da cobrança', 'As edições de dinheiro voltam a depender das chaves.', async () => {
       const r = await fazer('cobranca_teste_definir', { cliente_id: '' }, { titulo: 'Limpar a clínica de teste da cobrança', linhas: [['Clínica de teste', x.cliente_id, '(nenhuma)']], ok: 'Clínica de teste limpa.', depois: async () => { await carregarConfig(); await rotear(); } });
@@ -512,10 +513,11 @@ function menuAcoes(x) {
       texto: 'Nela, plano, cobrança e situação mudam mesmo com as chaves desligadas. O servidor recusa clínica que já pagou ou que é cliente de verdade. Chega um aviso em Avisos.', ok: 'Clínica de teste da cobrança definida.',
       depois: async () => { await carregarConfig(); await rotear(); } }), true);
   }
+  if (antesPerigosos && itens.length > antesPerigosos) itens.splice(antesPerigosos, 0, el('li', { class: 'separador', role: 'separator', 'aria-hidden': 'true' }));
   // sql/086 (DEC-190): no fim, separados por uma linha. A clínica de teste sai na hora; a de verdade encerra
   // hoje e os dados saem em 15 dias. "É uma clínica de teste" só para quem nunca pagou (o servidor confere).
   if (pode('editar_situacao') && !['Excluir agora', 'Dados apagados'].includes(st)) {
-    if (itens.length) itens.push(el('li', { class: 'separador', role: 'separator', 'aria-hidden': 'true' }));
+    linha();
     if (!x.interna) item('É uma clínica de teste', 'Nível 3. Só para quem nunca pagou: ela sai dos números e pode ser excluída na hora.', () => fazer('cliente_marcar_teste', { cliente_id: x.cliente_id }, {
       titulo: 'Marcar ' + x.nome + ' como clínica de teste', nome: x.nome, botao: 'Marcar como teste', ok: 'Marcada como clínica de teste.',
       texto: 'Use para as clínicas que você criou para testar. O servidor recusa quem já pagou alguma vez.', linhas: [['Clínica de teste', 'não', 'sim']] }), true);
@@ -532,5 +534,5 @@ function menuAcoes(x) {
   }
   const fechar = janela(el('div', { class: 'janela', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'tit-menu' }, el('div', { class: 'alca', 'aria-hidden': 'true' }),
     el('div', { class: 'cab' }, el('div', { class: 'texto' }, el('h2', { id: 'tit-menu', text: 'Ações · ' + x.nome })), el('button', { class: 'btn-ic', type: 'button', 'aria-label': 'Fechar', onclick: () => fechar() }, icone('fechar'))),
-    itens.length ? el('ul', { class: 'menu-acoes' }, itens) : el('div', { class: 'corpo' }, nota('As ações de situação e links estão desligadas.', true), el('div', { class: 'acoes mt' }, btn('Fechar', () => fechar())))));
+    itens.length ? el('ul', { class: 'menu-acoes' }, itens) : el('div', { class: 'corpo' }, nota('As ações de situação e links estão desligadas.', 'editar_situacao'), el('div', { class: 'acoes mt' }, btn('Fechar', () => fechar())))));
 }

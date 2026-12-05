@@ -104,7 +104,7 @@ const CASOS = [
   // Plano e recursos
   { acao: 'recurso_liberar', rota: F + '/recursos', abrirCom: () => botao('Liberar um recurso').click(), campos: { recurso: 'pesquisa', ate: daqui(30), motivo: M }, espera: { ...C, recurso: 'pesquisa', ate: daqui(30), motivo: M } },
   { acao: 'recurso_revogar', rota: F + '/recursos', abrirCom: () => botao('Revogar').click(), campos: { motivo: M }, espera: { ...C, id: 7, motivo: M } },
-  { acao: 'cliente_editar_recursos', rota: F + '/recursos', abrirCom: grupo('Botões dos recursos', 'func_fila', 'NAO'), espera: { ...C, campos: { func_fila: 'NAO' } } },
+  { acao: 'cliente_editar_recursos', rota: F + '/recursos', abrirCom: grupo('O que ela faz', 'func_fila', 'NAO'), espera: { ...C, campos: { func_fila: 'NAO' } } },
   { acao: 'editar_limites', rota: F + '/recursos', abrirCom: grupo('Limites e franquia', 'franquia_mensagens', '8000'), espera: { ...C, campos: { franquia_mensagens: '8000' } } },
   { acao: 'editar_limites', nivel: 2, rota: F + '/recursos', abrirCom: grupo('Limites e franquia', 'limitar_franquia', 'SIM'), espera: { ...C, campos: { limitar_franquia: 'SIM' } } },
   { acao: 'franquia_aviso_registrar', rota: F + '/recursos', abrirCom: () => botao('Registrar que avisei a clínica').click(), espera: C },
@@ -113,7 +113,8 @@ const CASOS = [
   // Cadastro
   { acao: 'cliente_editar_assistente', rota: F + '/cadastro', abrirCom: grupo('Assistente', 'servicos', 'Limpeza, clareamento e canal'), espera: { ...C, campos: { servicos: 'Limpeza, clareamento e canal' } } },
   { acao: 'cliente_editar_configuracoes', rota: F + '/cadastro', abrirCom: grupo('Configurações', 'fuso_horario', 'America/Manaus'), espera: { ...C, campos: { fuso_horario: 'America/Manaus' } } },
-  { acao: 'reenviar_onboarding', rota: F + '/cadastro', abrirCom: () => botao('Reenviar o link de onboarding').click(), espera: C },
+  // O reenvio do onboarding tem um lugar só (AF-7): Ações › "Reenviar o onboarding".
+  { acao: 'reenviar_onboarding', rota: F + '/cadastro', abrirCom: () => menu('Reenviar o onboarding'), espera: C },
   // O cadastro numa folha só (rxsync-sistema DEC-206): Ações › "Editar o cadastro"; trocar o e-mail de entrada sobe para o nível 3.
   { acao: 'cliente_editar_cadastro', rota: F, abrirCom: folha({ razao_social: 'Sorriso Odontologia Ltda' }), espera: { ...C, campos: { razao_social: 'Sorriso Odontologia Ltda' } } },
   { acao: 'cliente_editar_cadastro', nivel: 3, rota: F + '/cadastro', abrirCom: folha({ email_entrada: 'novo@exemplo.com', telefone: '48999990777' }, () => botao('Editar o cadastro').click()), nome: NOME,
@@ -145,7 +146,7 @@ const CASOS = [
   { acao: 'cliente_descongelar', rota: F, extra: { status: 'Congelado', ativo: false, ciclo: 'anual', forma_pagamento: 'avista', congelado: { desde: daqui(-10), ate: daqui(80), sugerido: daqui(200) } },
     abrirCom: () => menu('Reativar'), campos: { vencimento: daqui(200) }, nome: NOME, espera: { ...C, vencimento: daqui(200), motivo: '' } },
   { acao: 'cliente_excluir', rota: F, extra: { interna: true }, abrirCom: () => menu('Excluir a clínica'), nome: NOME, espera: C },
-  { acao: 'cliente_excluir_lote', rota: 'clientes', antes: async () => { await page.locator('.filtros button', { hasText: 'De teste' }).click(); await botao('Selecionar').click();
+  { acao: 'cliente_excluir_lote', rota: 'clientes', antes: async () => { await page.locator('.filtros button', { hasText: 'Clínicas de teste' }).click(); await botao('Selecionar').click();
       await page.locator('.linha.cli.sel input[type=checkbox]').first().check(); }, abrirCom: () => botao(/^Excluir as selecionadas/).click(), campos: { quantas: '1' }, nome: 'EXCLUIR',
     espera: { ids: ['RX-TESTE-INTERNA'], quantas: '1' } },
   { acao: 'cobranca_teste_definir', nivel: 2, rota: F, antes: async () => { chaves.cobranca_teste_cliente = 'CLI-001'; await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await page.waitForTimeout(300); await abrir(F); },
@@ -214,6 +215,12 @@ await page.fill('input.codigo', '123456'); await page.click('button[type=submit]
   ok(await page.evaluate(() => document.documentElement.dataset.tema === 'escuro' && localStorage.getItem('central_aparencia') === 'escuro' && localStorage.length === 1), 'aparência: escura guardada (só ela no localStorage)');
   await page.getByRole('radio', { name: 'Clara' }).click();
   ok(await page.evaluate(() => localStorage.length === 0 && !document.documentElement.dataset.tema), 'aparência: clara (o padrão) apaga a escolha');
+  // No Mais, Clara e Escura num toque, sem abrir os Ajustes (AF-12).
+  await abrir('mais');
+  await page.locator('#conteudo').getByRole('radio', { name: 'Escura' }).click();
+  ok(await page.evaluate(() => location.hash === '#mais' && document.documentElement.dataset.tema === 'escuro'), 'aparência: escura direto no Mais, sem sair dele');
+  await page.locator('#conteudo').getByRole('radio', { name: 'Clara' }).click();
+  ok(await page.evaluate(() => localStorage.length === 0 && !document.documentElement.dataset.tema), 'aparência: clara de novo pelo Mais');
 }
 // Mensagem rápida com Desfazer depois de uma edição de nível 1.
 {

@@ -72,7 +72,7 @@ TELAS.hoje = async c => {
             el('span', { class: 'prior ' + x.prior, 'aria-hidden': 'true' }), el('div', { class: 'cresce' }, el('div', { class: 't1' }, el('span', { class: 'sr', text: nomePrior[x.prior] + ': ' }), x.t), el('div', { class: 't2', text: x.s })), icone('seta')))))
             : vazio('Nada pendente agora.', 'ok')),
         cartao('Agora', null, corpo(dados([['Mensagens hoje', fmtNum(n.mensagens_hoje)], ['Falhas hoje', fmtNum(n.falhas_hoje)], ['Avisos hoje', fmtNum(n.avisos_hoje)],
-          ['Em implantação', fmtNum(n.em_implantacao)], ['Leads sem resposta', fmtNum(p.leads_sem_resposta)]])))),
+          ['Leads sem resposta', fmtNum(p.leads_sem_resposta)]])))),
       el('div', { class: 'kpis' }, kpi('Receita do mês', fmtReal(n.receita_mensal), 'anual à vista conta 1/12'), kpi('Pagantes no ar', fmtNum(n.pagantes_no_ar)),
         kpi('Em teste', fmtNum(n.em_teste)), kpi('Em implantação', fmtNum(n.em_implantacao))),
       el('div', { class: 'grade-2' },

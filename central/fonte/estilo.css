@@ -181,8 +181,7 @@ textarea.entrada { min-height: 88px; resize: vertical; }
 .entrada.codigo { letter-spacing: .3em; font-size: 22px; text-align: center; font-weight: 600; }
 .ajuda { font-size: var(--t-13); color: var(--texto-3); }
 .erro { font-size: var(--t-14); color: var(--perigo-texto); font-weight: 600; min-height: 1.4em; margin: 0 0 var(--e-2); }
-.form-2 { display: grid; gap: 0 var(--e-4); grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 1024px) { .form-2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .form-2 .largo { grid-column: 1 / -1; } }
+.form-2 { display: grid; gap: 0 var(--e-4); grid-template-columns: minmax(0, 1fr); }   /* uma coluna em toda largura (AF-22) */
 /* toggle */
 .toggle { position: relative; width: 52px; height: 32px; flex: none; border-radius: var(--r-cheio); border: 0; background: var(--toggle-off); cursor: pointer; padding: 0; margin: 6px 0; }
 .toggle::before { content: ''; position: absolute; inset: -6px -4px; } /* área de toque de 60×44 em volta do desenho */
