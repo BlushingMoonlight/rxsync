@@ -6,8 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Prancheta: o chat da Maria no site | RXSync</title>
 <!--
-  Prancheta (ADR 0004 do saas-standards; rxsync-sistema docs/front/chat-maria.md; o passo 15 do plano da Maria,
-  docs/planos/maria-funcionaria.md do marialuisa-sistema, seção 7.3): o chat da Maria no site, no lugar do Chatwoot, para
+  Prancheta (ADR 0004 do saas-standards; rxsync-sistema docs/front/chat-maria.md): o chat da Maria no site, no lugar do Chatwoot, para
   o Jean aprovar pelas fotos antes de qualquer código. Não é código do site e não é publicada (a pasta começa com "_").
   Usa só o tokens.css do Âncora: nenhuma cor, tamanho ou peso novo. Tudo é simulado aqui: nada chama servidor, nada é
   guardado no navegador. Os nomes, os números e as conversas são inventados.
@@ -246,11 +245,10 @@
 <section class="tela-p" id="w2" data-titulo="W2 · No WhatsApp (simulado): a pergunta que ela não sabe, a espera curta e a resposta do Jean">
   <div class="zap">
     <header class="zap-topo"><span class="avatar" aria-hidden="true">M</span><div class="quem"><h2>Maria · RXSync</h2><p>WhatsApp da pessoa (simulado)</p></div></header>
-    <p class="zap-nota">A dúvida não está no arquivo oficial: sai a espera curta da lista fixa, e o Jean recebe o aviso com a frase da pessoa (seção 7.4 do plano).</p>
+    <p class="zap-nota">A dúvida não está no arquivo oficial: a Maria avisa que vai confirmar com a equipe e volta com a resposta.</p>
     <div class="zap-log">
       <div class="msg minha"><p>e a nota fiscal sai no CPF ou só no CNPJ?</p><span class="hora">21:22</span></div>
       <div class="msg dela"><p>vou confirmar isso e já te falo</p><span class="hora">21:22</span></div>
-      <p class="bastidor">Nos bastidores: o Jean recebe "RXSync, uma pessoa de uma clínica, final 0000, perguntou: e a nota fiscal sai no CPF ou só no CNPJ? Responda citando esta mensagem." Ele responde; a Maria mostra o texto e espera o "pode".</p>
       <span class="separa">amanhã, 09:05</span>
       <div class="msg dela"><p>Ana, confirmei aqui: [a resposta do Jean, do jeito que ele aprovou]</p><span class="hora">09:05</span></div>
     </div>
@@ -264,7 +262,7 @@
     <div data-topo="c6"></div>
     <div class="chat-log" role="log" aria-live="polite" aria-label="Conversa com a Maria">
       <div class="msg minha"><p>Quero falar com uma pessoa</p></div>
-      <div class="msg dela"><p>Claro. Já aviso a equipe, e uma pessoa da RXSync combina com você pelo WhatsApp um horário para conversar. Para onde eu mando?</p></div>
+      <div class="msg dela"><p>Claro. Eu combino com você pelo WhatsApp um horário para conversar com o Jean, da RXSync. Para onde eu mando?</p></div>
     </div>
     <form class="chat-pe" onsubmit="return false">
       <div><label class="rotulo" for="c6-nome">Seu nome</label><input class="entrada" id="c6-nome" autocomplete="name" value="Ana"></div>
@@ -286,7 +284,7 @@
       <div class="msg dela"><p>sou sim, sou uma assistente virtual, uma IA que trabalha pra RXSync. o Jean acompanha tudo e é ele que vai conversar com você</p><span class="hora">10:03</span></div>
       <div class="msg minha"><p>quinta às 15h</p><span class="hora">10:05</span></div>
       <div class="msg dela"><p>combinado, quinta às 15h com o Jean. te mando o link aqui um pouco antes</p><span class="hora">10:05</span></div>
-      <p class="bastidor">Se a pessoa escreve "pare", a Maria confirma uma vez e nunca mais escreve, para nenhuma marca (trava 1).</p>
+      <p class="bastidor">Se a pessoa escreve "pare", a Maria confirma uma vez e nunca mais escreve, para nenhuma marca.</p>
     </div>
   </div>
 </section>
