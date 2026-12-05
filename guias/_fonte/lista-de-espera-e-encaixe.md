@@ -75,7 +75,7 @@ Uma revisão sistemática de 2023 reuniu estudos sobre ações dirigidas aos pac
 Marcar mais perto da data também ajuda: numa revisão de 16 estudos sobre acesso aberto, 10 mostraram queda da falta ([fonte: Mazaheri Habibi e outros, Health Science Reports, 2024](https://europepmc.org/article/MED/38983686)). O guia sobre [como reduzir faltas no consultório](/guias/reduzir-faltas-consultorio/) traz o lembrete passo a passo.
 
 :::na-rxsync
-Na RXSync, no plano Gestão, a assistente põe o paciente na lista de espera pelo WhatsApp, e a equipe vê a lista na Agenda. Quando uma vaga abre, ela oferece a uma pessoa da lista por vez, com 1 hora para responder antes de passar para a próxima. A RXSync não faz encaixe: ela não marca duas consultas no mesmo horário do mesmo médico.
+Na RXSync, no plano Gestão, a assistente põe o paciente na lista de espera pelo WhatsApp, e a equipe vê a lista na Agenda. Quando uma vaga abre, ela oferece a uma pessoa da lista por vez, com um prazo para responder antes de passar para a próxima. A RXSync não faz encaixe: ela não marca duas consultas no mesmo horário do mesmo médico.
 :::
 
 :::perguntas
