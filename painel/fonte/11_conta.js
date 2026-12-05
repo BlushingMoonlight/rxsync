@@ -26,9 +26,9 @@ const foneBonito = n => { const d = String(n || '').replace(/\D/g, ''); return d
 // Preços: cópia dos oficiais (tabela precos do banco; scripts/precos_oficiais.json). O servidor decide o valor de verdade.
 const ASSIN_PRECOS = {
   essencial: { nome: "Essencial", mensal: "299", parcelado: "269,10", avista: "2.990,00",
-    itens: ['Atendimento 24 horas por texto e áudio', 'Agenda da RXSync e integração com o Reservio', 'Lembretes com confirmação', 'Retomada de conversas paradas', 'Painel com resultados', 'Até 3 pessoas da equipe no painel', 'Instruções extras até 500 letras'] },
+    itens: ['Atendimento 24 horas por texto e áudio', 'Agenda da RXSync e integração com o Reservio', 'Lembretes com confirmação', 'Painel com resultados', 'Até 3 pessoas da equipe no painel', 'Informações extras até 500 letras'] },
   gestao: { nome: "Gestão Inteligente", mensal: "599", parcelado: "539,10", avista: "5.990,00",
-    itens: ['Tudo do Essencial', 'Lista de espera e avaliação no Google', 'Avisos de retorno e convite para quem sumiu', 'Agenda por profissional e perguntas antes de marcar', 'Leitura de fotos e PDFs e a aba Pacientes', 'Assistente de gestão', 'Instruções extras até 2.000 letras', 'Em implantação: integração com sistema de gestão e acompanhamento de orçamentos'] }
+    itens: ['Tudo do Essencial', 'Lista de espera e avaliação no Google', 'Avisos de retorno e convite para quem sumiu', 'Agenda por médico e perguntas antes de agendar', 'Leitura de fotos e PDFs e a aba Pacientes', 'Assistente de gestão', 'Informações extras até 2.000 letras', 'Em implantação: integração com sistema de gestão e acompanhamento de orçamentos'] }
 };
 const assinSufixo = forma => forma === 'avista' ? '/ano' : '/mês';
 const assinForma = forma => forma === 'avista' ? 'anual à vista' : forma === 'parcelado' ? 'anual em 12x' : 'mensal';
@@ -218,7 +218,7 @@ const MUDOU = [['Agenda › Horários', 'Agenda › Ajustes da agenda', 'agenda/
   ['"Bloquear feriados" e "Não atender em feriados"', 'Um controle só, em Agenda › Ajustes da agenda › Feriados', 'agenda/horarios/feriados'],
   ['Lembretes (a chave e os horários)', 'Um controle só, em Assistente › Mensagens automáticas', 'assistente/automaticas'],
   ['Agrupar pacientes', 'Agenda › Ajustes da agenda › Regras da agenda', 'agenda/horarios/regras'],
-  ['Pacientes › importar e duplicados', 'Pacientes › ⋯ › Organizar', 'pacientes/organizar'],
+  ['Pacientes › importar e duplicados', 'Pacientes › Organizar', 'pacientes/organizar'],
   ['Resultados', 'Hoje › Ver resultados', 'resultados'],
   ['Assinatura', 'Conta › Plano e pagamento', 'conta/assinatura'],
   ['Agenda › Espera ("Fila de espera")', 'Agenda › Lista de espera', 'agenda/espera'],

@@ -212,7 +212,7 @@ async function chamada(page, chamadas, acao, desde) {
   await page.evaluate(() => { location.hash = 'metricas'; });
   await page.getByRole('heading', { name: 'Custo de IA (assistente da Central)' }).waitFor();
   const txt = await page.locator('#conteudo').innerText();
-  ok(/MRR/.test(txt) && /Pagantes no ar/.test(txt) && /Ticket médio/.test(txt) && /Cancelamentos do mês/.test(txt) && /44,4%/.test(txt) && /6,5/.test(txt), 'Métricas: MRR, pagantes, ticket médio, cancelamentos, conversão e go-live');
+  ok(/Receita do mês/.test(txt) && /MRR/.test(txt) && !/go-live/.test(txt) && /Pagantes no ar/.test(txt) && /Ticket médio/.test(txt) && /Cancelamentos do mês/.test(txt) && /44,4%/.test(txt) && /6,5/.test(txt), 'Métricas: receita do mês (MRR embaixo), sem "go-live", pagantes, ticket médio, cancelamentos, conversão e dias até ir ao ar');
   ok(/Mensagens do atendimento no mês/.test(txt) && /24\.830/.test(txt) && /O atendimento das clínicas não entra/.test(txt), 'Métricas: o custo de IA com as mensagens do atendimento ao lado e o aviso');
   ok(/Perguntas\s*37/.test(txt.replace(/\n/g, ' ')), 'Métricas: o uso do assistente');
   // Ajustes: grupo "IA da Central", ligar = nível 2; desligar = um toque.

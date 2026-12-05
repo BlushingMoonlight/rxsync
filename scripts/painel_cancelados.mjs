@@ -1,4 +1,4 @@
-// Painel (painel/, DEC-156): "Excluir todas as canceladas (N)", na Agenda › Lista › Cancelados, apaga só as N consultas
+// Painel (painel/, DEC-156): "Excluir todas as canceladas (N)", na Agenda › Lista › Canceladas, apaga só as N consultas
 // canceladas que a lista mostra (pente fino da camada 3, I-04: antes, o painel pedia agenda_excluir_cancelados, e o
 // servidor apagava TODAS as canceladas da clínica, também as de outro médico, com o filtro de médico, e as de mais de 90
 // dias, que a lista não mostra). Com o n8n SIMULADO aqui (nada sai para a internet; dados inventados):
@@ -40,7 +40,7 @@ const page = await ctx.newPage(); page.setDefaultTimeout(30000);
 page.on('pageerror', e => erros.push(String(e)));
 await page.goto(site.base + '/painel/#agenda');
 await page.locator('#calViews button[data-v="lista"]').click();
-await page.locator('#agChips button', { hasText: 'Cancelados' }).click();
+await page.locator('#agChips button', { hasText: 'Canceladas' }).click();
 const botao = page.getByRole('button', { name: /Excluir todas as canceladas/ });
 await botao.waitFor();
 ok(/\(2\)/.test(await botao.textContent()), 'a lista mostra 2 canceladas e o botão diz 2');

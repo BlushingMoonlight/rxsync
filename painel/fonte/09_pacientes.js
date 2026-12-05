@@ -24,8 +24,10 @@ function pacOrigem(p) {
   return '';
 }
 const VOLTA_PAC = ['pacientes', 'Pacientes'];
+// AF-28 (DEC-273): "Organizar" ao lado do título, sem moldura, como o "Ajustes da agenda" da Agenda (o ⋯ tinha um item só).
+const pacOrganizarBtn = () => el('button', { class: 'btn fant', type: 'button', 'data-ir': 'pacientes/organizar' }, icone('ajustes', 'p'), 'Organizar');
 tela('pacientes', {
-  montar: () => sem('pacientes') ? pacVitrine() : [cabTela('Pacientes', { acao: acaoPrincipal('Novo paciente', () => pacForm(null), 'soma', 'pacNovo'), mais: { lista: [['Organizar: duplicados e importação', 'ajustes', () => ir('pacientes/organizar')]] } }),
+  montar: () => sem('pacientes') ? pacVitrine() : [cabTela('Pacientes', { acao: acaoPrincipal('Novo paciente', () => pacForm(null), 'soma', 'pacNovo'), extra: pacOrganizarBtn() }),
     el('div', { id: 'pacConteudo' }, pacControles(), el('div', { class: 'lado-a-lado' }, el('div', {}, el('p', { class: 'mudo peq bloco num', id: 'pacTotal' }), el('div', { id: 'pacLista' }, el('div', { class: 'cartao' }, esqueleto())),
       el('div', { class: 'pilha' }, el('button', { class: 'btn sec plena', type: 'button', id: 'pacMais', hidden: true, text: 'Mostrar mais 50', onclick: () => { PAC.pagina += 1; pacListaCarregar(true); } }))),
       el('div', { class: 'item-lado', id: 'pacLado', hidden: true })))],
@@ -113,7 +115,7 @@ function pacFichaRender(d) {
       el('span', { class: 'av', text: iniciais(q.nome) }), el('span', { class: 'tx' }, el('span', { class: 't1', text: q.nome }), el('span', { class: 't2', text: pacTel(q.telefone) + ' · ' + (q.mesmo_telefone ? 'mesmo telefone' : 'outro telefone') })), el('span', { class: 'valor', text: 'Juntar' }))))] : null,
     el('div', { class: 'cartao campos bloco' }, el('div', { class: 'chave-linha' }, el('div', { class: 'tx' }, el('div', { class: 't1', text: 'Avisos que a clínica inicia' }),
       el('p', { class: 'dica', text: p.nao_contatar_em ? 'Não recebe avisos de retorno, convites para voltar nem o convite do Google.' : 'Recebe os avisos de retorno, os convites para voltar e o convite do Google, quando ligados.' })),
-      btn(p.nao_contatar_em ? 'Voltar a enviar avisos' : 'Não quer receber avisos', () => pacNaoContatar(p), 'sec'))),
+      btn(p.nao_contatar_em ? 'Voltar a contatar' : 'Marcar como não contatar', () => pacNaoContatar(p), 'sec'))),
     el('div', { class: 'perigo-zona', id: 'pacAcaoArea' }, el('p', { class: 'legenda', text: 'Excluir a pedido do paciente (LGPD)' }), btn('Excluir paciente', () => pacExcluir(p), 'perigo-sec plena')));
   PAC.aviso = '';
 }
@@ -159,14 +161,14 @@ function pacJuntarConfirmar(a, b) {
 // Não contatar: marcar é nível 2; voltar a enviar exige a frase exata (nível 3, o servidor confere).
 async function pacNaoContatar(p) {
   if (!p.nao_contatar_em) {
-    if (!(await confirmar({ titulo: 'Não enviar mais avisos?', texto: ['Marca que ' + p.nome + ' não quer receber avisos de retorno, convites para voltar nem o convite do Google. Vale para todos os pacientes deste telefone.', 'Os lembretes de consultas marcadas continuam.'], botao: 'Marcar' }))) return;
+    if (!(await confirmar({ titulo: 'Marcar como não contatar?', texto: ['Marca que ' + p.nome + ' não quer receber avisos de retorno, convites para voltar nem o convite do Google. Vale para todos os pacientes deste telefone.', 'Os lembretes de consultas marcadas continuam.'], botao: 'Marcar' }))) return;
     p24('paciente_nao_contatar', { paciente_id: p.paciente_id, marcar: true }).then(r => {
       if (!r.ok) { rapida(pacErro(r)); return; }
       PAC.sujo = true; PAC.aviso = 'Marcado: não recebe mais avisos' + (r.pacientes > 1 ? ' (vale para os ' + r.pacientes + ' pacientes deste telefone).' : '.'); pacFichaAbrir(p.paciente_id);
     }).catch(() => rapida(PAC_ERROS.interno));
     return;
   }
-  if (!(await confirmar({ titulo: 'Voltar a enviar avisos', texto: 'Só faça isso se o próprio paciente pediu.', frase: PAC_FRASE, botao: 'Voltar a enviar avisos', nivel: 3 }))) return;
+  if (!(await confirmar({ titulo: 'Voltar a contatar', texto: 'Só faça isso se o próprio paciente pediu.', frase: PAC_FRASE, botao: 'Voltar a contatar', nivel: 3 }))) return;
   p24('paciente_nao_contatar', { paciente_id: p.paciente_id, marcar: false, frase: PAC_FRASE }).then(r => {
     if (!r.ok) { rapida(pacErro(r)); return; }
     PAC.sujo = true; PAC.aviso = 'Pronto: volta a receber os avisos' + (r.pacientes > 1 ? ' (vale para os ' + r.pacientes + ' pacientes deste telefone).' : '.'); pacFichaAbrir(p.paciente_id);
@@ -226,7 +228,7 @@ function pacForm(p) {
     }).catch(() => { salvar.disabled = false; trocar(erro, aviso('perigo', PAC_ERROS.interno)); });
   });
 }
-// ---------------------------------------------------------------- Pacientes › ⋯ › Organizar (D): duplicados, importar e importações
+// ---------------------------------------------------------------- Pacientes › Organizar, no molde D: duplicados, importar e importações
 tela('pacientes/organizar', {
   montar: () => [cabTela('Organizar', { voltar: VOLTA_PAC }), el('div', { class: 'lista' }, linhaLink('Possíveis duplicados', 'Cadastros com o mesmo nome', 'pacientes/duplicados', 'duplicados'),
     linhaLink('Importar pacientes', 'De uma planilha CSV, em 4 passos', 'pacientes/importar', 'importar'), linhaLink('Importações', 'Ver e desfazer em até 7 dias', 'pacientes/importacoes', 'notas'))]
@@ -372,7 +374,7 @@ function impConfirmar() {
   const texto = p.novos ? 'Importar ' + p.novos.toLocaleString('pt-BR') + (p.novos === 1 ? ' paciente' : ' pacientes') : 'Completar ' + pl(p.existentes, 'cadastro', 'cadastros');
   const ir1 = btn(texto, async () => {
     if (!cb.checked) return;
-    if (!(await confirmar({ titulo: texto + '?', texto: ['Os pacientes importados não recebem nenhuma mensagem automática até escreverem para a clínica no WhatsApp.', 'Dá para desfazer em até 7 dias, em Pacientes › ⋯ › Organizar › Importações.'], botao: texto }))) return;
+    if (!(await confirmar({ titulo: texto + '?', texto: ['Os pacientes importados não recebem nenhuma mensagem automática até escreverem para a clínica no WhatsApp.', 'Dá para desfazer em até 7 dias, em Pacientes › Organizar › Importações.'], botao: texto }))) return;
     impGravar();
   }, 'pri plena', null, { disabled: true });
   cb.addEventListener('change', () => { ir1.disabled = !cb.checked; });

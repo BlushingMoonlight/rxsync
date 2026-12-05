@@ -49,8 +49,7 @@ const podeLink = (medicoId, servico) => ligado('func_pagamento_link') && String(
 const agHorariosBtn = () => el('button', { class: 'btn fant', type: 'button', 'data-ir': 'agenda/horarios' }, icone('ajustes', 'p'), 'Ajustes da agenda');
 tela('agenda', {
   montar: () => [cabTela('Agenda', { acao: acaoPrincipal('Nova consulta', () => consultaNova(), 'soma', 'agNovo'), extra: agHorariosBtn(), mais: { id: 'agMais', lista: [
-    ['Bloquear horário', 'bloquear', () => bloquearForm()], ['Exportar para Google Agenda, Outlook ou iPhone', 'baixar', () => agExportar()],
-    ['Ver as canceladas', 'proibido', () => { AG.visao = 'lista'; AG.filtro = 'cancelados'; agMostrar(); }]] } }),
+    ['Bloquear horário', 'bloquear', () => bloquearForm()], ['Exportar para Google Agenda, Outlook ou iPhone', 'baixar', () => agExportar()]] } }),
     agAbas(''),
     // No celular, uma fileira só (molde B): a visão num seletor e, na Lista, o filtro num botão que abre uma folha.
     el('div', { class: 'controles' },
@@ -88,7 +87,7 @@ function agMostrar() {
   agRender();
   if (!lista) calCarregar();
 }
-const AG_FIL = [['novos', 'Novos'], ['proximos', 'Próximos'], ['passados', 'Passados'], ['cancelados', 'Cancelados'], ['naopagas', 'Não pagas']];
+const AG_FIL = [['novos', 'Novas'], ['proximos', 'Próximas'], ['passados', 'Passadas'], ['cancelados', 'Canceladas'], ['naopagas', 'Não pagas']];
 // DEC-248: com o Reservio conectado, uma opção a mais: as tarefas para fazer no Reservio (não são só consultas).
 const agFil = () => rsvConectado() ? AG_FIL.concat([['reservio', 'Para fazer no Reservio']]) : AG_FIL;
 // Filtro da Lista no celular: uma folha com as opções (e o médico, na agenda por médico); tocar aplica e fecha.
@@ -204,8 +203,8 @@ function consultaItem(a) {
     rapidas.length ? el('div', { class: 'acoes-rapidas' }, rapidas) : null,
     externa && ativa ? aviso('', 'Veio do ' + plat + '. Remarcar daqui cria a reserva nova no ' + plat + '; a antiga e o cancelamento você faz também lá (a integração não consegue cancelar).') : null,
     el('div', { class: 'cartao bloco' }, el('dl', { class: 'dados' }, dadosL.map(([k, v]) => [el('dt', { text: k }), el('dd', { text: v })]))),
-    a.briefing ? el('div', { class: 'caixa-texto' }, el('p', { class: 'legenda', text: 'Resumo da conversa' }), el('p', { text: a.briefing })) : null,
-    Array.isArray(a.preconsulta) && a.preconsulta.length ? el('div', { class: 'caixa-texto' }, el('p', { class: 'legenda', text: 'Respostas antes da consulta' }),
+    a.briefing ? el('div', { class: 'caixa-texto' }, el('p', { class: 'legenda', text: 'Resumo do paciente' }), el('p', { text: a.briefing })) : null,
+    Array.isArray(a.preconsulta) && a.preconsulta.length ? el('div', { class: 'caixa-texto' }, el('p', { class: 'legenda', text: 'Respostas às perguntas antes de agendar' }),
       a.preconsulta.map(q => el('p', { class: 'quebra' }, el('b', { text: (q.pergunta || '') + ' ' }), q.resposta || ''))) : null,
     a.observacoes ? el('div', { class: 'caixa-texto' }, el('p', { class: 'legenda', text: bloq ? 'Motivo' : 'Observações' }), el('p', { class: 'quebra', text: a.observacoes })) : null,
     // A conversa num bloco só (FD-11): ler aqui (S5) ou abrir no WhatsApp.
@@ -267,7 +266,7 @@ async function agCancelar(a) {
   const motivo = sel && sel.value ? { motivo: sel.value, ...(sel.value === 'outro' ? { motivo_outro: outro.value.trim().slice(0, 100) } : {}) } : {};
   d24('agenda_cancelar', { id: a.id, ...motivo }).then(r => { rsvAviso(r, bloq ? 'Horário desbloqueado.' : 'Consulta cancelada.'); consultaFechar(); agCarregar(); }).catch(() => rapida('Não consegui cancelar.'));
 }
-// Desmarcar "vista" (S10): a consulta volta a aparecer como nova em Hoje e no filtro Novos; fecha a consulta, porque abrir de
+// Desmarcar "vista" (S10): a consulta volta a aparecer como nova em Hoje e no filtro Novas; fecha a consulta, porque abrir de
 // novo marca como vista (decisão 8).
 function agVistoDesfazer(a) {
   d24('agenda_visto_desfazer', { id: a.id }).then(r => {

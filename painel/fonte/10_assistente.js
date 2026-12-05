@@ -5,7 +5,7 @@ const GRUPOS_IA = [
     ['extras', 'Informações extras', 'notas', 'Avisos, campanhas, preparo de exames e tudo o que não coube nos outros itens.'],
     ['faq', 'Perguntas frequentes', 'pergunta', 'As perguntas e respostas que a assistente usa. Mude pelo painel.']]],
   ['Como ela fala', [['conversa', 'Jeito de conversar', 'chat', 'Como a assistente cumprimenta, que tom usa e o que informa sobre horários.'],
-    ['automaticas', 'Mensagens automáticas', 'sino', 'O que ela envia sozinha: lembretes, retomada de conversa, pesquisa de satisfação, retorno e convites.'],
+    ['automaticas', 'Mensagens automáticas', 'sino', 'O que ela envia sozinha: lembretes, pesquisa de satisfação, retorno e convites.'],
     ['limites', 'Limites', 'proibido', 'Assuntos e palavras que ela evita, e números que ela não responde.']]],
   ['O que ela pode fazer', [['urgencia', 'Urgência e equipe', 'alerta', 'Quando a assistente chama uma pessoa da equipe e para quem ela avisa.'],
     ['funcoes', 'O que ela faz', 'brilho', 'Cada função com o estado e o lugar dela.']]]];
@@ -97,7 +97,8 @@ GRUPOS_IA.forEach(([, itens]) => itens.forEach(([k, t, , sub]) => { if (!['autom
 paginaIa('limites', 'Limites', 'Assuntos e palavras que a assistente evita, e números que ela não responde.', () => [blocoCampos(['func_regras_linguagem']),
   el('div', { class: 'dependente pilha', 'data-depende': 'func_regras_linguagem' }, blocoCampos(['restricoes', 'nunca_dizer'])),
   el('h2', { class: 'tit-bloco pilha', text: 'Números que ela não responde' }), blocoCampos(['numeros_sem_ia'])]);
-// Mensagens automáticas: lembretes num controle só (decisão 7: func_lembretes e os horários), retomada, pesquisa, retorno e convites.
+// Mensagens automáticas: lembretes num controle só (decisão 7: func_lembretes e os horários), pesquisa, retorno e convites.
+// A retomada da conversa parada saiu (rxsync-sistema DEC-272): a assistente nunca puxa conversa sozinha.
 const lembretesLigados = () => ligado('func_lembretes') && String(VAL.lembrete_horarios || '').trim() !== 'nao';
 paginaIa('automaticas', 'Mensagens automáticas', 'O que a assistente envia sozinha aos pacientes.', () => {
   const { hid, sw } = chaveEl('lembretes', 'Lembretes de consulta', { semId: true, valor: lembretesLigados, aoMudar: async lig => {
@@ -111,7 +112,6 @@ paginaIa('automaticas', 'Mensagens automáticas', 'O que a assistente envia sozi
   const horarios = el('div', { class: 'dependente' + (lembretesLigados() ? '' : ' oculto'), 'data-lembretes': '' }, campoEl('lembrete_horarios'));
   return [el('h2', { class: 'tit-bloco', text: 'Lembretes de consulta' }), el('div', { class: 'cartao campos bloco' }, el('div', { class: 'chave-linha', id: 'fld_lembretes' }, el('div', { class: 'tx' },
     el('div', { class: 't1' }, 'Lembretes de consulta', el('span', { class: 'estado-campo', 'data-estado-campo': 'func_lembretes' })), el('p', { class: 'dica', text: 'Mensagem antes da consulta, pedindo a confirmação de presença, para reduzir faltas.' })), sw, hid), horarios),
-    el('h2', { class: 'tit-bloco', text: 'Retomar conversa parada' }), blocoCampos(['followup_horas']),
     el('h2', { class: 'tit-bloco pilha', text: 'Pesquisa de satisfação e avaliação no Google' }), blocoCampos(['pesquisa_ativa', 'pesquisa_horas', 'link_avaliacao_google'], { beneficio: 'Depois da consulta, a assistente pede uma nota e convida o paciente a avaliar a clínica no Google.' }),
     el('h2', { class: 'tit-bloco pilha', text: 'Retorno e convites' }), blocoCampos(['func_retorno', 'retorno_prazo_dias', 'func_reativacao', 'reativacao_dias', 'relac_limite_dia'], { beneficio: 'A assistente avisa quem passou do prazo de retorno e convida quem não volta há um tempo.' })];
 });

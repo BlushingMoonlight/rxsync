@@ -10,7 +10,7 @@ const SECOES = [
   { id: 'financeiro', nome: 'Financeiro', ic: 'financeiro', grupo: 'Operação', chave: 'tela_dinheiro', desc: 'Receita, pagantes e cobranças' },
   { id: 'avisos', nome: 'Avisos', ic: 'avisos', grupo: 'Operação', chave: 'tela_avisos', desc: 'A central de avisos: o que aconteceu, com o texto' },
   { id: 'crescimento', nome: 'Crescimento', ic: 'crescimento', grupo: 'Análise', chave: 'tela_funil', desc: 'Os números do funil e dos leads' },
-  { id: 'metricas', nome: 'Métricas', ic: 'metricas', grupo: 'Análise', chave: 'tela_metricas', desc: 'MRR, ticket médio, conversão e custo de IA' },
+  { id: 'metricas', nome: 'Métricas', ic: 'metricas', grupo: 'Análise', chave: 'tela_metricas', desc: 'Receita do mês, ticket médio, conversão e custo de IA' },
   { id: 'uso', nome: 'Uso e limites', ic: 'uso', grupo: 'Análise', chave: 'tela_uso', desc: 'Mensagens × franquia por clínica' },
   { id: 'agregados', nome: 'Agregados de pacientes', ic: 'agregados', grupo: 'Análise', chave: 'tela_agregados_pacientes', escondeDesligada: true, desc: 'Contagens e médias por clínica' },
   { id: 'sistema', nome: 'Saúde do sistema', curto: 'Sistema', ic: 'sistema', grupo: 'Sistema', chave: 'tela_sistema', desc: 'Falhas, SQL aplicados, WhatsApp e integrações' },
@@ -28,7 +28,10 @@ function ir(rota) { if (location.hash === '#' + rota) rotear(); else location.ha
 function secaoAtiva() { const a = (location.hash || '#hoje').slice(1).split('/')[0]; return a === 'mais' ? 'mais' : (SECOES.find(s => s.id === a) || { id: 'hoje' }).id; }
 function montarNav() {
   const ativa = secaoAtiva(); const trilho = naLista(TRILHO), barra = naLista(BARRA);
-  const cont = id => est.contadores[id] ? el('span', { class: 'contador', text: est.contadores[id], 'aria-label': est.contadores[id] + ' pendências' }) : null;
+  // AF-24 (DEC-275): o "Mais" soma o número das seções que ficam nele (hoje, a Saúde do sistema), como o menu do computador.
+  const contMais = fora => { const n = SECOES.filter(s => visivel(s) && !fora.some(f => f.id === s.id)).reduce((t, s) => t + (Number(est.contadores[s.id]) || 0), 0);
+    return n ? el('span', { class: 'contador', text: n, 'aria-label': n + ' pendências' }) : null; };
+  const cont = id => est.contadores[id] ? el('span', { class: 'contador', text: est.contadores[id], 'aria-label': est.contadores[id] + (id === 'avisos' ? (est.contadores[id] === 1 ? ' aviso não lido' : ' avisos não lidos') : ' pendências') }) : null;
   const lat = $('lateral');
   trocar(lat, el('div', { class: 'cab' }, el('img', { class: 'marca', src: '/assets/icones/rxsync-192.png', alt: '', width: '32', height: '32' }), el('div', { class: 'nome' }, 'Central RXSync', el('small', { text: 'Administração' })),
     el('button', { class: 'btn-ic', type: 'button', 'aria-label': est.recolhida ? 'Abrir o menu' : 'Recolher o menu', 'aria-expanded': String(!est.recolhida), onclick: () => { est.recolhida = !est.recolhida; $('app').classList.toggle('recolhida', est.recolhida); montarNav(); } }, icone(est.recolhida ? 'expandir' : 'recolher'))));
@@ -41,17 +44,21 @@ function montarNav() {
   lat.append(el('div', { class: 'rodape' }, el('button', { class: 'item-nav', type: 'button', 'aria-label': est.recolhida ? 'Sair' : null, onclick: sair }, icone('sair'), el('span', { class: 'rotulo', text: 'Sair' }))));
   trocar($('trilho'), el('img', { class: 'marca', src: '/assets/icones/rxsync-192.png', alt: '', width: '32', height: '32', 'aria-hidden': 'true' }),
     ...trilho.map(s => el('button', { type: 'button', 'aria-current': ativa === s.id ? 'page' : null, onclick: () => ir(s.id) }, icone(s.ic, 'g'), s.curto || s.nome, cont(s.id))),
-    el('button', { type: 'button', 'aria-current': !trilho.some(s => s.id === ativa) ? 'page' : null, onclick: () => ir('mais') }, icone('mais', 'g'), 'Mais'), el('div', { class: 'espaco' }),
+    el('button', { type: 'button', 'aria-current': !trilho.some(s => s.id === ativa) ? 'page' : null, onclick: () => ir('mais') }, icone('mais', 'g'), 'Mais', contMais(trilho)), el('div', { class: 'espaco' }),
     el('button', { type: 'button', onclick: sair }, icone('sair', 'g'), 'Sair'));
   trocar($('barra'), ...barra.map(s => el('button', { type: 'button', 'aria-current': ativa === s.id ? 'page' : null, onclick: () => ir(s.id) },
     el('span', { class: 'pilula' }, icone(s.ic)), s.curto || s.nome, cont(s.id))),
-    el('button', { type: 'button', 'aria-current': !barra.some(s => s.id === ativa) ? 'page' : null, onclick: () => ir('mais') }, el('span', { class: 'pilula' }, icone('mais')), 'Mais'));
+    el('button', { type: 'button', 'aria-current': !barra.some(s => s.id === ativa) ? 'page' : null, onclick: () => ir('mais') }, el('span', { class: 'pilula' }, icone('mais')), 'Mais', contMais(barra)));
 }
-// Barra de cima: no celular, voltar + título; no iPad e no computador, o caminho e a busca.
+// Barra de cima: no celular, voltar + título; no iPad e no computador, o caminho e a busca. AF-5: a seção que no celular
+// se abre pelo Mais (fora da BARRA) tem o "‹ Voltar" para o Mais, só no celular (o "Mais" da barra continua valendo).
 function topo(titulo, caminho, voltar) {
   document.title = titulo + ' · Central RXSync';
+  const secao = secaoAtiva(), doMais = !voltar && secao !== 'mais' && !BARRA.includes(secao);
   trocar($('topo'), 
-    voltar ? el('button', { class: 'btn-ic', type: 'button', 'aria-label': 'Voltar', onclick: () => ir(voltar) }, icone('voltar')) : el('img', { class: 'marca marca-topo', src: '/assets/icones/rxsync-192.png', alt: '', width: '32', height: '32', 'aria-hidden': 'true' }),
+    voltar ? el('button', { class: 'btn-ic', type: 'button', 'aria-label': 'Voltar', onclick: () => ir(voltar) }, icone('voltar'))
+      : doMais ? el('button', { class: 'btn-ic so-celular', type: 'button', 'aria-label': 'Voltar', title: 'Voltar para Mais', onclick: () => ir('mais') }, icone('voltar'))
+      : el('img', { class: 'marca marca-topo', src: '/assets/icones/rxsync-192.png', alt: '', width: '32', height: '32', 'aria-hidden': 'true' }),
     el('div', { class: 'titulo', text: titulo }),
     el('nav', { class: 'migalhas', 'aria-label': 'Onde estou' }, el('ol', {}, caminho.map(([nome, rota], i) => el('li', {}, i ? icone('seta', 'p') : null,
       rota ? el('a', { href: '#' + rota, text: nome }) : el('span', { 'aria-current': 'page', text: nome }))))),
@@ -71,9 +78,10 @@ async function rotear() {
   try { await TELAS[t](c, resto); } catch (e) { trocar(c, el('div', { class: 'aviso perigo', role: 'alert' }, icone('alerta'), el('div', {}, el('b', { text: 'Algo deu errado nesta tela. ' }), 'Toque em Atualizar para tentar de novo.'))); }
   c.focus({ preventScroll: true });
 }
-// Tela desligada ou com erro: mostra o motivo e o caminho para resolver.
+// Tela desligada ou com erro: mostra o motivo e o caminho para resolver (a chave pelo nome de Ajustes, e o botão leva até
+// ela, AF-16).
 function falhou(c, r, titulo) {
-  if (r.desligada) { trocar(c, cabecalho(titulo || 'Tela desligada'), cartao(null, null, vazio('Esta tela está desligada (chave ' + (r.chave || '') + ').', 'ajustes'), el('div', { class: 'corpo acoes' }, btn('Abrir Ajustes da Central', () => ir('ajustes'), 'pri')))); return true; }
+  if (r.desligada) { trocar(c, cabecalho(titulo || 'Tela desligada'), cartao(null, null, vazio(NOME_CHAVE[r.chave] ? 'Esta tela está desligada. Para ver, ligue "' + NOME_CHAVE[r.chave] + '" em Ajustes da Central.' : 'Esta tela está desligada em Ajustes da Central.', 'ajustes'), el('div', { class: 'corpo acoes' }, btn('Abrir Ajustes da Central', () => ir(r.chave ? 'ajustes/' + r.chave : 'ajustes'), 'pri')))); return true; }
   if (!r.ok) { trocar(c, cabecalho(titulo || 'Não consegui carregar'), el('div', { class: 'aviso perigo', role: 'alert' }, icone('alerta'), el('div', { text: r.mensagem || 'Não consegui carregar.' })), el('div', { class: 'acoes mt' }, btn('Tentar de novo', () => rotear(), 'pri'))); return true; }
   return false;
 }

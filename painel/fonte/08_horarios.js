@@ -683,7 +683,7 @@ const AI_NOMES = { data: ['data', 'dia', 'date', 'data da consulta', 'data do ag
   medico: ['profissional', 'medico', 'medica', 'recurso', 'resource', 'staff', 'doctor'], tipo: ['tipo', 'tipo de consulta'], codigo: ['id', 'codigo', 'booking id', 'reserva', 'id da reserva', 'booking'],
   situacao: ['status', 'situacao', 'estado', 'state'], pago: ['pago', 'paga', 'pagamento', 'paid', 'payment status'] };
 tela('agenda/horarios/integracao/importar', {
-  montar: () => [cabTela('Importar a agenda', { voltar: VOLTA_INT, sub: 'Traga as consultas passadas, atuais e futuras de outro sistema (Reservio, iClinic, planilha própria), por um arquivo CSV. O arquivo é lido aqui no seu aparelho: só a data, a hora, o nome, o telefone, o serviço e as colunas que você escolher vão para a RXSync.' }),
+  montar: () => [cabTela('Importar a agenda de outro sistema', { voltar: VOLTA_INT, sub: 'Traga as consultas passadas, atuais e futuras de outro sistema (Reservio, iClinic, planilha própria), por um arquivo CSV. O arquivo é lido aqui no seu aparelho: só a data, a hora, o nome, o telefone, o serviço e as colunas que você escolher vão para a RXSync.' }),
     el('div', { class: 'molde-f', id: 'aiTela' })],
   entrar: () => { if (!AI) aiInicio(); }
 });
@@ -837,7 +837,7 @@ function aiListar() {
   const box = $('aiLista'); if (!box) return;
   trocar(box, el('div', { class: 'cartao' }, esqueleto()));
   d24('agenda_importacoes').then(lista => {
-    if (!lista || !lista.length) { trocar(box, el('div', { class: 'cartao' }, vazio('Nenhuma importação ainda', null, btn('Importar a agenda', () => ir('agenda/horarios/integracao/importar'), 'sec')))); return; }
+    if (!lista || !lista.length) { trocar(box, el('div', { class: 'cartao' }, vazio('Nenhuma importação ainda', null, btn('Importar a agenda de outro sistema', () => ir('agenda/horarios/integracao/importar'), 'sec')))); return; }
     trocar(box, el('div', { class: 'lista' }, lista.map(i => el('div', { class: 'linha' }, el('span', { class: 'tx' }, el('span', { class: 't1', text: new Date(i.criado_em).toLocaleString('pt-BR') + (i.desfeita_em ? ' · desfeita' : '') }),
       el('span', { class: 't2', text: i.novas + ' entraram · ' + i.existentes + ' já existiam · ' + i.conflitos + ' conflitos · ' + i.erros + ' com erro' + (i.lembretes ? ' · com lembrete' : ' · sem lembrete') }),
       i.pode_desfazer ? el('span', { class: 't2', text: 'Desfazer até ' + fmtDia(new Date(new Date(i.criado_em).getTime() + 7 * 86400000).toISOString()) }) : null),

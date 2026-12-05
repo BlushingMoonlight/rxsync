@@ -1,16 +1,19 @@
 // ---------------------------------------------------------------- Administração: Segurança, API, Ajustes e "Mais"
 const NOMES_EVENTO = { entrada: 'Entrada', entrada_errada: 'Tentativa errada', bloqueio: 'Bloqueio', saida: 'Saída', saida_todos: 'Sair de todos', sessao_encerrada: 'Sessão encerrada',
-  chave: 'Chave mudada', chaves_padrao: 'Chaves padrão (sql/030)', edicao_limites: 'Limites editados', reenvio_onboarding: 'Onboarding reenviado', chave_api_criada: 'Chave da API criada', chave_api_revogada: 'Chave da API revogada',
+  chave: 'Chave mudada', chaves_padrao: 'Chaves padrão', edicao_limites: 'Limites editados', reenvio_onboarding: 'Onboarding reenviado', chave_api_criada: 'Chave da API criada', chave_api_revogada: 'Chave da API revogada',
   avisos_eventos_destino: 'Avisos de eventos: endereço', avisos_eventos_desligados: 'Avisos de eventos desligados', desfeito: 'Edição desfeita', erro_interno: 'Erro interno',
   codigo_pedido: 'Código de entrada pedido', codigo_perdido: 'Código perdido (5 erros)', codigo_nao_enviado: 'Código que não saiu por e-mail', senha_criada: 'Senha criada', senha_trocada: 'Senha trocada', reinicio_por_sql: 'Reinício por SQL',
-  viu_dados_sensiveis: 'Viu os dados protegidos', edicao_empresa: 'Empresa editada', edicao_assistente: 'Assistente editada', edicao_configuracoes: 'Configurações editadas', edicao_recursos: 'Botões dos recursos editados',
+  viu_dados_sensiveis: 'Viu os dados protegidos', edicao_empresa: 'Empresa editada', edicao_assistente: 'Assistente editada', edicao_configuracoes: 'Configurações editadas', edicao_recursos: '"O que ela faz" editado',
   aviso_limitacao_franquia: 'Aviso de limitação da franquia', recurso_liberado: 'Recurso liberado', recurso_revogado: 'Liberação revogada', plano_trocado: 'Plano trocado', preco_especial: 'Preço especial',
   cobranca_proxima_data: 'Próxima cobrança mudada', cobranca_vencimento: 'Vencimento mudado', implantacao_isentar: 'Cobrança da implantação cancelada', pagamento_receber_dinheiro: 'Recebido em dinheiro',
   teste_estendido: 'Teste estendido', situacao_suspender: 'Suspensa', situacao_reativar: 'Reativada', situacao_pausar: 'Assistente pausada', situacao_retomar: 'Assistente retomada',
-  cancelamento_agendar: 'Cancelamento agendado', cancelamento_desfazer: 'Cancelamento desfeito', link_reenviado: 'Link reenviado', token_painel_novo: 'Link novo do painel',
+  cancelamento_agendar: 'Cancelamento agendado', cancelamento_desfazer: 'Cancelamento desfeito', link_reenviado: 'Link reenviado', token_painel_novo: 'Acessos ao painel encerrados',
   cobranca_teste_cliente: 'Clínica de teste da cobrança', chave_api_limites: 'Limites da chave da API' };
-// O Pix combinado (DEC-226) diz se foi marcado ou desmarcado, pelo valor gravado no registro.
-const nomeEvento = x => x.evento === 'cobranca_pix_combinado' ? (x.detalhe && x.detalhe.valor === 'NAO' ? 'Pix combinado desmarcado' : 'Pix combinado marcado') : (NOMES_EVENTO[x.evento] || x.evento);
+// O Pix combinado (DEC-226) diz se foi marcado ou desmarcado, pelo valor gravado no registro; o link reenviado diz qual,
+// pelo "link" que o servidor grava no detalhe ("painel" ou "conectar"; sem ele, fica "Link reenviado"; AF-8).
+const LINK_REENVIADO = { painel: 'Endereço do painel reenviado', conectar: 'Link de conexão reenviado' };
+const nomeEvento = x => x.evento === 'cobranca_pix_combinado' ? (x.detalhe && x.detalhe.valor === 'NAO' ? 'Pix combinado desmarcado' : 'Pix combinado marcado')
+  : x.evento === 'link_reenviado' && x.detalhe && LINK_REENVIADO[x.detalhe.link] ? LINK_REENVIADO[x.detalhe.link] : (NOMES_EVENTO[x.evento] || x.evento);
 const DESFAZIVEIS = ['edicao_limites', 'chave_api_criada', 'edicao_assistente', 'edicao_configuracoes', 'edicao_recursos', 'recurso_liberado'];
 const resumoDetalhe = d => { if (!d || typeof d !== 'object') return ''; const p = []; if (d.cliente_id) p.push(d.cliente_id); if (d.chave) p.push(`${d.chave}: ${d.antes} → ${d.depois}`); if (d.motivo) p.push(d.motivo); if (d.como) p.push(d.como);
   if (d.finalidade) p.push(d.finalidade === 'senha' ? 'troca de senha' : 'entrada'); if (d.prefixo) p.push(d.prefixo + '…');
@@ -69,17 +72,19 @@ TELAS.api = async c => {
     campos: [{ k: 'cliente_id', rot: 'Código da clínica', ph: 'CLI-…', obrig: true }, { k: 'nome', rot: 'Nome da chave', ph: 'ex.: Painel Enterprise', obrig: true }],
     depois: async x => { await rotear(); mostrarSegredo('Chave da API', x.chave, x.mensagem); } });
   trocar(c, cabecalho('API (Enterprise)', `chamadas com chave desconhecida em 7 dias: ${fmtNum(d.chaves_desconhecidas_7d)}`, editar ? btn('Criar chave', criar, 'pri') : null),
-    cartao(null, null, lista), editar ? null : el('div', { class: 'mt' }, nota('Criar, mudar limites e revogar estão desligados (editar_chaves_api).', true)));
+    cartao(null, null, lista), editar ? null : el('div', { class: 'mt' }, nota('Criar, mudar limites e revogar estão desligados ("' + nomeChave('editar_chaves_api') + '" em Ajustes).', 'editar_chaves_api')));
 };
 
 // ---------- Ajustes da Central: liga/desliga num toque (DEC-066), com "Desfazer"
 const NOME_CHAVE = { tela_inicio: 'Hoje', tela_clientes: 'Clientes', tela_dinheiro: 'Financeiro', tela_uso: 'Uso e limites', tela_sistema: 'Saúde do sistema', tela_avisos: 'Avisos', tela_funil: 'Crescimento (30 dias)',
   tela_sessoes: 'Segurança (aparelhos)', tela_funil_completo: 'Crescimento (90 dias)', tela_sistema_github: 'GitHub em Saúde do sistema', tela_registro: 'Registro', tela_chaves_api: 'API (Enterprise)',
   tela_agregados_pacientes: 'Agregados de pacientes', tela_cliente_completa: 'Ficha completa', tela_cliente_sensivel: 'Dados protegidos', tela_cliente_asaas: 'Cobranças do Asaas na ficha',
-  editar_limites: 'Limites e franquia', editar_onboarding: 'Reenviar onboarding', editar_chaves_api: 'Chaves da API', editar_avisos_eventos: 'Avisos de eventos', editar_empresa: 'Dados da empresa',
-  editar_assistente: 'Assistente', editar_configuracoes: 'Configurações', editar_recursos: 'Botões dos recursos', liberar_recursos: 'Liberar recursos', editar_plano: 'Plano', editar_preco: 'Preço especial',
+  editar_limites: 'Limites e franquia', editar_onboarding: 'Reenviar o onboarding', editar_chaves_api: 'Chaves da API', editar_avisos_eventos: 'Avisos de eventos', editar_empresa: 'Dados da empresa',
+  editar_assistente: 'Assistente', editar_configuracoes: 'Configurações', editar_recursos: 'O que ela faz', liberar_recursos: 'Liberar recursos', editar_plano: 'Plano', editar_preco: 'Preço especial',
   editar_cobranca: 'Cobrança', editar_teste: 'Estender o teste', editar_situacao: 'Situação (suspender, pausar, cancelar)', editar_links: 'Links da clínica', cobranca_teste_cliente: 'Clínica de teste da cobrança', asaas_ambiente: 'Ambiente do Asaas',
   termos_v7: 'Termos v7 para quem já é cliente', tela_assistente: 'Assistente (IA da Central)', tela_metricas: 'Métricas', assistente_politica: 'Política v18 publicada (IA da Central)' };
+// O nome da chave como em Ajustes, para as notas e a tela desligada (AF-16: nunca o nome técnico na tela).
+const nomeChave = k => NOME_CHAVE[k] || 'a chave desta tela';
 const GRUPOS_CHAVE = [
   ['Telas', k => /^tela_/.test(k.chave) && !['tela_cliente_sensivel', 'tela_assistente'].includes(k.chave)],
   ['IA da Central', k => k.chave === 'tela_assistente'],
@@ -114,7 +119,8 @@ async function mudarChave(chave, valor, desfazendo, pedido) {
   est.chaves[chave] = r.depois; montarNav();
   rapida(nome + (r.depois === 'SIM' ? ' ligada.' : ' desligada.') + ' Aviso em Avisos.', desfazendo || SEM_DESFAZER.includes(chave) ? null : () => mudarChave(chave, r.antes, true).then(() => rotear()));
 }
-TELAS.ajustes = async c => {
+// AF-16: "#ajustes/<chave>" (o "Abrir Ajustes" das notas e da tela desligada) rola até a linha da chave.
+TELAS.ajustes = async (c, [alvo]) => {
   topo('Ajustes da Central', [['Sistema'], ['Ajustes da Central']]);
   const r = await carregarConfig(); if (falhou(c, r, 'Ajustes da Central')) return;
   const todas = est.listaChaves;
@@ -124,24 +130,28 @@ TELAS.ajustes = async c => {
     const nome = NOME_CHAVE[k.chave] || k.chave;
     // O assistente fica travado até a Política v18 publicada (assistente_politica, chave só por PR, DEC-145).
     if (k.chave === 'tela_assistente' && k.valor !== 'SIM' && !ligada('assistente_politica'))
-      return el('li', {}, el('div', { class: 'linha' }, el('div', { class: 'cresce' }, el('div', { class: 't1', text: nome }), el('div', { class: 't2', text: 'Travado até a Política v18 publicada (chave só por PR) · ' + k.chave })),
+      return el('li', { id: 'chave-' + k.chave }, el('div', { class: 'linha' }, el('div', { class: 'cresce' }, el('div', { class: 't1', text: nome }), el('div', { class: 't2', text: 'Travado até a Política v18 publicada (chave só por PR) · ' + k.chave })),
         el('div', { class: 'direita' }, etq('travado', 'atencao'))));
     const controle = k.so_por_sql || !['SIM', 'NAO'].includes(k.valor)
       ? etq((k.valor === 'SIM' ? 'ligada' : k.valor === 'NAO' ? 'desligada' : (k.valor || 'vazio')) + ' · só por PR', '', true)
       : el('button', { class: 'toggle', type: 'button', role: 'switch', 'aria-checked': String(k.valor === 'SIM'), 'aria-label': nome, onclick: e => { const t = e.currentTarget; const novo = t.getAttribute('aria-checked') === 'true' ? 'NAO' : 'SIM'; t.setAttribute('aria-checked', String(novo === 'SIM')); mudarChave(k.chave, novo); } });
-    return el('li', {}, el('div', { class: 'linha' }, el('div', { class: 'cresce' }, el('div', { class: 't1', text: nome }), el('div', { class: 't2', text: (k.descricao || '') + ' · ' + k.chave })), el('div', { class: 'direita' }, controle)));
+    return el('li', { id: 'chave-' + k.chave }, el('div', { class: 'linha' }, el('div', { class: 'cresce' }, el('div', { class: 't1', text: nome }), el('div', { class: 't2', text: (k.descricao || '') + ' · ' + k.chave })), el('div', { class: 'direita' }, controle)));
   };
   const blocos = GRUPOS_CHAVE.flatMap(([titulo, fn]) => { const ks = todas.filter(k => !k.so_por_sql && fn(k)); if (!ks.length) return [];
     return [cartao(titulo, titulo.startsWith('Dinheiro') ? etq('ligue só depois do teste no sandbox', 'atencao', true) : null, el('ul', { class: 'lista' }, ks.map(linhaChave)))]; });
   const resto = todas.filter(k => !usadas.has(k.chave));
-  const aparenciaSel = el('div', { class: 'filtros', role: 'radiogroup', 'aria-label': 'Aparência' }, [['claro', 'Clara'], ['escuro', 'Escura']].map(([v, t]) =>
-    el('button', { type: 'button', role: 'radio', 'aria-checked': String(aparencia === v), 'aria-pressed': String(aparencia === v), onclick: () => { guardarAparencia(v); rotear(); } }, t)));
+  // AF-12: a Aparência logo no alto (para o computador; no celular, ela fica no próprio Mais); o "Sair" fica no Mais e no
+  // menu, e os aparelhos, em Segurança.
   trocar(c, cabecalho('Ajustes da Central', 'um toque liga ou desliga; cada mudança vai para o registro e para Avisos, com "Desfazer"'),
-    el('div', { class: 'pilha' }, ...blocos.filter(Boolean),
-      resto.length ? cartao('Só por PR (SQL)', null, el('ul', { class: 'lista' }, resto.map(linhaChave))) : null,
-      cartao('Aparência', null, corpo(el('p', { class: 'mudo peq', text: 'A clara é o padrão. A escolha fica só neste navegador.' }), aparenciaSel)),
-      cartao('Sessão', null, corpo(el('div', { class: 'acoes' }, btn('Sair', sair, 'perigo-sec', 'sair'), btn('Aparelhos e registro', () => ir('seguranca'), 'sec', 'seguranca'))))));
+    el('div', { class: 'pilha' }, cartao('Aparência', null, corpo(el('p', { class: 'mudo peq', text: 'A clara é o padrão. A escolha fica só neste navegador.' }), seletorAparencia())),
+      ...blocos.filter(Boolean),
+      resto.length ? cartao('Só por PR (SQL)', null, el('ul', { class: 'lista' }, resto.map(linhaChave))) : null));
+  const linhaAlvo = alvo && document.getElementById('chave-' + alvo);
+  if (linhaAlvo) linhaAlvo.scrollIntoView({ block: 'center' });
 };
+// Clara ou Escura, num toque (em Ajustes e no Mais).
+const seletorAparencia = () => el('div', { class: 'filtros', role: 'radiogroup', 'aria-label': 'Aparência' }, [['claro', 'Clara'], ['escuro', 'Escura']].map(([v, t]) =>
+  el('button', { type: 'button', role: 'radio', 'aria-checked': String(aparencia === v), 'aria-pressed': String(aparencia === v), onclick: () => { guardarAparencia(v); rotear(); } }, t)));
 
 TELAS.mais = async c => {
   topo('Mais', [['Mais']]);
@@ -158,6 +168,7 @@ TELAS.mais = async c => {
     el('p', { class: 'menu-grupo', text: 'Análise' }), cartao(null, null, el('ul', { class: 'lista' }, grupo('Análise').map(item))),
     el('p', { class: 'menu-grupo', text: 'Sistema' }), cartao(null, null, el('ul', { class: 'lista' }, grupo('Sistema').map(item))),
     el('p', { class: 'menu-grupo', text: 'Conta' }), cartao(null, null, el('ul', { class: 'lista' },
-      el('li', {}, el('button', { class: 'linha', type: 'button', onclick: () => ir('ajustes') }, el('span', { class: 'icone-caixa' }, icone('lua')), el('div', { class: 'cresce' }, el('div', { class: 't1', text: 'Aparência' }), el('div', { class: 't2', text: { claro: 'Clara', escuro: 'Escura' }[aparencia] })), icone('seta'))),
+      // AF-12: Clara e Escura na própria linha, num toque, sem abrir os Ajustes.
+      el('li', {}, el('div', { class: 'linha' }, el('span', { class: 'icone-caixa' }, icone('lua')), el('div', { class: 'cresce t1', text: 'Aparência' }), el('div', { class: 'direita' }, seletorAparencia()))),
       el('li', {}, el('button', { class: 'linha', type: 'button', onclick: sair }, el('span', { class: 'icone-caixa' }, icone('sair')), el('div', { class: 'cresce' }, el('div', { class: 't1', text: 'Sair' }), el('div', { class: 't2', text: 'Encerra a sessão neste aparelho' })))))));
 };

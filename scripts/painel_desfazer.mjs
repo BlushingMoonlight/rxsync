@@ -48,9 +48,9 @@ await page.goto(site.base + '/painel/#agenda'); await page.locator('#calViews').
 await page.locator('#agLista').getByText('Ana Souza').first().waitFor();
 const cartao = nome => page.locator('#agLista .linha', { hasText: nome }).first();
 const filtro = { click: async () => {   // os chips (tela larga) ou a folha do filtro (celular)
-  const chip = page.locator('#agChips button', { hasText: 'Cancelados' });
+  const chip = page.locator('#agChips button', { hasText: 'Canceladas' });
   if (await chip.isVisible()) return chip.click();
-  await page.click('#agFiltroBtn'); await page.locator('.folha button.linha', { hasText: 'Cancelados' }).click();
+  await page.click('#agFiltroBtn'); await page.locator('.folha button.linha', { hasText: 'Canceladas' }).click();
 } };
 
 // 1. desmarcar "vista"
