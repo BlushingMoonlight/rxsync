@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/xA6M3+nt55tHtDVy7UHUsoJqB2q7KQJAyX2ICR3QmY=' 'self' https://*.googletagmanager.com; style-src 'sha256-jAsVu4pIKHsfqgMey0Wv+URg+UQnw40D1g0DwGuT3jw=' 'sha256-faKvU4xhBKYKif3U0HhnVvAPY7QSEGClMRC4UsJ3OOE=' 'self'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://brasilapi.com.br https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-haV1DUi4hcAkukpCMt1Kw9j0OafDloRib7DbjFZ3jII=' 'self' https://*.googletagmanager.com; style-src 'sha256-jAsVu4pIKHsfqgMey0Wv+URg+UQnw40D1g0DwGuT3jw=' 'sha256-faKvU4xhBKYKif3U0HhnVvAPY7QSEGClMRC4UsJ3OOE=' 'self'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://brasilapi.com.br https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icones/rxsync-32.png">
@@ -141,6 +141,11 @@
         <div><label class="rotulo" for="clinica">Nome da clínica ou consultório</label><input id="clinica" class="campo" autocomplete="organization"><p class="msg-erro" data-de="clinica">Informe o nome do seu negócio.</p></div>
         <div><label class="rotulo" for="email">E-mail</label><input id="email" type="email" class="campo" autocomplete="email" inputmode="email"><p class="msg-erro" data-de="email">E-mail inválido.</p></div>
         <div><label class="rotulo" for="whatsapp">Seu WhatsApp, com DDD</label><p class="text-xs text-slate-500 mb-2 leading-relaxed">É por aqui que falamos com você durante a implantação. Pode ser o seu pessoal, ou o de quem responde pela contratação.<br><strong class="text-slate-600">Não é o número que a assistente vai atender</strong> — esse você escolhe depois, na configuração.</p><input id="whatsapp" class="campo" inputmode="numeric" maxlength="15" placeholder="(00) 00000-0000"><p class="msg-erro" data-de="whatsapp">Telefone inválido.</p></div>
+        <!-- rxsync-sistema DEC-259: a caixa do WhatsApp, desmarcada e opcional, separada dos Termos. -->
+        <label class="flex items-start gap-3 p-3 rounded-xl border-2 border-slate-200 cursor-pointer has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50">
+          <input type="checkbox" id="aceiteWhatsapp" class="mt-1 w-5 h-5 accent-emerald-600 shrink-0">
+          <span class="text-sm text-slate-700">Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pela assistente virtual dela. <span class="text-slate-500">(opcional; basta responder "pare" para parar)</span></span>
+        </label>
       </div>
       <div class="acao-fixa-f"><button type="button" class="proximo w-full mt-6 bg-primary-900 text-white font-bold py-3.5 rounded-xl hover:bg-primary-800 transition-colors">Continuar</button></div>
       <p class="text-xs text-slate-400 mt-4 text-center">Seus dados são usados apenas para esta contratação.</p>
@@ -607,7 +612,10 @@ async function registrarLead() {
         observacoes: 'Iniciou a contratação no site. ' + descricaoPlano() + '.',
         _nome_fantasia: v('clinica'),
         _ciclo: ciclo,
-        _origem: ORIGEM_CADASTRO
+        _origem: ORIGEM_CADASTRO,
+        // rxsync-sistema DEC-259: a caixa do WhatsApp e a campanha que trouxe a pessoa (o servidor grava o texto e a hora).
+        aceite_whatsapp: document.getElementById('aceiteWhatsapp').checked,
+        ...(window.rxOrigem ? window.rxOrigem() : {})
       })
     });
     const j = await r.json().catch(() => ({}));
@@ -716,6 +724,8 @@ document.getElementById('form').addEventListener('submit', async evt => {
     // rxsync-sistema DEC-182 e DEC-183 (sql/083): a Implantação completa (opcional) e o aceite dos e-mails de novidades.
     implantacao_completa: querImplantacao(),
     aceite_novidades: document.getElementById('aceiteNovidades').checked,
+    aceite_whatsapp: document.getElementById('aceiteWhatsapp').checked,
+    ...(window.rxOrigem ? window.rxOrigem() : {}),
     data_golive: '',
     resp_tecnico_nome: '', resp_tecnico_conselho: '',
     numero_whatsapp: '', numero_reserva: '', sistema_gestao: '',

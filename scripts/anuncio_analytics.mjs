@@ -3,7 +3,7 @@
 //   2. com o "Aceitar", o Consent Mode básico vem antes de tudo (negado por padrão; o "Aceitar" libera só a medição e
 //      ad_personalization fica sempre negado), o aviso cita o Google Ads, e a primeira
 //      página vista leva o endereço de chegada (com o gclid e as UTMs), uma vez por aba;
-//   3. o contratar não guarda nem manda a origem do anúncio ao cadastro;
+//   3. o contratar não manda ao cadastro o código do clique do Google; só a campanha (utm_*, DEC-259);
 //   4. o contratar manda o begin_checkout (com o valor do plano e BRL) uma vez, ao sair do passo 1;
 //   5. a página do anúncio tem noindex, uma chamada principal e a regra de segurança ligada, sem bloqueio.
 // Uso (precisa do Playwright): node scripts/anuncio_analytics.mjs
@@ -20,7 +20,8 @@ let page = ctx.pages()[0];
 await page.goto(site.base + CHEGADA); await page.waitForTimeout(500);
 ok((await fila(page)).length === 0, 'sem o "Aceitar": nada na fila do Google');
 ok(/gclid=TESTE123/.test(await page.evaluate(() => sessionStorage.getItem('rx_chegada')) || ''), 'o endereço de chegada fica só na aba, para o Google ler depois do "Aceitar"');
-ok(await page.evaluate(() => Object.keys(sessionStorage).every(k => k === 'rx_chegada')), 'nada mais da chegada fica guardado na aba');
+ok(await page.evaluate(() => Object.keys(sessionStorage).every(k => k === 'rx_chegada' || k === 'rx_utm')), 'nada mais da chegada fica guardado na aba (o endereço e, desde a DEC-259, a campanha)');
+ok(await page.evaluate(() => { const o = JSON.parse(sessionStorage.getItem('rx_utm') || '{}'); return Object.keys(o).every(k => /^utm_(source|medium|campaign)$/.test(k)) && !JSON.stringify(o).includes('TESTE123'); }), 'a campanha guardada para o cadastro tem só os nomes da campanha, sem o código do clique do Google (DEC-259)');
 ok(await page.locator('meta[name="robots"][content^="noindex"]').count() === 1, 'a página do anúncio tem noindex');
 ok(await page.locator('main a.chamada').first().textContent() === 'Testar 7 dias grátis, sem cartão', 'a chamada principal: "Testar 7 dias grátis, sem cartão"');
 ok(/default-src 'none'/.test(await regraDa(page)) && !(await bloqueios(page)).length, 'a regra de segurança está ligada e nada é bloqueado');
@@ -36,7 +37,7 @@ ok(iDef >= 0 && iUpd > iDef && iCfg > iUpd && f[iDef][2].ad_storage === 'denied'
 ok(f[iUpd][2].ad_storage === 'granted' && f[iUpd][2].ad_user_data === 'granted' && f[iUpd][2].ad_personalization === 'denied' && f[iDef][2].ad_personalization === 'denied',
   'o "Aceitar" libera só a medição (analytics_storage, ad_storage, ad_user_data); ad_personalization fica sempre negado');
 ok(/gclid=TESTE123/.test(f[iCfg][2].page_location) && /utm_campaign=Clinicas/.test(f[iCfg][2].page_location), 'a primeira página vista depois do "Aceitar" leva o endereço de chegada (gclid e UTMs)');
-ok(await page.evaluate(() => Object.keys(sessionStorage).every(k => k === 'rx_chegada')), 'o contratar não guarda nada da chegada para o cadastro');
+ok(await page.evaluate(() => Object.keys(sessionStorage).every(k => k === 'rx_chegada' || k === 'rx_utm')), 'o contratar guarda da chegada só a campanha para o cadastro (DEC-259)');
 await page.locator('section[data-etapa="1"] .proximo').click(); f = await fila(page);
 const bc = f.filter(a => a[0] === 'event' && a[1] === 'begin_checkout');
 ok(bc.length === 1 && bc[0][2].currency === 'BRL' && bc[0][2].value === 599, 'begin_checkout uma vez, com o valor do plano (599) e BRL');

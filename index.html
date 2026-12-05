@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DNLGX6N7stPDh9nlkYPsFx0By/STpwRKyUCDs2okjkQ=' 'self' https://*.googletagmanager.com https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io wss://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io; frame-src https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3w2keZF6IEwLA7ZmJ0kGFT1MMj6HmRuDKTfYg+uSEyQ=' 'self' https://*.googletagmanager.com https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io wss://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io; frame-src https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="only light">
     <meta name="theme-color" content="#FFFFFF">
@@ -405,6 +405,9 @@ input[type=range] { width: 100%; margin-top: 12px; accent-color: var(--brand); h
 .mt-campos { display: grid; gap: 16px; align-content: start; }
 @media (min-width: 640px) { .mt-campos { grid-template-columns: 1fr 1fr; } .mt-largo { grid-column: 1 / -1; } }
 .campo small { display: block; color: var(--ink-3); font-size: 13px; margin-top: 6px; }
+.caixa-wa { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; font-size: 14px; color: var(--ink-2); cursor: pointer; }
+.caixa-wa input { width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; }
+.caixa-wa .opc { color: var(--ink-3); }
 .mt-campos .privac { margin-top: 0; }
 .mt-campos .erro-form { margin-top: 0; }
 
@@ -998,6 +1001,7 @@ h1, h2, h3, h4, .h2, .marca { font-family: 'Figtree', 'Inter', -apple-system, 'S
           <div class="campo"><label for="mt_clinica">Nome da clínica</label><input type="text" id="mt_clinica" maxlength="80" autocomplete="organization" placeholder="Ex.: Clínica Bem Estar"></div>
           <div class="campo mt-largo"><label for="mt_profissionais">Quem atende</label><input type="text" id="mt_profissionais" maxlength="140" placeholder="Ex.: Dra. Ana Souza, Dr. Paulo Lima"><small>Até 3 nomes, separados por vírgula. Se for só você, coloque o seu.</small></div>
           <div class="campo mt-largo"><label for="mt_telefone">Seu WhatsApp</label><input type="tel" id="mt_telefone" autocomplete="tel" inputmode="tel" placeholder="(48) 99999-9999"></div>
+          <label class="caixa-wa mt-largo"><input type="checkbox" id="mt_aceite_whatsapp"><span>Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pela assistente virtual dela. <span class="opc">(opcional)</span></span></label>
           <p id="mtErro" class="erro-form hidden mt-largo" role="alert"></p>
           <button type="submit" id="mtBtn" class="btn btn-prim btn-lg btn-full mt-largo">Começar a conversa <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
           <p class="privac mt-largo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Usamos seu WhatsApp só para falar com você sobre o teste. Valores, convênios e agenda são de exemplo. Veja a <a href="/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</span></p>
@@ -1465,6 +1469,7 @@ h1, h2, h3, h4, .h2, .marca { font-family: 'Figtree', 'Inter', -apple-system, 'S
         <div class="campo"><label for="clinica">Nome da clínica</label><input type="text" id="clinica" name="clinica" required autocomplete="organization" placeholder="Ex.: Clínica Bem Estar"></div>
         <div class="campo"><label for="email">E-mail</label><input type="email" id="email" name="email" required autocomplete="email" inputmode="email" placeholder="voce@suaclinica.com.br"></div>
         <div class="campo"><label for="telefone">WhatsApp</label><input type="tel" id="telefone" name="telefone" required autocomplete="tel" inputmode="tel" placeholder="(48) 99999-9999"></div>
+        <label class="caixa-wa"><input type="checkbox" id="aceite_whatsapp" name="aceite_whatsapp"><span>Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pela assistente virtual dela. <span class="opc">(opcional)</span></span></label>
         <div class="campo"><label for="software">Sistema de agenda ou de gestão <span class="opc">(opcional)</span></label>
           <select id="software" name="software_gestao">
             <option value="" selected>Selecione</option>
@@ -1741,7 +1746,8 @@ h1, h2, h3, h4, .h2, .marca { font-family: 'Figtree', 'Inter', -apple-system, 'S
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'x-rxsync-origem': 'rxsync-site-2026' },
                 body: JSON.stringify({ nome: v('nome'), clinica: v('clinica'), email: v('email'), telefone: v('telefone'),
-                    software_gestao: v('software'), plano_interesse: v('plano'), pagina: location.href })
+                    software_gestao: v('software'), plano_interesse: v('plano'), pagina: location.href,
+                    aceite_whatsapp: document.getElementById('aceite_whatsapp').checked, origem: location.href })
             });
             var d = await r.json().catch(function () { return {}; });
             if (!r.ok || d.ok === false) throw new Error(d.mensagem || 'falha');
@@ -1924,7 +1930,8 @@ h1, h2, h3, h4, .h2, .marca { font-family: 'Figtree', 'Inter', -apple-system, 'S
         try {
             var d = await mtPost('mini-teste-iniciar', {
                 especialidade: v('mt_especialidade'), clinica: v('mt_clinica').trim(), profissionais: v('mt_profissionais').trim(),
-                telefone: v('mt_telefone'), empresa_site: v('mt_empresa_site'), pagina: location.href
+                telefone: v('mt_telefone'), empresa_site: v('mt_empresa_site'), pagina: location.href,
+                aceite_whatsapp: mtEl('mt_aceite_whatsapp').checked
             });
             if (!d.ok) throw new Error(d.mensagem || 'Não conseguimos começar o teste agora. Tente de novo em instantes.');
             mt.sessao = d.sessao; mt.restantes = d.restantes;

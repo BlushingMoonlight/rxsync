@@ -73,6 +73,8 @@ await semBloqueio(page, 'Dúvidas, planos e os botões do formulário');
 // 4. O teste ao vivo
 await page.selectOption('#mt_especialidade', { index: 1 });
 await page.fill('#mt_clinica', 'Clínica Teste'); await page.fill('#mt_profissionais', 'Dra. Teste'); await page.fill('#mt_telefone', '41999990000');
+ok(!(await page.isChecked('#mt_aceite_whatsapp')), 'teste ao vivo: a caixa do WhatsApp vem desmarcada (DEC-259)');
+await page.check('#mt_aceite_whatsapp');
 await page.locator('#mtForm button[type="submit"], #mtBtn').first().click();
 // No Safari do Playwright, às vezes o toque não chega ao formulário (o botão nem passa a "Preparando…"): toca de novo, uma vez.
 if (!await page.locator('#mtTeste').isVisible() && !await page.locator('#mtBtn').isDisabled()) {
@@ -96,6 +98,8 @@ await page.fill('#nome', 'Maria Teste'); await page.fill('#clinica', 'Clínica T
 await page.locator('#btnFormDemo').click();
 await page.getByText('Pedido recebido!').waitFor();
 ok(chamadas.some(c => c.caminho === 'formulario-site' && c.corpo.email === 'maria@exemplo.test'), 'o formulário de demonstração envia (n8n simulado)');
+ok(chamadas.some(c => c.caminho === 'mini-teste-iniciar' && c.corpo.aceite_whatsapp === true), 'o teste ao vivo manda a caixa do WhatsApp marcada (DEC-259)');
+ok(chamadas.some(c => c.caminho === 'formulario-site' && c.corpo.aceite_whatsapp === false && typeof c.corpo.origem === 'string' && c.corpo.origem.startsWith('http')), 'o pedido de demonstração manda a caixa (desmarcada) e a página de origem (DEC-259)');
 await semBloqueio(page, 'o formulário de demonstração');
 
 // 5. O chat: "Pergunte no chat"
@@ -112,6 +116,9 @@ await page.goto(INICIO);
 await page.locator('[data-teste="essencial"][data-origem="calculadora"]').click();
 await page.waitForURL(u => u.pathname === '/contratar.html');
 ok(/plano=essencial/.test(page.url()), '"Testar grátis" da calculadora leva à contratação do Essencial');
+// rxsync-sistema DEC-259: a campanha da chegada fica na aba, limpa (só letras, números e . _ - +), e passa à contratação.
+await page.goto(INICIO + '?utm_source=google&utm_medium=cpc&utm_campaign=maria%3Cx%3E');
+ok(await page.evaluate(() => window.rxOrigem().utm_campaign === 'mariax' && window.rxOrigem().utm_source === 'google'), 'a campanha da chegada fica na aba, limpa (DEC-259)');
 await page.goto(INICIO);
 await semBloqueio(page, 'os botões que levam à contratação');
 await ctx.close();

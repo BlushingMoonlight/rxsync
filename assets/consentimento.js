@@ -29,6 +29,21 @@
     if (!q.get('gclid') && !q.get('utm_source') && !q.get('utm_medium') && !q.get('utm_campaign')) return;
     gravarAba('rx_chegada', semToken(location.href));
   })();
+  // A campanha que trouxe a pessoa (rxsync-sistema DEC-259): as utm_* da chegada ficam na aba (sessionStorage 'rx_utm') e
+  // vão junto do cadastro, do teste ao vivo e do pedido de demonstração, que a pessoa envia (Política, a origem do lead).
+  // Não depende do "Aceitar" dos cookies: não vai ao Google, só ao formulário que a própria pessoa manda.
+  (function guardarCampanha() {
+    var q; try { q = new URL(location.href).searchParams; } catch (e) { return; }
+    var o = {}, tem = false;
+    ['utm_source', 'utm_medium', 'utm_campaign'].forEach(function (k) {
+      var v = (q.get(k) || '').replace(/[^\w.+-]/g, '').slice(0, 80);
+      if (v) { o[k] = v; tem = true; }
+    });
+    if (tem) gravarAba('rx_utm', JSON.stringify(o));
+  })();
+  window.rxOrigem = function () {
+    try { var o = JSON.parse(lerAba('rx_utm') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; }
+  };
 
   // ---------- Google Analytics ----------
   var gaLigado = false;
