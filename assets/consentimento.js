@@ -41,8 +41,23 @@
     });
     if (tem) gravarAba('rx_utm', JSON.stringify(o));
   })();
+  // Só as três chaves da campanha, mesmo que a aba tenha outra coisa guardada.
   window.rxOrigem = function () {
-    try { var o = JSON.parse(lerAba('rx_utm') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; }
+    var o = {}, g;
+    try { g = JSON.parse(lerAba('rx_utm') || '{}') || {}; } catch (e) { g = {}; }
+    ['utm_source', 'utm_medium', 'utm_campaign'].forEach(function (k) {
+      var v = typeof g[k] === 'string' ? g[k].replace(/[^\w.+-]/g, '').slice(0, 80) : '';
+      if (v) o[k] = v;
+    });
+    return o;
+  };
+  // A página para os formulários: o endereço sem a query, mais só a campanha (nunca o código do clique do Google nem
+  // outro identificador de anúncio, que ficam só na aba, para o Google, depois do "Aceitar").
+  window.rxPagina = function () {
+    var o = window.rxOrigem(), q = [];
+    try { var u = new URL(location.href); ['utm_source', 'utm_medium', 'utm_campaign'].forEach(function (k) { var v = (u.searchParams.get(k) || '').replace(/[^\w.+-]/g, '').slice(0, 80); if (v) o[k] = v; }); } catch (e) { /* segue com a da aba */ }
+    Object.keys(o).forEach(function (k) { q.push(k + '=' + encodeURIComponent(o[k])); });
+    return location.origin + location.pathname + (q.length ? '?' + q.join('&') : '');
   };
 
   // ---------- Google Analytics ----------

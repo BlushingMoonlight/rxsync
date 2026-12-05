@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3w2keZF6IEwLA7ZmJ0kGFT1MMj6HmRuDKTfYg+uSEyQ=' 'self' https://*.googletagmanager.com https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io wss://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io; frame-src https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rggDQ3a9AwlAlGmZh7T72tQCRMQQlLWqbsW7KUt5lRM=' 'self' https://*.googletagmanager.com https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io wss://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io; frame-src https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="only light">
     <meta name="theme-color" content="#FFFFFF">
@@ -406,7 +406,7 @@ input[type=range] { width: 100%; margin-top: 12px; accent-color: var(--brand); h
 @media (min-width: 640px) { .mt-campos { grid-template-columns: 1fr 1fr; } .mt-largo { grid-column: 1 / -1; } }
 .campo small { display: block; color: var(--ink-3); font-size: 13px; margin-top: 6px; }
 .caixa-wa { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; font-size: 14px; color: var(--ink-2); cursor: pointer; }
-.caixa-wa input { width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; }
+.caixa-wa input { width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; accent-color: var(--brand); }
 .caixa-wa .opc { color: var(--ink-3); }
 .mt-campos .privac { margin-top: 0; }
 .mt-campos .erro-form { margin-top: 0; }
@@ -1746,8 +1746,8 @@ h1, h2, h3, h4, .h2, .marca { font-family: 'Figtree', 'Inter', -apple-system, 'S
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'x-rxsync-origem': 'rxsync-site-2026' },
                 body: JSON.stringify({ nome: v('nome'), clinica: v('clinica'), email: v('email'), telefone: v('telefone'),
-                    software_gestao: v('software'), plano_interesse: v('plano'), pagina: location.href,
-                    aceite_whatsapp: document.getElementById('aceite_whatsapp').checked, origem: location.href })
+                    software_gestao: v('software'), plano_interesse: v('plano'), pagina: (window.rxPagina ? window.rxPagina() : location.origin + location.pathname),
+                    aceite_whatsapp: document.getElementById('aceite_whatsapp').checked, origem: (window.rxPagina ? window.rxPagina() : location.origin + location.pathname) })
             });
             var d = await r.json().catch(function () { return {}; });
             if (!r.ok || d.ok === false) throw new Error(d.mensagem || 'falha');
@@ -1930,7 +1930,7 @@ h1, h2, h3, h4, .h2, .marca { font-family: 'Figtree', 'Inter', -apple-system, 'S
         try {
             var d = await mtPost('mini-teste-iniciar', {
                 especialidade: v('mt_especialidade'), clinica: v('mt_clinica').trim(), profissionais: v('mt_profissionais').trim(),
-                telefone: v('mt_telefone'), empresa_site: v('mt_empresa_site'), pagina: location.href,
+                telefone: v('mt_telefone'), empresa_site: v('mt_empresa_site'), pagina: (window.rxPagina ? window.rxPagina() : location.origin + location.pathname),
                 aceite_whatsapp: mtEl('mt_aceite_whatsapp').checked
             });
             if (!d.ok) throw new Error(d.mensagem || 'Não conseguimos começar o teste agora. Tente de novo em instantes.');

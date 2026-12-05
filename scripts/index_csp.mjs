@@ -99,7 +99,7 @@ await page.locator('#btnFormDemo').click();
 await page.getByText('Pedido recebido!').waitFor();
 ok(chamadas.some(c => c.caminho === 'formulario-site' && c.corpo.email === 'maria@exemplo.test'), 'o formulário de demonstração envia (n8n simulado)');
 ok(chamadas.some(c => c.caminho === 'mini-teste-iniciar' && c.corpo.aceite_whatsapp === true), 'o teste ao vivo manda a caixa do WhatsApp marcada (DEC-259)');
-ok(chamadas.some(c => c.caminho === 'formulario-site' && c.corpo.aceite_whatsapp === false && typeof c.corpo.origem === 'string' && c.corpo.origem.startsWith('http')), 'o pedido de demonstração manda a caixa (desmarcada) e a página de origem (DEC-259)');
+ok(chamadas.some(c => c.caminho === 'formulario-site' && c.corpo.aceite_whatsapp === false && typeof c.corpo.origem === 'string' && c.corpo.origem.startsWith('http') && !c.corpo.origem.includes('#')), 'o pedido de demonstração manda a caixa (desmarcada) e a página de origem (DEC-259)');
 await semBloqueio(page, 'o formulário de demonstração');
 
 // 5. O chat: "Pergunte no chat"
@@ -119,6 +119,8 @@ ok(/plano=essencial/.test(page.url()), '"Testar grátis" da calculadora leva à 
 // rxsync-sistema DEC-259: a campanha da chegada fica na aba, limpa (só letras, números e . _ - +), e passa à contratação.
 await page.goto(INICIO + '?utm_source=google&utm_medium=cpc&utm_campaign=maria%3Cx%3E');
 ok(await page.evaluate(() => window.rxOrigem().utm_campaign === 'mariax' && window.rxOrigem().utm_source === 'google'), 'a campanha da chegada fica na aba, limpa (DEC-259)');
+await page.goto(INICIO + '?gclid=TESTE123&gbraid=G1&utm_source=google&utm_campaign=c1');
+ok(await page.evaluate(() => { const p = window.rxPagina(); return !/TESTE123|gclid|gbraid/.test(p) && /utm_source=google/.test(p) && /utm_campaign=c1/.test(p); }), 'a página que vai aos formulários leva só a campanha, nunca o código do clique do Google (DEC-259)');
 await page.goto(INICIO);
 await semBloqueio(page, 'os botões que levam à contratação');
 await ctx.close();
