@@ -5,11 +5,16 @@ name: Conferir pull request
 # - os testes de tela e os do Safari só rodam quando o PR mexe no que eles testam (o job "conferir" olha os arquivos e
 #   diz), e só depois de a conferência leve passar (needs);
 # - um push novo na mesma branch cancela a rodada velha (concurrency);
+# - numa pilha de PRs (ADR 0016, item 13), os testes de tela e do Safari só rodam no PR que vai para a main e não é
+#   rascunho (o topo da pilha, depois que o Merge muda a base dele para a main); os do meio rodam só a conferência leve;
+#   editar só o título ou a descrição do PR não roda nada;
 # - os testes completos rodam também uma vez por dia na main, às 6h17 (Brasília), logo depois da cópia diária do n8n,
 #   só quando houve Merge nas últimas 24 horas; a falha vira Issue no rxsync-sistema (este repositório é público e não
 #   tem Issues), pelo workflow "Aviso dos testes do dia" de lá.
 on:
   pull_request:
+    # ADR 0016, item 13: "edited" só para a troca de base (o Merge do topo da pilha muda a base para a main).
+    types: [opened, synchronize, reopened, ready_for_review, edited]
   schedule:
     - cron: '17 9 * * *'
   workflow_dispatch:
@@ -23,6 +28,8 @@ concurrency:
 
 jobs:
   conferir:
+    # Editar só o título ou a descrição do PR não roda nada; trocar a base, sim.
+    if: github.event.action != 'edited' || github.event.changes.base != null
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -62,7 +69,10 @@ jobs:
   telas:
     name: Testes de tela
     needs: conferir
-    if: needs.conferir.outputs.tela == 'true'
+    # ADR 0016, item 13: só no PR que vai para a main e não é rascunho.
+    if: >-
+      needs.conferir.outputs.tela == 'true'
+      && (github.event_name != 'pull_request' || (github.event.pull_request.base.ref == 'main' && github.event.pull_request.draft == false))
     runs-on: ubuntu-latest
     # Os testes no Chrome levam de 25 a 37 minutos (o painel_revisitar.mjs percorre todas as telas duas vezes).
     timeout-minutes: 45
@@ -92,7 +102,10 @@ jobs:
   safari:
     name: Testes do painel no Safari
     needs: conferir
-    if: needs.conferir.outputs.safari == 'true'
+    # ADR 0016, item 13: só no PR que vai para a main e não é rascunho.
+    if: >-
+      needs.conferir.outputs.safari == 'true'
+      && (github.event_name != 'pull_request' || (github.event.pull_request.base.ref == 'main' && github.event.pull_request.draft == false))
     runs-on: ubuntu-latest
     timeout-minutes: 45   # levam de 17 a 42 minutos: a instalação do Safari de teste às vezes demora (rxsync-sistema DEC-217)
     steps:
