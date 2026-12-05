@@ -44,16 +44,18 @@ jobs:
           if [ "$EVENTO" = "pull_request" ]; then
             # O GitHub testa o PR juntado com a base: o primeiro pai do commit de junção é a base.
             git diff --name-only HEAD^1 HEAD > /tmp/mudou.txt
-          elif [ "$EVENTO" = "schedule" ] && [ -z "$(git log -1 --since='24 hours ago' --format=%H)" ]; then
+          elif [ "$EVENTO" = "schedule" ] && ! git log --since='24 hours ago' --format=%an | grep -qvx 'rxsync-backup'; then
             : > /tmp/mudou.txt   # nenhum Merge nas últimas 24 horas: nada a testar de novo
           else
             echo "tudo" > /tmp/mudou.txt   # o dia com Merge e o botão "Run workflow": todos os testes
           fi
           echo "Arquivos:"; cat /tmp/mudou.txt
-          # Os testes de tela não olham Markdown, pranchetas, a pasta docs/, o domínio, o robots, o sitemap nem o modelo de PR.
-          if grep -qvE '(\.md$|^_pranchetas/|^docs/|^CNAME$|^robots\.txt$|^sitemap\.xml$|^\.github/pull_request_template\.md$)' /tmp/mudou.txt; then echo "tela=true" >> "$GITHUB_OUTPUT"; else echo "tela=false" >> "$GITHUB_OUTPUT"; fi
-          # O Safari roda só os testes do painel: o painel, os tokens do Âncora, os scripts de teste dele e este arquivo.
-          if grep -qE '^(tudo$|painel/|assets/ancora/|scripts/(painel_|testes_tela|central_simulado|csp_teste|csp\.mjs)|\.github/workflows/)' /tmp/mudou.txt; then echo "safari=true" >> "$GITHUB_OUTPUT"; else echo "safari=false" >> "$GITHUB_OUTPUT"; fi
+          # Os testes de tela não olham Markdown, pranchetas, a pasta docs/, o domínio, o robots nem o sitemap. O Markdown dos
+          # guias (guias/_fonte/) vira o guias/<endereço>/index.html montado, que muda no mesmo PR e liga os testes.
+          if grep -qvE '(\.md$|^_pranchetas/|^docs/|^CNAME$|^robots\.txt$|^sitemap\.xml$)' /tmp/mudou.txt; then echo "tela=true" >> "$GITHUB_OUTPUT"; else echo "tela=false" >> "$GITHUB_OUTPUT"; fi
+          # O Safari roda só os testes do painel: o painel e a Central (o painel_alcance percorre as duas), os assets, os Termos e a
+          # Política (abertos pelo painel), os scripts de teste dele e as Actions.
+          if grep -qE '^(tudo$|painel/|central/|assets/|termos/|privacidade\.html|scripts/(painel_|testes_tela|central_simulado|csp_teste|csp\.mjs|caminhos_validos\.json)|\.github/workflows/)' /tmp/mudou.txt; then echo "safari=true" >> "$GITHUB_OUTPUT"; else echo "safari=false" >> "$GITHUB_OUTPUT"; fi
       - run: node scripts/verificar_site.mjs
 
   # Os testes de tela, com o n8n simulado (nada sai para a internet; dados inventados). Sem nenhum segredo.
