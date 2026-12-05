@@ -78,7 +78,7 @@ async function rotear() {
 // Tela desligada ou com erro: mostra o motivo e o caminho para resolver (a chave pelo nome de Ajustes, e o botão leva até
 // ela, AF-16).
 function falhou(c, r, titulo) {
-  if (r.desligada) { trocar(c, cabecalho(titulo || 'Tela desligada'), cartao(null, null, vazio('Esta tela está desligada. Para ver, ligue "' + nomeChave(r.chave) + '" em Ajustes da Central.', 'ajustes'), el('div', { class: 'corpo acoes' }, btn('Abrir Ajustes da Central', () => ir(r.chave ? 'ajustes/' + r.chave : 'ajustes'), 'pri')))); return true; }
+  if (r.desligada) { trocar(c, cabecalho(titulo || 'Tela desligada'), cartao(null, null, vazio(NOME_CHAVE[r.chave] ? 'Esta tela está desligada. Para ver, ligue "' + NOME_CHAVE[r.chave] + '" em Ajustes da Central.' : 'Esta tela está desligada em Ajustes da Central.', 'ajustes'), el('div', { class: 'corpo acoes' }, btn('Abrir Ajustes da Central', () => ir(r.chave ? 'ajustes/' + r.chave : 'ajustes'), 'pri')))); return true; }
   if (!r.ok) { trocar(c, cabecalho(titulo || 'Não consegui carregar'), el('div', { class: 'aviso perigo', role: 'alert' }, icone('alerta'), el('div', { text: r.mensagem || 'Não consegui carregar.' })), el('div', { class: 'acoes mt' }, btn('Tentar de novo', () => rotear(), 'pri'))); return true; }
   return false;
 }

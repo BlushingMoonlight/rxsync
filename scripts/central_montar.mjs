@@ -23,14 +23,31 @@ export function rotulosPainel() {
   const t = fs.readFileSync(CAMPOS_PAINEL, 'utf8').replace(/\r\n/g, '\n');
   const i = t.indexOf('const CAMPOS = ['), j = t.indexOf('\n];', i);
   if (i < 0 || j < 0) throw new Error('Não achei a lista CAMPOS em painel/fonte/04_campos_dados.js.');
-  return Object.fromEntries(JSON.parse(t.slice(i + 'const CAMPOS = '.length, j + 2)).map(c => [c.key, c.label]));
+  let lista;
+  try { lista = JSON.parse(t.slice(i + 'const CAMPOS = '.length, j + 2)); } catch (e) { throw new Error('A lista CAMPOS de painel/fonte/04_campos_dados.js deixou de ser JSON puro (sem vírgula no fim nem comentário): ' + e.message); }
+  return Object.fromEntries(lista.map(c => [c.key, c.label]));
+}
+
+// Trava (revisão do ajuste fino): todo campo que a ficha edita nos grupos do catálogo tem rótulo, do painel ou da
+// própria Central, e todo ROTULOS_PAINEL.x citado existe; senão a montagem para, em vez de mostrar o nome técnico.
+export function conferirRotulos(rot) {
+  const f = fs.readFileSync(path.join(FONTE, '05_clientes.js'), 'utf8');
+  const g = f.match(/const GRUPOS = \{([\s\S]*?)\n\};/), r = f.match(/const ROTULOS = \{([\s\S]*?)\};/);
+  if (!g || !r) throw new Error('Não achei GRUPOS ou ROTULOS em central/fonte/05_clientes.js.');
+  const proprios = new Set([...r[1].matchAll(/(\w+):/g)].map(m => m[1])), faltam = [];
+  for (const m of g[1].matchAll(/\n\s*(assistente|configuracoes|recursos|limites): \[([^\]]*)\]/g))
+    for (const k of [...m[2].matchAll(/'(\w+)'/g)].map(x => x[1])) if (!rot[k] && !proprios.has(k)) faltam.push(k);
+  const fontes = fs.readdirSync(FONTE).filter(x => x.endsWith('.js')).map(x => fs.readFileSync(path.join(FONTE, x), 'utf8')).join('\n');
+  for (const m of fontes.matchAll(/ROTULOS_PAINEL\.(\w+)/g)) if (!rot[m[1]]) faltam.push(m[1]);
+  if (faltam.length) throw new Error('Campos sem rótulo na Central (o painel não tem e a Central não define): ' + [...new Set(faltam)].join(', ') + '.');
 }
 
 export function montar() {
   const ler = f => fs.readFileSync(path.isAbsolute(f) ? f : path.join(FONTE, f), 'utf8').replace(/\r\n/g, '\n').trimEnd();
   const lista = ext => fs.readdirSync(FONTE).filter(f => f.endsWith(ext)).sort();
   const css = [ler(TOKENS), ler(ENTRADA), ...lista('.css').map(ler)].join('\n');
-  const rotulos = '// ==== rótulos do painel (gerado pelo central_montar.mjs de painel/fonte/04_campos_dados.js)\nconst ROTULOS_PAINEL = ' + JSON.stringify(rotulosPainel()) + ';\n\n';
+  const rp = rotulosPainel(); conferirRotulos(rp);
+  const rotulos = '// ==== rótulos do painel (gerado pelo central_montar.mjs de painel/fonte/04_campos_dados.js)\nconst ROTULOS_PAINEL = ' + JSON.stringify(rp) + ';\n\n';
   const js = "'use strict';\n(function () {\n" + rotulos + lista('.js').map(f => '// ==== ' + f + '\n' + ler(f)).join('\n\n') + '\n})();';
   for (const [nome, txt] of [['estilo', css], ['código', js]]) if (/<\/(script|style)/i.test(txt)) throw new Error(`O ${nome} da Central não pode conter "</script" nem "</style".`);
   let html = ler('pagina.html') + '\n';

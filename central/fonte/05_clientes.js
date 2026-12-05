@@ -34,7 +34,7 @@ const ROTULOS = { pesquisa_nota_minima: 'Nota mínima para o Google',
   representante_cpf: 'CPF do representante (só números)', endereco_faturamento: 'Endereço de faturamento', _cep: 'CEP', _logradouro: 'Logradouro', _numero: 'Número',
   _complemento: 'Complemento', _bairro: 'Bairro', _cidade: 'Cidade', _uf: 'UF', email: 'E-mail', telefone: 'Telefone (só números)' };
 for (const g of ['assistente', 'configuracoes', 'recursos', 'limites']) for (const k of GRUPOS[g]) if (ROTULOS_PAINEL[k]) ROTULOS[k] = ROTULOS_PAINEL[k];
-const UNIDADES = { pausa_humano_horas: 'em horas; vazio ou menos de 12 = 12', duracao_padrao_min: 'em minutos', antecedencia_minima_h: 'em horas', janela_agendamento_dias: 'em dias',
+const UNIDADES = { lembrete_horarios: 'os horários dos lembretes', dono_pode_editar: 'o assistente de gestão muda ajustes, sempre com a confirmação do dono', pausa_humano_horas: 'em horas; vazio ou menos de 12 = 12', duracao_padrao_min: 'em minutos', antecedencia_minima_h: 'em horas', janela_agendamento_dias: 'em dias',
   buffer_min: 'em minutos', pesquisa_horas: 'pesquisa de satisfação: horas depois da consulta', briefing_horario: 'a hora do resumo', retorno_prazo_dias: 'em dias', reativacao_dias: 'em dias' };
 const DICAS = { franquia_mensagens: 'vazio = 5.000', dono_limite_dia: 'vazio = 60', relac_limite_dia: 'vazio = 30', limite_info_extra: 'vazio = pelo plano', envio_limite_dia: 'vazio = 50/200' };
 const LONGOS = new Set(['descricao_curta', 'servicos', 'nao_oferecemos', 'profissionais', 'como_chegar', 'endereco_atendimento', 'horario_funcionamento', 'formas_pagamento',
@@ -460,7 +460,7 @@ function menuAcoes(x) {
     item('Reenviar o endereço do painel', 'Vai para o e-mail do cadastro, com o endereço e como entrar.', () => fazer('link_painel_reenviar', { cliente_id: x.cliente_id }, { titulo: 'Reenviar o endereço do painel', texto: 'Vai para o e-mail do cadastro de ' + x.nome + ', com o endereço do painel e como entrar. Nada muda no acesso.' }));
     item('Reenviar o link de conexão', 'Para conectar o WhatsApp.', () => fazer('link_conectar_reenviar', { cliente_id: x.cliente_id }, { titulo: 'Reenviar o link de conexão do WhatsApp', texto: 'Vai para o e-mail do cadastro de ' + x.nome + '.' }));
   }
-  if (ligada('editar_onboarding') && x.pode_reenviar_onboarding) item('Reenviar o onboarding', 'O workflow 21 manda o link novo em até 10 minutos.', () => fazer('reenviar_onboarding', { cliente_id: x.cliente_id }, { titulo: 'Reenviar o onboarding de ' + x.nome, linhas: [['Link atual', 'vale', 'deixa de valer']], texto: 'O workflow 21 manda o link novo por e-mail em até 10 minutos.' }));
+  if (ligada('editar_onboarding') && x.pode_reenviar_onboarding) item('Reenviar o onboarding', 'O link novo vai ao e-mail do cadastro em até 10 minutos.', () => fazer('reenviar_onboarding', { cliente_id: x.cliente_id }, { titulo: 'Reenviar o onboarding de ' + x.nome, linhas: [['Link atual', 'vale', 'deixa de valer']], texto: 'O workflow 21 manda o link novo por e-mail em até 10 minutos.' }));
   // Histórico das conversas a pedido da clínica (sql/059, DEC-131, #67; cláusula 19.2): o 31 monta o CSV e manda direto
   // ao e-mail do cadastro. O arquivo não passa pela Central. Nível 2.
   // rxsync-sistema DEC-206 (sql/093): junto com as conversas, a agenda e os pacientes (cláusula 19.2); vale também congelada.

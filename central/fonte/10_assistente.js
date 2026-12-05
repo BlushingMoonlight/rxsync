@@ -190,7 +190,7 @@ TELAS.metricas = async c => {
   const d = r.dados || {}, m = d.mrr || {}, can = d.cancelamentos_mes || {}, conv = d.conversao_teste_90d || {}, ci = d.custo_ia_mes || {}, uso = d.uso_ia_central_mes || {};
   const regra = t => t ? el('p', { class: 'mudo peq', text: t }) : null;
   const tok = x => x ? `${fmtNum(x.tokens_entrada)} de entrada · ${fmtNum(x.tokens_saida)} de saída` : '—';
-  trocar(c, cabecalho('Métricas', 'os números do mês, sem a clínica interna'), el('div', { class: 'pilha' },
+  trocar(c, cabecalho('Métricas', 'os números do mês, sem a clínica de teste'), el('div', { class: 'pilha' },
     el('div', { class: 'kpis' }, kpi('Receita do mês', fmtReal(m.total), 'MRR, a receita recorrente'), kpi('Pagantes no ar', fmtNum(d.pagantes_no_ar)),
       kpi('Ticket médio', d.ticket_medio == null ? '—' : fmtReal(d.ticket_medio), 'MRR ÷ pagantes'), kpi('Cancelamentos do mês', fmtNum(can.clinicas), fmtReal(can.receita_perdida) + ' perdidos')),
     el('div', { class: 'grade-2 iguais' },
