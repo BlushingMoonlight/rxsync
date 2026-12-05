@@ -23,7 +23,7 @@ chamada-titulo: Veja a assistente respondendo um áudio
 chamada-texto: No teste grátis, você manda um áudio como paciente e vê a assistente responder por escrito.
 ---
 :::resposta-curta
-O áudio é a função do WhatsApp mais usada no Brasil numa pesquisa de 2026 ([fonte: Opinion Box, 2026](https://blog.opinionbox.com/pesquisa-whatsapp-no-brasil/)). Em vez de pedir para o paciente escrever, a recepção ouve, responde por escrito e confirma o que entendeu: o dia, a hora e o nome. Se o áudio falar de saúde, a recepção passa ao médico. A transcrição automática ajuda a responder rápido, mas pode errar, e a confirmação por escrito cobre isso.
+Numa pesquisa de 2026, 80% dos entrevistados usam o áudio no WhatsApp, contra 57% que usam o texto ([fonte: Opinion Box, 2026](https://blog.opinionbox.com/pesquisa-whatsapp-no-brasil/)). Em vez de pedir para o paciente escrever, a recepção ouve, responde por escrito e confirma o que entendeu: o dia, a hora e o nome. Se o áudio falar de saúde, a recepção passa ao médico. A transcrição automática ajuda a responder rápido, mas pode errar, e a confirmação por escrito cobre isso.
 :::
 
 ## Por que tanto paciente manda áudio
@@ -56,7 +56,7 @@ Oi, [nome]! Seu áudio chegou cortado no final e não consegui ouvir o dia que v
 O CFM permite usar o WhatsApp com o paciente, com sigilo, e diz que o que for relevante deve ser registrado no prontuário e que, se preciso, o paciente deve ser orientado a vir ao consultório ([fonte: Parecer CFM nº 14/2017](https://sistemas.cfm.org.br/normas/arquivos/pareceres/BR/2017/14_2017.pdf)). A recepção não interpreta o que o paciente contou: ela registra e passa ao médico.
 
 :::modelo-de-mensagem Áudio com assunto de saúde
-Oi, [nome]! Recebi seu áudio. Essa parte precisa ser vista pelo [médico], e a recepção não pode orientar. Já passei sua mensagem para ele. Se for uma urgência, procure agora o pronto-atendimento mais próximo.
+Oi, [nome]! Recebi seu áudio. Essa parte precisa ser vista por [médico/médica], e a recepção não pode orientar. Já passei sua mensagem. Se for uma urgência, procure agora o pronto-atendimento mais próximo.
 :::
 
 Dado de saúde é dado pessoal sensível pela LGPD, e a lei pede tratar só o necessário ([fonte: Lei nº 13.709/2018, art. 5º e art. 6º](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm)). Na prática: não reencaminhe o áudio para grupos e não o copie para outros lugares sem necessidade.
