@@ -731,5 +731,13 @@ for (const arq of ['painel/app.js', 'painel/sw.js', 'painel/tour.js', 'painel/fa
     const m = fs.readFileSync(f, 'utf8').match(/PREENCHER-(CHATWOOT|EVOLUTION|N8N)-NOVO/);
     if (m) erro(`${f}: falta o endereço novo (${m[0]}); rode o scripts/fase4_enderecos.mjs do rxsync-sistema com --pasta (Fase 4)`);
   } }
+// O FAQ da página inicial sai do conhecimento da Maria (scripts/faq.json, gerado no rxsync-sistema, DEC-258 de lá):
+// o index.html tem de ser o que o scripts/faq_montar.mjs monta. Mudar o FAQ: a resposta muda lá, por PR, e a cópia vem
+// para cá; nunca à mão.
+{
+  try { const { montar } = await import('./faq_montar.mjs'); const atual = fs.readFileSync('index.html', 'utf8');
+    if (montar(atual) !== atual) erro('index.html: o FAQ não bate com o scripts/faq.json (o conhecimento da Maria no rxsync-sistema); rode node scripts/faq_montar.mjs, nunca edite o FAQ à mão');
+  } catch (e) { erro('FAQ: ' + e.message); }
+}
 console.log(erros ? `${erros} problema(s).` : `Tudo certo (${htmls.length} páginas).`);
 process.exit(erros ? 1 : 0);

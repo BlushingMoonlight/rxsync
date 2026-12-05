@@ -1,0 +1,11 @@
+{
+  "_sobre": "As abas do FAQ da página inicial e a ordem das perguntas em cada uma, pelo id da resposta (o texto vem do scripts/faq.json, gerado do conhecimento da Maria no rxsync-sistema). Usado por node scripts/faq_montar.mjs (DEC-258 do rxsync-sistema).",
+  "abas": [
+    { "nome": "A RXSync", "ids": ["R-001", "R-002", "R-003", "R-004"] },
+    { "nome": "Atendimento", "ids": ["R-005", "R-006", "R-007", "R-008", "R-009", "R-010"] },
+    { "nome": "Agenda", "ids": ["R-011"] },
+    { "nome": "Começar", "ids": ["R-012", "R-013", "R-014"] },
+    { "nome": "Preço e contrato", "ids": ["R-015", "R-016", "R-017"] },
+    { "nome": "WhatsApp e dados", "ids": ["R-018", "R-019"] }
+  ]
+}
