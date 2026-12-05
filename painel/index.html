@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZLekR3fowUIcaRb+qlUlTPmiHE/JmulfRfGK1czbRU0=' 'self'; style-src 'sha256-/Y0JaOVHQ1/w4xA9/PadNXUaBb00P217nACZxR+FErc=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fjd2Zig3JaHvxEBBoWlL586BwhP770RX94Vmkg6fUnc=' 'self'; style-src 'sha256-/Y0JaOVHQ1/w4xA9/PadNXUaBb00P217nACZxR+FErc=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -1140,7 +1140,7 @@ function faixasAtualizar() {
 function faixaMontar(id, f) {
   if (id === 'faixaConexao') trocar(f, icone('alerta'), el('div', { class: 'txt' }, el('strong', { text: 'Sem conexão. ' }), 'O que você mudar agora não é salvo até a internet voltar.'),
     el('div', { class: 'acoes' }, btn('Tentar de novo', () => location.reload(), 'sec')));
-  if (id === 'faixaWhatsapp') trocar(f, icone('alerta'), el('div', { class: 'txt' }, el('strong', { text: 'WhatsApp desconectado: ' }), 'a assistente não está respondendo.' + (ehDono() ? '' : ' Avise o dono da conta.')),
+  if (id === 'faixaWhatsapp') trocar(f, icone('alerta'), el('div', { class: 'txt' }, ...((CONTA || {}).whatsapp_precisa_ler ? [el('strong', { text: 'WhatsApp desconectado pelo WhatsApp: ' }), 'precisa reconectar para a assistente voltar a responder.'] : [el('strong', { text: 'WhatsApp desconectado: ' }), 'a assistente não está respondendo.']), (ehDono() ? '' : ' Avise o dono da conta.')),
     ehDono() ? el('div', { class: 'acoes' }, btn('Reconectar', () => { ZAP_COMECAR = true; ir('conta/whatsapp'); }, 'sec')) : null);   // rxsync-sistema DEC-251: 1 toque, a tela já pede o código
   if (id === 'faixaConta') trocar(f, icone('alerta'), el('div', { class: 'txt' }, el('strong', { text: 'Assistente suspensa. ' }), 'As mensagens chegam para a equipe. Ela volta sozinha quando o pagamento cair.'),
     ehDono() ? el('div', { class: 'acoes' }, btn('Pagar', () => ir('conta/assinatura'), 'sec')) : null);

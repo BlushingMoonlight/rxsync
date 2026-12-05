@@ -187,7 +187,7 @@ function abaGeral(c, x) {
   const integ = x.integracao;
   anexar(c, 
     el('div', { class: 'kpis' }, kpi('Mensal', fmtReal(x.valor_mensal), x.ciclo ? 'ciclo ' + x.ciclo : null), kpi('Mensagens no mês', fmtNum(x.mensagens_mes) + ' / ' + fmtNum(x.franquia), null, barraUso(x.mensagens_mes, x.franquia)),
-      kpi('WhatsApp', x.whatsapp ? (x.whatsapp.estado === 'open' ? 'conectado' : 'desconectado') : '—', x.whatsapp ? 'desde ' + fmtHora(x.whatsapp.desde) : 'não vigiado'),
+      kpi('WhatsApp', x.whatsapp ? (x.whatsapp.estado === 'open' ? 'conectado' : x.whatsapp.motivo === 'whatsapp' ? 'desconectado pelo WhatsApp, precisa reconectar' : 'desconectado') : '—', x.whatsapp ? 'desde ' + fmtHora(x.whatsapp.desde) : 'não vigiado'),
       kpi(x.modalidade === 'teste' ? 'Fim do teste' : 'Último pagamento', fmtData(x.modalidade === 'teste' ? x.fim_teste : x.ultimo_pagamento))),
     ...avisos,
     el('div', { class: 'grade-2 iguais' },
@@ -195,7 +195,7 @@ function abaGeral(c, x) {
         el('span', { class: 'bola' }, icone(feito ? 'ok' : 'relogio', 'p')), el('div', {}, el('div', { class: 'forte', text: t }), el('div', { class: 'mudo peq', text: s }))))))),
       cartao('Uso do mês', null, corpo(x.uso_30d && x.uso_30d.length ? grafBarras(x.uso_30d.map(u => ({ r: diaCurto(u.dia), v: (u.recebidas || 0) + (u.enviadas || 0) })), 'Mensagens por dia (30 dias)') : vazio('Sem mensagens nos últimos 30 dias.', 'uso'),
         el('div', { class: 'mt' }, dados([['Franquia', x.limites && x.limites.franquia_mensagens ? fmtNum(x.limites.franquia_mensagens) : '5.000 (padrão)'], ['Limitar na franquia', (x.limites && x.limites.limitar_franquia) || 'NAO']]))))),
-    cartao('Integrações', null, corpo(dados([['WhatsApp', x.whatsapp ? `${x.whatsapp.estado === 'open' ? 'conectado' : x.whatsapp.estado} (desde ${fmtHora(x.whatsapp.desde)})` : 'não vigiado'],
+    cartao('Integrações', null, corpo(dados([['WhatsApp', x.whatsapp ? `${x.whatsapp.estado === 'open' ? 'conectado' : x.whatsapp.motivo === 'whatsapp' ? 'desconectado pelo WhatsApp, precisa reconectar' : x.whatsapp.estado} (desde ${fmtHora(x.whatsapp.desde)})` : 'não vigiado'],
       ['Agenda externa', integ ? `${integ.plataforma} · ${integ.ativo ? 'ligada' : 'desligada'}${integ.ultimo_erro ? ' · erro: ' + integ.ultimo_erro : ''}` : '—'],
       ['Médicos ativos', fmtNum(x.medicos_ativos)], ['Chaves da API ativas', fmtNum(x.chaves_api_ativas)],
       ['Avisos de eventos', x.avisos_eventos ? `${x.avisos_eventos.ativo ? 'ligados' : 'desligados'} · ${x.avisos_eventos.servidor || ''}` : '—'], x.pacientes != null ? ['Pacientes cadastrados', fmtNum(x.pacientes)] : null]))),
