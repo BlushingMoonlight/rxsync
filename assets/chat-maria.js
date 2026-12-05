@@ -250,7 +250,7 @@
     }
 
     if (s.passo === 'limite') {
-      log.appendChild(estado('atencao', 'Recebemos várias dúvidas deste WhatsApp agora há pouco.', 'A Maria responde todas por lá.'));
+      log.appendChild(estado('atencao', 'Recebemos várias dúvidas deste WhatsApp agora há pouco.', 'Respondemos todas por lá.'));
       var f2 = el('button', { class: 'rxm-btn rxm-pri rxm-cheio', type: 'button', texto: 'Fechar', aoClicar: fechar });
       pe.appendChild(f2);
       alvo = f2;
