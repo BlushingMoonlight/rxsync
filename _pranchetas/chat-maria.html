@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Prancheta: o chat da Maria no site | RXSync</title>
+<!--
+  Prancheta (ADR 0004 do saas-standards; rxsync-sistema docs/front/chat-maria.md; o passo 15 do plano da Maria,
+  docs/planos/maria-funcionaria.md do marialuisa-sistema, seção 7.3): o chat da Maria no site, no lugar do Chatwoot, para
+  o Jean aprovar pelas fotos antes de qualquer código. Não é código do site e não é publicada (a pasta começa com "_").
+  Usa só o tokens.css do Âncora: nenhuma cor, tamanho ou peso novo. Tudo é simulado aqui: nada chama servidor, nada é
+  guardado no navegador. Os nomes, os números e as conversas são inventados.
+  Sem parâmetro: todas as telas lado a lado (cada uma num quadro de 390 px). Com ?tela=ID: só aquela tela, na largura
+  da janela (é o que o scripts/prancheta_fotos.mjs fotografa).
+-->
+<link rel="stylesheet" href="../assets/ancora/tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: var(--fonte); font-size: var(--t-corpo); line-height: var(--l-corpo); color: var(--texto); background: var(--fundo); font-variant-numeric: tabular-nums; }
+  button, input, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+  .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* a visão geral (sem ?tela) */
+  .prancheta { display: flex; flex-wrap: wrap; gap: var(--e-6); padding: var(--e-6); }
+  .prancheta figure { margin: 0; width: 390px; }
+  .prancheta figcaption { font-size: var(--t-2); line-height: var(--l-2); color: var(--texto-2); margin-bottom: var(--e-2); }
+  .prancheta iframe { width: 390px; height: 844px; border: 1px solid var(--borda); border-radius: var(--r-janela); background: var(--superficie); }
+  .tela-p { display: none; }
+  .so-uma .tela-p.ativa { display: block; }
+
+  /* o site por trás (só para dar o lugar; não é o desenho do site) */
+  .site-topo { display: flex; align-items: center; gap: var(--e-3); min-height: var(--barra-h); padding: 0 var(--e-4); border-bottom: 1px solid var(--borda); }
+  .site-topo .marca { font-weight: 600; font-size: var(--t-bloco); line-height: var(--l-bloco); }
+  .site-topo .espaco { flex: 1; }
+  .site-topo a { color: var(--primaria); font-size: var(--t-2); min-height: var(--alvo); display: inline-flex; align-items: center; }
+  .site-corpo { max-width: 960px; margin: 0 auto; padding: var(--e-8) var(--e-4) 160px; }
+  .site-corpo h1 { font-size: var(--t-titulo); line-height: var(--l-titulo); font-weight: 600; margin: 0 0 var(--e-3); }
+  .site-corpo p { color: var(--texto-2); margin: 0 0 var(--e-4); max-width: 60ch; }
+  .site-bloco { height: 96px; border-radius: var(--r-cartao); background: var(--superficie-2); margin-bottom: var(--e-4); }
+  .site-cta { display: inline-flex; align-items: center; min-height: var(--alvo-principal); padding: 0 var(--e-5); border-radius: var(--r-botao); background: var(--primaria); color: var(--botao-texto); font-weight: 600; border: 0; margin-bottom: var(--e-8); }
+
+  /* o botão do chat (fechado) */
+  .lancador { position: fixed; right: var(--e-5); bottom: var(--e-5); z-index: 45; display: grid; place-items: center; width: 64px; height: 64px; border-radius: var(--r-capsula); border: 0; background: var(--primaria); color: var(--botao-texto); box-shadow: var(--sombra-menu); cursor: pointer; }
+  .lancador svg { width: 28px; height: 28px; }
+  .dica { position: fixed; right: 96px; bottom: 30px; z-index: 45; max-width: calc(100vw - 120px); min-height: var(--alvo); padding: var(--e-2) var(--e-4); border-radius: var(--r-cartao); border: 1px solid var(--borda); background: var(--superficie); color: var(--texto); font-size: var(--t-2); line-height: var(--l-2); font-weight: 500; text-align: left; cursor: pointer; box-shadow: var(--sombra-menu); }
+
+  /* a janela do chat (aberta): folha cheia no celular, janela no canto do iPad em diante */
+  .chat { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; background: var(--superficie); }
+  @media (min-width: 600px) {
+    .chat { inset: auto var(--e-6) var(--e-6) auto; width: 400px; height: min(680px, calc(100dvh - 48px)); border: 1px solid var(--borda); border-radius: var(--r-janela); box-shadow: var(--sombra-janela); overflow: hidden; }
+  }
+  .chat-topo { display: flex; align-items: center; gap: var(--e-3); padding: var(--e-2) var(--e-2) var(--e-2) var(--e-4); border-bottom: 1px solid var(--borda); }
+  .avatar { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--r-capsula); background: var(--primaria-suave); color: var(--primaria); font-weight: 600; }
+  .chat-topo .quem { flex: 1; min-width: 0; }
+  .chat-topo h2 { margin: 0; font-size: var(--t-corpo); line-height: var(--l-corpo); font-weight: 600; }
+  .chat-topo .papel { margin: 0; font-size: var(--t-2); line-height: var(--l-2); color: var(--texto-2); }
+  .selo-ia { display: inline-flex; align-items: center; gap: var(--e-1); padding: 0 var(--e-2); border-radius: var(--r-marcar); background: var(--primaria-suave); color: var(--primaria); font-size: var(--t-peq); line-height: var(--l-peq); font-weight: 600; vertical-align: 1px; }
+  .btn-ic { flex: none; display: grid; place-items: center; width: var(--alvo); height: var(--alvo); border: 0; border-radius: var(--r-botao); background: none; color: var(--texto-2); cursor: pointer; }
+  .btn-ic svg { width: 24px; height: 24px; }
+
+  .chat-log { flex: 1; overflow-y: auto; padding: var(--e-4); display: flex; flex-direction: column; gap: var(--e-3); }
+  .msg { max-width: 85%; padding: var(--e-2) var(--e-3); border-radius: var(--r-cartao); overflow-wrap: anywhere; }
+  .msg p { margin: 0; }
+  .msg p + p { margin-top: var(--e-2); }
+  .msg.dela { align-self: flex-start; background: var(--superficie-2); border: 1px solid var(--borda); }
+  .msg.minha { align-self: flex-end; background: var(--primaria-suave); }
+  .msg .hora { display: block; margin-top: var(--e-1); font-size: var(--t-peq); line-height: var(--l-peq); color: var(--texto-2); }
+  .estado { align-self: stretch; display: flex; gap: var(--e-2); align-items: flex-start; padding: var(--e-3); border-radius: var(--r-cartao); font-size: var(--t-2); line-height: var(--l-2); }
+  .estado svg { flex: none; width: 20px; height: 20px; margin-top: 0; }
+  .estado.ok { background: var(--ok-fundo); color: var(--ok-texto); }
+  .estado.atencao { background: var(--atencao-fundo); color: var(--atencao-texto); }
+  .estado.perigo { background: var(--perigo-fundo); color: var(--perigo-texto); }
+  .estado strong { font-weight: 600; }
+
+  .sugestoes { display: flex; flex-wrap: wrap; gap: var(--e-2); }
+  .chip { min-height: var(--alvo); padding: 0 var(--e-4); border-radius: var(--r-capsula); border: 1px solid var(--borda-campo); background: var(--superficie); color: var(--texto); font-size: var(--t-2); cursor: pointer; text-align: left; }
+
+  .chat-pe { border-top: 1px solid var(--borda); padding: var(--e-3) var(--e-4) calc(var(--e-3) + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: var(--e-3); background: var(--superficie); }
+  .rotulo { display: block; font-size: var(--t-2); line-height: var(--l-2); font-weight: 500; margin-bottom: var(--e-1); }
+  .entrada { width: 100%; min-height: var(--alvo); padding: var(--e-2) var(--e-3); border: 1px solid var(--borda-campo); border-radius: var(--r-botao); background: var(--superficie); font-size: var(--t-corpo); line-height: var(--l-corpo); }
+  textarea.entrada { resize: none; height: 72px; }
+  .entrada.erro { border-color: var(--perigo-forte); }
+  .linha-envio { display: flex; gap: var(--e-2); align-items: flex-end; }
+  .linha-envio .campo { flex: 1; min-width: 0; }
+  .caixa { display: flex; gap: var(--e-3); align-items: flex-start; min-height: var(--alvo); font-size: var(--t-2); line-height: var(--l-2); cursor: pointer; }
+  .caixa input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--primaria); }
+  .caixa.erro { color: var(--perigo-texto); }
+  .msg-erro { display: flex; gap: var(--e-2); align-items: flex-start; margin: 0; font-size: var(--t-2); line-height: var(--l-2); color: var(--perigo-texto); }
+  .msg-erro svg { flex: none; width: 20px; height: 20px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--e-2); min-height: var(--alvo-principal); padding: 0 var(--e-5); border-radius: var(--r-botao); font-weight: 600; cursor: pointer; text-decoration: none; }
+  .btn.pri { background: var(--primaria); color: var(--botao-texto); border: 1px solid var(--primaria); }
+  .btn.sec { background: var(--superficie); color: var(--texto); border: 1px solid var(--borda-campo); }
+  .btn.cheio { width: 100%; }
+  .btn-envio { flex: none; width: var(--alvo-principal); height: var(--alvo-principal); padding: 0; }
+  .btn-envio svg { width: 22px; height: 22px; }
+  .letra-miuda { margin: 0; font-size: var(--t-peq); line-height: var(--l-peq); color: var(--texto-2); }
+  .letra-miuda a, .chat a { color: var(--primaria); }
+  .acoes-fim { display: flex; flex-direction: column; gap: var(--e-2); }
+  .link-botao { min-height: var(--alvo); border: 0; background: none; color: var(--primaria); text-decoration: underline; cursor: pointer; padding: 0; font-size: var(--t-2); text-align: left; }
+
+  /* o lado do WhatsApp (simulado): só para o Jean ver o que chega à pessoa depois do site */
+  .zap { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; background: var(--superficie-2); }
+  .zap-topo { display: flex; align-items: center; gap: var(--e-3); padding: var(--e-3) var(--e-4); background: var(--superficie); border-bottom: 1px solid var(--borda); }
+  .zap-topo .quem { flex: 1; min-width: 0; }
+  .zap-topo h2 { margin: 0; font-size: var(--t-corpo); line-height: var(--l-corpo); font-weight: 600; }
+  .zap-topo p { margin: 0; font-size: var(--t-2); line-height: var(--l-2); color: var(--texto-2); }
+  .zap-nota { margin: var(--e-3) var(--e-4) 0; padding: var(--e-2) var(--e-3); border-radius: var(--r-botao); background: var(--atencao-fundo); color: var(--atencao-texto); font-size: var(--t-2); line-height: var(--l-2); }
+  .zap-log { flex: 1; padding: var(--e-4); display: flex; flex-direction: column; gap: var(--e-3); }
+  .zap .msg.dela { background: var(--superficie); }
+  .zap .msg.minha { background: var(--primaria-suave); }
+  .zap .separa { align-self: center; font-size: var(--t-peq); line-height: var(--l-peq); color: var(--texto-2); padding: var(--e-1) var(--e-3); border-radius: var(--r-capsula); background: var(--superficie); border: 1px solid var(--borda); }
+  .zap .bastidor { align-self: stretch; padding: var(--e-2) var(--e-3); border-left: 3px solid var(--borda-campo); font-size: var(--t-2); line-height: var(--l-2); color: var(--texto-2); }
+</style>
+</head>
+<body>
+
+<!-- Os pedaços repetidos (o site por trás, o topo da janela) vêm do <template> e são postos pelo script, para cada
+     tela mostrar exatamente o mesmo cabeçalho. -->
+<template id="t-site">
+  <header class="site-topo"><span class="marca">RXSync</span><span class="espaco"></span><a href="#">Planos</a><a href="#">Dúvidas</a></header>
+  <main class="site-corpo">
+    <h1>A assistente virtual que atende o WhatsApp da sua clínica</h1>
+    <p>Ela agenda, informa horário, valor e convênio e passa para a equipe tudo o que é clínico. (Página inventada, só para dar o lugar do chat.)</p>
+    <button class="site-cta" type="button">Começar 7 dias grátis</button>
+    <div class="site-bloco"></div><div class="site-bloco"></div><div class="site-bloco"></div>
+  </main>
+</template>
+<template id="t-topo">
+  <header class="chat-topo">
+    <span class="avatar" aria-hidden="true">M</span>
+    <div class="quem">
+      <h2 id="CHAT-titulo">Maria <span class="selo-ia">IA</span></h2>
+      <p class="papel">Assistente virtual da RXSync · responde no WhatsApp</p>
+    </div>
+    <button class="btn-ic" type="button" aria-label="Fechar o chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </header>
+</template>
+
+<!-- ============================================================ C1. Fechado -->
+<section class="tela-p" id="c1" data-titulo="C1 · Fechado: o botão no canto, em toda página do site, e a dica uma vez por visita">
+  <div data-site></div>
+  <button class="dica" type="button">Dúvidas? Pergunte à Maria</button>
+  <button class="lancador" type="button" aria-haspopup="dialog" aria-label="Tirar uma dúvida com a Maria, assistente virtual da RXSync"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.48 3 2 6.94 2 11.8c0 2.6 1.29 4.93 3.33 6.54L4.5 21.5l3.73-1.86c1.17.38 2.44.58 3.77.58 5.52 0 10-3.94 10-8.8S17.52 3 12 3Z"/></svg></button>
+</section>
+
+<!-- ============================================================ C2. Aberto -->
+<section class="tela-p" id="c2" data-titulo="C2 · Aberto: quem ela é (uma IA), como responde e as sugestões">
+  <div data-site></div>
+  <div class="chat" role="dialog" aria-modal="true" aria-labelledby="c2-titulo">
+    <div data-topo="c2"></div>
+    <div class="chat-log" role="log" aria-live="polite" aria-label="Conversa com a Maria">
+      <div class="msg dela"><p>Oi, eu sou a Maria, a assistente virtual da RXSync. Sou uma inteligência artificial, e uma pessoa da equipe acompanha as conversas.</p><p>Escreva sua dúvida aqui. A resposta chega no seu WhatsApp, em poucos minutos.</p></div>
+      <div class="sugestoes" aria-label="Sugestões">
+        <button class="chip" type="button">Preciso trocar de sistema?</button>
+        <button class="chip" type="button">Como é o teste grátis?</button>
+        <button class="chip" type="button">Quanto custa?</button>
+        <button class="chip" type="button">Quero falar com uma pessoa</button>
+      </div>
+    </div>
+    <form class="chat-pe" onsubmit="return false">
+      <div class="linha-envio">
+        <div class="campo"><label class="rotulo" for="c2-duvida">Sua dúvida</label><textarea class="entrada" id="c2-duvida" maxlength="1000"></textarea></div>
+        <button class="btn pri btn-envio" type="submit" aria-label="Continuar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- ============================================================ C3. Deixar o contato -->
+<section class="tela-p" id="c3" data-titulo="C3 · Deixar o contato: o nome, o WhatsApp e a caixa (aqui, obrigatória)">
+  <div data-site></div>
+  <div class="chat" role="dialog" aria-modal="true" aria-labelledby="c3-titulo">
+    <div data-topo="c3"></div>
+    <div class="chat-log" role="log" aria-live="polite" aria-label="Conversa com a Maria">
+      <div class="msg dela"><p>Oi, eu sou a Maria, a assistente virtual da RXSync. Sou uma inteligência artificial, e uma pessoa da equipe acompanha as conversas.</p><p>Escreva sua dúvida aqui. A resposta chega no seu WhatsApp, em poucos minutos.</p></div>
+      <div class="msg minha"><p>Preciso trocar de sistema? Hoje uso o Reservio na clínica</p></div>
+      <div class="msg dela"><p>Boa pergunta. Para onde eu mando a resposta?</p></div>
+    </div>
+    <form class="chat-pe" onsubmit="return false">
+      <div><label class="rotulo" for="c3-nome">Seu nome</label><input class="entrada" id="c3-nome" autocomplete="name" value="Ana"></div>
+      <div><label class="rotulo" for="c3-zap">Seu WhatsApp, com DDD</label><input class="entrada" id="c3-zap" type="tel" inputmode="tel" autocomplete="tel" value="(00) 90000-0000"></div>
+      <label class="caixa"><input type="checkbox"><span>Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pela assistente virtual dela.</span></label>
+      <button class="btn pri cheio" type="submit">Receber a resposta no WhatsApp</button>
+      <p class="letra-miuda">Para não receber mais, é só responder "pare" no WhatsApp. <a href="#">Política de Privacidade</a></p>
+    </form>
+  </div>
+</section>
+
+<!-- ============================================================ C4. A caixa desmarcada -->
+<section class="tela-p" id="c4" data-titulo="C4 · A caixa desmarcada: nada sai do navegador; o que fazer está escrito">
+  <div data-site></div>
+  <div class="chat" role="dialog" aria-modal="true" aria-labelledby="c4-titulo">
+    <div data-topo="c4"></div>
+    <div class="chat-log" role="log" aria-live="polite" aria-label="Conversa com a Maria">
+      <div class="msg minha"><p>Preciso trocar de sistema? Hoje uso o Reservio na clínica</p></div>
+      <div class="msg dela"><p>Boa pergunta. Para onde eu mando a resposta?</p></div>
+    </div>
+    <form class="chat-pe" onsubmit="return false">
+      <div><label class="rotulo" for="c4-nome">Seu nome</label><input class="entrada" id="c4-nome" autocomplete="name" value="Ana"></div>
+      <div><label class="rotulo" for="c4-zap">Seu WhatsApp, com DDD</label><input class="entrada" id="c4-zap" type="tel" inputmode="tel" autocomplete="tel" value="(00) 90000-0000"></div>
+      <label class="caixa erro"><input type="checkbox" aria-invalid="true" aria-describedby="c4-erro"><span>Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pela assistente virtual dela.</span></label>
+      <p class="msg-erro" id="c4-erro" role="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg><span>A resposta só chega pelo WhatsApp. Marque a caixa para receber, ou veja as <a href="#">perguntas frequentes</a>. Nada foi enviado.</span></p>
+      <button class="btn pri cheio" type="submit">Receber a resposta no WhatsApp</button>
+    </form>
+  </div>
+</section>
+
+<!-- ============================================================ C5. Enviado (a conversa segue no WhatsApp) e o fim -->
+<section class="tela-p" id="c5" data-titulo="C5 · Enviado: a conversa segue no WhatsApp; o fim no site">
+  <div data-site></div>
+  <div class="chat" role="dialog" aria-modal="true" aria-labelledby="c5-titulo">
+    <div data-topo="c5"></div>
+    <div class="chat-log" role="log" aria-live="polite" aria-label="Conversa com a Maria">
+      <div class="msg minha"><p>Preciso trocar de sistema? Hoje uso o Reservio na clínica</p></div>
+      <div class="msg dela"><p>Boa pergunta. Para onde eu mando a resposta?</p></div>
+      <div class="msg minha"><p>Ana · WhatsApp terminado em 0000</p></div>
+      <div class="estado ok" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><strong>Enviado.</strong> Vou responder no seu WhatsApp terminado em 0000, em poucos minutos. Pode fechar esta janela.</span></div>
+    </div>
+    <div class="chat-pe">
+      <div class="acoes-fim">
+        <button class="btn pri cheio" type="button">Fechar</button>
+        <button class="link-botao" type="button">Enviar outra dúvida</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ W1. No WhatsApp: ela responde -->
+<section class="tela-p" id="w1" data-titulo="W1 · No WhatsApp (simulado): a Maria responde a dúvida que veio do site">
+  <div class="zap">
+    <header class="zap-topo"><span class="avatar" aria-hidden="true">M</span><div class="quem"><h2>Maria · RXSync</h2><p>WhatsApp da pessoa (simulado)</p></div></header>
+    <p class="zap-nota">Fora do site: é o que chega no WhatsApp de quem perguntou. O texto é da Maria, do arquivo oficial (R-011); aqui está escrito à mão só para mostrar.</p>
+    <div class="zap-log">
+      <span class="separa">hoje, 21:14</span>
+      <div class="msg dela"><p>oi Ana, aqui é a Maria da RXSync, vi sua dúvida no site</p><p>não precisa trocar não. a agenda da RXSync vem com todos os planos, e o Reservio conecta direto: a assistente marca nele, e a recepção acompanha e marca também</p><span class="hora">21:14</span></div>
+      <div class="msg dela"><p>você atende sozinha ou tem equipe aí?</p><span class="hora">21:14</span></div>
+      <div class="msg minha"><p>sozinha, mas tenho uma secretária meio período</p><span class="hora">21:20</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ W2. No WhatsApp: a pergunta que ela não sabe -->
+<section class="tela-p" id="w2" data-titulo="W2 · No WhatsApp (simulado): a pergunta que ela não sabe, a espera curta e a resposta do Jean">
+  <div class="zap">
+    <header class="zap-topo"><span class="avatar" aria-hidden="true">M</span><div class="quem"><h2>Maria · RXSync</h2><p>WhatsApp da pessoa (simulado)</p></div></header>
+    <p class="zap-nota">A dúvida não está no arquivo oficial: sai a espera curta da lista fixa, e o Jean recebe o aviso com a frase da pessoa (seção 7.4 do plano).</p>
+    <div class="zap-log">
+      <div class="msg minha"><p>e a nota fiscal sai no CPF ou só no CNPJ?</p><span class="hora">21:22</span></div>
+      <div class="msg dela"><p>vou confirmar isso e já te falo</p><span class="hora">21:22</span></div>
+      <p class="bastidor">Nos bastidores: o Jean recebe "RXSync, uma pessoa de uma clínica, final 0000, perguntou: e a nota fiscal sai no CPF ou só no CNPJ? Responda citando esta mensagem." Ele responde; a Maria mostra o texto e espera o "pode".</p>
+      <span class="separa">amanhã, 09:05</span>
+      <div class="msg dela"><p>Ana, confirmei aqui: [a resposta do Jean, do jeito que ele aprovou]</p><span class="hora">09:05</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ C6. Pedir uma pessoa -->
+<section class="tela-p" id="c6" data-titulo="C6 · Pedir uma pessoa: o mesmo caminho, e o chat da equipe só nas 2 semanas com os dois">
+  <div data-site></div>
+  <div class="chat" role="dialog" aria-modal="true" aria-labelledby="c6-titulo">
+    <div data-topo="c6"></div>
+    <div class="chat-log" role="log" aria-live="polite" aria-label="Conversa com a Maria">
+      <div class="msg minha"><p>Quero falar com uma pessoa</p></div>
+      <div class="msg dela"><p>Claro. Já aviso a equipe, e uma pessoa da RXSync combina com você pelo WhatsApp um horário para conversar. Para onde eu mando?</p></div>
+    </div>
+    <form class="chat-pe" onsubmit="return false">
+      <div><label class="rotulo" for="c6-nome">Seu nome</label><input class="entrada" id="c6-nome" autocomplete="name" value="Ana"></div>
+      <div><label class="rotulo" for="c6-zap">Seu WhatsApp, com DDD</label><input class="entrada" id="c6-zap" type="tel" inputmode="tel" autocomplete="tel" value="(00) 90000-0000"></div>
+      <label class="caixa"><input type="checkbox" checked><span>Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pela assistente virtual dela.</span></label>
+      <button class="btn pri cheio" type="submit">Pedir o contato no WhatsApp</button>
+      <button class="link-botao" type="button">Prefere agora? Abrir o chat da equipe</button>
+    </form>
+  </div>
+</section>
+
+<!-- ============================================================ W3. No WhatsApp: a pessoa e a pergunta "é robô?" -->
+<section class="tela-p" id="w3" data-titulo="W3 · No WhatsApp (simulado): o pedido de uma pessoa e a pergunta &quot;é um robô?&quot;">
+  <div class="zap">
+    <header class="zap-topo"><span class="avatar" aria-hidden="true">M</span><div class="quem"><h2>Maria · RXSync</h2><p>WhatsApp da pessoa (simulado)</p></div></header>
+    <div class="zap-log">
+      <div class="msg dela"><p>oi Ana, aqui é a Maria da RXSync. o Jean, que cuida da implantação, conversa por vídeo ou ligação. que dia e horário ficam bons pra você?</p><span class="hora">10:02</span></div>
+      <div class="msg minha"><p>vc é um robô?</p><span class="hora">10:03</span></div>
+      <div class="msg dela"><p>sou sim, sou uma assistente virtual, uma IA que trabalha pra RXSync. o Jean acompanha tudo e é ele que vai conversar com você</p><span class="hora">10:03</span></div>
+      <div class="msg minha"><p>quinta às 15h</p><span class="hora">10:05</span></div>
+      <div class="msg dela"><p>combinado, quinta às 15h com o Jean. te mando o link aqui um pouco antes</p><span class="hora">10:05</span></div>
+      <p class="bastidor">Se a pessoa escreve "pare", a Maria confirma uma vez e nunca mais escreve, para nenhuma marca (trava 1).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ C7. Sem internet -->
+<section class="tela-p" id="c7" data-titulo="C7 · Sem internet: não enviou; a dúvida e o contato continuam na janela">
+  <div data-site></div>
+  <div class="chat" role="dialog" aria-modal="true" aria-labelledby="c7-titulo">
+    <div data-topo="c7"></div>
+    <div class="chat-log" role="log" aria-live="polite" aria-label="Conversa com a Maria">
+      <div class="msg minha"><p>Preciso trocar de sistema? Hoje uso o Reservio na clínica</p></div>
+      <div class="msg dela"><p>Boa pergunta. Para onde eu mando a resposta?</p></div>
+      <div class="estado perigo" role="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg><span><strong>Não consegui enviar.</strong> Confira a internet e toque em "Tentar de novo". Sua dúvida e o seu contato continuam aqui.</span></div>
+    </div>
+    <div class="chat-pe">
+      <button class="btn pri cheio" type="button">Tentar de novo</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ C8. A Maria fora: a reserva -->
+<section class="tela-p" id="c8" data-titulo="C8 · A Maria fora: a reserva, com uma pessoa da equipe">
+  <div data-site></div>
+  <div class="chat" role="dialog" aria-modal="true" aria-labelledby="c8-titulo">
+    <div data-topo="c8"></div>
+    <div class="chat-log" role="log" aria-live="polite" aria-label="Conversa com a equipe">
+      <div class="estado atencao" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.5"/></svg><span><strong>A Maria não está respondendo agora.</strong> Deixe sua dúvida e o seu WhatsApp: uma pessoa da RXSync responde, em horário comercial.</span></div>
+      <div class="msg minha"><p>Preciso trocar de sistema? Hoje uso o Reservio na clínica</p></div>
+    </div>
+    <form class="chat-pe" onsubmit="return false">
+      <div><label class="rotulo" for="c8-nome">Seu nome</label><input class="entrada" id="c8-nome" autocomplete="name" value="Ana"></div>
+      <div><label class="rotulo" for="c8-zap">Seu WhatsApp, com DDD</label><input class="entrada" id="c8-zap" type="tel" inputmode="tel" autocomplete="tel" value="(00) 90000-0000"></div>
+      <label class="caixa"><input type="checkbox" checked><span>Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pela assistente virtual dela.</span></label>
+      <button class="btn pri cheio" type="submit">Enviar para a equipe</button>
+      <button class="link-botao" type="button">Prefere agora? Abrir o chat da equipe</button>
+    </form>
+  </div>
+</section>
+
+<script>
+  // Monta o site por trás e o topo da janela em cada tela, e mostra uma tela só com ?tela=ID (para as fotos).
+  // Nada aqui chama servidor nem grava no navegador.
+  (function () {
+    var site = document.getElementById('t-site').innerHTML;
+    var topo = document.getElementById('t-topo').innerHTML;
+    document.querySelectorAll('[data-site]').forEach(function (d) { d.outerHTML = site; });
+    document.querySelectorAll('[data-topo]').forEach(function (d) { d.outerHTML = topo.replace('CHAT-titulo', d.getAttribute('data-topo') + '-titulo'); });
+    var tela = new URLSearchParams(location.search).get('tela');
+    if (tela && document.getElementById(tela)) {
+      document.body.classList.add('so-uma');
+      document.getElementById(tela).classList.add('ativa');
+      document.title = document.getElementById(tela).getAttribute('data-titulo') + ' | Prancheta';
+      return;
+    }
+    var p = document.createElement('div'); p.className = 'prancheta';
+    document.querySelectorAll('.tela-p').forEach(function (t) {
+      var f = document.createElement('figure');
+      var c = document.createElement('figcaption'); c.textContent = t.getAttribute('data-titulo');
+      var i = document.createElement('iframe'); i.title = t.getAttribute('data-titulo'); i.src = location.pathname + '?tela=' + t.id; i.loading = 'lazy';
+      f.appendChild(c); f.appendChild(i); p.appendChild(f);
+    });
+    document.body.appendChild(p);
+  })();
+</script>
+</body>
+</html>
