@@ -10,7 +10,7 @@ if (FOTOS) fs.mkdirSync(OUT, { recursive: true });
 let falhas = 0; const ok = (c, m) => { if (!c) { console.log('✗ ' + m); falhas++; } return c; };
 const FICHA = 'Clínica Sorriso Odontologia Integrada';
 const TELAS = [['hoje', 'Hoje'], ['clientes', 'Clientes'], ['clientes/CLI-001', FICHA], ['clientes/CLI-001/cobranca', FICHA], ['clientes/CLI-001/recursos', FICHA],
-  ['clientes/CLI-001/cadastro', FICHA, 'protegidos'], ['clientes/CLI-001/historico', FICHA], ['financeiro', 'Financeiro'], ['sistema', 'Saúde do sistema'], ['crescimento', 'Crescimento'],
+  ['clientes/CLI-001/cadastro', FICHA, 'protegidos'], ['clientes/CLI-001/historico', FICHA], ['financeiro', 'Financeiro'], ['sistema', 'Saúde do sistema'], ['leads', 'Leads'], ['leads/' + 'a'.repeat(32), 'Clínica Mar Azul · Paulo Reis'], ['crescimento', 'Crescimento'],
   ['crescimento/90', 'Crescimento'], ['uso', 'Uso e limites'], ['avisos', 'Avisos'], ['agregados', 'Agregados de pacientes'], ['seguranca', 'Segurança'], ['seguranca/registro', 'Segurança'],
   ['api', 'API (Enterprise)'], ['ajustes', 'Ajustes da Central'], ['mais', 'Mais'], ['clientes/CLI-001/cobranca', FICHA, 'janela'],
   // IA da Central e Métricas (rxsync-sistema sql/061, DEC-145 e DEC-146): a tela Métricas e o assistente aberto, com uma

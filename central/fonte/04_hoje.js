@@ -54,7 +54,10 @@ TELAS.hoje = async c => {
   if (p.avisos_eventos_desistidos_7d) add('atencao', `${pl(p.avisos_eventos_desistidos_7d, 'aviso de eventos não entregue', 'avisos de eventos não entregues')}`, 'Últimos 7 dias', 'sistema');
   const limite = somaDias(hojeISO(), 3);
   for (const x of (rd && rd.ok ? rd.dados.testes : []) || []) if (x.fim_teste && x.fim_teste <= limite) add('atencao', 'Teste termina em ' + fmtData(x.fim_teste), nomeCli(x), 'clientes/' + encodeURIComponent(x.cliente_id) + '/cobranca');
-  if (p.pedidos_demonstracao_7d) add('info', `${pl(p.pedidos_demonstracao_7d, 'pedido', 'pedidos')} de demonstração`, 'Últimos 7 dias', 'crescimento');
+  // Os leads (sql/124, DEC-264): o de mais de 24 horas é atenção (conta no número); o mais novo, informação.
+  if (p.leads_24h) add('atencao', pl(p.leads_24h, 'lead sem resposta há mais de 24 horas', 'leads sem resposta há mais de 24 horas'), 'Toque para responder', 'leads');
+  if ((p.leads_sem_resposta || 0) > (p.leads_24h || 0)) add('info', pl(p.leads_sem_resposta - (p.leads_24h || 0), 'lead novo sem resposta', 'leads novos sem resposta'), 'Os novos chegam também por e-mail', 'leads');
+  est.contadores.leads = p.leads_sem_resposta || 0;
   est.contadores.hoje = pend.filter(x => x.prior !== 'info').length || 0;
   est.contadores.sistema = (p.whatsapp_fora || []).length + (p.falhas_24h ? 1 : 0) + (p.integracoes_com_erro ? 1 : 0);
   montarNav();
@@ -69,7 +72,7 @@ TELAS.hoje = async c => {
             el('span', { class: 'prior ' + x.prior, 'aria-hidden': 'true' }), el('div', { class: 'cresce' }, el('div', { class: 't1' }, el('span', { class: 'sr', text: nomePrior[x.prior] + ': ' }), x.t), el('div', { class: 't2', text: x.s })), icone('seta')))))
             : vazio('Nada pendente agora.', 'ok')),
         cartao('Agora', null, corpo(dados([['Mensagens hoje', fmtNum(n.mensagens_hoje)], ['Falhas hoje', fmtNum(n.falhas_hoje)], ['Avisos hoje', fmtNum(n.avisos_hoje)],
-          ['Em implantação', fmtNum(n.em_implantacao)], ['Pedidos de demonstração (30 dias)', fmtNum(f.totais.pedidos_demonstracao)]])))),
+          ['Em implantação', fmtNum(n.em_implantacao)], ['Leads sem resposta', fmtNum(p.leads_sem_resposta)]])))),
       el('div', { class: 'kpis' }, kpi('Receita do mês', fmtReal(n.receita_mensal), 'anual à vista conta 1/12'), kpi('Pagantes no ar', fmtNum(n.pagantes_no_ar)),
         kpi('Em teste', fmtNum(n.em_teste)), kpi('Em implantação', fmtNum(n.em_implantacao))),
       el('div', { class: 'grade-2' },
