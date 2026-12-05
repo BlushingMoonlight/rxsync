@@ -20,7 +20,7 @@
   </url>
   <url>
     <loc>https://rxsync.com.br/guias/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -31,14 +31,44 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rxsync.com.br/guias/calculadora-faltas/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rxsync.com.br/guias/escolher-sistema-whatsapp/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rxsync.com.br/guias/ia-whatsapp-clinica-cfm/</loc>
     <lastmod>2026-10-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rxsync.com.br/guias/lgpd-whatsapp-recepcao/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rxsync.com.br/guias/lista-de-espera-e-encaixe/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rxsync.com.br/guias/mensagens-prontas-recepcao/</loc>
     <lastmod>2026-11-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rxsync.com.br/guias/paciente-manda-audio/</loc>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -51,6 +81,12 @@
   <url>
     <loc>https://rxsync.com.br/guias/reduzir-faltas-consultorio/</loc>
     <lastmod>2026-10-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rxsync.com.br/guias/secretaria-virtual/</loc>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>

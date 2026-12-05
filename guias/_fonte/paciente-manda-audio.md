@@ -6,7 +6,7 @@ tema: atendimento
 pesquisa-alvo: paciente manda áudio no WhatsApp da clínica
 publicado-em: 2026-12-05
 revisado-em: 2026-12-05
-rascunho: sim
+rascunho: não
 relacionados: paciente-sem-resposta-whatsapp, mensagens-prontas-recepcao, whatsapp-pessoal-e-da-clinica
 perguntas:
   - pergunta: A clínica pode pedir para o paciente escrever em vez de mandar áudio?

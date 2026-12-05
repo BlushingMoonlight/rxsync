@@ -6,7 +6,7 @@ tema: atendimento
 pesquisa-alvo: sistema de atendimento pelo WhatsApp para clínica
 publicado-em: 2026-12-05
 revisado-em: 2026-12-05
-rascunho: sim
+rascunho: não
 relacionados: ia-whatsapp-clinica-cfm, agendamento-pelo-whatsapp, paciente-sem-resposta-whatsapp
 perguntas:
   - pergunta: O que conferir primeiro num sistema de atendimento pelo WhatsApp?

@@ -6,7 +6,7 @@ tema: regras
 pesquisa-alvo: LGPD WhatsApp clínica dados de pacientes
 publicado-em: 2026-12-05
 revisado-em: 2026-12-05
-rascunho: sim
+rascunho: não
 relacionados: whatsapp-pessoal-e-da-clinica, ia-whatsapp-clinica-cfm, mensagens-prontas-recepcao
 perguntas:
   - pergunta: A clínica pode atender pacientes pelo WhatsApp pela LGPD?

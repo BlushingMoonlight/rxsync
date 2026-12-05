@@ -6,7 +6,7 @@ tema: agenda
 pesquisa-alvo: lista de espera de consultas e encaixe
 publicado-em: 2026-12-05
 revisado-em: 2026-12-05
-rascunho: sim
+rascunho: não
 relacionados: reduzir-faltas-consultorio, agendamento-pelo-whatsapp, mensagens-prontas-recepcao
 perguntas:
   - pergunta: Qual a diferença entre lista de espera e encaixe?

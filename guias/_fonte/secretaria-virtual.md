@@ -6,7 +6,7 @@ tema: atendimento
 pesquisa-alvo: secretária virtual para consultório
 publicado-em: 2026-12-05
 revisado-em: 2026-12-05
-rascunho: sim
+rascunho: não
 relacionados: paciente-sem-resposta-whatsapp, ia-whatsapp-clinica-cfm, whatsapp-pessoal-e-da-clinica
 perguntas:
   - pergunta: Secretária virtual é uma pessoa ou uma IA?

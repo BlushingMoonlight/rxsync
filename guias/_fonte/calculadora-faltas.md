@@ -6,7 +6,7 @@ tema: agenda
 pesquisa-alvo: calcular prejuízo de faltas no consultório
 publicado-em: 2026-12-05
 revisado-em: 2026-12-05
-rascunho: sim
+rascunho: não
 relacionados: reduzir-faltas-consultorio, paciente-sem-resposta-whatsapp, agendamento-pelo-whatsapp
 perguntas:
   - pergunta: Como calcular a taxa de faltas da agenda?
