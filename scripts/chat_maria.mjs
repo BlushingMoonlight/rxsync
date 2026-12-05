@@ -32,7 +32,10 @@ async function abrirPagina(caminho, largura, extra = {}) {
   await c.page.goto(site.base + caminho);
   return c;
 }
-const largo = page => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
+// A janela não pode fazer a página rolar para o lado: a largura com ela aberta não passa da largura antes de abrir (nem da
+// tela). A largura da própria página é conferida pelos testes dela (site_celular e os de cada página).
+const larguraPagina = page => page.evaluate(() => document.documentElement.scrollWidth);
+const largo = (page, antes) => page.evaluate(a => document.documentElement.scrollWidth <= Math.max(a || 0, innerWidth) + 1, antes);
 const letrasOk = page => page.evaluate(() => [...document.querySelectorAll('.rxm-janela *')].filter(e => e.childNodes.length && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()))
   .every(e => parseFloat(getComputedStyle(e).fontSize) >= 12));
 const cortado = page => page.evaluate(() => { const j = document.querySelector('.rxm-janela').getBoundingClientRect();
@@ -48,13 +51,14 @@ const qualCortado = page => page.evaluate(() => { const j = document.querySelect
 for (const caminho of PAGINAS) for (const w of LARGURAS) {
   const { ctx, page } = await abrirPagina(caminho, w);
   const nome = `${caminho.split('?')[0]} em ${w} px`;
+  const larguraAntes = await larguraPagina(page);
   await page.click('.rxc-chat');
   await page.getByText('Oi, eu sou a Maria, a assistente virtual da RXSync.').waitFor();
   ok(await page.evaluate(() => document.activeElement && document.activeElement.id === 'rxm-duvida'), `${nome}: a janela abre com o foco no campo da dúvida`);
   const modal = await page.evaluate(() => document.querySelector('.rxm-janela').getAttribute('aria-modal'));
   const inerte = await page.evaluate(() => [...document.body.children].filter(c => !c.classList.contains('rxm-janela') && c.tagName !== 'SCRIPT').every(c => c.hasAttribute('inert')));
   ok(w < 600 ? modal === 'true' && inerte : modal === 'false' && !inerte, `${nome}: ${w < 600 ? 'modal, o resto da página inerte' : 'não modal, a página usável atrás'}`);
-  const prob = [!(await largo(page)) && 'rola para o lado', !(await letrasOk(page)) && 'letra abaixo de 12 px', (await cortado(page)) && 'cortado: ' + await qualCortado(page)].filter(Boolean).join('; ');
+  const prob = [!(await largo(page, larguraAntes)) && 'a janela faz rolar para o lado', !(await letrasOk(page)) && 'letra abaixo de 12 px', (await cortado(page)) && 'cortado: ' + await qualCortado(page)].filter(Boolean).join('; ');
   ok(!prob, `${nome}: sem rolar para o lado, sem texto cortado, nada abaixo de 12 px${prob ? ' (' + prob + ')' : ''}`);
   await page.keyboard.press('Escape');
   ok(await page.locator('.rxm-janela').isHidden() && await page.evaluate(() => document.activeElement && document.activeElement.classList.contains('rxc-chat')), `${nome}: "Esc" fecha e o foco volta ao botão`);
