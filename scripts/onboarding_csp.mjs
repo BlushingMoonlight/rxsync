@@ -93,10 +93,16 @@ ok(await page.locator('#caminhoPainel:not(.hidden) #linkPainel[href="/painel/"]'
 ok(/\/conectar\.html\?t=/.test(await page.getAttribute('#linkConectar', 'href')), 'a tela do fim mostra o link para conectar o WhatsApp');
 await semBloqueio(page, 'as 6 etapas e o envio');
 
-// 4. O chat abre numa aba nova
-const [nova] = await Promise.all([ctx.waitForEvent('page'), page.click('.rxc-chat')]);
+// O chat (rxsync-sistema DEC-266): o botão abre a janela da Maria na própria página; o chat da equipe (Chatwoot) abre a
+// página inicial com ?suporte=1 numa aba nova.
+await page.click('.rxc-chat');
+await page.locator('.rxm-janela').waitFor();
+ok(await page.locator('#rxm-duvida').count() === 1, 'o botão do chat abre a janela da Maria na própria página');
+await page.keyboard.press('Escape');
+ok(await page.locator('.rxm-janela').isHidden(), '"Esc" fecha a janela');
+const [nova] = await Promise.all([ctx.waitForEvent('page'), page.evaluate(() => window.rxChat.equipe())]);
 await nova.waitForLoadState('domcontentloaded').catch(() => {});
-ok(/\/\?suporte=1$/.test(nova.url()), 'o botão do chat abre a página inicial com o chat numa aba nova');
+ok(/\/\?suporte=1$/.test(nova.url()), 'o chat da equipe abre a página inicial com o Chatwoot numa aba nova (' + nova.url().replace(site.base, '') + ')');
 await nova.close();
 await semBloqueio(page, 'o botão do chat');
 

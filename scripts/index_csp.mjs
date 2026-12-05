@@ -102,11 +102,18 @@ ok(chamadas.some(c => c.caminho === 'mini-teste-iniciar' && c.corpo.aceite_whats
 ok(chamadas.some(c => c.caminho === 'formulario-site' && c.corpo.aceite_whatsapp === false && typeof c.corpo.origem === 'string' && c.corpo.origem.startsWith('http') && !c.corpo.origem.includes('#')), 'o pedido de demonstração manda a caixa (desmarcada) e a página de origem (DEC-259)');
 await semBloqueio(page, 'o formulário de demonstração');
 
-// 5. O chat: "Pergunte no chat"
+// 5. O chat: "Pergunte no chat" abre a janela da Maria (rxsync-sistema DEC-266); o chat da equipe (Chatwoot) só pelo
+//    "Abrir o chat da equipe", até o passo 16. O n8n simulado não diz que a Maria atende: a janela abre na reserva.
 await page.locator('[data-abre-chat]').click();
+await page.locator('.rxm-janela').waitFor();
+await page.getByText('A Maria não está respondendo agora.').waitFor();
+ok(chamadas.some(c => c.caminho === 'chat-maria' && c.corpo.acao === 'estado' && c.origem === 'rxsync-site-2026'), '"Pergunte no chat": a janela da Maria abre e pergunta o estado ao n8n (simulado)');
+ok(await page.locator('script[src*="rxsync-chatwoot-7680ea-187-127-49-110.sslip.io"]').count() === 0, 'o Chatwoot não carrega com a janela da Maria');
+await page.fill('#rxm-duvida', 'Funciona com o Reservio?'); await page.keyboard.press('Enter');
+await page.getByRole('button', { name: 'Prefere agora? Abrir o chat da equipe' }).click();
 await page.waitForFunction(() => window.$chatwoot && window.$chatwoot.aberto);
-ok(await page.locator('iframe.woot-widget-holder').count() === 1, '"Pergunte no chat": o chat (simulado) carrega e abre, com a janela da conversa');
-await semBloqueio(page, 'o chat (janela, <style> e style= que ele põe na página)');
+ok(await page.locator('iframe.woot-widget-holder').count() === 1 && await page.locator('.rxm-janela').isHidden(), '"Abrir o chat da equipe": o Chatwoot (simulado) carrega e abre, e a janela da Maria fecha');
+await semBloqueio(page, 'o chat da Maria e o chat da equipe (janela, <style> e style= que o Chatwoot põe na página)');
 
 // 3 (fim). Os botões que levam à contratação
 await page.locator('[data-contratar="gestao"]').click();

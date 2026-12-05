@@ -1,0 +1,70 @@
+/* A janela do chat da Maria (assets/chat-maria.js; rxsync-sistema DEC-266, o desenho em docs/front/chat-maria.md lá).
+   Num arquivo, e não na página, por causa da regra de segurança (CSP). Cores, tamanhos e tempos só do
+   assets/ancora/tokens.css, que toda página com o chat já carrega. Folha cheia no celular; janela no canto do iPad em
+   diante, com a página usável atrás. Sombra só na janela que flutua; sem degradê. */
+.rxm-janela { position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; background: var(--superficie); color: var(--texto); font-family: var(--fonte); font-size: var(--t-corpo); line-height: var(--l-corpo); font-variant-numeric: tabular-nums; animation: rxm-entra var(--mov) cubic-bezier(.2, 0, 0, 1); }
+.rxm-janela[hidden] { display: none; }
+.rxm-janela *, .rxm-janela *::before, .rxm-janela *::after { box-sizing: border-box; }
+.rxm-janela button, .rxm-janela input, .rxm-janela textarea { font: inherit; color: inherit; }
+.rxm-janela :focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+html.rxm-travada, html.rxm-travada body { overflow: hidden; }
+@media (min-width: 600px) {
+  .rxm-janela { inset: auto var(--e-6) var(--e-6) auto; width: 400px; height: min(680px, calc(100dvh - 48px)); border: 1px solid var(--borda); border-radius: var(--r-janela); box-shadow: var(--sombra-janela); overflow: hidden; }
+}
+html.rxm-aberta .rxc-chat, html.rxm-aberta .rxc-dica { visibility: hidden; }
+@keyframes rxm-entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .rxm-janela { animation: none; } }
+
+.rxm-topo { display: flex; align-items: center; gap: var(--e-3); padding: var(--e-2) var(--e-2) var(--e-2) var(--e-4); border-bottom: 1px solid var(--borda); padding-top: calc(var(--e-2) + env(safe-area-inset-top)); }
+.rxm-avatar { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--r-capsula); background: var(--primaria-suave); color: var(--primaria); font-weight: 600; }
+.rxm-quem { flex: 1; min-width: 0; }
+.rxm-topo h2 { margin: 0; font-size: var(--t-corpo); line-height: var(--l-corpo); font-weight: 600; }
+.rxm-papel { margin: 0; font-size: var(--t-2); line-height: var(--l-2); color: var(--texto-2); }
+.rxm-selo { display: inline-flex; align-items: center; padding: 0 var(--e-2); border-radius: var(--r-marcar); background: var(--primaria-suave); color: var(--primaria); font-size: var(--t-peq); line-height: var(--l-peq); font-weight: 600; vertical-align: 1px; }
+.rxm-ic { flex: none; display: grid; place-items: center; width: var(--alvo); height: var(--alvo); padding: 0; border: 0; border-radius: var(--r-botao); background: none; color: var(--texto-2); cursor: pointer; }
+.rxm-ic svg { width: 24px; height: 24px; }
+
+.rxm-log { flex: 1 1 auto; min-height: 96px; overflow-y: auto; padding: var(--e-4); display: flex; flex-direction: column; gap: var(--e-3); }
+.rxm-msg { max-width: 85%; padding: var(--e-2) var(--e-3); border-radius: var(--r-cartao); overflow-wrap: anywhere; }
+.rxm-msg p { margin: 0; white-space: pre-line; }
+.rxm-msg p + p { margin-top: var(--e-2); }
+.rxm-dela { align-self: flex-start; background: var(--superficie-2); border: 1px solid var(--borda); }
+.rxm-minha { align-self: flex-end; background: var(--primaria-suave); }
+.rxm-espera { margin: 0; color: var(--texto-2); font-size: var(--t-2); line-height: var(--l-2); }
+.rxm-estado { align-self: stretch; display: flex; gap: var(--e-2); align-items: flex-start; padding: var(--e-3); border-radius: var(--r-cartao); font-size: var(--t-2); line-height: var(--l-2); }
+.rxm-estado svg { flex: none; width: 20px; height: 20px; }
+.rxm-estado strong { font-weight: 600; }
+.rxm-estado.rxm-ok { background: var(--ok-fundo); color: var(--ok-texto); }
+.rxm-estado.rxm-atencao { background: var(--atencao-fundo); color: var(--atencao-texto); }
+.rxm-estado.rxm-perigo { background: var(--perigo-fundo); color: var(--perigo-texto); }
+
+.rxm-sugestoes { display: flex; flex-wrap: wrap; gap: var(--e-2); }
+.rxm-chip { min-height: var(--alvo); padding: 0 var(--e-4); border-radius: var(--r-capsula); border: 1px solid var(--borda-campo); background: var(--superficie); color: var(--texto); font-size: var(--t-2); line-height: var(--l-2); cursor: pointer; text-align: left; }
+
+.rxm-pe { flex: none; max-height: 72%; overflow-y: auto; border-top: 1px solid var(--borda); padding: var(--e-3) var(--e-4) calc(var(--e-3) + env(safe-area-inset-bottom)); background: var(--superficie); }
+.rxm-form { display: flex; flex-direction: column; gap: var(--e-3); }
+.rxm-rotulo { display: block; font-size: var(--t-2); line-height: var(--l-2); font-weight: 500; margin-bottom: var(--e-1); }
+.rxm-entrada { width: 100%; min-height: var(--alvo); padding: var(--e-2) var(--e-3); border: 1px solid var(--borda-campo); border-radius: var(--r-botao); background: var(--superficie); font-size: var(--t-corpo); line-height: var(--l-corpo); }
+textarea.rxm-entrada { resize: none; height: 72px; display: block; }
+.rxm-entrada.rxm-com-erro { border-color: var(--perigo-forte); }
+.rxm-linha { display: flex; gap: var(--e-2); align-items: flex-end; margin: 0; }
+.rxm-campo { flex: 1; min-width: 0; }
+.rxm-caixa { display: flex; gap: var(--e-3); align-items: flex-start; min-height: var(--alvo); font-size: var(--t-2); line-height: var(--l-2); cursor: pointer; }
+.rxm-caixa input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--primaria); }
+.rxm-caixa.rxm-com-erro { color: var(--perigo-texto); }
+.rxm-erro { display: flex; gap: var(--e-2); align-items: flex-start; margin: 0; font-size: var(--t-2); line-height: var(--l-2); color: var(--perigo-texto); }
+.rxm-erro svg { flex: none; width: 20px; height: 20px; }
+.rxm-erro a { color: inherit; font-weight: 600; }
+.rxm-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--e-2); min-height: var(--alvo-principal); padding: 0 var(--e-5); border-radius: var(--r-botao); font-weight: 600; cursor: pointer; text-decoration: none; }
+.rxm-pri { background: var(--primaria); color: var(--botao-texto); border: 1px solid var(--primaria); }
+.rxm-pri:hover { background: var(--primaria-forte); border-color: var(--primaria-forte); }
+.rxm-pri[disabled] { cursor: progress; }
+.rxm-cheio { width: 100%; }
+.rxm-btn-envio { flex: none; width: var(--alvo-principal); height: var(--alvo-principal); padding: 0; }
+.rxm-btn-envio svg { width: 22px; height: 22px; }
+.rxm-miuda { margin: 0; font-size: var(--t-peq); line-height: var(--l-peq); color: var(--texto-2); }
+.rxm-miuda a { color: var(--primaria); }
+.rxm-acoes-fim { display: flex; flex-direction: column; gap: var(--e-2); }
+.rxm-link { align-self: flex-start; min-height: var(--alvo); border: 0; background: none; color: var(--primaria); text-decoration: underline; cursor: pointer; padding: 0; font-size: var(--t-2); line-height: var(--l-2); text-align: left; }
+/* O campo-isca: fora da tela e do leitor de tela (só robô preenche). */
+.rxm-isca { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }

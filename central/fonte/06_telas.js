@@ -165,7 +165,7 @@ TELAS.agregados = async c => {
 };
 
 // ---------------------------------------------------------------- Leads (sql/124, DEC-264): um por pessoa, com o estado e o que a Maria fez
-const LEAD_FONTE = { pedido: 'Pedido de demonstração', teste: 'Teste ao vivo', cadastro: 'Cadastro parado' };
+const LEAD_FONTE = { pedido: 'Pedido de demonstração', teste: 'Teste ao vivo', cadastro: 'Cadastro parado', chat: 'Chat do site' };
 const LEAD_MOTIVO = { cliente: 'virou cliente', nao_quis: 'não quis', parou: 'pediu para parar', sem_retorno: 'sem retorno' };
 const leadWa = tel => { const dig = String(tel || '').replace(/\D/g, ''); return dig ? 'https://wa.me/' + (dig.length <= 11 ? '55' + dig : dig) : null; };
 const leadTel = tel => { const dig = String(tel || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, ''); return dig.length >= 10 ? `(${dig.slice(0, 2)}) ${dig.slice(2, 3)}••••-${dig.slice(-4)}` : (tel || ''); };
@@ -216,8 +216,8 @@ async function telaLead(c, id) {
   const l = r.dados, f = l.fontes_detalhe || [];
   topo(leadNome(l), [['Leads', 'leads'], [leadNome(l)]], 'leads');
   const de = tipo => f.find(x => x.fonte === tipo);
-  const ped = de('pedido'), tst = de('teste'), cad = de('cadastro');
-  const ROT = { pedido: 'Pedido de demonstração', teste: 'Teste ao vivo', cadastro: 'Cadastro começado', maria_avisada: 'Maria: avisada', maria_recebeu: 'Maria: recebeu',
+  const ped = de('pedido'), tst = de('teste'), cad = de('cadastro'), cht = de('chat');
+  const ROT = { pedido: 'Pedido de demonstração', teste: 'Teste ao vivo', cadastro: 'Cadastro começado', chat: 'Pedido do chat', maria_avisada: 'Maria: avisada', maria_recebeu: 'Maria: recebeu',
     maria_nao_recebeu: 'Maria: não recebeu', marca_conversa: 'Você marcou: em conversa' };
   const linhaTxt = x => x.tipo === 'marca_encerrado' ? (x.motivo === 'parou' && x.por === 'maria' ? 'Pediu para parar (pela Maria). Não escreva de novo.' : 'Encerrado: ' + (LEAD_MOTIVO[x.motivo] || '')) :
     x.tipo === 'maria_nao_recebeu' ? 'Maria: não recebeu' + (x.codigo ? ' (' + x.codigo + ')' : '') : ROT[x.tipo] || x.tipo;
@@ -229,7 +229,10 @@ async function telaLead(c, id) {
     ped ? ['Plano de interesse', (ped.detalhe || {}).plano_interesse || 'indeciso'] : null,
     ped ? ['Sistema de agenda', (ped.detalhe || {}).sistema_atual || '—'] : null,
     tst ? ['Teste ao vivo', [(tst.detalhe || {}).especialidade, pl((tst.detalhe || {}).mensagens, 'mensagem', 'mensagens'), (tst.detalhe || {}).marcou_consulta ? 'marcou uma consulta de exemplo' : 'não marcou'].filter(Boolean).join(' · ')] : null,
-    cad ? ['Cadastro', [(cad.detalhe || {}).plano, (cad.detalhe || {}).ciclo].filter(Boolean).join(', ') || 'parado antes do plano'] : null];
+    cad ? ['Cadastro', [(cad.detalhe || {}).plano, (cad.detalhe || {}).ciclo].filter(Boolean).join(', ') || 'parado antes do plano'] : null,
+    // O pedido do chat da Maria (rxsync-sistema DEC-266, sql/125): a dúvida fica só até a Maria receber (na reserva, 30 dias).
+    cht ? ['Dúvida no chat', (cht.detalhe || {}).duvida || ((cht.detalhe || {}).entregue_em ? 'a Maria recebeu (o texto saiu daqui)' : '—')] : null,
+    cht ? ['Quem responde', (cht.detalhe || {}).rota === 'maria' ? 'a Maria, no WhatsApp' : 'a equipe (a Maria estava fora)'] : null];
   const conversa = tst && Array.isArray((tst.detalhe || {}).conversa) ? tst.detalhe.conversa : [];
   trocar(c, cabecalho(leadNome(l), leadTipo(l), ...acoes),
     el('div', { class: 'pilha' },
