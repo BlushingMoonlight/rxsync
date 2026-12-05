@@ -40,7 +40,7 @@ const page = await ctx.newPage(); page.setDefaultTimeout(30000);
 page.on('pageerror', e => erros.push(String(e)));
 await page.goto(site.base + '/painel/#agenda');
 await page.locator('#calViews button[data-v="lista"]').click();
-await page.locator('#agChips button', { hasText: 'Cancelados' }).click();
+await page.locator('#agChips button', { hasText: 'Canceladas' }).click();
 const botao = page.getByRole('button', { name: /Excluir todas as canceladas/ });
 await botao.waitFor();
 ok(/\(2\)/.test(await botao.textContent()), 'a lista mostra 2 canceladas e o botão diz 2');

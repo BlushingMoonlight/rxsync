@@ -79,8 +79,8 @@ await page.locator('#toast', { hasText: 'Consulta cancelada' }).last().waitFor()
 await page.waitForTimeout(300);
 ch = chamadas.filter(c => c.acao === 'agenda_cancelar').pop();
 ok(ch && String(ch.dados.id) === '31' && Object.keys(ch.dados).join() === 'id', 'sem escolher o motivo: vai só o id, como antes');
-const chip = page.locator('#agChips button', { hasText: 'Cancelados' });
-if (await chip.isVisible()) await chip.click(); else { await page.click('#agFiltroBtn'); await page.locator('.folha button.linha', { hasText: 'Cancelados' }).click(); }
+const chip = page.locator('#agChips button', { hasText: 'Canceladas' });
+if (await chip.isVisible()) await chip.click(); else { await page.click('#agFiltroBtn'); await page.locator('.folha button.linha', { hasText: 'Canceladas' }).click(); }
 await cartao('Bia Cancelada').locator('.linha-abrir').click();
 ok((await folha.textContent()).includes('Motivo do cancelamento') && (await folha.textContent()).includes('A clínica precisou desmarcar'), 'a consulta cancelada mostra o motivo');
 await page.keyboard.press('Escape');

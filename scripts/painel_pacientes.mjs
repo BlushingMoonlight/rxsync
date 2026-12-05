@@ -2,7 +2,7 @@
 // inventados):
 //   1. a lista e a busca (que espera a segunda letra); a busca do topo acha o paciente;
 //   2. a ficha, com os possíveis duplicados, e juntar dois cadastros (com a confirmação);
-//   3. "Não quer receber avisos" (com a confirmação) e voltar a enviar só com a frase exata;
+//   3. "Marcar como não contatar" (com a confirmação) e voltar a enviar só com a frase exata;
 //   4. excluir a pedido do paciente: recusado com consulta futura; depois, excluído e fora da lista;
 //   5. a tela de possíveis duplicados;
 //   6. como equipe, a aba funciona igual (com a sessão; quem decide o que pode é o servidor);
@@ -119,11 +119,11 @@ await page.getByText('Cadastros juntados.').waitFor();
 ok(ultima('paciente_juntar') && ultima('paciente_juntar').dados.fica === 'PAC-0001' && ultima('paciente_juntar').dados.sai === 'PAC-0002', 'juntar: confirmado, fica o PAC-0001 e sai o PAC-0002');
 
 // 3. Não contatar e voltar a enviar
-await page.locator('#pacFicha button', { hasText: 'Não quer receber avisos' }).click(); await page.click('#confOk');
+await page.locator('#pacFicha button', { hasText: 'Marcar como não contatar' }).click(); await page.click('#confOk');
 await page.getByText('Marcado: não recebe mais avisos').waitFor();
-ok(ultima('paciente_nao_contatar').dados.marcar === true, '"Não quer receber avisos": marcado depois da confirmação');
+ok(ultima('paciente_nao_contatar').dados.marcar === true, '"Marcar como não contatar": marcado depois da confirmação');
 ok(await page.locator('#pacFicha .aviso.perigo', { hasText: 'Pediu para não receber avisos' }).count() === 1, 'a ficha mostra que o paciente não quer avisos');
-await page.locator('#pacFicha button', { hasText: 'Voltar a enviar avisos' }).click();
+await page.locator('#pacFicha button', { hasText: 'Voltar a contatar' }).click();
 const voltar = page.locator('#confOk');
 await page.fill('#confFrase', 'quero voltar');
 ok(await voltar.isDisabled(), 'voltar a enviar: com a frase errada, o botão fica desligado');

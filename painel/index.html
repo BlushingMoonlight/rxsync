@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pp9tCyNDGlT6wbvBscOUQrvW3x8zo7Qww2h+sGUGdjQ=' 'self'; style-src 'sha256-/Y0JaOVHQ1/w4xA9/PadNXUaBb00P217nACZxR+FErc=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-K42pcv2zIXbJGoLMFgIzGSxkV57hHeVvU3vvIE5zZTo=' 'self'; style-src 'sha256-/Y0JaOVHQ1/w4xA9/PadNXUaBb00P217nACZxR+FErc=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -1288,8 +1288,8 @@ const CAMPOS = [
   {"key": "func_medicos", "grupo": "medicos", "tipo": "switch", "gestao": true, "label": "Agenda por médico", "hint": "Cada médico tem os próprios horários e tipos de consulta, cadastrados aqui embaixo, e a assistente pergunta com qual médico o paciente quer consultar. Desligado, ela usa os horários da clínica, mesmo com médicos cadastrados."},
   {"key": "func_briefing", "grupo": "funcoes", "tipo": "switch", "label": "Resumo do paciente", "hint": "A cada agendamento, você recebe um resumo de 2 a 4 frases sobre o motivo da consulta."},
   {"key": "func_lembretes", "grupo": "automaticas", "tipo": "switch", "label": "Lembretes de consulta", "hint": "Mensagem automática antes da consulta, pedindo a confirmação de presença, para reduzir faltas."},
-  {"key": "func_fila", "grupo": "funcoes", "tipo": "switch", "gestao": true, "label": "Fila de espera", "hint": "Quando alguém cancela, o horário é oferecido a quem está na lista de espera."},
-  {"key": "func_feriados", "grupo": "feriados", "tipo": "switch", "label": "Bloquear feriados", "hint": "A agenda pula sozinha os feriados da cidade da clínica."},
+  {"key": "func_fila", "grupo": "funcoes", "tipo": "switch", "gestao": true, "label": "Lista de espera", "hint": "Quando alguém cancela, o horário é oferecido a quem está na lista de espera."},
+  {"key": "func_feriados", "grupo": "feriados", "tipo": "switch", "label": "Não atender em feriados", "hint": "A agenda pula sozinha os feriados da cidade da clínica."},
   {"key": "func_reservio", "grupo": "reservio", "tipo": "switch", "label": "Integração com o Reservio", "hint": "Mantém os horários em sincronia com sua agenda no Reservio. A conexão fica logo abaixo."},
   {"key": "func_regras_linguagem", "grupo": "limites", "tipo": "switch", "label": "Regras de linguagem", "hint": "A assistente respeita as palavras e os assuntos proibidos abaixo."},
   {"key": "func_reconhecer", "grupo": "funcoes", "tipo": "switch", "gestao": true, "label": "Reconhecer quem volta", "hint": "A assistente reconhece o paciente pelo telefone, chama pelo nome e não pede os dados de novo. Se o telefone tiver mais de um paciente, ela pergunta para quem é."},
@@ -1729,8 +1729,7 @@ const podeLink = (medicoId, servico) => ligado('func_pagamento_link') && String(
 const agHorariosBtn = () => el('button', { class: 'btn fant', type: 'button', 'data-ir': 'agenda/horarios' }, icone('ajustes', 'p'), 'Ajustes da agenda');
 tela('agenda', {
   montar: () => [cabTela('Agenda', { acao: acaoPrincipal('Nova consulta', () => consultaNova(), 'soma', 'agNovo'), extra: agHorariosBtn(), mais: { id: 'agMais', lista: [
-    ['Bloquear horário', 'bloquear', () => bloquearForm()], ['Exportar para Google Agenda, Outlook ou iPhone', 'baixar', () => agExportar()],
-    ['Ver as canceladas', 'proibido', () => { AG.visao = 'lista'; AG.filtro = 'cancelados'; agMostrar(); }]] } }),
+    ['Bloquear horário', 'bloquear', () => bloquearForm()], ['Exportar para Google Agenda, Outlook ou iPhone', 'baixar', () => agExportar()]] } }),
     agAbas(''),
     el('div', { class: 'controles' },
       el('select', { class: 'entrada so-cel', id: 'calVisao', 'aria-label': 'Visão', onchange: e => { AG.visao = e.target.value; agMostrar(); } },
@@ -1766,7 +1765,7 @@ function agMostrar() {
   agRender();
   if (!lista) calCarregar();
 }
-const AG_FIL = [['novos', 'Novos'], ['proximos', 'Próximos'], ['passados', 'Passados'], ['cancelados', 'Cancelados'], ['naopagas', 'Não pagas']];
+const AG_FIL = [['novos', 'Novas'], ['proximos', 'Próximas'], ['passados', 'Passadas'], ['cancelados', 'Canceladas'], ['naopagas', 'Não pagas']];
 const agFil = () => rsvConectado() ? AG_FIL.concat([['reservio', 'Para fazer no Reservio']]) : AG_FIL;
 function agFiltroFolha() {
   const qtd = AG.contagem || (() => '');
@@ -1873,8 +1872,8 @@ function consultaItem(a) {
     rapidas.length ? el('div', { class: 'acoes-rapidas' }, rapidas) : null,
     externa && ativa ? aviso('', 'Veio do ' + plat + '. Remarcar daqui cria a reserva nova no ' + plat + '; a antiga e o cancelamento você faz também lá (a integração não consegue cancelar).') : null,
     el('div', { class: 'cartao bloco' }, el('dl', { class: 'dados' }, dadosL.map(([k, v]) => [el('dt', { text: k }), el('dd', { text: v })]))),
-    a.briefing ? el('div', { class: 'caixa-texto' }, el('p', { class: 'legenda', text: 'Resumo da conversa' }), el('p', { text: a.briefing })) : null,
-    Array.isArray(a.preconsulta) && a.preconsulta.length ? el('div', { class: 'caixa-texto' }, el('p', { class: 'legenda', text: 'Respostas antes da consulta' }),
+    a.briefing ? el('div', { class: 'caixa-texto' }, el('p', { class: 'legenda', text: 'Resumo do paciente' }), el('p', { text: a.briefing })) : null,
+    Array.isArray(a.preconsulta) && a.preconsulta.length ? el('div', { class: 'caixa-texto' }, el('p', { class: 'legenda', text: 'Respostas às perguntas antes de agendar' }),
       a.preconsulta.map(q => el('p', { class: 'quebra' }, el('b', { text: (q.pergunta || '') + ' ' }), q.resposta || ''))) : null,
     a.observacoes ? el('div', { class: 'caixa-texto' }, el('p', { class: 'legenda', text: bloq ? 'Motivo' : 'Observações' }), el('p', { class: 'quebra', text: a.observacoes })) : null,
     !bloq ? el('div', { class: 'caixa-texto', id: 'agConversa' }, el('p', { class: 'legenda', text: 'Conversa com a assistente' }),
@@ -2928,7 +2927,7 @@ const AI_NOMES = { data: ['data', 'dia', 'date', 'data da consulta', 'data do ag
   medico: ['profissional', 'medico', 'medica', 'recurso', 'resource', 'staff', 'doctor'], tipo: ['tipo', 'tipo de consulta'], codigo: ['id', 'codigo', 'booking id', 'reserva', 'id da reserva', 'booking'],
   situacao: ['status', 'situacao', 'estado', 'state'], pago: ['pago', 'paga', 'pagamento', 'paid', 'payment status'] };
 tela('agenda/horarios/integracao/importar', {
-  montar: () => [cabTela('Importar a agenda', { voltar: VOLTA_INT, sub: 'Traga as consultas passadas, atuais e futuras de outro sistema (Reservio, iClinic, planilha própria), por um arquivo CSV. O arquivo é lido aqui no seu aparelho: só a data, a hora, o nome, o telefone, o serviço e as colunas que você escolher vão para a RXSync.' }),
+  montar: () => [cabTela('Importar a agenda de outro sistema', { voltar: VOLTA_INT, sub: 'Traga as consultas passadas, atuais e futuras de outro sistema (Reservio, iClinic, planilha própria), por um arquivo CSV. O arquivo é lido aqui no seu aparelho: só a data, a hora, o nome, o telefone, o serviço e as colunas que você escolher vão para a RXSync.' }),
     el('div', { class: 'molde-f', id: 'aiTela' })],
   entrar: () => { if (!AI) aiInicio(); }
 });
@@ -3081,7 +3080,7 @@ function aiListar() {
   const box = $('aiLista'); if (!box) return;
   trocar(box, el('div', { class: 'cartao' }, esqueleto()));
   d24('agenda_importacoes').then(lista => {
-    if (!lista || !lista.length) { trocar(box, el('div', { class: 'cartao' }, vazio('Nenhuma importação ainda', null, btn('Importar a agenda', () => ir('agenda/horarios/integracao/importar'), 'sec')))); return; }
+    if (!lista || !lista.length) { trocar(box, el('div', { class: 'cartao' }, vazio('Nenhuma importação ainda', null, btn('Importar a agenda de outro sistema', () => ir('agenda/horarios/integracao/importar'), 'sec')))); return; }
     trocar(box, el('div', { class: 'lista' }, lista.map(i => el('div', { class: 'linha' }, el('span', { class: 'tx' }, el('span', { class: 't1', text: new Date(i.criado_em).toLocaleString('pt-BR') + (i.desfeita_em ? ' · desfeita' : '') }),
       el('span', { class: 't2', text: i.novas + ' entraram · ' + i.existentes + ' já existiam · ' + i.conflitos + ' conflitos · ' + i.erros + ' com erro' + (i.lembretes ? ' · com lembrete' : ' · sem lembrete') }),
       i.pode_desfazer ? el('span', { class: 't2', text: 'Desfazer até ' + fmtDia(new Date(new Date(i.criado_em).getTime() + 7 * 86400000).toISOString()) }) : null),
@@ -3117,8 +3116,9 @@ function pacOrigem(p) {
   return '';
 }
 const VOLTA_PAC = ['pacientes', 'Pacientes'];
+const pacOrganizarBtn = () => el('button', { class: 'btn fant', type: 'button', 'data-ir': 'pacientes/organizar' }, icone('ajustes', 'p'), 'Organizar');
 tela('pacientes', {
-  montar: () => sem('pacientes') ? pacVitrine() : [cabTela('Pacientes', { acao: acaoPrincipal('Novo paciente', () => pacForm(null), 'soma', 'pacNovo'), mais: { lista: [['Organizar: duplicados e importação', 'ajustes', () => ir('pacientes/organizar')]] } }),
+  montar: () => sem('pacientes') ? pacVitrine() : [cabTela('Pacientes', { acao: acaoPrincipal('Novo paciente', () => pacForm(null), 'soma', 'pacNovo'), extra: pacOrganizarBtn() }),
     el('div', { id: 'pacConteudo' }, pacControles(), el('div', { class: 'lado-a-lado' }, el('div', {}, el('p', { class: 'mudo peq bloco num', id: 'pacTotal' }), el('div', { id: 'pacLista' }, el('div', { class: 'cartao' }, esqueleto())),
       el('div', { class: 'pilha' }, el('button', { class: 'btn sec plena', type: 'button', id: 'pacMais', hidden: true, text: 'Mostrar mais 50', onclick: () => { PAC.pagina += 1; pacListaCarregar(true); } }))),
       el('div', { class: 'item-lado', id: 'pacLado', hidden: true })))],
@@ -3205,7 +3205,7 @@ function pacFichaRender(d) {
       el('span', { class: 'av', text: iniciais(q.nome) }), el('span', { class: 'tx' }, el('span', { class: 't1', text: q.nome }), el('span', { class: 't2', text: pacTel(q.telefone) + ' · ' + (q.mesmo_telefone ? 'mesmo telefone' : 'outro telefone') })), el('span', { class: 'valor', text: 'Juntar' }))))] : null,
     el('div', { class: 'cartao campos bloco' }, el('div', { class: 'chave-linha' }, el('div', { class: 'tx' }, el('div', { class: 't1', text: 'Avisos que a clínica inicia' }),
       el('p', { class: 'dica', text: p.nao_contatar_em ? 'Não recebe avisos de retorno, convites para voltar nem o convite do Google.' : 'Recebe os avisos de retorno, os convites para voltar e o convite do Google, quando ligados.' })),
-      btn(p.nao_contatar_em ? 'Voltar a enviar avisos' : 'Não quer receber avisos', () => pacNaoContatar(p), 'sec'))),
+      btn(p.nao_contatar_em ? 'Voltar a contatar' : 'Marcar como não contatar', () => pacNaoContatar(p), 'sec'))),
     el('div', { class: 'perigo-zona', id: 'pacAcaoArea' }, el('p', { class: 'legenda', text: 'Excluir a pedido do paciente (LGPD)' }), btn('Excluir paciente', () => pacExcluir(p), 'perigo-sec plena')));
   PAC.aviso = '';
 }
@@ -3249,14 +3249,14 @@ function pacJuntarConfirmar(a, b) {
 }
 async function pacNaoContatar(p) {
   if (!p.nao_contatar_em) {
-    if (!(await confirmar({ titulo: 'Não enviar mais avisos?', texto: ['Marca que ' + p.nome + ' não quer receber avisos de retorno, convites para voltar nem o convite do Google. Vale para todos os pacientes deste telefone.', 'Os lembretes de consultas marcadas continuam.'], botao: 'Marcar' }))) return;
+    if (!(await confirmar({ titulo: 'Marcar como não contatar?', texto: ['Marca que ' + p.nome + ' não quer receber avisos de retorno, convites para voltar nem o convite do Google. Vale para todos os pacientes deste telefone.', 'Os lembretes de consultas marcadas continuam.'], botao: 'Marcar' }))) return;
     p24('paciente_nao_contatar', { paciente_id: p.paciente_id, marcar: true }).then(r => {
       if (!r.ok) { rapida(pacErro(r)); return; }
       PAC.sujo = true; PAC.aviso = 'Marcado: não recebe mais avisos' + (r.pacientes > 1 ? ' (vale para os ' + r.pacientes + ' pacientes deste telefone).' : '.'); pacFichaAbrir(p.paciente_id);
     }).catch(() => rapida(PAC_ERROS.interno));
     return;
   }
-  if (!(await confirmar({ titulo: 'Voltar a enviar avisos', texto: 'Só faça isso se o próprio paciente pediu.', frase: PAC_FRASE, botao: 'Voltar a enviar avisos', nivel: 3 }))) return;
+  if (!(await confirmar({ titulo: 'Voltar a contatar', texto: 'Só faça isso se o próprio paciente pediu.', frase: PAC_FRASE, botao: 'Voltar a contatar', nivel: 3 }))) return;
   p24('paciente_nao_contatar', { paciente_id: p.paciente_id, marcar: false, frase: PAC_FRASE }).then(r => {
     if (!r.ok) { rapida(pacErro(r)); return; }
     PAC.sujo = true; PAC.aviso = 'Pronto: volta a receber os avisos' + (r.pacientes > 1 ? ' (vale para os ' + r.pacientes + ' pacientes deste telefone).' : '.'); pacFichaAbrir(p.paciente_id);
@@ -3456,7 +3456,7 @@ function impConfirmar() {
   const texto = p.novos ? 'Importar ' + p.novos.toLocaleString('pt-BR') + (p.novos === 1 ? ' paciente' : ' pacientes') : 'Completar ' + pl(p.existentes, 'cadastro', 'cadastros');
   const ir1 = btn(texto, async () => {
     if (!cb.checked) return;
-    if (!(await confirmar({ titulo: texto + '?', texto: ['Os pacientes importados não recebem nenhuma mensagem automática até escreverem para a clínica no WhatsApp.', 'Dá para desfazer em até 7 dias, em Pacientes › ⋯ › Organizar › Importações.'], botao: texto }))) return;
+    if (!(await confirmar({ titulo: texto + '?', texto: ['Os pacientes importados não recebem nenhuma mensagem automática até escreverem para a clínica no WhatsApp.', 'Dá para desfazer em até 7 dias, em Pacientes › Organizar › Importações.'], botao: texto }))) return;
     impGravar();
   }, 'pri plena', null, { disabled: true });
   cb.addEventListener('change', () => { ir1.disabled = !cb.checked; });
@@ -3666,9 +3666,9 @@ const foneBonito = n => { const d = String(n || '').replace(/\D/g, ''); return d
 
 const ASSIN_PRECOS = {
   essencial: { nome: "Essencial", mensal: "299", parcelado: "269,10", avista: "2.990,00",
-    itens: ['Atendimento 24 horas por texto e áudio', 'Agenda da RXSync e integração com o Reservio', 'Lembretes com confirmação', 'Painel com resultados', 'Até 3 pessoas da equipe no painel', 'Instruções extras até 500 letras'] },
+    itens: ['Atendimento 24 horas por texto e áudio', 'Agenda da RXSync e integração com o Reservio', 'Lembretes com confirmação', 'Painel com resultados', 'Até 3 pessoas da equipe no painel', 'Informações extras até 500 letras'] },
   gestao: { nome: "Gestão Inteligente", mensal: "599", parcelado: "539,10", avista: "5.990,00",
-    itens: ['Tudo do Essencial', 'Lista de espera e avaliação no Google', 'Avisos de retorno e convite para quem sumiu', 'Agenda por profissional e perguntas antes de marcar', 'Leitura de fotos e PDFs e a aba Pacientes', 'Assistente de gestão', 'Instruções extras até 2.000 letras', 'Em implantação: integração com sistema de gestão e acompanhamento de orçamentos'] }
+    itens: ['Tudo do Essencial', 'Lista de espera e avaliação no Google', 'Avisos de retorno e convite para quem sumiu', 'Agenda por médico e perguntas antes de agendar', 'Leitura de fotos e PDFs e a aba Pacientes', 'Assistente de gestão', 'Informações extras até 2.000 letras', 'Em implantação: integração com sistema de gestão e acompanhamento de orçamentos'] }
 };
 const assinSufixo = forma => forma === 'avista' ? '/ano' : '/mês';
 const assinForma = forma => forma === 'avista' ? 'anual à vista' : forma === 'parcelado' ? 'anual em 12x' : 'mensal';
@@ -3841,7 +3841,7 @@ const MUDOU = [['Agenda › Horários', 'Agenda › Ajustes da agenda', 'agenda/
   ['"Bloquear feriados" e "Não atender em feriados"', 'Um controle só, em Agenda › Ajustes da agenda › Feriados', 'agenda/horarios/feriados'],
   ['Lembretes (a chave e os horários)', 'Um controle só, em Assistente › Mensagens automáticas', 'assistente/automaticas'],
   ['Agrupar pacientes', 'Agenda › Ajustes da agenda › Regras da agenda', 'agenda/horarios/regras'],
-  ['Pacientes › importar e duplicados', 'Pacientes › ⋯ › Organizar', 'pacientes/organizar'],
+  ['Pacientes › importar e duplicados', 'Pacientes › Organizar', 'pacientes/organizar'],
   ['Resultados', 'Hoje › Ver resultados', 'resultados'],
   ['Assinatura', 'Conta › Plano e pagamento', 'conta/assinatura'],
   ['Agenda › Espera ("Fila de espera")', 'Agenda › Lista de espera', 'agenda/espera'],
