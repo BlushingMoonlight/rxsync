@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iedMryXizvFOI6Wv2YnnOwlB6I9CxtoJWbVwq9w4TvI='; style-src 'sha256-Spx4Q3kwQ/No91213CBXXjXcTRF19pxq9zjzU+9ohsw='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-C29l6rxlggGMco869c26KmXsEx96dbxWbHgxpRdb3eM='; style-src 'sha256-Spx4Q3kwQ/No91213CBXXjXcTRF19pxq9zjzU+9ohsw='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -924,7 +924,7 @@ function montarNav() {
   // AF-24 (DEC-275): o "Mais" soma o número das seções que ficam nele (hoje, a Saúde do sistema), como o menu do computador.
   const contMais = fora => { const n = SECOES.filter(s => visivel(s) && !fora.some(f => f.id === s.id)).reduce((t, s) => t + (Number(est.contadores[s.id]) || 0), 0);
     return n ? el('span', { class: 'contador', text: n, 'aria-label': n + ' pendências' }) : null; };
-  const cont = id => est.contadores[id] ? el('span', { class: 'contador', text: est.contadores[id], 'aria-label': est.contadores[id] + ' pendências' }) : null;
+  const cont = id => est.contadores[id] ? el('span', { class: 'contador', text: est.contadores[id], 'aria-label': est.contadores[id] + (id === 'avisos' ? (est.contadores[id] === 1 ? ' aviso não lido' : ' avisos não lidos') : ' pendências') }) : null;
   const lat = $('lateral');
   trocar(lat, el('div', { class: 'cab' }, el('img', { class: 'marca', src: '/assets/icones/rxsync-192.png', alt: '', width: '32', height: '32' }), el('div', { class: 'nome' }, 'Central RXSync', el('small', { text: 'Administração' })),
     el('button', { class: 'btn-ic', type: 'button', 'aria-label': est.recolhida ? 'Abrir o menu' : 'Recolher o menu', 'aria-expanded': String(!est.recolhida), onclick: () => { est.recolhida = !est.recolhida; $('app').classList.toggle('recolhida', est.recolhida); montarNav(); } }, icone(est.recolhida ? 'expandir' : 'recolher'))));
