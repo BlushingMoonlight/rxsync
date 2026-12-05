@@ -141,7 +141,7 @@ function zapParar() { clearInterval(zapEspera); zapEspera = null; const b = $('b
 function zapQr(r) {
   const img = $('zapQrImg'), msg = $('zapQrMsg'), nums = $('zapNumeros'), trocar = $('zapTrocarQr');
   if (!img || !msg) { zapParar(); return; }   // a clínica saiu da tela: a espera para
-  if (r && r.ok && r.status === 'conectado') { zapParar(); if (CONTA && CONTA.whatsapp_desconectado) { CONTA.whatsapp_desconectado = false; faixasAtualizar(); } img.hidden = true; img.removeAttribute('src'); if (nums) nums.hidden = true; if (trocar) trocar.hidden = true; msg.textContent = 'WhatsApp conectado. A assistente volta a responder em instantes.'; return; }
+  if (r && r.ok && r.status === 'conectado') { zapParar(); if (CONTA && CONTA.whatsapp_desconectado) { CONTA.whatsapp_desconectado = false; CONTA.whatsapp_precisa_ler = false; faixasAtualizar(); } img.hidden = true; img.removeAttribute('src'); if (nums) nums.hidden = true; if (trocar) trocar.hidden = true; msg.textContent = 'WhatsApp conectado. A assistente volta a responder em instantes.'; return; }
   if (r && r.ok && r.codigo_numeros && nums) {
     const c = String(r.codigo_numeros).replace(/[^0-9A-Za-z]/g, '').toUpperCase();
     nums.textContent = c.length === 8 ? c.slice(0, 4) + '-' + c.slice(4) : c; nums.hidden = false; img.hidden = true; if (trocar) trocar.hidden = false;
