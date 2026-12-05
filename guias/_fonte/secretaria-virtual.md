@@ -28,11 +28,11 @@ chamada-texto: No teste grátis, você configura a assistente, conversa com ela 
 
 ## As duas coisas que se chamam secretária virtual
 
-**A pessoa remota** é uma secretária, ou uma empresa de secretárias, que atende o WhatsApp, o telefone e a agenda da clínica de outro lugar. Ela trabalha num horário combinado e costuma atender mais de uma clínica.
+**A pessoa remota** é uma secretária, ou uma empresa de secretárias, que atende o WhatsApp, o telefone e a agenda da clínica de outro lugar. Ela trabalha num horário combinado.
 
 **O atendimento automático** é um programa com inteligência artificial que lê a mensagem do paciente e responde: tira dúvidas de rotina, marca, remarca e confirma consultas. Ele responde a qualquer hora, mas só faz o que foi configurado para fazer.
 
-A pergunta certa não é qual é a "certa", e sim que parte do atendimento cada uma faz.
+Mais útil que perguntar qual das duas escolher é ver que parte do atendimento cada uma faz.
 
 ## O que cada uma faz
 
@@ -42,7 +42,7 @@ A pergunta certa não é qual é a "certa", e sim que parte do atendimento cada 
 | Horário | O combinado no contrato | A qualquer hora |
 | Muitas mensagens ao mesmo tempo | Uma conversa por vez | Várias conversas ao mesmo tempo |
 | Caso fora do comum, paciente bravo | Conversa como gente | Passa para uma pessoa |
-| Urgência | Segue o roteiro da clínica | Passa para uma pessoa e dá o telefone da clínica |
+| Urgência | Segue o roteiro da clínica | Avisa a equipe e, se preciso, dá o telefone da clínica |
 | Diagnóstico e tratamento | Não faz: é do médico | Proibido pela resolução do CFM |
 | Avisar o paciente | Não precisa | Precisa dizer que é atendimento automático |
 | Sigilo e dados | Contrato com sigilo e regras de uso | Contrato com sigilo e regras de uso |
