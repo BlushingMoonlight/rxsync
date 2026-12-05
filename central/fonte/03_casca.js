@@ -28,6 +28,9 @@ function ir(rota) { if (location.hash === '#' + rota) rotear(); else location.ha
 function secaoAtiva() { const a = (location.hash || '#hoje').slice(1).split('/')[0]; return a === 'mais' ? 'mais' : (SECOES.find(s => s.id === a) || { id: 'hoje' }).id; }
 function montarNav() {
   const ativa = secaoAtiva(); const trilho = naLista(TRILHO), barra = naLista(BARRA);
+  // AF-24 (DEC-275): o "Mais" soma o número das seções que ficam nele (hoje, a Saúde do sistema), como o menu do computador.
+  const contMais = fora => { const n = SECOES.filter(s => visivel(s) && !fora.some(f => f.id === s.id)).reduce((t, s) => t + (Number(est.contadores[s.id]) || 0), 0);
+    return n ? el('span', { class: 'contador', text: n, 'aria-label': n + ' pendências' }) : null; };
   const cont = id => est.contadores[id] ? el('span', { class: 'contador', text: est.contadores[id], 'aria-label': est.contadores[id] + ' pendências' }) : null;
   const lat = $('lateral');
   trocar(lat, el('div', { class: 'cab' }, el('img', { class: 'marca', src: '/assets/icones/rxsync-192.png', alt: '', width: '32', height: '32' }), el('div', { class: 'nome' }, 'Central RXSync', el('small', { text: 'Administração' })),
@@ -41,11 +44,11 @@ function montarNav() {
   lat.append(el('div', { class: 'rodape' }, el('button', { class: 'item-nav', type: 'button', 'aria-label': est.recolhida ? 'Sair' : null, onclick: sair }, icone('sair'), el('span', { class: 'rotulo', text: 'Sair' }))));
   trocar($('trilho'), el('img', { class: 'marca', src: '/assets/icones/rxsync-192.png', alt: '', width: '32', height: '32', 'aria-hidden': 'true' }),
     ...trilho.map(s => el('button', { type: 'button', 'aria-current': ativa === s.id ? 'page' : null, onclick: () => ir(s.id) }, icone(s.ic, 'g'), s.curto || s.nome, cont(s.id))),
-    el('button', { type: 'button', 'aria-current': !trilho.some(s => s.id === ativa) ? 'page' : null, onclick: () => ir('mais') }, icone('mais', 'g'), 'Mais'), el('div', { class: 'espaco' }),
+    el('button', { type: 'button', 'aria-current': !trilho.some(s => s.id === ativa) ? 'page' : null, onclick: () => ir('mais') }, icone('mais', 'g'), 'Mais', contMais(trilho)), el('div', { class: 'espaco' }),
     el('button', { type: 'button', onclick: sair }, icone('sair', 'g'), 'Sair'));
   trocar($('barra'), ...barra.map(s => el('button', { type: 'button', 'aria-current': ativa === s.id ? 'page' : null, onclick: () => ir(s.id) },
     el('span', { class: 'pilula' }, icone(s.ic)), s.curto || s.nome, cont(s.id))),
-    el('button', { type: 'button', 'aria-current': !barra.some(s => s.id === ativa) ? 'page' : null, onclick: () => ir('mais') }, el('span', { class: 'pilula' }, icone('mais')), 'Mais'));
+    el('button', { type: 'button', 'aria-current': !barra.some(s => s.id === ativa) ? 'page' : null, onclick: () => ir('mais') }, el('span', { class: 'pilula' }, icone('mais')), 'Mais', contMais(barra)));
 }
 // Barra de cima: no celular, voltar + título; no iPad e no computador, o caminho e a busca. AF-5: a seção que no celular
 // se abre pelo Mais (fora da BARRA) tem o "‹ Voltar" para o Mais, só no celular (o "Mais" da barra continua valendo).

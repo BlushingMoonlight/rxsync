@@ -59,6 +59,8 @@ TELAS.hoje = async c => {
   if ((p.leads_sem_resposta || 0) > (p.leads_24h || 0)) add('info', pl(p.leads_sem_resposta - (p.leads_24h || 0), 'lead novo sem resposta', 'leads novos sem resposta'), 'Os novos chegam também por e-mail', 'leads');
   est.contadores.leads = p.leads_sem_resposta || 0;
   est.contadores.hoje = pend.filter(x => x.prior !== 'info').length || 0;
+  // AF-24 (DEC-275): os avisos não lidos no botão Avisos (barra, trilho e menu), como o Hoje (sql/131).
+  est.contadores.avisos = Number(p.avisos_nao_lidos) || 0;
   est.contadores.sistema = (p.whatsapp_fora || []).length + (p.falhas_24h ? 1 : 0) + (p.integracoes_com_erro ? 1 : 0);
   montarNav();
   const nomePrior = { critico: 'Crítico', atencao: 'Atenção', info: 'Informação' };

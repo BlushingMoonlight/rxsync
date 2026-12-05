@@ -120,6 +120,7 @@ TELAS.avisos = async (c, [cat]) => {
   const filtro = { categoria: cat, nao_lidos: est.avisos.nao_lidos, busca: est.avisos.busca };
   const r = await chamar('avisos_ver', filtro); if (falhou(c, r, 'Avisos')) return;
   const nl = r.nao_lidos || {}, total = r.total_nao_lidos || 0, lista = r.avisos || [];
+  est.contadores.avisos = total; montarNav();   // AF-24: o número do botão segue o que a tela acabou de ler
   const busca = el('input', { class: 'entrada', type: 'search', placeholder: 'Buscar nos avisos', 'aria-label': 'Buscar nos avisos', value: filtro.busca, enterkeyhint: 'search' });
   busca.addEventListener('change', () => { est.avisos.busca = busca.value.trim(); rotear(); });
   const soNaoLidos = el('button', { type: 'button', class: 'btn sec', 'aria-pressed': String(!!filtro.nao_lidos), onclick: () => { est.avisos.nao_lidos = !est.avisos.nao_lidos; rotear(); } }, 'Só os não lidos');
