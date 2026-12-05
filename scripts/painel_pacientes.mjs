@@ -2,7 +2,7 @@
 // inventados):
 //   1. a lista e a busca (que espera a segunda letra); a busca do topo acha o paciente;
 //   2. a ficha, com os possíveis duplicados, e juntar dois cadastros (com a confirmação);
-//   3. "Marcar como não contatar" (com a confirmação) e voltar a enviar só com a frase exata;
+//   3. "Marcar como não contatar" (com a confirmação) e "Voltar a contatar" só com a frase exata;
 //   4. excluir a pedido do paciente: recusado com consulta futura; depois, excluído e fora da lista;
 //   5. a tela de possíveis duplicados;
 //   6. como equipe, a aba funciona igual (com a sessão; quem decide o que pode é o servidor);
