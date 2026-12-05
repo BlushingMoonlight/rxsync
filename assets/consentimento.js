@@ -142,11 +142,16 @@
       mariaCarregada = true;
       // A janela usa só as cores e os tamanhos do Âncora; a página inicial não carrega o tokens.css (tem o estilo dela), e
       // então ele vem aqui (só variáveis e as fontes do próprio site; nenhum nome dele coincide com os da página).
-      if (!getComputedStyle(document.documentElement).getPropertyValue('--primaria')) {
-        var t = document.createElement('link'); t.rel = 'stylesheet'; t.href = '/assets/ancora/tokens.css'; document.head.appendChild(t);
-      }
-      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/assets/css/chat-maria.css'; document.head.appendChild(l);
-      var m = document.createElement('script'); m.src = '/assets/chat-maria.js'; m.async = true; document.head.appendChild(m);
+      // O script da janela só entra depois dos estilos, para a janela nunca abrir sem as cores e os tamanhos.
+      var falta = 0;
+      var estilo = function (href) {
+        falta++;
+        var e = document.createElement('link'); e.rel = 'stylesheet'; e.href = href;
+        e.onload = e.onerror = function () { if (--falta === 0) { var m = document.createElement('script'); m.src = '/assets/chat-maria.js'; m.async = true; document.head.appendChild(m); } };
+        document.head.appendChild(e);
+      };
+      if (!getComputedStyle(document.documentElement).getPropertyValue('--primaria')) estilo('/assets/ancora/tokens.css');
+      estilo('/assets/css/chat-maria.css');
     }
     if (!abrir) return;
     if (window.rxChatMaria) window.rxChatMaria.abrir(quem || null); else window.rxChatMariaPedido = quem || true;
