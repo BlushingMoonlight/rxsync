@@ -39,6 +39,11 @@ const cortado = page => page.evaluate(() => { const j = document.querySelector('
   return [...document.querySelectorAll('.rxm-janela button, .rxm-janela input:not(#rxm-website), .rxm-janela textarea, .rxm-janela p')].filter(e => e.offsetParent)
     .some(e => { const r = e.getBoundingClientRect(); return r.right > j.right + 1 || r.left < j.left - 1 || e.scrollWidth > e.clientWidth + 1; }); });
 
+const qualCortado = page => page.evaluate(() => { const j = document.querySelector('.rxm-janela').getBoundingClientRect();
+  return [...document.querySelectorAll('.rxm-janela button, .rxm-janela input:not(#rxm-website), .rxm-janela textarea, .rxm-janela p')].filter(e => e.offsetParent)
+    .filter(e => { const r = e.getBoundingClientRect(); return r.right > j.right + 1 || r.left < j.left - 1 || e.scrollWidth > e.clientWidth + 1; })
+    .map(e => `${e.tagName.toLowerCase()}.${e.className} "${(e.textContent || e.placeholder || '').trim().slice(0, 40)}" ${Math.round(e.scrollWidth)}>${e.clientWidth}`).join(' | '); });
+
 // 1. Cada página, cada largura: abrir, olhar, fechar.
 for (const caminho of PAGINAS) for (const w of LARGURAS) {
   const { ctx, page } = await abrirPagina(caminho, w);
@@ -49,7 +54,8 @@ for (const caminho of PAGINAS) for (const w of LARGURAS) {
   const modal = await page.evaluate(() => document.querySelector('.rxm-janela').getAttribute('aria-modal'));
   const inerte = await page.evaluate(() => [...document.body.children].filter(c => !c.classList.contains('rxm-janela') && c.tagName !== 'SCRIPT').every(c => c.hasAttribute('inert')));
   ok(w < 600 ? modal === 'true' && inerte : modal === 'false' && !inerte, `${nome}: ${w < 600 ? 'modal, o resto da página inerte' : 'não modal, a página usável atrás'}`);
-  ok(await largo(page) && await letrasOk(page) && !(await cortado(page)), `${nome}: sem rolar para o lado, sem texto cortado, nada abaixo de 12 px`);
+  const prob = [!(await largo(page)) && 'rola para o lado', !(await letrasOk(page)) && 'letra abaixo de 12 px', (await cortado(page)) && 'cortado: ' + await qualCortado(page)].filter(Boolean).join('; ');
+  ok(!prob, `${nome}: sem rolar para o lado, sem texto cortado, nada abaixo de 12 px${prob ? ' (' + prob + ')' : ''}`);
   await page.keyboard.press('Escape');
   ok(await page.locator('.rxm-janela').isHidden() && await page.evaluate(() => document.activeElement && document.activeElement.classList.contains('rxc-chat')), `${nome}: "Esc" fecha e o foco volta ao botão`);
   ok(await page.evaluate(() => !document.querySelector('[inert]')), `${nome}: ao fechar, nada fica inerte`);
