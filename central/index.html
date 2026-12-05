@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5iK9w6sqYIzZFJ9g1rjsqOcGlQjXWwUm8qFFBw1YIuM='; style-src 'sha256-29hpwwXpD/HGgPJeITcMPM9nZQFI/4fAZo8NlRUOW1A='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lwTaf+y17iIOdel0Go0ReJ7npDMcxgA0R6vJlePCPXs='; style-src 'sha256-vmaC5iBn942TN3qK3qkCLKfcwS70T76y6YvZ+wsOzRw='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -262,6 +262,7 @@ button.linha { cursor: pointer; } button.linha:hover { background: var(--superfi
 .linha .t1 { font-weight: 600; overflow-wrap: anywhere; }
 /* Leads (DEC-264): o item abre pelo próprio texto, com as ações rápidas ao lado. */
 .linha > button.cresce { background: none; border: 0; padding: 0; text-align: left; color: inherit; font: inherit; cursor: pointer; min-height: var(--alvo); }
+.linha > button.cresce .bloco { display: block; }
 .linha .t2 { font-size: var(--t-13); color: var(--texto-3); overflow-wrap: anywhere; }
 .linha .direita { display: flex; align-items: center; gap: var(--e-2); flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; }
 .linha .direita .mudo { white-space: nowrap; }
@@ -1818,9 +1819,11 @@ function leadEstado(l) {
   return etq('Encerrado: ' + (LEAD_MOTIVO[l.motivo] || 'encerrado'), l.motivo === 'cliente' ? 'ok' : '');
 }
 // "Já respondi": nível 1 sem janela (um toque), com "Desfazer" na mensagem rápida.
+// O "Desfazer" das duas marcas é o mesmo: um toque, sem janela (nível 1), porque a marca não apaga nada.
+const leadDesfazer = r => () => fazer('desfazer', { registro_id: r.registro_id }, { nivel: 1, ok: 'Desfeito.' });
 async function leadMarcar(l) {
   const r = await fazer('lead_marcar', { id: l.id }, { nivel: 1, silencioso: true });
-  if (r) rapida(leadNome(l) + ' marcado como em conversa.', () => fazer('desfazer', { registro_id: r.registro_id }, { nivel: 1, ok: 'Desfeito.' }));
+  if (r) rapida(leadNome(l) + ' marcado como em conversa.', leadDesfazer(r));
 }
 const LEAD_VISOES = [['', 'Sem resposta', 'sem_resposta'], ['conversa', 'Em conversa', 'conversa'], ['encerrados', 'Encerrados', 'encerrados']];
 
@@ -1835,9 +1838,9 @@ TELAS.leads = async (c, [visao]) => {
     el('button', { type: 'button', 'aria-pressed': String(k === v[2]), onclick: () => ir('leads' + (rota ? '/' + rota : '')) }, nome, el('span', { class: 'n', text: fmtNum(n[k] || 0) }))));
   const item = l => el('li', {}, el('div', { class: 'linha' },
     el('button', { class: 'cresce', type: 'button', onclick: () => ir('leads/' + l.id) },
-      el('div', { class: 't1', text: leadNome(l) }),
-      el('div', { class: 't2', text: [leadTipo(l), leadIdade(l.horas), l.origem || 'direto'].join(' · ') }),
-      el('div', { class: 'etqs mt' }, leadEstado(l))),
+      el('span', { class: 't1 bloco', text: leadNome(l) }),
+      el('span', { class: 't2 bloco', text: [leadTipo(l), leadIdade(l.horas), l.origem || 'direto'].join(' · ') })),
+    el('div', { class: 'etqs' }, leadEstado(l)),
     l.estado !== 'encerrado' ? el('div', { class: 'direita' },
       leadWa(l.telefone) ? el('a', { class: 'btn sec', href: leadWa(l.telefone), target: '_blank', rel: 'noopener noreferrer', text: 'WhatsApp' }) : null,
       l.estado === 'sem_resposta' ? btn('Já respondi', () => leadMarcar(l), 'fant') : null) : null));
@@ -1883,7 +1886,7 @@ async function telaLead(c, id) {
       aberto ? el('div', { class: 'acoes-fim' }, el('span'), btn('Encerrar o lead', () => fazer('lead_encerrar', { id: l.id }, { nivel: 1, titulo: 'Encerrar o lead', botao: 'Encerrar', perigo: true,
         texto: 'O lead sai de Sem resposta e de Em conversa. Se a pessoa voltar pelo site, ele volta a Sem resposta (menos quando pediu para parar).',
         campos: [{ k: 'motivo', rot: 'Motivo', opcoes: [['nao_quis', 'Não quis'], ['parou', 'Pediu para parar'], ['sem_retorno', 'Sem retorno']], valor: 'sem_retorno' }],
-        depois: () => ir('leads') }), 'perigo-sec')) : null));
+        silencioso: true, depois: () => ir('leads') }).then(r => { if (r) rapida('Lead encerrado.', leadDesfazer(r)); }), 'perigo-sec')) : null));
 }
 
 // ==== 07_admin.js
