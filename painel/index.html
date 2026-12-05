@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-inqb6BC77ilXBz/3qDSPkQe9Pck8gtcZwRBft0Cip/g=' 'self'; style-src 'sha256-/Y0JaOVHQ1/w4xA9/PadNXUaBb00P217nACZxR+FErc=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pp9tCyNDGlT6wbvBscOUQrvW3x8zo7Qww2h+sGUGdjQ=' 'self'; style-src 'sha256-/Y0JaOVHQ1/w4xA9/PadNXUaBb00P217nACZxR+FErc=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -1249,9 +1249,8 @@ const CAMPOS = [
   {"key": "telefone_urgencia", "grupo": "urgencia", "tipo": "tel", "label": "Telefone de urgência", "hint": "Opcional. Vai junto com a resposta de urgência.", "ph": "(48) 99999-0000"},
   {"key": "gatilhos_escalonamento", "grupo": "urgencia", "tipo": "textarea", "label": "Quando chamar alguém da equipe", "hint": "Assuntos que ela passa para uma pessoa, além de quando o paciente pede.", "ph": "Reclamações, reembolso, resultado de exame"},
   {"key": "whatsapp_alerta", "grupo": "urgencia", "tipo": "tel", "label": "WhatsApp que recebe os avisos", "hint": "Celular do médico ou da secretária. Precisa ser diferente do número que a assistente atende.", "ph": "(48) 99999-0000"},
-  {"key": "pausa_humano_horas", "grupo": "urgencia", "tipo": "select", "label": "Pausa quando a equipe responde", "hint": "Se alguém da equipe responde um paciente, a assistente fica em silêncio nessa conversa pelo tempo escolhido e depois volta a atender. Em “Não pausar”, ela segue respondendo mesmo com a equipe na conversa, e o paciente pode receber duas respostas.", "opcoes": [["5m", "5 minutos"], ["10m", "10 minutos"], ["15m", "15 minutos"], ["30m", "30 minutos"], ["45m", "45 minutos"], ["1", "1 hora"], ["", "2 horas (padrão)"], ["4", "4 horas"], ["8", "8 horas"], ["12", "12 horas"], ["24", "24 horas"], ["48", "48 horas"], ["nao", "Não pausar"]]},
+  {"key": "pausa_humano_horas", "grupo": "urgencia", "tipo": "select", "label": "Pausa quando a equipe responde", "hint": "Quando alguém da clínica responde um paciente, pelo celular ou pelo chat, a assistente fica em silêncio nessa conversa por pelo menos 12 horas depois da última mensagem da equipe, para não atrapalhar. Ela nunca puxa conversa sozinha: só responde mensagem nova do paciente.", "opcoes": [["", "12 horas (padrão)"], ["24", "24 horas"], ["48", "48 horas"]]},
   {"key": "lembrete_horarios", "grupo": "automaticas", "tipo": "multi", "label": "Lembretes de consulta", "hint": "Ela lembra o paciente e pede confirmação de presença.", "opcoes": [["48", "48 horas antes"], ["24", "Na véspera (24 horas antes)"], ["M", "Na manhã do dia, às 8h"], ["3", "3 horas antes"], ["2", "2 horas antes"], ["1", "1 hora antes"]], "padrao": ["24", "2"]},
-  {"key": "followup_horas", "grupo": "automaticas", "tipo": "select", "label": "Retomar conversa parada", "hint": "Se o paciente para de responder antes de marcar, ela manda uma mensagem depois de:", "opcoes": [["", "3 horas (padrão)"], ["1", "1 hora"], ["2", "2 horas"], ["4", "4 horas"], ["6", "6 horas"], ["12", "12 horas"], ["24", "24 horas"], ["nao", "Não retomar"]]},
   {"key": "pesquisa_ativa", "grupo": "automaticas", "tipo": "switch", "gestao": true, "label": "Pesquisa de satisfação", "hint": "Depois da consulta, ela pede uma nota de 0 a 10, no máximo uma vez a cada 30 dias para o mesmo paciente. Quem responde recebe o convite para avaliar a clínica no Google, qualquer que seja a nota (é regra do Google), e quem não responde recebe o convite uma vez, 2 dias depois. Cada paciente recebe no máximo um convite por ano. Nota de 0 a 6 avisa a equipe na hora."},
   {"key": "pesquisa_horas", "grupo": "automaticas", "tipo": "select", "gestao": true, "depende": "pesquisa_ativa", "label": "Quando perguntar", "hint": "Contando do fim da consulta. Ela só envia das 8h às 20h.", "opcoes": [["", "3 horas depois (padrão)"], ["1", "1 hora depois"], ["2", "2 horas depois"], ["6", "6 horas depois"], ["12", "12 horas depois"], ["24", "No dia seguinte"]]},
   {"key": "link_avaliacao_google", "grupo": "automaticas", "tipo": "text", "gestao": true, "depende": "pesquisa_ativa", "label": "Link de avaliação no Google", "hint": "Fica no Perfil da Empresa no Google, em “Pedir avaliações”. Sem o link, ela não envia o convite. O convite deve seguir as regras do Google e as normas de publicidade do seu conselho.", "ph": "https://g.page/r/..."},
@@ -1369,16 +1368,17 @@ function escolhaEl(c, desabilitar) {
   const id = 'campo_' + c.key, ops = c.opcoes || [];
   const curtas = opcoesCurtas(c);
   const valor = () => (VAL[c.key] == null ? '' : String(VAL[c.key])) || (c.key === 'fuso_horario' ? 'America/Sao_Paulo' : '');
+  const valorMostrado = () => { const v = valor(); return c.key === 'pausa_humano_horas' && !ops.some(o => o[0] === v) ? '' : v; };
   if (curtas) {
     const hid = el('input', { type: 'hidden', id, 'data-campo': c.key });
     const g = el('div', { class: 'seg', role: 'group', 'aria-labelledby': 'rot_' + c.key }, ops.map(([v, t]) => el('button', { type: 'button', 'data-v': v, text: t, disabled: desabilitar,
       onclick: () => { hid.value = v; sinc(); salvarCampo(c.key, v); } })));
-    const sinc = () => { hid.value = hid.value || valor(); g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === hid.value))); };
-    hid._sinc = () => { hid.value = valor(); sinc(); }; hid._sinc();
+    const sinc = () => { hid.value = hid.value || valorMostrado(); g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === hid.value))); };
+    hid._sinc = () => { hid.value = valorMostrado(); sinc(); }; hid._sinc();
     return el('div', {}, hid, g);
   }
   const s = el('select', { class: 'entrada', id, 'data-campo': c.key, disabled: desabilitar }, ops.map(([v, t]) => el('option', { value: v, text: t })));
-  s._sinc = () => { s.value = valor(); }; s._sinc();
+  s._sinc = () => { s.value = valorMostrado(); }; s._sinc();
   s.addEventListener('change', () => salvarCampo(c.key, s.value));
   return s;
 }
@@ -3514,7 +3514,7 @@ const GRUPOS_IA = [
     ['extras', 'Informações extras', 'notas', 'Avisos, campanhas, preparo de exames e tudo o que não coube nos outros itens.'],
     ['faq', 'Perguntas frequentes', 'pergunta', 'As perguntas e respostas que a assistente usa. Mude pelo painel.']]],
   ['Como ela fala', [['conversa', 'Jeito de conversar', 'chat', 'Como a assistente cumprimenta, que tom usa e o que informa sobre horários.'],
-    ['automaticas', 'Mensagens automáticas', 'sino', 'O que ela envia sozinha: lembretes, retomada de conversa, pesquisa de satisfação, retorno e convites.'],
+    ['automaticas', 'Mensagens automáticas', 'sino', 'O que ela envia sozinha: lembretes, pesquisa de satisfação, retorno e convites.'],
     ['limites', 'Limites', 'proibido', 'Assuntos e palavras que ela evita, e números que ela não responde.']]],
   ['O que ela pode fazer', [['urgencia', 'Urgência e equipe', 'alerta', 'Quando a assistente chama uma pessoa da equipe e para quem ela avisa.'],
     ['funcoes', 'O que ela faz', 'brilho', 'Cada função com o estado e o lugar dela.']]]];
@@ -3615,7 +3615,6 @@ paginaIa('automaticas', 'Mensagens automáticas', 'O que a assistente envia sozi
   const horarios = el('div', { class: 'dependente' + (lembretesLigados() ? '' : ' oculto'), 'data-lembretes': '' }, campoEl('lembrete_horarios'));
   return [el('h2', { class: 'tit-bloco', text: 'Lembretes de consulta' }), el('div', { class: 'cartao campos bloco' }, el('div', { class: 'chave-linha', id: 'fld_lembretes' }, el('div', { class: 'tx' },
     el('div', { class: 't1' }, 'Lembretes de consulta', el('span', { class: 'estado-campo', 'data-estado-campo': 'func_lembretes' })), el('p', { class: 'dica', text: 'Mensagem antes da consulta, pedindo a confirmação de presença, para reduzir faltas.' })), sw, hid), horarios),
-    el('h2', { class: 'tit-bloco', text: 'Retomar conversa parada' }), blocoCampos(['followup_horas']),
     el('h2', { class: 'tit-bloco pilha', text: 'Pesquisa de satisfação e avaliação no Google' }), blocoCampos(['pesquisa_ativa', 'pesquisa_horas', 'link_avaliacao_google'], { beneficio: 'Depois da consulta, a assistente pede uma nota e convida o paciente a avaliar a clínica no Google.' }),
     el('h2', { class: 'tit-bloco pilha', text: 'Retorno e convites' }), blocoCampos(['func_retorno', 'retorno_prazo_dias', 'func_reativacao', 'reativacao_dias', 'relac_limite_dia'], { beneficio: 'A assistente avisa quem passou do prazo de retorno e convida quem não volta há um tempo.' })];
 });
@@ -3667,7 +3666,7 @@ const foneBonito = n => { const d = String(n || '').replace(/\D/g, ''); return d
 
 const ASSIN_PRECOS = {
   essencial: { nome: "Essencial", mensal: "299", parcelado: "269,10", avista: "2.990,00",
-    itens: ['Atendimento 24 horas por texto e áudio', 'Agenda da RXSync e integração com o Reservio', 'Lembretes com confirmação', 'Retomada de conversas paradas', 'Painel com resultados', 'Até 3 pessoas da equipe no painel', 'Instruções extras até 500 letras'] },
+    itens: ['Atendimento 24 horas por texto e áudio', 'Agenda da RXSync e integração com o Reservio', 'Lembretes com confirmação', 'Painel com resultados', 'Até 3 pessoas da equipe no painel', 'Instruções extras até 500 letras'] },
   gestao: { nome: "Gestão Inteligente", mensal: "599", parcelado: "539,10", avista: "5.990,00",
     itens: ['Tudo do Essencial', 'Lista de espera e avaliação no Google', 'Avisos de retorno e convite para quem sumiu', 'Agenda por profissional e perguntas antes de marcar', 'Leitura de fotos e PDFs e a aba Pacientes', 'Assistente de gestão', 'Instruções extras até 2.000 letras', 'Em implantação: integração com sistema de gestão e acompanhamento de orçamentos'] }
 };

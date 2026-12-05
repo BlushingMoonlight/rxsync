@@ -26,7 +26,7 @@ const foneBonito = n => { const d = String(n || '').replace(/\D/g, ''); return d
 // Preços: cópia dos oficiais (tabela precos do banco; scripts/precos_oficiais.json). O servidor decide o valor de verdade.
 const ASSIN_PRECOS = {
   essencial: { nome: "Essencial", mensal: "299", parcelado: "269,10", avista: "2.990,00",
-    itens: ['Atendimento 24 horas por texto e áudio', 'Agenda da RXSync e integração com o Reservio', 'Lembretes com confirmação', 'Retomada de conversas paradas', 'Painel com resultados', 'Até 3 pessoas da equipe no painel', 'Instruções extras até 500 letras'] },
+    itens: ['Atendimento 24 horas por texto e áudio', 'Agenda da RXSync e integração com o Reservio', 'Lembretes com confirmação', 'Painel com resultados', 'Até 3 pessoas da equipe no painel', 'Instruções extras até 500 letras'] },
   gestao: { nome: "Gestão Inteligente", mensal: "599", parcelado: "539,10", avista: "5.990,00",
     itens: ['Tudo do Essencial', 'Lista de espera e avaliação no Google', 'Avisos de retorno e convite para quem sumiu', 'Agenda por profissional e perguntas antes de marcar', 'Leitura de fotos e PDFs e a aba Pacientes', 'Assistente de gestão', 'Instruções extras até 2.000 letras', 'Em implantação: integração com sistema de gestão e acompanhamento de orçamentos'] }
 };

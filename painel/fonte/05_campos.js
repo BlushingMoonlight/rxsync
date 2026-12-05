@@ -71,16 +71,18 @@ function escolhaEl(c, desabilitar) {
   const id = 'campo_' + c.key, ops = c.opcoes || [];
   const curtas = opcoesCurtas(c);
   const valor = () => (VAL[c.key] == null ? '' : String(VAL[c.key])) || (c.key === 'fuso_horario' ? 'America/Sao_Paulo' : '');
+  // A pausa guardada antes da DEC-272 do rxsync-sistema (2 horas, "Não pausar", minutos) vale hoje 12 horas: mostra o padrão.
+  const valorMostrado = () => { const v = valor(); return c.key === 'pausa_humano_horas' && !ops.some(o => o[0] === v) ? '' : v; };
   if (curtas) {
     const hid = el('input', { type: 'hidden', id, 'data-campo': c.key });
     const g = el('div', { class: 'seg', role: 'group', 'aria-labelledby': 'rot_' + c.key }, ops.map(([v, t]) => el('button', { type: 'button', 'data-v': v, text: t, disabled: desabilitar,
       onclick: () => { hid.value = v; sinc(); salvarCampo(c.key, v); } })));
-    const sinc = () => { hid.value = hid.value || valor(); g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === hid.value))); };
-    hid._sinc = () => { hid.value = valor(); sinc(); }; hid._sinc();
+    const sinc = () => { hid.value = hid.value || valorMostrado(); g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === hid.value))); };
+    hid._sinc = () => { hid.value = valorMostrado(); sinc(); }; hid._sinc();
     return el('div', {}, hid, g);
   }
   const s = el('select', { class: 'entrada', id, 'data-campo': c.key, disabled: desabilitar }, ops.map(([v, t]) => el('option', { value: v, text: t })));
-  s._sinc = () => { s.value = valor(); }; s._sinc();
+  s._sinc = () => { s.value = valorMostrado(); }; s._sinc();
   s.addEventListener('change', () => salvarCampo(c.key, s.value));
   return s;
 }

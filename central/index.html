@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4q4sJcrqd6xMwgZmHFncHmQwkoZR9KHvqT5KuRFayLA='; style-src 'sha256-vmaC5iBn942TN3qK3qkCLKfcwS70T76y6YvZ+wsOzRw='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HMUltR0FVTdi1Lxx1+oKTqbO3Dx5VquMPWwqGnfe7q8='; style-src 'sha256-vmaC5iBn942TN3qK3qkCLKfcwS70T76y6YvZ+wsOzRw='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -1117,7 +1117,7 @@ const GRUPOS = {
     'gatilhos_escalonamento', 'gatilhos_urgencia', 'resposta_urgencia', 'mensagem_fora_horario', 'telefone_urgencia', 'whatsapp_alerta', 'catalogo_de_vendas',
     'resp_tecnico_nome', 'resp_tecnico_conselho', 'sistema_gestao', 'usuarios_painel', 'numero_reserva'],
   configuracoes: ['pausa_humano_horas', 'fuso_horario', 'duracao_padrao_min', 'antecedencia_minima_h', 'janela_agendamento_dias', 'buffer_min', 'numeros_sem_ia',
-    'lembrete_horarios', 'followup_horas', 'link_privacidade', 'pesquisa_horas', 'pesquisa_nota_minima', 'link_avaliacao_google', 'dono_whatsapp', 'briefing_horario',
+    'lembrete_horarios', 'link_privacidade', 'pesquisa_horas', 'pesquisa_nota_minima', 'link_avaliacao_google', 'dono_whatsapp', 'briefing_horario',
     'briefing_dias', 'link_agendamento', 'retorno_prazo_dias', 'reativacao_dias'],
   recursos: ['func_documentos', 'func_agendamento', 'func_briefing', 'func_lembretes', 'func_fila', 'func_feriados', 'func_reservio', 'func_regras_linguagem',
     'func_reconhecer', 'func_tipo_visita', 'func_empilhamento', 'func_medicos', 'func_preconsulta', 'func_retorno', 'func_reativacao', 'pesquisa_ativa',
@@ -1133,9 +1133,9 @@ const ROTULOS = { nome_exibicao: 'Nome da clínica', descricao_curta: 'Descriç�
   gatilhos_urgencia: 'Sinais de urgência', resposta_urgencia: 'Resposta de urgência', mensagem_fora_horario: 'Mensagem fora do horário', telefone_urgencia: 'Telefone de urgência',
   whatsapp_alerta: 'WhatsApp da equipe (alertas)', catalogo_de_vendas: 'Informações extras', resp_tecnico_nome: 'Responsável técnico', resp_tecnico_conselho: 'Conselho do responsável',
   sistema_gestao: 'Sistema de gestão', usuarios_painel: 'Usuários do painel', numero_reserva: 'Número reserva',
-  pausa_humano_horas: 'Pausa quando a equipe responde', fuso_horario: 'Fuso horário', duracao_padrao_min: 'Duração da consulta (min)', antecedencia_minima_h: 'Antecedência mínima (h)',
+  pausa_humano_horas: 'Pausa quando a equipe responde (horas; vazio ou menos de 12 = 12)', fuso_horario: 'Fuso horário', duracao_padrao_min: 'Duração da consulta (min)', antecedencia_minima_h: 'Antecedência mínima (h)',
   janela_agendamento_dias: 'Agenda aberta (dias)', buffer_min: 'Intervalo entre consultas (min)', numeros_sem_ia: 'Números sem IA', lembrete_horarios: 'Horários dos lembretes',
-  followup_horas: 'Retomar conversa parada (h)', link_privacidade: 'Link da privacidade', pesquisa_horas: 'Pesquisa depois de (h)', pesquisa_nota_minima: 'Nota mínima para o Google',
+  link_privacidade: 'Link da privacidade', pesquisa_horas: 'Pesquisa depois de (h)', pesquisa_nota_minima: 'Nota mínima para o Google',
   link_avaliacao_google: 'Link de avaliação no Google', dono_whatsapp: 'WhatsApp do dono', briefing_horario: 'Hora do resumo do dia', briefing_dias: 'Dias do resumo',
   link_agendamento: 'Link de agendamento', retorno_prazo_dias: 'Prazo de retorno (dias)', reativacao_dias: 'Convite para quem sumiu (dias)',
   func_documentos: 'Ler fotos e PDFs', func_agendamento: 'Agendamento direto', func_briefing: 'Briefing', func_lembretes: 'Lembretes', func_fila: 'Lista de espera',
