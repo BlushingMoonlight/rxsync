@@ -156,6 +156,7 @@ button.linha { cursor: pointer; } button.linha:hover { background: var(--superfi
 .linha .t1 { font-weight: 600; overflow-wrap: anywhere; }
 /* Leads (DEC-264): o item abre pelo próprio texto, com as ações rápidas ao lado. */
 .linha > button.cresce { background: none; border: 0; padding: 0; text-align: left; color: inherit; font: inherit; cursor: pointer; min-height: var(--alvo); }
+.linha > button.cresce .bloco { display: block; }
 .linha .t2 { font-size: var(--t-13); color: var(--texto-3); overflow-wrap: anywhere; }
 .linha .direita { display: flex; align-items: center; gap: var(--e-2); flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; }
 .linha .direita .mudo { white-space: nowrap; }

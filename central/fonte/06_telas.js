@@ -178,9 +178,11 @@ function leadEstado(l) {
   return etq('Encerrado: ' + (LEAD_MOTIVO[l.motivo] || 'encerrado'), l.motivo === 'cliente' ? 'ok' : '');
 }
 // "Já respondi": nível 1 sem janela (um toque), com "Desfazer" na mensagem rápida.
+// O "Desfazer" das duas marcas é o mesmo: um toque, sem janela (nível 1), porque a marca não apaga nada.
+const leadDesfazer = r => () => fazer('desfazer', { registro_id: r.registro_id }, { nivel: 1, ok: 'Desfeito.' });
 async function leadMarcar(l) {
   const r = await fazer('lead_marcar', { id: l.id }, { nivel: 1, silencioso: true });
-  if (r) rapida(leadNome(l) + ' marcado como em conversa.', () => fazer('desfazer', { registro_id: r.registro_id }, { nivel: 1, ok: 'Desfeito.' }));
+  if (r) rapida(leadNome(l) + ' marcado como em conversa.', leadDesfazer(r));
 }
 const LEAD_VISOES = [['', 'Sem resposta', 'sem_resposta'], ['conversa', 'Em conversa', 'conversa'], ['encerrados', 'Encerrados', 'encerrados']];
 
@@ -195,9 +197,9 @@ TELAS.leads = async (c, [visao]) => {
     el('button', { type: 'button', 'aria-pressed': String(k === v[2]), onclick: () => ir('leads' + (rota ? '/' + rota : '')) }, nome, el('span', { class: 'n', text: fmtNum(n[k] || 0) }))));
   const item = l => el('li', {}, el('div', { class: 'linha' },
     el('button', { class: 'cresce', type: 'button', onclick: () => ir('leads/' + l.id) },
-      el('div', { class: 't1', text: leadNome(l) }),
-      el('div', { class: 't2', text: [leadTipo(l), leadIdade(l.horas), l.origem || 'direto'].join(' · ') }),
-      el('div', { class: 'etqs mt' }, leadEstado(l))),
+      el('span', { class: 't1 bloco', text: leadNome(l) }),
+      el('span', { class: 't2 bloco', text: [leadTipo(l), leadIdade(l.horas), l.origem || 'direto'].join(' · ') })),
+    el('div', { class: 'etqs' }, leadEstado(l)),
     l.estado !== 'encerrado' ? el('div', { class: 'direita' },
       leadWa(l.telefone) ? el('a', { class: 'btn sec', href: leadWa(l.telefone), target: '_blank', rel: 'noopener noreferrer', text: 'WhatsApp' }) : null,
       l.estado === 'sem_resposta' ? btn('Já respondi', () => leadMarcar(l), 'fant') : null) : null));
@@ -243,5 +245,5 @@ async function telaLead(c, id) {
       aberto ? el('div', { class: 'acoes-fim' }, el('span'), btn('Encerrar o lead', () => fazer('lead_encerrar', { id: l.id }, { nivel: 1, titulo: 'Encerrar o lead', botao: 'Encerrar', perigo: true,
         texto: 'O lead sai de Sem resposta e de Em conversa. Se a pessoa voltar pelo site, ele volta a Sem resposta (menos quando pediu para parar).',
         campos: [{ k: 'motivo', rot: 'Motivo', opcoes: [['nao_quis', 'Não quis'], ['parou', 'Pediu para parar'], ['sem_retorno', 'Sem retorno']], valor: 'sem_retorno' }],
-        depois: () => ir('leads') }), 'perigo-sec')) : null));
+        silencioso: true, depois: () => ir('leads') }).then(r => { if (r) rapida('Lead encerrado.', leadDesfazer(r)); }), 'perigo-sec')) : null));
 }
