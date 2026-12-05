@@ -12,7 +12,9 @@ export const GA = {
   img: 'https://*.google-analytics.com https://*.googletagmanager.com',
   connect: 'https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com',
 };
-// - Chat da RXSync (rxsync-chatwoot-7680ea-187-127-49-110.sslip.io): o script do chat, a janela da conversa (frame), a conexão ao vivo (wss) e as
+// - O chat da Maria (rxsync-sistema DEC-266): o assets/chat-maria.js e o assets/css/chat-maria.css do próprio site ('self')
+//   e o n8n (N8N); nada de fora. Vale para todas as páginas com o assets/consentimento.js.
+// - O chat da equipe (Chatwoot, só até o passo 16 do plano da Maria; rxsync-chatwoot-7680ea-187-127-49-110.sslip.io): o script do chat, a janela da conversa (frame), a conexão ao vivo (wss) e as
 //   imagens do botão. O chat põe os estilos dele na página (um <style> e style= no botão), por isso as duas páginas
 //   com o chat dentro têm estilo livre; os scripts continuam presos à lista.
 export const CHAT = 'https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io';
@@ -36,23 +38,26 @@ export const PAGINAS = {
   'painel/index.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: `'self' ${N8N}`, manifest: "'self'", montada: true },
   // - exclusão da conta: só o próprio código, as fontes do site e o n8n.
   'conta-excluir.html': { estilo: "'self'", img: "'self'", connect: N8N },
-  // - conectar o WhatsApp: os ícones e o aviso do chat (arquivos do site), o QR (data:) e o n8n. O chat abre numa aba nova.
+  // - conectar o WhatsApp: os ícones e o aviso do chat (arquivos do site), o QR (data:) e o n8n. O chat da Maria na página (o n8n);
+  //   o chat da equipe abre numa aba nova.
   'conectar.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: N8N },
   // - contratar: os ícones e o aviso de cookies (arquivos do site), o Google Analytics, a seta dos campos (data:), o n8n,
-  //   a BrasilAPI (CEP e CNPJ) e os Termos dentro da página (frame do próprio site). O chat abre numa aba nova.
+  //   a BrasilAPI (CEP e CNPJ) e os Termos dentro da página (frame do próprio site). O chat da Maria na página (o n8n); o chat da equipe abre numa aba nova.
   'contratar.html': { script: juntar("'self'", GA.script), estilo: "'self'", img: juntar("'self' data:", GA.img), connect: juntar(N8N, BRASILAPI, GA.connect), frame: "'self'" },
-  // - onboarding: os ícones e o aviso de cookies (arquivos do site), o Google Analytics e o n8n. O chat abre numa aba nova.
+  // - onboarding: os ícones e o aviso de cookies (arquivos do site), o Google Analytics e o n8n. O chat da Maria na página (o n8n);
+  //   o chat da equipe abre numa aba nova.
   'onboarding.html': { script: juntar("'self'", GA.script), estilo: "'self'", img: juntar("'self'", GA.img), connect: juntar(N8N, GA.connect) },
   // - página inicial: o aviso de cookies (arquivo do site), o Google Analytics, o n8n (o teste ao vivo e o formulário) e
-  //   o chat dentro da página.
+  //   o chat da Maria e o chat da equipe (Chatwoot) dentro da página.
   'index.html': { script: juntar("'self'", GA.script, CHAT_DENTRO.script), estilo: "'self'", estiloLivre: true, img: juntar("'self' data:", GA.img, CHAT_DENTRO.img),
     connect: juntar(N8N, GA.connect, CHAT_DENTRO.connect), frame: CHAT_DENTRO.frame },
   // - teste da assistente: só o chat dentro da página (sem Google Analytics nem n8n).
   'teste.html': { script: CHAT_DENTRO.script, estilo: "'self'", estiloLivre: true, img: juntar("'self' data:", CHAT_DENTRO.img), connect: CHAT_DENTRO.connect, frame: CHAT_DENTRO.frame },
-  // - página do anúncio (noindex): o aviso de cookies (arquivo do site) e o Google Analytics; o
-  //   resto é texto. O chat e o teste ao vivo ficam na página inicial (links).
-  'painel-da-clinica/index.html': { script: juntar("'self'", GA.script), estilo: "'self'", img: juntar("'self'", GA.img), connect: GA.connect },
-  'assistente-whatsapp-clinica/index.html': { script: juntar("'self'", GA.script), estilo: "'self'", img: juntar("'self'", GA.img), connect: GA.connect },
+  // - página do painel e página do anúncio (noindex): o aviso de cookies (arquivo do site), o Google Analytics e, desde a
+  //   DEC-266, o n8n do chat da Maria (na própria página); o resto é texto. O teste ao vivo e o chat da equipe ficam na
+  //   página inicial (links).
+  'painel-da-clinica/index.html': { script: juntar("'self'", GA.script), estilo: "'self'", img: juntar("'self'", GA.img), connect: juntar(N8N, GA.connect) },
+  'assistente-whatsapp-clinica/index.html': { script: juntar("'self'", GA.script), estilo: "'self'", img: juntar("'self'", GA.img), connect: juntar(N8N, GA.connect) },
   // - página 404 (DEC-156, entrega 4): só o estilo, as fontes e o ícone do site; nada roda.
   '404.html': { estilo: "'self'", img: "'self'", connect: "'none'" },
   // - Política de Privacidade: só o estilo e as fontes do site; nada roda.

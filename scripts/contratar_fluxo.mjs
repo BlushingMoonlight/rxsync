@@ -52,9 +52,14 @@ await page.locator('section[data-etapa="1"] .proximo').click();   // passo 1: o 
 await page.locator('section[data-etapa="2"] .proximo').click();
 ok(await page.locator('.msg-erro.on').count() >= 3 && await page.locator('section[data-etapa="2"]').evaluate(s => s.classList.contains('ativa')), 'etapa 1 vazia: mostra os erros e não segue');
 await page.fill('#nome', 'Maria Teste Silva'); await page.fill('#clinica', 'Clínica Teste'); await page.fill('#email', 'maria@exemplo.test'); await page.fill('#whatsapp', '41999990000');
+// rxsync-sistema DEC-259: a caixa do WhatsApp fica no passo do contato, desmarcada; a campanha da chegada (na aba) vai junto.
+ok(await page.locator('section[data-etapa="2"] #aceiteWhatsapp').count() === 1 && !(await page.isChecked('#aceiteWhatsapp')), 'a caixa do WhatsApp fica no passo do contato, desmarcada (DEC-259)');
+await page.check('#aceiteWhatsapp');
+await page.evaluate(() => sessionStorage.setItem('rx_utm', JSON.stringify({ utm_source: 'google', utm_campaign: 'teste' })));
 await page.locator('section[data-etapa="2"] .proximo').click();
 await page.locator('section[data-etapa="3"].ativa').waitFor();
 const lead = await chegou(p => p.caminho === 'cadastro' && p.corpo._evento === 'lead');
+ok(lead && lead.corpo.aceite_whatsapp === true && lead.corpo.utm_source === 'google' && lead.corpo.utm_campaign === 'teste', 'etapa 1: o contato vai com a caixa do WhatsApp marcada e a campanha da chegada (DEC-259)');
 ok(lead && lead.corpo.plano === 'Gestao' && lead.corpo._ciclo === 'anual' && lead.corpo.telefone === '41999990000' && lead.corpo._origem === 'direto' && !Object.keys(lead.corpo).some(k => /^origem_/.test(k)), 'etapa 1: o contato é registrado com o plano, o ciclo e o telefone só com dígitos, sem a origem do clique nem a do anúncio');
 
 // Etapa 2: CNPJ e CPF conferidos
@@ -94,6 +99,7 @@ ok(aceite && aceite.corpo.modalidade === 'teste' && aceite.corpo.cliente_id === 
   'teste grátis: o cadastro vai com o plano, o ciclo e o código do contato da etapa 1');
 ok(aceite && aceite.corpo.cnpj === '11222333000181' && aceite.corpo.representante_cpf === '00000000191' && aceite.corpo.telefone === '41999990000', 'CNPJ, CPF e telefone vão só com dígitos');
 ok(aceite && aceite.corpo.versao_termos === '2026-12-v10' && aceite.corpo.aceite_dpa === 'SIM' && aceite.corpo._origem === 'direto' && !Object.keys(aceite.corpo).some(k => /^origem_/.test(k)) && aceite.origem === 'rxsync-site-2026', 'com a versão dos Termos e o aceite do acordo de dados, sem a origem do clique nem a do anúncio');
+ok(aceite && aceite.corpo.aceite_whatsapp === true && aceite.corpo.utm_campaign === 'teste', 'o cadastro leva a caixa do WhatsApp e a campanha (DEC-259)');
 ok(aceite && aceite.corpo.implantacao_completa === false && aceite.corpo.aceite_novidades === false && aceite.corpo.valor_setup === '0', 'as caixas da Implantação completa e dos e-mails de novidades vêm desmarcadas (rxsync-sistema DEC-182 e DEC-183)');
 ok(await page.locator('#sucessoTitulo').textContent() === 'Teste grátis registrado', 'a tela de sucesso do teste grátis aparece');
 await anotar(page, 'aceite e sucesso');

@@ -5,9 +5,11 @@ ICONES.atualizar = 'M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v5h-5';
 const SECOES = [
   { id: 'hoje', nome: 'Hoje', ic: 'hoje', grupo: 'Operação' },
   { id: 'clientes', nome: 'Clientes', ic: 'clientes', grupo: 'Operação' },
+  // Os leads (sql/124, DEC-264): ação do dia, entre Clientes e Financeiro, e na barra e no trilho (Q-LD-5).
+  { id: 'leads', nome: 'Leads', ic: 'leads', grupo: 'Operação', chave: 'tela_leads', escondeDesligada: true, desc: 'Pedidos de demonstração, testes ao vivo e cadastros parados, um por pessoa' },
   { id: 'financeiro', nome: 'Financeiro', ic: 'financeiro', grupo: 'Operação', chave: 'tela_dinheiro', desc: 'Receita, pagantes e cobranças' },
   { id: 'avisos', nome: 'Avisos', ic: 'avisos', grupo: 'Operação', chave: 'tela_avisos', desc: 'A central de avisos: o que aconteceu, com o texto' },
-  { id: 'crescimento', nome: 'Crescimento', ic: 'crescimento', grupo: 'Análise', chave: 'tela_funil', desc: 'Funil, mini testes e pedidos de demonstração' },
+  { id: 'crescimento', nome: 'Crescimento', ic: 'crescimento', grupo: 'Análise', chave: 'tela_funil', desc: 'Os números do funil e dos leads' },
   { id: 'metricas', nome: 'Métricas', ic: 'metricas', grupo: 'Análise', chave: 'tela_metricas', desc: 'MRR, ticket médio, conversão e custo de IA' },
   { id: 'uso', nome: 'Uso e limites', ic: 'uso', grupo: 'Análise', chave: 'tela_uso', desc: 'Mensagens × franquia por clínica' },
   { id: 'agregados', nome: 'Agregados de pacientes', ic: 'agregados', grupo: 'Análise', chave: 'tela_agregados_pacientes', escondeDesligada: true, desc: 'Contagens e médias por clínica' },
@@ -16,8 +18,8 @@ const SECOES = [
   { id: 'api', nome: 'API (Enterprise)', ic: 'api', grupo: 'Sistema', chave: 'tela_chaves_api', desc: 'Chaves e limites por clínica' },
   { id: 'ajustes', nome: 'Ajustes da Central', ic: 'ajustes', grupo: 'Sistema', desc: 'Liga e desliga telas e edições, aparência' }
 ];
-const TRILHO = ['hoje', 'clientes', 'avisos', 'financeiro'];   // iPad em pé
-const BARRA = ['hoje', 'clientes', 'avisos'];                  // celular
+const TRILHO = ['hoje', 'clientes', 'leads', 'avisos', 'financeiro'];   // iPad em pé
+const BARRA = ['hoje', 'clientes', 'leads', 'avisos'];         // celular
 const naLista = l => l.map(id => SECOES.find(s => s.id === id)).filter(s => s && visivel(s));
 const visivel = s => !(s.escondeDesligada && !ligada(s.chave));
 const TELAS = {};

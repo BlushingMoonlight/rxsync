@@ -45,7 +45,8 @@ const podeLink = (medicoId, servico) => ligado('func_pagamento_link') && String(
 
 // #219: o caminho de toque para Agenda › Ajustes da agenda, ao lado do ⋯ nas três visões. Não é aba: as abas são
 // só visões do mesmo conteúdo (painel-novo.md, seção 9, regra 5), e os Ajustes da agenda são o índice de ajustes (molde D).
-const agHorariosBtn = () => el('button', { class: 'btn sec', type: 'button', 'data-ir': 'agenda/horarios' }, icone('ajustes', 'p'), 'Ajustes da agenda');
+// DEC-248 (Q-223-1): sem moldura, como o ⋯ ao lado; só "Nova consulta" tem cara de botão no cabeçalho.
+const agHorariosBtn = () => el('button', { class: 'btn fant', type: 'button', 'data-ir': 'agenda/horarios' }, icone('ajustes', 'p'), 'Ajustes da agenda');
 tela('agenda', {
   montar: () => [cabTela('Agenda', { acao: acaoPrincipal('Nova consulta', () => consultaNova(), 'soma', 'agNovo'), extra: agHorariosBtn(), mais: { id: 'agMais', lista: [
     ['Bloquear horário', 'bloquear', () => bloquearForm()], ['Exportar para Google Agenda, Outlook ou iPhone', 'baixar', () => agExportar()],
@@ -66,7 +67,7 @@ tela('agenda', {
     el('div', { class: 'filtros', id: 'agChips', role: 'group', 'aria-label': 'Filtrar consultas' }),
     el('div', { class: 'lado-a-lado' }, el('div', {}, el('div', { id: 'agLista' }, el('div', { class: 'cartao' }, esqueleto())), el('div', { id: 'calBox', hidden: true })),
       el('div', { class: 'item-lado', id: 'agItem', hidden: true }))],
-  entrar: () => { agMostrar(); if (!AG.carregou) agCarregar(); if (ligado('func_reservio') && !INT.status) intStatus(); }
+  entrar: () => { agMostrar(); if (!AG.carregou) agCarregar(); if (ligado('func_reservio')) intStatus().then(agRender); }
 });
 function agAbas(atual) {
   return el('div', { class: 'abas', role: 'tablist', 'aria-label': 'Agenda' }, [['', 'Consultas'], ['espera', 'Lista de espera'], ['documentos', 'Documentos']].map(([k, t]) =>
@@ -88,10 +89,12 @@ function agMostrar() {
   if (!lista) calCarregar();
 }
 const AG_FIL = [['novos', 'Novos'], ['proximos', 'Próximos'], ['passados', 'Passados'], ['cancelados', 'Cancelados'], ['naopagas', 'Não pagas']];
+// DEC-248: com o Reservio conectado, uma opção a mais: as tarefas para fazer no Reservio (não são só consultas).
+const agFil = () => rsvConectado() ? AG_FIL.concat([['reservio', 'Para fazer no Reservio']]) : AG_FIL;
 // Filtro da Lista no celular: uma folha com as opções (e o médico, na agenda por médico); tocar aplica e fecha.
 function agFiltroFolha() {
   const qtd = AG.contagem || (() => '');
-  const opc = AG_FIL.map(([k, t]) => el('button', { class: 'linha' + (AG.filtro === k ? ' selecionada' : ''), type: 'button', 'aria-pressed': String(AG.filtro === k),
+  const opc = agFil().map(([k, t]) => el('button', { class: 'linha' + (AG.filtro === k ? ' selecionada' : ''), type: 'button', 'aria-pressed': String(AG.filtro === k),
     onclick: () => { AG.filtro = k; if (k === 'naopagas') agNaoPagasCarregar(); f.fechar(); agRender(); } },
     el('span', { class: 'tx' }, el('span', { class: 't1', text: t + qtd(k) })), AG.filtro === k ? el('span', { class: 'seta' }, icone('ok')) : null));
   const ativos = MED.modo ? MED.dados.filter(m => m.ativo) : [];
@@ -103,8 +106,9 @@ function agRender() {
   const lista = $('agLista'); if (!lista || !AG.carregou) return;
   if (AG.visao === 'dia' && estreito()) return calCarregar();
   if (AG.visao !== 'lista') return;
-  const g = agGrupos(AG.dados.filter(medFiltra)); g.naopagas = (AG.naoPagas || []).filter(medFiltra);
-  const FIL = AG_FIL;
+  const g = agGrupos(AG.dados.filter(medFiltra)); g.naopagas = (AG.naoPagas || []).filter(medFiltra); g.reservio = rsvTarefas();
+  const FIL = agFil();
+  if (AG.filtro === 'reservio' && !rsvConectado()) AG.filtro = 'novos';
   const qtd = k => k === 'naopagas' && AG.naoPagas === null ? '' : ' (' + g[k].length + ')';
   const fil = FIL.find(([k]) => k === AG.filtro) || FIL[0], med = MED.filtro && medNome(MED.filtro);
   trocar($('agFiltroBtn'), el('span', { class: 'corta', text: 'Filtro: ' + fil[1] + qtd(fil[0]) + (med ? ' · ' + med : '') }), icone('seta', 'p'));
@@ -125,6 +129,11 @@ function agRender() {
     rapida(pl(n, 'consulta excluída', 'consultas excluídas') + '.' + (falhou ? ' Algumas não saíram: tente de novo.' : ''));
     agCarregar();
   }, 'perigo-sec plena')));
+  if (AG.filtro === 'reservio') {
+    trocar(lista, el('p', { class: 'dica bloco', text: 'O que a integração não conseguiu fazer no Reservio: cancelar, bloquear, tirar a reserva antiga de uma remarcação ou lançar uma consulta. Faça lá e toque em "Já fiz". O que voltar cancelado de lá sai sozinho.' }),
+      itens.length ? el('div', { class: 'lista', id: 'agReservio' }, itens.map(rsvTarefaLinha)) : el('div', { class: 'cartao' }, vazio(null, 'Nada para fazer no Reservio.')));
+    return;
+  }
   trocar(lista, topo, itens.length ? el('div', { class: 'lista' }, itens.map(a => consultaLinha(a))) : el('div', { class: 'cartao' }, vazio(null, AG.filtro === 'novos' ? 'Nenhuma consulta nova para ver.' : 'Nada por aqui.')));
 }
 // Uma consulta na lista: tocar abre; a única ação na linha é o selo "Paga / Não paga" (regra 7).
@@ -321,24 +330,52 @@ function consultaForm(a) {
   }
   // Reservio (DEC-173): com a integração ligada, o serviço do Reservio e os horários livres dele, com o profissional; o
   // horário escolhido vai com o serviço e o profissional, e o Reservio confere na hora (o fim é o do serviço).
-  const st = INT.status || {}, rsv = !bloq && st.conectado && !st.token_recusado && (st.servicos || []).length;
-  let rsvRec = '', rsvSel = null;
-  const rsvLista = el('div', { class: 'linha-botoes', id: 'agfRsvLista' });
-  const rsvMostrar = lista => trocar(rsvLista, lista.length ? lista.map(h => btn(h.inicio.slice(11, 16) + (h.profissional ? ' · ' + h.profissional : ''), () => {
-    hora.value = h.inicio.slice(11, 16); data.value = h.inicio.slice(0, 10); rsvRec = h.recurso_id || ''; dur.value = String(Math.round((new Date(h.fim) - new Date(h.inicio)) / 60000)); atualizarFim();
-    if (!serv.value.trim()) serv.value = rsvSel.options[rsvSel.selectedIndex].text.replace(/ \(\d+ min\)$/, ''); trocar(rsvLista, el('p', { class: 'dica', text: 'Escolhido: ' + hora.value + (h.profissional ? ', com ' + h.profissional : '') + '. Toque em Salvar.' }));
-  }, 'sec')) : el('p', { class: 'dica', text: 'Nenhum horário livre no Reservio neste dia.' }));
-  if (rsv) {
-    rsvSel = el('select', { class: 'entrada', id: 'agfRsv' }, el('option', { value: '', text: 'Escolha' }), st.servicos.map(x => el('option', { value: x.id, text: x.nome + (x.duracao_min ? ' (' + x.duracao_min + ' min)' : '') })));
-    rsvSel.value = a && a.externo_servico_id ? a.externo_servico_id : '';
+  const st = INT.status || {}, rsv = !bloq && ligado('func_reservio') && st.conectado && !st.token_recusado && (st.servicos || []).length;
+  // DEC-248: com o Reservio, um campo de serviço só (o do Reservio, obrigatório) e um jeito só de escolher o horário: os
+  // horários livres aparecem sozinhos quando o serviço e o dia estão escolhidos. Sem hora à mão e sem "Permitir encaixe"
+  // (o Reservio confere na hora). Com o token recusado (rsv falso), fica a folha de sempre, com a hora à mão.
+  let rsvRec = '', rsvSel = null, rsvHora = '', rsvPedido = 0;
+  // Remarcar com o Reservio: "Manter" deixa o horário como está (corrigir o nome, o telefone ou as observações); o 24 só
+  // aceita sem o serviço do Reservio quando o início e o fim não mudam. Trocar o médico ou o tipo pede um horário livre.
+  let manter = !!(a && rsv);
+  const manterBtn = a && rsv ? btn('Manter ' + iniPadrao.slice(8, 10) + '/' + iniPadrao.slice(5, 7) + ' às ' + iniPadrao.slice(11, 16), () => manterMarcar(true), 'pri') : null;
+  if (manterBtn) { manterBtn.id = 'agfManter'; manterBtn.setAttribute('aria-pressed', 'true'); }
+  let restaurando = false;
+  function manterMarcar(v) {
+    if (restaurando) return;
+    manter = v; if (!manterBtn) return;
+    // "Manter" volta o médico e o tipo aos da consulta: o horário mantido é o deles.
+    if (v && medSel && a && medSel.value !== String(a.medico_id || '')) { restaurando = true; medSel.value = String(a.medico_id || ''); medSel.dispatchEvent(new Event('change')); restaurando = false; }
+    if (v && tipoSel && a && a.tipo_consulta_id && tipoSel.value !== String(a.tipo_consulta_id)) { restaurando = true; tipoSel.value = String(a.tipo_consulta_id); restaurando = false; }
+    manterBtn.className = 'btn ' + (v ? 'pri' : 'sec'); manterBtn.setAttribute('aria-pressed', String(v));
+    if (v) { rsvHora = ''; rsvRec = ''; salvar.textContent = 'Salvar'; rsvLista.querySelectorAll('button').forEach(x => { x.className = 'btn sec'; x.setAttribute('aria-pressed', 'false'); }); }
   }
-  const rsvBt = rsv ? btn('Ver horários livres no Reservio', async ev => {
-    if (!rsvSel.value) { rsvSel.focus(); rapida('Escolha o serviço do Reservio.'); return; }
-    const b = ev.currentTarget; b.disabled = true;
-    try { const r = await c12('horarios', { servico_id: rsvSel.value, dia: data.value }); if (r.ok === false) trocar(rsvLista, aviso('perigo', r.mensagem)); else rsvMostrar(r.horarios_livres || []); }
-    catch (e) { trocar(rsvLista, aviso('perigo', 'Não consegui falar com o Reservio agora.')); }
-    b.disabled = false;
-  }, 'sec', 'relogio') : null;
+  const rsvLista = el('div', { class: 'linha-botoes', id: 'agfRsvLista', 'aria-live': 'polite' });
+  const rsvNomeServ = () => rsvSel && rsvSel.value ? rsvSel.options[rsvSel.selectedIndex].text.replace(/ · \d+ min$/, '') : '';
+  const rsvMostrar = lista => trocar(rsvLista, lista.length ? lista.map(h => {
+    const b = btn(h.inicio.slice(11, 16) + (h.profissional ? ' · ' + h.profissional : ''), () => {
+      hora.value = h.inicio.slice(11, 16); data.value = h.inicio.slice(0, 10); rsvRec = h.recurso_id || ''; rsvHora = hora.value;
+      dur.value = String(Math.round((new Date(h.fim) - new Date(h.inicio)) / 60000)); atualizarFim(); serv.value = rsvNomeServ();
+      rsvLista.querySelectorAll('button').forEach(x => { x.className = 'btn ' + (x === b ? 'pri' : 'sec'); x.setAttribute('aria-pressed', String(x === b)); });
+      salvar.textContent = 'Salvar ' + rsvHora; manterMarcar(false);
+    }, 'sec');
+    b.setAttribute('aria-pressed', 'false'); return b;
+  }) : el('p', { class: 'dica', text: 'Nenhum horário livre no Reservio neste dia. Escolha outro dia.' }));
+  const rsvCarregar = async () => {
+    rsvHora = ''; rsvRec = ''; salvar.textContent = 'Salvar';
+    if (!rsvSel.value || !data.value) { trocar(rsvLista, el('p', { class: 'dica', text: 'Escolha o serviço e o dia para ver os horários livres.' })); return; }
+    const n = ++rsvPedido; trocar(rsvLista, el('p', { class: 'dica', text: 'Procurando os horários livres no Reservio…' }));
+    try { const r = await c12('horarios', { servico_id: rsvSel.value, dia: data.value }); if (n !== rsvPedido) return; if (r.ok === false) trocar(rsvLista, aviso('perigo', r.mensagem)); else rsvMostrar(r.horarios_livres || []); }
+    catch (e) { if (n === rsvPedido) trocar(rsvLista, aviso('perigo', 'O Reservio não respondeu agora. Tente de novo em instantes.')); }
+  };
+  if (rsv) {
+    rsvSel = el('select', { class: 'entrada', id: 'agfRsv' }, el('option', { value: '', text: 'Escolha' }), st.servicos.map(x => el('option', { value: x.id, text: x.nome + (x.duracao_min ? ' · ' + x.duracao_min + ' min' : '') })));
+    rsvSel.value = a && a.externo_servico_id ? a.externo_servico_id : '';
+    rsvSel.addEventListener('change', () => { serv.value = rsvNomeServ(); linkMostrar(); manterMarcar(false); rsvCarregar(); });
+    data.addEventListener('change', () => { manterMarcar(false); rsvCarregar(); });
+    if (medSel) medSel.addEventListener('change', () => manterMarcar(false));
+    if (tipoSel) tipoSel.addEventListener('change', () => manterMarcar(false));
+  }
   // Link de pagamento (DEC-099): na nova consulta, a opção sempre desmarcada ao abrir.
   const linkCb = !a ? el('input', { type: 'checkbox', id: 'agEnviarLink' }) : null;
   const linkLbl = linkCb ? el('label', { class: 'marcar' }, linkCb, el('span', { text: 'Enviar link de pagamento ao paciente' })) : null;
@@ -349,13 +386,17 @@ function consultaForm(a) {
   const erro = el('div', { 'aria-live': 'polite' });
   const salvar = el('button', { class: 'btn pri', type: 'button', id: 'agfSalvar', text: 'Salvar' });
   const f = folha(a ? (bloq ? 'Editar bloqueio' : 'Remarcar') : 'Nova consulta', el('div', { class: 'form', id: 'agForm' },
-    bloq ? null : campo('Nome do paciente', nome), bloq ? null : campo('Telefone com DDD', tel), bloq ? null : campo('Serviço', serv),
-    medSel ? campo('Médico', medSel) : null, tipoCampo, rsv ? campo('Serviço do Reservio', rsvSel, 'O Reservio confere o horário na hora e dá a duração do serviço.') : null, rsvBt, rsv ? rsvLista : null,
-    el('div', { class: 'duas-col' }, campo('Data', data), campo('Horário', hora)), campo('Duração (minutos)', dur), fimTxt, campo(bloq ? 'Motivo' : 'Observações', obs),
-    linkLbl, forcaLbl, erro), { pe: [btn('Cancelar', () => f.fechar(), 'sec'), salvar], foco: bloq ? '#agfData' : '#agfNome' });
+    bloq ? null : campo('Nome do paciente', nome), bloq ? null : campo('Telefone com DDD', tel), bloq || rsv ? null : campo('Serviço', serv),
+    medSel ? campo('Médico', medSel) : null, tipoCampo, rsv ? campo('Serviço (do Reservio)', rsvSel) : null,
+    rsv ? [campo('Dia', data), el('div', { class: 'campo' }, el('p', { class: 'rot', text: 'Horários livres no Reservio' }), manterBtn, rsvLista)]
+      : [el('div', { class: 'duas-col' }, campo('Data', data), campo('Horário', hora)), campo('Duração (minutos)', dur), fimTxt],
+    campo(bloq ? 'Motivo' : 'Observações', obs), linkLbl, rsv ? null : forcaLbl, erro), { pe: [btn('Cancelar', () => f.fechar(), 'sec'), salvar], foco: bloq ? '#agfData' : '#agfNome' });
   atualizarFim();
+  if (rsv) rsvCarregar();
   salvar.addEventListener('click', async () => {
     trocar(erro);
+    if (rsv && !manter && !rsvSel.value) { trocar(erro, aviso('perigo', 'Escolha o serviço do Reservio.')); rsvSel.focus(); return; }
+    if (rsv && !manter && !rsvHora) { trocar(erro, aviso('perigo', 'Escolha um dos horários livres no Reservio.')); return; }
     const m = parseInt(dur.value, 10);
     if (!data.value || !hora.value || !(m >= 5)) { trocar(erro, aviso('perigo', 'Confira a data, o horário e a duração.')); return; }
     const ini = isoLocal(data.value + 'T' + hora.value);
@@ -366,13 +407,15 @@ function consultaForm(a) {
     if (medSel) d.medico_id = medSel.value;
     if (tipoSel) d.tipo_consulta_id = tipoCampo.hidden ? '' : tipoSel.value;
     if (linkCb && linkCb.checked && !linkLbl.hidden) d.enviar_link = true;
-    if (rsv && rsvSel.value) { d.reservio_servico_id = rsvSel.value; d.reservio_recurso_id = rsvRec; d.forcar = true; }   // quem confere é o Reservio
+    // O mesmo horário, sem médico nem tipo (o 24 mantém os da consulta e o fim que ela tem): nada muda no Reservio.
+    if (rsv && manter) { d.inicio = a.inicio; d.fim = a.fim; d.forcar = true; delete d.medico_id; delete d.tipo_consulta_id; }
+    if (rsv && !manter && rsvSel.value) { d.reservio_servico_id = rsvSel.value; d.reservio_recurso_id = rsvRec; d.forcar = true; }   // quem confere é o Reservio
     if (MED.modo && medSel && !medSel.value && d.servico !== 'BLOQUEIO') { trocar(erro, aviso('perigo', 'Escolha o médico da consulta. "Sem médico" só vale para bloqueio.')); medSel.focus(); return; }
     if (MED.modo && tipoSel && !tipoCampo.hidden && !tipoSel.value && d.servico !== 'BLOQUEIO') { trocar(erro, aviso('perigo', 'Escolha o tipo de consulta.')); tipoSel.focus(); return; }
     salvar.disabled = true; salvar.textContent = 'Salvando…';
     try {
       const res = await d24(a ? 'agenda_editar' : 'agenda_criar', d);
-      salvar.disabled = false; salvar.textContent = 'Salvar';
+      salvar.disabled = false; salvar.textContent = rsvHora ? 'Salvar ' + rsvHora : 'Salvar';
       if (res.ok) {
         f.limpar(); f.fechar();
         if (res.pagamento) rapida('Salvo. ' + res.pagamento.mensagem, { ms: res.pagamento.enviado ? 4500 : 9000 }); else rsvAviso(res, 'Salvo.');
@@ -380,13 +423,15 @@ function consultaForm(a) {
         agCarregar(); if (medSel) medCarregar();
         return;
       }
-      if (res.erro === 'reservio') { trocar(erro, aviso('perigo', res.mensagem)); if (rsv) rsvMostrar(res.horarios_livres || []); return; }
+      if (res.erro === 'reservio') { trocar(erro, aviso('perigo', res.mensagem)); if (rsv) { rsvHora = ''; salvar.textContent = 'Salvar'; rsvMostrar(res.horarios_livres || []); } return; }
+      // O Reservio foi conectado (ou religado) depois que a folha abriu: a folha volta já com o serviço e os horários dele.
+      if (res.erro === 'reservio_servico') { trocar(erro, aviso('perigo', 'Com o Reservio conectado, escolha o serviço e um dos horários livres dele.')); if (!rsv) intStatus().then(() => trocar(erro, aviso('perigo', 'O Reservio foi conectado agora. Toque em "Cancelar" e abra a folha de novo para escolher o serviço e um dos horários livres dele.'))).catch(() => {}); return; }
       if (res.erro === 'conflito' || res.erro === 'fora_da_grade') forcaLbl.hidden = false;
       trocar(erro, aviso('perigo', res.erro === 'conflito' ? 'Já existe uma consulta nesse horário. Para marcar mesmo assim, marque "Permitir encaixe" e salve de novo.'
         : res.erro === 'fora_da_grade' ? 'Fora dos horários de atendimento. Para marcar mesmo assim, marque "Permitir encaixe" e salve de novo.'
           : res.erro === 'medico' ? 'Esse médico foi removido. Escolha outro médico ou "Sem médico".' : res.erro === 'tipo_obrigatorio' ? 'Escolha o tipo de consulta.'
             : res.erro === 'tipo' ? 'Esse tipo de consulta não vale para este médico. Escolha outro tipo.' : res.erro === 'plano' ? (res.mensagem || 'Recurso do plano Gestão Inteligente.') : 'Confira o nome, o telefone e o horário.'));
-    } catch (e) { salvar.disabled = false; salvar.textContent = 'Salvar'; trocar(erro, aviso('perigo', 'Não foi salvo: sem conexão. Tente de novo.')); }
+    } catch (e) { salvar.disabled = false; salvar.textContent = rsvHora ? 'Salvar ' + rsvHora : 'Salvar'; trocar(erro, aviso('perigo', 'Não foi salvo: sem conexão. Tente de novo.')); }
   });
 }
 // Bloquear horário (botão próprio): o mesmo agenda_criar, com o Serviço BLOQUEIO, como o assistente de gestão faz.

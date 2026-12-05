@@ -105,7 +105,8 @@ function conferirP12(nome, css, pagina) {
     // Toda ação de edição tem nível no servidor (sql/030, rx_central_niveis). Ação nova precisa entrar lá e aqui.
     // ligar_chave: um toque (DEC-066); algumas chaves sobem para 2 ou 3 ao ligar (NIVEL_CHAVE).
     // Sem nível na rx_central_niveis, mas conferida no servidor pela rx_central_extra (sql/082): avisos_apagar_lidos é nível 2.
-    const NIVEIS = { 1: ['cliente_editar_assistente', 'cliente_editar_configuracoes', 'cliente_editar_recursos', 'editar_limites', 'franquia_aviso_registrar', 'chave_api_limites', 'asaas_foto_atualizar', 'ligar_chave',
+    // Os leads (sql/124, DEC-264): lead_marcar e lead_encerrar são nível 1, conferidos pela rx_central_leads (fora da rx_central_niveis, como a IA não os usa).
+    const NIVEIS = { 1: ['lead_marcar', 'lead_encerrar', 'cliente_editar_assistente', 'cliente_editar_configuracoes', 'cliente_editar_recursos', 'editar_limites', 'franquia_aviso_registrar', 'chave_api_limites', 'asaas_foto_atualizar', 'ligar_chave',
         'custo_ia_preco_salvar'],
       2: ['avisos_apagar_lidos', 'situacao_pausar', 'situacao_retomar', 'situacao_reativar', 'cancelamento_desfazer', 'link_painel_reenviar', 'link_conectar_reenviar', 'reenviar_onboarding', 'recurso_liberar', 'recurso_revogar',
         'chave_api_criar', 'aviso_destino_definir', 'aviso_destino_desligar', 'desfazer', 'sair_todos', 'aparelho_esquecer',
@@ -172,6 +173,14 @@ function conferirP12(nome, css, pagina) {
     if (f === 'painel/fonte/pagina.html') { if (!/<meta http-equiv="Content-Security-Policy" content="default-src 'none'; \{\{CSP\}\}">/.test(fs.readFileSync(f, 'utf8'))) erro(`${f}: a fonte do painel precisa da regra default-src 'none' (que a montagem troca pela de verdade)`); continue; }
     if (f === 'guias/_fonte/molde.html') { if (!/<meta http-equiv="Content-Security-Policy" content="default-src 'none'; \{\{CSP\}\}">/.test(fs.readFileSync(f, 'utf8'))) erro(`${f}: o molde dos guias precisa da regra default-src 'none' (que a montagem troca pela de verdade)`); continue; }
     if (f === 'central/fonte/pagina.html') { if (!/<meta http-equiv="Content-Security-Policy" content="default-src 'none'; \{\{CSP\}\}">/.test(fs.readFileSync(f, 'utf8'))) erro(`${f}: a fonte da Central precisa da regra default-src 'none' (que a montagem troca pela de verdade)`); continue; }
+    // Pranchetas (ADR 0004, rxsync-sistema #223): desenho para o Jean aprovar pelas fotos. A pasta começa com "_" e o
+    // GitHub Pages não publica; mesmo assim, noindex, e nenhuma página do site aponta para ela.
+    if (f.startsWith('_pranchetas/')) {
+      if (!/<meta name="robots" content="noindex, nofollow">/.test(fs.readFileSync(f, 'utf8'))) erro(`${f}: prancheta sem noindex`);
+      for (const o of htmls.map(h => h.split(path.sep).join('/').replace(/^\.\//, '')).filter(h => !h.startsWith('_pranchetas/')))
+        if (/_pranchetas\//.test(fs.readFileSync(o, 'utf8'))) erro(`${o}: aponta para uma prancheta (_pranchetas/), que não é publicada`);
+      continue;
+    }
     erro(`${f}: página sem a regra de segurança; ponha na lista PAGINAS do scripts/csp.mjs e rode node scripts/csp.mjs`);
   }
 }
@@ -723,5 +732,13 @@ for (const arq of ['painel/app.js', 'painel/sw.js', 'painel/tour.js', 'painel/fa
     const m = fs.readFileSync(f, 'utf8').match(/PREENCHER-(CHATWOOT|EVOLUTION|N8N)-NOVO/);
     if (m) erro(`${f}: falta o endereço novo (${m[0]}); rode o scripts/fase4_enderecos.mjs do rxsync-sistema com --pasta (Fase 4)`);
   } }
+// O FAQ da página inicial sai do conhecimento da Maria (scripts/faq.json, gerado no rxsync-sistema, DEC-258 de lá):
+// o index.html tem de ser o que o scripts/faq_montar.mjs monta. Mudar o FAQ: a resposta muda lá, por PR, e a cópia vem
+// para cá; nunca à mão.
+{
+  try { const { montar } = await import('./faq_montar.mjs'); const atual = fs.readFileSync('index.html', 'utf8');
+    if (montar(atual) !== atual) erro('index.html: o FAQ não bate com o scripts/faq.json (o conhecimento da Maria no rxsync-sistema); rode node scripts/faq_montar.mjs, nunca edite o FAQ à mão');
+  } catch (e) { erro('FAQ: ' + e.message); }
+}
 console.log(erros ? `${erros} problema(s).` : `Tudo certo (${htmls.length} páginas).`);
 process.exit(erros ? 1 : 0);

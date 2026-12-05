@@ -76,29 +76,25 @@ TELAS.crescimento = async (c, [periodo]) => {
         cartao('Mini teste por especialidade', null, corpo(dados(Object.entries(d.mini_teste_por_especialidade_90d || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, fmtNum(v)]))))),
       el('div', { class: 'grade-2 iguais' },
         cartao('Cadastros por origem', null, lst(d.cadastros_por_origem, x => el('li', {}, el('div', { class: 'linha' }, el('div', { class: 'cresce t1', text: x.origem }), el('div', { class: 'direita' }, el('span', { class: 'mudo num', text: fmtNum(x.cadastros) })))))),
-        cartao('Cadastros parados (mais de 14 dias)', null, listaCli(d.cadastros_parados, x => `${x.status} · ${x.dias} dias`, 'geral', 'Nenhum cadastro parado.'))),
+        cartao('Implantação parada (mais de 14 dias)', null, listaCli(d.cadastros_parados, x => `${x.status} · ${x.dias} dias`, 'geral', 'Nenhum cadastro parado.'))),
       cartao('Onboarding vencido', null, listaCli(d.onboarding_vencido, x => 'venceu ' + fmtData(x.venceu), 'cadastro', 'Nenhum onboarding vencido.')),
       el('p', { class: 'mudo peq', text: `Testes encerrados sem contrato: ${fmtNum(d.testes_encerrados_sem_contrato)}.` })));
     return;
   }
   const r = await chamar('funil'); if (falhou(c, r, 'Crescimento')) return;
   const d = r.dados, t = d.totais;
-  const wa = tel => { const dig = String(tel || '').replace(/\D/g, ''); return dig ? 'https://wa.me/' + (dig.length <= 11 ? '55' + dig : dig) : null; };
+  const ld = d.leads;
+  // Os leads saíram daqui (DEC-264, Q-LD-1): as listas ficam em Leads; aqui, só a medição (o tempo até a resposta e os respondidos em 24 horas).
   trocar(c, cabecalho('Crescimento', 'funil de 30 dias'), el('div', { class: 'pilha' }, abas,
     el('div', { class: 'kpis' }, kpi('Pedidos de demonstração', fmtNum(t.pedidos_demonstracao)), kpi('Mini testes', fmtNum(t.mini_testes), fmtNum(t.mini_testes_com_consulta) + ' marcaram consulta'),
       kpi('Cadastros (teste / contrato)', `${fmtNum(t.cadastros_teste)} / ${fmtNum(t.cadastros_contratacao)}`), kpi('Foram ao ar', fmtNum(t.go_lives))),
     cartao('Por dia', null, corpo(grafBarras(d.por_dia.map(x => ({ r: diaCurto(x.dia), v: x.pedidos + x.mini_testes + x.cadastros })), 'Pedidos, mini testes e cadastros por dia'))),
-    cartao('Pedidos de demonstração', el('span', { class: 'mudo peq', text: 'guardados por 180 dias (Política v9)' }), d.pedidos.length ? el('ul', { class: 'lista' }, d.pedidos.map(p => el('li', {}, el('div', { class: 'linha' },
-      el('div', { class: 'cresce' }, el('div', { class: 't1', text: `${p.nome} · ${p.clinica}` }),
-        el('div', { class: 't2', text: `${fmtHora(p.criado_em)} · ${p.email} · ${p.telefone}${p.sistema_atual ? ' · usa ' + p.sistema_atual : ''} · plano: ${p.plano_interesse || 'indeciso'}` })),
-      wa(p.telefone) ? el('div', { class: 'direita' }, el('a', { class: 'btn sec', href: wa(p.telefone), target: '_blank', rel: 'noopener noreferrer', text: 'WhatsApp' })) : null)))) : vazio('Nenhum pedido nos últimos 180 dias.', 'crescimento')),
-    // Mini testes do site (sql/059, DEC-134): os dados ficam só aqui, por 90 dias.
-    cartao('Mini testes do site', el('span', { class: 'mudo peq', text: 'os 50 mais novos · guardados por 90 dias' }), (d.mini_testes || []).length ? el('ul', { class: 'lista' }, d.mini_testes.map(m => el('li', {}, el('div', { class: 'linha' },
-      el('div', { class: 'cresce' }, el('div', { class: 't1', text: [m.clinica, m.especialidade].filter(Boolean).join(' · ') || 'Mini teste' }),
-        el('div', { class: 't2', text: [fmtHora(m.criado_em), m.telefone, pl(m.mensagens, 'mensagem', 'mensagens'), m.agendamento ? 'marcou consulta' : 'não marcou', m.origem ? 'origem: ' + m.origem : ''].filter(Boolean).join(' · ') }),
-        Array.isArray(m.conversa) && m.conversa.length ? el('details', { class: 'mt' }, el('summary', { text: 'Ver a conversa' }),
-          el('ul', { class: 'lista' }, m.conversa.map(t => el('li', {}, el('div', { class: 't2', text: (t.r === 'a' ? 'Assistente: ' : 'Pessoa: ') + String(t.t || '') }))))) : null),
-      wa(m.telefone) ? el('div', { class: 'direita' }, el('a', { class: 'btn sec', href: wa(m.telefone), target: '_blank', rel: 'noopener noreferrer', text: 'WhatsApp' })) : null)))) : vazio('Nenhum mini teste nos últimos 90 dias.', 'crescimento'))));
+    ld ? el('div', { class: 'kpis' }, kpi('Leads', fmtNum(ld.total), `${pl(ld.pedidos, 'pedido', 'pedidos')}, ${pl(ld.testes, 'teste', 'testes')}, ${pl(ld.cadastros, 'cadastro', 'cadastros')}`),
+      kpi('Respondidos em 24 horas', `${fmtNum(ld.respondidos_24h)} de ${fmtNum(ld.total)}`),
+      kpi('Tempo até a resposta', ld.mediana_min == null ? '—' : ld.mediana_min < 60 ? ld.mediana_min + ' min' : Math.floor(ld.mediana_min / 60) + ' h ' + (ld.mediana_min % 60) + ' min', 'mediana'),
+      kpi('Viraram cliente', fmtNum(ld.clientes))) : null,
+    ld && (ld.por_origem || []).length ? cartao('Leads por origem', btn('Ver os leads', () => ir('leads'), 'fant'), el('ul', { class: 'lista' }, ld.por_origem.map(x => el('li', {}, el('div', { class: 'linha' },
+      el('div', { class: 'cresce t1', text: x.origem }), el('div', { class: 'direita' }, el('span', { class: 'mudo num', text: fmtNum(x.leads) }))))))) : null));
 };
 
 TELAS.uso = async c => {
@@ -167,3 +163,90 @@ TELAS.agregados = async c => {
       el('thead', {}, el('tr', {}, el('th', { scope: 'col', text: 'Clínica' }), cols.map(([, n]) => el('th', { scope: 'col', text: n })))),
       el('tbody', {}, r.dados.clinicas.map(x => el('tr', {}, el('th', { scope: 'row', text: x.nome }), cols.map(([k]) => el('td', { class: 'num', text: x[k] == null ? '—' : fmtNum(x[k]) })))))))));
 };
+
+// ---------------------------------------------------------------- Leads (sql/124, DEC-264): um por pessoa, com o estado e o que a Maria fez
+const LEAD_FONTE = { pedido: 'Pedido de demonstração', teste: 'Teste ao vivo', cadastro: 'Cadastro parado', chat: 'Chat do site' };
+const LEAD_MOTIVO = { cliente: 'virou cliente', nao_quis: 'não quis', parou: 'pediu para parar', sem_retorno: 'sem retorno' };
+const leadWa = tel => { const dig = String(tel || '').replace(/\D/g, ''); return dig ? 'https://wa.me/' + (dig.length <= 11 ? '55' + dig : dig) : null; };
+const leadTel = tel => { const dig = String(tel || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, ''); return dig.length >= 10 ? `(${dig.slice(0, 2)}) ${dig.slice(2, 3)}••••-${dig.slice(-4)}` : (tel || ''); };
+const leadIdade = h => h < 1 ? 'há menos de 1 hora' : h < 48 ? pl(h, 'hora', 'horas').replace(/^/, 'há ') : 'há ' + pl(Math.floor(h / 24), 'dia', 'dias');
+const leadNome = l => [l.clinica, l.nome].filter(Boolean).join(' · ') || l.email || leadTel(l.telefone) || 'Lead';
+const leadTipo = l => (l.fontes || []).map(f => LEAD_FONTE[f] || f).join(' e ') || 'Lead';
+function leadEstado(l) {
+  if (l.estado === 'sem_resposta') return l.horas >= 24 ? etq('Sem resposta há mais de 24 horas', 'atencao') : etq('Sem resposta', 'info');
+  if (l.estado === 'conversa') return etq('Em conversa', 'ok');
+  return etq('Encerrado: ' + (LEAD_MOTIVO[l.motivo] || 'encerrado'), l.motivo === 'cliente' ? 'ok' : '');
+}
+// "Já respondi": nível 1 sem janela (um toque), com "Desfazer" na mensagem rápida.
+// O "Desfazer" das duas marcas é o mesmo: um toque, sem janela (nível 1), porque a marca não apaga nada.
+const leadDesfazer = r => () => fazer('desfazer', { registro_id: r.registro_id }, { nivel: 1, ok: 'Desfeito.' });
+async function leadMarcar(l) {
+  const r = await fazer('lead_marcar', { id: l.id }, { nivel: 1, silencioso: true });
+  if (r) rapida(leadNome(l) + ' marcado como em conversa.', leadDesfazer(r));
+}
+const LEAD_VISOES = [['', 'Sem resposta', 'sem_resposta'], ['conversa', 'Em conversa', 'conversa'], ['encerrados', 'Encerrados', 'encerrados']];
+
+TELAS.leads = async (c, [visao]) => {
+  if (visao && !LEAD_VISOES.some(v => v[0] === visao)) return telaLead(c, visao);
+  const v = LEAD_VISOES.find(x => x[0] === (visao || '')) || LEAD_VISOES[0];
+  topo('Leads', [['Leads']]);
+  const r = await chamar('leads', { visao: v[2] }); if (falhou(c, r, 'Leads')) return;
+  const d = r.dados, n = d.contagem || {};
+  est.contadores.leads = Number(n.sem_resposta) || 0; montarNav();
+  const filtros = el('div', { class: 'filtros', role: 'toolbar', 'aria-label': 'Filtrar leads' }, LEAD_VISOES.map(([rota, nome, k]) =>
+    el('button', { type: 'button', 'aria-pressed': String(k === v[2]), onclick: () => ir('leads' + (rota ? '/' + rota : '')) }, nome, el('span', { class: 'n', text: fmtNum(n[k] || 0) }))));
+  const item = l => el('li', {}, el('div', { class: 'linha' },
+    el('button', { class: 'cresce', type: 'button', onclick: () => ir('leads/' + l.id) },
+      el('span', { class: 't1 bloco', text: leadNome(l) }),
+      el('span', { class: 't2 bloco', text: [leadTipo(l), leadIdade(l.horas), l.origem || 'direto'].join(' · ') })),
+    el('div', { class: 'etqs' }, leadEstado(l)),
+    l.estado !== 'encerrado' ? el('div', { class: 'direita' },
+      leadWa(l.telefone) ? el('a', { class: 'btn sec', href: leadWa(l.telefone), target: '_blank', rel: 'noopener noreferrer', text: 'WhatsApp' }) : null,
+      l.estado === 'sem_resposta' ? btn('Já respondi', () => leadMarcar(l), 'fant') : null) : null));
+  const vazios = { sem_resposta: 'Nenhum lead esperando. Os novos chegam também por e-mail.', conversa: 'Nenhum lead em conversa.', encerrados: 'Nenhum lead encerrado nos prazos da Política.' };
+  trocar(c, cabecalho('Leads', v[2] === 'encerrados' ? 'virou cliente, não quis, pediu para parar ou sem retorno' : 'pedidos de demonstração, testes ao vivo e cadastros parados'),
+    el('div', { class: 'pilha' }, filtros,
+      v[2] === 'sem_resposta' && Number(n.sem_resposta_24h) ? el('div', { class: 'aviso atencao', role: 'status' }, icone('alerta'), el('div', { text: pl(n.sem_resposta_24h, 'lead sem resposta há mais de 24 horas', 'leads sem resposta há mais de 24 horas') + '.' })) : null,
+      cartao(null, null, (d.leads || []).length ? el('ul', { class: 'lista' }, d.leads.map(item)) : vazio(vazios[v[2]], v[2] === 'sem_resposta' ? 'ok' : 'leads'))));
+};
+
+async function telaLead(c, id) {
+  topo('Lead', [['Leads', 'leads'], ['Lead']], 'leads');
+  const r = await chamar('lead', { id }); if (falhou(c, r, 'Lead')) return;
+  const l = r.dados, f = l.fontes_detalhe || [];
+  topo(leadNome(l), [['Leads', 'leads'], [leadNome(l)]], 'leads');
+  const de = tipo => f.find(x => x.fonte === tipo);
+  const ped = de('pedido'), tst = de('teste'), cad = de('cadastro'), cht = de('chat');
+  const ROT = { pedido: 'Pedido de demonstração', teste: 'Teste ao vivo', cadastro: 'Cadastro começado', chat: 'Pedido do chat', maria_avisada: 'Maria: avisada', maria_recebeu: 'Maria: recebeu',
+    maria_nao_recebeu: 'Maria: não recebeu', marca_conversa: 'Você marcou: em conversa' };
+  const linhaTxt = x => x.tipo === 'marca_encerrado' ? (x.motivo === 'parou' && x.por === 'maria' ? 'Pediu para parar (pela Maria). Não escreva de novo.' : 'Encerrado: ' + (LEAD_MOTIVO[x.motivo] || '')) :
+    x.tipo === 'maria_nao_recebeu' ? 'Maria: não recebeu' + (x.codigo ? ' (' + x.codigo + ')' : '') : ROT[x.tipo] || x.tipo;
+  const aberto = l.estado !== 'encerrado';
+  const acoes = [leadWa(l.telefone) ? el('a', { class: 'btn pri', href: leadWa(l.telefone), target: '_blank', rel: 'noopener noreferrer', text: 'WhatsApp' }) : null,
+    l.email ? el('a', { class: 'btn sec', href: 'mailto:' + l.email, text: 'E-mail' }) : null,
+    aberto && l.estado === 'sem_resposta' ? btn('Já respondi', () => leadMarcar(l), 'sec') : null].filter(Boolean);
+  const pediu = [
+    ped ? ['Plano de interesse', (ped.detalhe || {}).plano_interesse || 'indeciso'] : null,
+    ped ? ['Sistema de agenda', (ped.detalhe || {}).sistema_atual || '—'] : null,
+    tst ? ['Teste ao vivo', [(tst.detalhe || {}).especialidade, pl((tst.detalhe || {}).mensagens, 'mensagem', 'mensagens'), (tst.detalhe || {}).marcou_consulta ? 'marcou uma consulta de exemplo' : 'não marcou'].filter(Boolean).join(' · ')] : null,
+    cad ? ['Cadastro', [(cad.detalhe || {}).plano, (cad.detalhe || {}).ciclo].filter(Boolean).join(', ') || 'parado antes do plano'] : null,
+    // O pedido do chat da Maria (rxsync-sistema DEC-266, sql/125): a dúvida fica só até a Maria receber (na reserva, 30 dias).
+    cht ? ['Dúvida no chat', (cht.detalhe || {}).duvida || ((cht.detalhe || {}).entregue_em ? 'a Maria recebeu (o texto saiu daqui)' : '—')] : null,
+    cht ? ['Quem responde', (cht.detalhe || {}).rota === 'maria' ? 'a Maria, no WhatsApp' : 'a equipe (a Maria estava fora)'] : null];
+  const conversa = tst && Array.isArray((tst.detalhe || {}).conversa) ? tst.detalhe.conversa : [];
+  trocar(c, cabecalho(leadNome(l), leadTipo(l), ...acoes),
+    el('div', { class: 'pilha' },
+      el('div', { class: 'etqs' }, leadEstado(l), l.aceite_whatsapp ? etq('Aceitou o WhatsApp', 'ok') : null),
+      el('div', { class: 'grade-2 iguais' },
+        cartao('Quem', null, corpo(dados([['Nome', l.nome], ['Clínica', l.clinica], ['WhatsApp', leadTel(l.telefone)], ['E-mail', l.email],
+          ['Origem', l.origem || 'direto'], ['Chegou', fmtHora(l.primeiro)]]))),
+        cartao('O que pediu', null, corpo(dados(pediu), conversa.length ? el('details', { class: 'mt' }, el('summary', { text: 'Ver a conversa do teste' }),
+          el('ul', { class: 'lista' }, conversa.map(t => el('li', {}, el('div', { class: 't2', text: (t.r === 'a' ? 'Assistente: ' : 'Pessoa: ') + String(t.t || '') }))))) : null,
+          cad ? el('div', { class: 'acoes mt' }, btn('Abrir a ficha', () => irCliente(cad.ref), 'sec')) : null))),
+      cartao('Linha do tempo', null, (l.linha || []).length ? el('ul', { class: 'lista' }, l.linha.map(x => el('li', {}, el('div', { class: 'linha' },
+        el('div', { class: 'cresce t1', text: linhaTxt(x) }), el('div', { class: 'direita' }, el('span', { class: 'mudo num', text: fmtHora(x.quando) })))))) : vazio()),
+      aberto ? el('div', { class: 'acoes-fim' }, el('span'), btn('Encerrar o lead', () => fazer('lead_encerrar', { id: l.id }, { nivel: 1, titulo: 'Encerrar o lead', botao: 'Encerrar', perigo: true,
+        texto: 'O lead sai de Sem resposta e de Em conversa. Se a pessoa voltar pelo site, ele volta a Sem resposta (menos quando pediu para parar).',
+        campos: [{ k: 'motivo', rot: 'Motivo', opcoes: [['nao_quis', 'Não quis'], ['parou', 'Pediu para parar'], ['sem_retorno', 'Sem retorno']], valor: 'sem_retorno' }],
+        silencioso: true, depois: () => ir('leads') }).then(r => { if (r) rapida('Lead encerrado.', leadDesfazer(r)); }), 'perigo-sec')) : null));
+}

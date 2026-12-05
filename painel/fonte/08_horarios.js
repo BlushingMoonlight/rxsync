@@ -415,6 +415,26 @@ function asaasConectar() {
 // ---------------------------------------------------------------- Integração e planilhas (D): Reservio, link do seu sistema, importar a agenda e as importações
 const VOLTA_INT = ['agenda/horarios/integracao', 'Integração e planilhas'];
 function intStatus() { return c12('status').then(r => { INT.status = r || {}; return INT.status; }).catch(() => ({})); }
+// DEC-248: as tarefas para fazer no Reservio (o que a API não deixa: cancelar, bloquear, tirar a reserva antiga, lançar)
+// aparecem em Hoje ("Precisa de você") e no "Filtro" da Agenda; a página do Reservio só conta e leva para lá.
+const rsvConectado = () => ligado('func_reservio') && !!(INT.status && INT.status.conectado);
+const rsvTarefas = () => rsvConectado() ? (INT.status.pendencias || []) : [];
+const RSV_QUEM = { paciente: 'pelo paciente', equipe: 'pela equipe', assistente_gestao: 'pelo assistente de gestão', api: 'pelo sistema da clínica', sistema: 'pela RXSync' };
+const RSV_TIPO = { cancelar: 'Cancele', cancelar_antiga: 'Cancele a reserva antiga (remarcada)', lancar: 'Lance', bloquear: 'Bloqueie' };
+const rsvRedesenhar = () => { if ($('agLista')) agRender(); if ($('hojeCorpo')) hojeRender(); if ($('intBox') && INT.status && !(document.activeElement && $('intBox').contains(document.activeElement) && /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName))) intRender(INT.status); };
+// "Já fiz" sem confirmação, como o "Resolvido" dos chamados; o "Desfazer" da mensagem rápida reabre por até 10 minutos (sql/118).
+function rsvTarefaLinha(p) {
+  const quando = p.inicio ? fmtQuando(p.inicio) : '';
+  return el('div', { class: 'linha', 'data-tarefa': p.id }, el('div', { class: 'tx' }, el('div', { class: 't1', text: (RSV_TIPO[p.tipo] || p.tipo) + (p.nome ? ': ' + p.nome : '') }),
+    el('div', { class: 't2', text: [quando, p.profissional, p.servico && p.tipo === 'lancar' ? p.servico : null, 'feito ' + (RSV_QUEM[p.quem] || 'pela RXSync')].filter(Boolean).join(' · ') })),
+    btn('Já fiz', ev => {
+      const b = ev.currentTarget; b.disabled = true;
+      c12('pendencia_resolver', { id: String(p.id) }).then(x => {
+        INT.status = Object.assign({}, INT.status, { pendencias: (x && x.pendencias) || rsvTarefas().filter(q => String(q.id) !== String(p.id)) }); rsvRedesenhar();
+        rapida('Feito.', { desfazer: () => c12('pendencia_reabrir', { id: String(p.id) }).then(y => { if (y && y.ok === false) rapida('Não deu para desfazer: passou do tempo, ou já há outra igual na lista.', { ms: 6000 }); return intStatus(); }).then(rsvRedesenhar).catch(() => rapida('Não consegui desfazer.')) });
+      }).catch(() => { b.disabled = false; rapida('Não consegui.'); });
+    }, 'sec'));
+}
 tela('agenda/horarios/integracao', {
   montar: () => [cabTela('Integração e planilhas', { voltar: VOLTA_HOR, sub: 'Ligue a agenda da RXSync à que a clínica já usa, mande o link do seu sistema ou traga as consultas de uma planilha.' }), el('div', { id: 'intIndice' })],
   entrar: () => { intIndice(); intStatus().then(intIndice); }
@@ -433,8 +453,9 @@ tela('agenda/horarios/integracao/link', {
   entrar: () => dependenciasAplicar()
 });
 tela('agenda/horarios/integracao/reservio', {
-  montar: () => [cabTela('Reservio', { voltar: VOLTA_INT, sub: 'As consultas marcadas lá aparecem aqui e ocupam o horário, e as que a assistente marca vão para lá.' }), el('div', { id: 'intBox' }, el('div', { class: 'cartao' }, esqueleto()))],
-  entrar: () => c12('status').then(r => intRender(r, null)).catch(() => trocar($('intBox'), aviso('perigo', 'Não consegui abrir a integração agora. Tente de novo em instantes.')))
+  // DEC-248: o cabeçalho é montado com o estado (o ⋯ só aparece conectado; o conectar tem os 2 passos do molde F).
+  montar: () => [el('div', { id: 'intBox' }, cabTela('Reservio', { voltar: VOLTA_INT }), el('div', { class: 'cartao' }, esqueleto()))],
+  entrar: () => { INT.passo = null; c12('status').then(r => intRender(r, null)).catch(() => trocar($('intBox'), cabTela('Reservio', { voltar: VOLTA_INT }), aviso('perigo', 'Não consegui abrir a integração agora. Tente de novo em instantes.'))); }
 });
 function intHa(iso) {
   if (!iso) return 'ainda não aconteceu';
@@ -442,10 +463,16 @@ function intHa(iso) {
   if (min < 1) return 'agora há pouco'; if (min < 60) return 'há ' + min + ' min';
   const hr = Math.round(min / 60); return hr < 24 ? 'há ' + hr + ' h' : fmt(iso);
 }
-// DEC-197: os sistemas que a clínica pode escolher e que não conectam por token (só o link de agendamento deles).
-const OUTRAS_PLAT = [['iclinic', 'iClinic'], ['doctoralia', 'Doctoralia'], ['feegow', 'Feegow'], ['clinicorp', 'Clinicorp'], ['outro', 'Outro']];
 const DIAS_CURTOS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 function intHorariosResumo(faixas) { const por = {}; (faixas || []).forEach(f => { (por[f.dia] = por[f.dia] || []).push(f.inicio + '–' + f.fim); }); return [1, 2, 3, 4, 5, 6, 0].filter(d => por[d]).map(d => DIAS_CURTOS[d] + ' ' + por[d].join(', ')).join('; '); }
+// Uma chave liga/desliga que não é campo do cadastro (o "De convênio" e o "Usar os dias e horários do Reservio").
+function chaveSolta(rotulo, valor, aoMudar) {
+  const sw = el('button', { type: 'button', class: 'chave', role: 'switch', 'aria-checked': String(!!valor), 'aria-label': rotulo });
+  sw.addEventListener('click', () => { const v = sw.getAttribute('aria-checked') !== 'true'; sw.setAttribute('aria-checked', String(v)); aoMudar(v); });
+  return sw;
+}
+// DEC-248 (#223): a página do Reservio no molde E (um assunto, cada campo salva ao sair, o raro no ⋯) e o conectar em 2
+// passos (molde F adaptado: "Conectar" testa o token e faz o papel do "Continuar"; o concluído é a própria página).
 function intRender(r, ultimo) {
   const box = $('intBox'); r = r || {}; INT.status = r;
   const nomePlat = r.plataforma_nome || 'Reservio';
@@ -454,96 +481,142 @@ function intRender(r, ultimo) {
   // Vermelho só para erro de verdade; "o token foi aceito, falta o negócio" (token_ok, workflow 12) vem em tom neutro.
   const msg = r.mensagem ? aviso(r.ok === false ? (r.token_ok ? '' : 'perigo') : 'ok', r.mensagem) : null;
   const ocupado = (b, t) => { b.disabled = true; b.textContent = t; };
-  // R-08 (DEC-173): token recusado: a integração está parada; conectar de novo abre o formulário com o token novo.
-  if (!r.conectado || ultimo === 'reconectar') {
-    // DEC-197: só o que o servidor conecta (hoje, o Reservio) pede token; os outros sistemas levam ao link de agendamento.
-    const conecta = r.plataformas || { reservio: 'Reservio' };
-    const plats = Object.keys(conecta).map(k => [k, conecta[k] || 'Reservio']).concat(OUTRAS_PLAT.filter(([k]) => !conecta[k]));
-    const sPlat = sel('intPlat', plats, (ultimo && ultimo.plataforma) || 'reservio');
+  const marcadosIa = {}; (r.servicos_ia || []).forEach(x => { marcadosIa[x.id] = x; });
+  // Passo 1 de 2: o token e o negócio. Também é o "Conectar de novo" do token recusado (R-08).
+  if (!r.conectado || ultimo === 'reconectar' || (ultimo && ultimo.passo === 1)) {
+    INT.passo = 1;
     const tok = el('input', { class: 'entrada', id: 'intToken', type: 'password', autocomplete: 'off', spellcheck: 'false', placeholder: 'Cole aqui o token da API', value: ultimo && ultimo.token ? ultimo.token : null });
     // O ID do negócio desde o começo, opcional: vazio, o servidor procura pelo token (um negócio: conecta; mais de um: a lista).
     const neg = r.escolher_negocio && r.escolher_negocio.length ? sel('intNeg', r.escolher_negocio.map(x => [x.id, x.nome || x.id]), '')
       : el('input', { class: 'entrada', id: 'intNeg', type: 'text', autocomplete: 'off', spellcheck: 'false', placeholder: 'Ex.: b04965e6-a9bb-591f-8f8a-1adcb2c8dc39', value: ultimo && ultimo.business_id ? ultimo.business_id : null });
     // R-12: a clínica de teste só conecta uma conta do Reservio que seja só de teste, nunca a de uma clínica.
     const teste = r.pedir_confirmacao_teste ? el('input', { type: 'checkbox', id: 'intTeste' }) : null;
-    const bt = el('button', { class: 'btn pri plena', type: 'button', text: 'Conectar' });
+    const bt = el('button', { class: 'btn pri plena', type: 'button', id: 'intConectar', text: 'Conectar' });
     bt.addEventListener('click', () => {
-      const dados = { plataforma: sPlat.value, token: tok.value.trim(), business_id: neg.value.trim(), teste_confirmado: !!(teste && teste.checked) };
+      const dados = { plataforma: 'reservio', token: tok.value.trim(), business_id: neg.value.trim(), teste_confirmado: !!(teste && teste.checked) };
       if (!dados.token) { tok.focus(); rapida('Cole o token da API.'); return; }
       if (teste && !teste.checked) { teste.focus(); rapida('Confirme que a conta do Reservio é só de teste.'); return; }
       ocupado(bt, 'Conectando…');
-      c12('conectar', dados).then(x => intRender(x, x.ok ? null : dados)).catch(() => intRender({ ok: false, mensagem: 'Não consegui conectar agora. Tente de novo em instantes.', plataformas: r.plataformas, pedir_confirmacao_teste: r.pedir_confirmacao_teste }, dados));
+      c12('conectar', dados).then(x => {
+        if (x && x.ok !== false && x.conectado) { if (!INT.passo1) INT.antes = r.servicos_ia || []; INT.passo1 = dados; return intPasso2(x); }
+        intRender(Object.assign({}, x, { conectado: false }), dados);
+      }).catch(() => intRender({ ok: false, conectado: false, mensagem: 'Não consegui conectar agora. Tente de novo em instantes.', pedir_confirmacao_teste: r.pedir_confirmacao_teste }, dados));
     });
-    const comToken = el('div', { id: 'intComToken' }, campo('Token da API', tok, 'No Reservio, a API faz parte do plano Pro: peça o token ao suporte do Reservio e cole aqui. Ele fica guardado com criptografia e não aparece de novo.'),
-      r.escolher_negocio && r.escolher_negocio.length ? campo('Negócio', neg, 'Sua conta tem mais de um negócio. Escolha o desta clínica.')
-        : campo('ID do negócio (opcional)', neg, 'Vem junto com o token, no e-mail do suporte do ' + nomePlat + '. Se ficar vazio, a RXSync procura o negócio pelo token.'),
-      teste ? el('label', { class: 'marcar' }, teste, el('span', { text: 'Esta conta do ' + nomePlat + ' é só de teste (nunca a de uma clínica).' })) : null, bt);
-    const semToken = el('div', { id: 'intSemToken' });
-    const trocarPlat = () => {
-      const k = sPlat.value, nome = (plats.find(x => x[0] === k) || [])[1] || '';
-      comToken.hidden = !conecta[k]; semToken.hidden = !!conecta[k];
-      if (!conecta[k]) trocar(semToken, el('p', { class: 'dica bloco', text: (k === 'outro' ? 'Com outro sistema' : 'Com o ' + nome) + ', a assistente pode enviar aos pacientes o link de agendamento do seu sistema, em vez de marcar a consulta.' }),
-        el('button', { class: 'btn sec plena', type: 'button', 'data-ir': 'agenda/horarios/integracao/link' }, icone('link', 'p'), 'Link de agendamento do seu sistema'));
-    };
-    sPlat.addEventListener('change', trocarPlat);
-    trocar(box, msg, el('div', { class: 'cartao pad molde-f' }, el('p', { class: 'tit-bloco', text: r.token_recusado ? 'Conectar de novo' : 'Conectar a agenda que você já usa' }),
-      campo('Plataforma', sPlat), comToken, semToken));
-    trocarPlat();
+    trocar(box, cabTela(r.token_recusado ? 'Conectar de novo' : 'Conectar o ' + nomePlat, { voltar: VOLTA_INT, sub: 'No ' + nomePlat + ', a API é do plano Pro: peça o token ao suporte deles. Ele vem por e-mail, com o ID do negócio.' }),
+      passosF('intPassos', ['Token', 'Serviços'], 1), msg,
+      el('div', { class: 'campos bloco molde-f' }, campo('Token da API', tok, 'Fica guardado com criptografia e não aparece de novo.'),
+        r.escolher_negocio && r.escolher_negocio.length ? campo('Negócio', neg, 'Sua conta tem mais de um negócio. Escolha o desta clínica.')
+          : campo('ID do negócio (se veio no e-mail)', neg, 'Vazio: a RXSync procura o negócio pelo token.'),
+        teste ? el('label', { class: 'marcar' }, teste, el('span', { text: 'Esta conta do ' + nomePlat + ' é só de teste (nunca a de uma clínica).' })) : null),
+      el('div', { class: 'pilha' }, bt));
     return;
   }
-  const { sw } = chaveEl('func_reservio', 'Integração com o ' + nomePlat, { semId: false });
-  // DEC-173: a clínica marca os serviços que a assistente pode oferecer, com o "quando usar" e se é de convênio.
-  const marcados = {}; (r.servicos_ia || []).forEach(x => { marcados[x.id] = x; });
-  const linhas = (r.servicos || []).map(x => {
-    const m = marcados[x.id], cb = el('input', { type: 'checkbox', checked: !!m, 'aria-label': 'A assistente oferece ' + x.nome });
-    const q = el('input', { class: 'entrada', type: 'text', maxlength: '200', value: m ? m.quando_usar : '', placeholder: 'Quando usar (ex.: consulta online, particular)', 'aria-label': 'Quando usar ' + x.nome });
-    const cv = el('input', { type: 'checkbox', checked: !!(m && m.convenio) });
-    return { x, cb, q, cv, el: el('div', { class: 'cartao pad bloco' }, el('label', { class: 'marcar' }, cb, el('span', { text: x.nome + (x.duracao_min ? ' · ' + x.duracao_min + ' min' : '') })), q,
-      el('label', { class: 'marcar' }, cv, el('span', { text: 'De convênio (só aparece se o paciente disser o convênio)' }))) };
-  });
-  const sRec = sel('intRec', [['', 'Todos os profissionais']].concat((r.recursos || []).map(x => [x.id, x.nome])), r.recurso_id || '');
-  const cbH = el('input', { type: 'checkbox', checked: r.importar_horarios !== false });
-  const salvar = el('button', { class: 'btn pri plena', type: 'button', text: 'Salvar' });
-  salvar.addEventListener('click', () => {
-    ocupado(salvar, 'Salvando…');
-    c12('configurar', { servicos_ia: linhas.filter(l => l.cb.checked).map(l => ({ id: l.x.id, quando_usar: l.q.value.trim(), convenio: l.cv.checked })), recurso_id: sRec.value, importar_horarios: cbH.checked })
-      .then(x => intRender(x)).catch(() => { rapida('Não consegui salvar.'); salvar.disabled = false; salvar.textContent = 'Salvar'; });
-  });
-  const QUEM = { paciente: 'o paciente', equipe: 'a equipe', assistente_gestao: 'o assistente de gestão', api: 'o sistema da clínica', sistema: 'a RXSync' };
-  const TIPO = { cancelar: 'Cancele', cancelar_antiga: 'Cancele a reserva antiga (remarcada)', lancar: 'Lance', bloquear: 'Bloqueie' };
+  INT.passo = null; INT.passo1 = null; INT.antes = null;   // fora do conectar: o próximo começa do que está salvo
   const pend = r.pendencias || [];
-  const erroTxt = r.token_recusado ? 'O ' + nomePlat + ' recusou o token. A integração parou: nada vai ao ' + nomePlat + ' e a assistente não marca até você conectar de novo com um token novo.' : r.status === 'erro' && r.ultimo_erro ? r.ultimo_erro : '';
-  trocar(box, msg,
-    el('div', { class: 'cartao campos bloco' }, el('div', { class: 'chave-linha' }, el('div', { class: 'tx' }, el('div', { class: 't1' }, nomePlat + (r.business_nome ? ' · ' + r.business_nome : ''), etq(erroTxt ? 'Com problema' : 'Conectado', erroTxt ? 'perigo' : 'ok', erroTxt ? 'alerta' : 'ok')),
-      el('p', { class: 'dica', text: 'Última sincronização: ' + intHa(r.ultima_sync) + '. Ligada, mantém os horários em sincronia com a sua agenda no ' + nomePlat + '.' })), sw)),
-    erroTxt ? aviso('perigo', erroTxt) : null,
-    r.token_recusado ? btn('Conectar de novo', () => intRender(r, 'reconectar'), 'pri plena') : null,
-    pend.length ? [el('h2', { class: 'tit-bloco', text: 'Para fazer no ' + nomePlat + ' (' + pend.length + ')' }),
-      el('p', { class: 'dica', text: 'A API do ' + nomePlat + ' não cancela, não muda e não bloqueia. Faça lá e toque em "Já fiz".' }),
-      el('div', { class: 'lista bloco' }, pend.map(p => el('div', { class: 'linha' }, el('div', { class: 'tx' }, el('div', { class: 't1', text: (TIPO[p.tipo] || p.tipo) + (p.nome ? ': ' + p.nome : '') }),
-        el('div', { class: 't2', text: (p.inicio ? fmtQuando(p.inicio) : '') + (p.profissional ? ' · ' + p.profissional : '') + ' · feito por ' + (QUEM[p.quem] || 'a RXSync') })),
-        btn('Já fiz', ev => { ocupado(ev.currentTarget, '…'); c12('pendencia_resolver', { id: String(p.id) }).then(x => intRender(x)).catch(() => rapida('Não consegui.')); }, 'sec'))))] : null,
+  const recusado = !!r.token_recusado, erroTxt = !recusado && r.status === 'erro' && r.ultimo_erro ? r.ultimo_erro : '';
+  const { sw } = chaveEl('func_reservio', 'Integração com o ' + nomePlat, { semId: false });
+  const linhaPend = pend.length ? el('div', { class: 'lista bloco' }, el('button', { class: 'linha', type: 'button', id: 'intPendLinha', onclick: () => { AG.filtro = 'reservio'; AG.visao = 'lista'; ir('agenda'); } },
+    el('span', { class: 'tx' }, el('span', { class: 't1', text: pend.length + ' para fazer no ' + nomePlat }), el('span', { class: 't2', text: 'Abre na Agenda' })), el('span', { class: 'seta' }, icone('seta')))) : null;
+  const desconectar = el('div', { class: 'perigo-zona' }, btn('Desconectar do ' + nomePlat, async ev => {
+    const b = ev.currentTarget;
+    if (!(await confirmar({ titulo: 'Desconectar do ' + nomePlat + '?', texto: 'As consultas que vieram de lá saem da agenda da RXSync, e a assistente deixa de marcar pelo ' + nomePlat + '.', botao: 'Desconectar', perigo: true }))) return;
+    ocupado(b, 'Desconectando…'); c12('desconectar').then(x => intRender(x)).catch(() => { rapida('Não consegui desconectar.'); intRender(r); });
+  }, 'perigo-sec plena'));
+  const estado = el('div', { class: 'campos bloco' }, el('div', { class: 'chave-linha' }, el('div', { class: 'tx' }, el('div', { class: 't1' }, nomePlat + (r.business_nome ? ' · ' + r.business_nome : ''),
+    etq(recusado ? 'Parada' : erroTxt ? 'Com problema' : 'Conectado', recusado || erroTxt ? 'perigo' : 'ok', recusado || erroTxt ? 'alerta' : 'ok')),
+    el('p', { class: 'dica', text: 'Última sincronização: ' + intHa(r.ultima_sync) + '.' })), sw));
+  // R-08: token recusado. A faixa no alto diz o que houve e tem a ação; o resto da página espera o token novo.
+  if (recusado) {
+    trocar(box, el('div', { class: 'faixa erro', role: 'status', id: 'intFaixa' }, icone('alerta'), el('div', { class: 'txt' }, el('strong', { text: 'O ' + nomePlat + ' recusou o token.' }), ' A integração parou: nada vai ao ' + nomePlat + ' e a assistente passa as marcações para a equipe.'),
+      el('div', { class: 'acoes' }, btn('Conectar de novo', () => intRender(r, 'reconectar'), 'sec'))),
+      cabTela('Reservio', { voltar: VOLTA_INT }), msg, estado,
+      el('p', { class: 'dica bloco', text: 'Ao conectar de novo o mesmo negócio, os serviços marcados ficam; o profissional volta a "Todos".' }), linhaPend, desconectar);
+    return;
+  }
+  // Molde E: cada campo salva ao sair (a chave e as marcas, na hora). Um "configurar" com tudo, como hoje.
+  const estadoServ = (r.servicos || []).map(x => { const m = marcadosIa[x.id]; return { x, marcado: !!m, quando: m ? m.quando_usar || '' : '', convenio: !!(m && m.convenio) }; });
+  const sRec = sel('intRec', [['', 'Todos os profissionais']].concat((r.recursos || []).map(x => [x.id, x.nome])), r.recurso_id || '');
+  let importar = r.importar_horarios !== false;
+  // Um "configurar" de cada vez (INT.cfg): o que mudar enquanto um está a caminho vai no seguinte, com tudo o que está
+  // na tela; a página só se redesenha depois do último, com o que está na tela (o texto que está sendo digitado fica).
+  const salvarCfg = redesenhar => {
+    const fila = INT.cfg || (INT.cfg = {});
+    if (redesenhar) fila.redesenhar = true;
+    if (fila.emCurso) { fila.deNovo = true; return; }
+    fila.emCurso = true; fila.deNovo = false;
+    const naTela = () => estadoServ.filter(e => e.marcado).map(e => ({ id: e.x.id, quando_usar: e.quando.trim(), convenio: e.convenio }));
+    const dados = { servicos_ia: naTela(), recurso_id: sRec.value, importar_horarios: importar };
+    c12('configurar', dados)
+      .then(x => {
+        if (x && x.ok === false) { fila.deNovo = false; fila.redesenhar = false; rapida(x.mensagem || 'Não consegui salvar.'); return intRender(r); }
+        INT.status = Object.assign({}, x, { mensagem: '', servicos_ia: naTela() });
+        // Um "Quando usar" com o foco ainda não foi salvo: sai do campo (o change salva) e o redesenho espera o próximo.
+        const foco = document.activeElement;
+        if (fila.redesenhar && foco && $('intBox') && $('intBox').contains(foco) && foco.tagName === 'INPUT' && foco.type === 'text') foco.blur();
+        if (!fila.deNovo) { rapida('Salvo.'); if (fila.redesenhar) { fila.redesenhar = false; intRender(INT.status); } }
+      })
+      .catch(() => { fila.deNovo = false; fila.redesenhar = false; rapida('Não consegui salvar. Tente de novo.'); })
+      .finally(() => { fila.emCurso = false; if (fila.deNovo) salvarCfg(false); });
+  };
+  const muitos = estadoServ.filter(e => e.marcado).length > 3;   // com mais de 3, os campos de cada serviço ficam recolhidos
+  const servLinhas = estadoServ.map((e, i) => {
+    const cb = el('input', { type: 'checkbox', checked: e.marcado, 'aria-label': 'A assistente oferece ' + e.x.nome });
+    cb.addEventListener('change', () => { e.marcado = cb.checked; salvarCfg(true); });
+    if (!e.marcado) return el('label', { class: 'marcar' }, cb, el('span', { text: e.x.nome + (e.x.duracao_min ? ' · ' + e.x.duracao_min + ' min' : '') }));
+    const q = el('input', { class: 'entrada', id: 'intQuando' + i, type: 'text', maxlength: '200', value: e.quando, placeholder: 'Ex.: consulta online, particular' });
+    q.addEventListener('input', () => { e.quando = q.value; });
+    q.addEventListener('change', () => { e.quando = q.value; salvarCfg(false); });
+    const det = el('div', { hidden: muitos }, campo('Quando usar', q),
+      el('div', { class: 'chave-linha' }, el('div', { class: 'tx' }, el('div', { class: 't1', text: 'De convênio' }), el('p', { class: 'dica', text: 'Só aparece se o paciente disser o convênio.' })),
+        chaveSolta(e.x.nome + ' é de convênio', e.convenio, v => { e.convenio = v; salvarCfg(false); })));
+    return [el('label', { class: 'marcar' }, cb, el('span', { text: e.x.nome + (e.x.duracao_min ? ' · ' + e.x.duracao_min + ' min' : '') })),
+      muitos ? btn('Quando usar e convênio', () => { det.hidden = !det.hidden; }, 'fant') : null, det];
+  });
+  sRec.addEventListener('change', () => salvarCfg(false));
+  const comoFunciona = () => folha('Como funciona', el('div', {}, [
+    'A cada 2 minutos, as consultas do ' + nomePlat + ' aparecem aqui e ocupam o horário do profissional.',
+    'A assistente pergunta ao ' + nomePlat + ' os horários livres na hora, cria a reserva lá e só então confirma ao paciente.',
+    'Nova consulta, Remarcar e Bloquear horário na Agenda também vão para o ' + nomePlat + '. O que a integração não consegue fazer lá (cancelar, bloquear, tirar a reserva antiga, lançar) aparece em Hoje e no "Filtro" da Agenda, e o WhatsApp de avisos lembra.',
+    'Feriados seguem o que estiver em Agenda › Ajustes da agenda › Feriados.'
+  ].map(t => el('p', { class: 'dica', text: t }))));
+  const sincronizar = () => { rapida('Sincronizando…'); c12('sincronizar').then(() => c12('atualizar_opcoes')).then(x => { rapida('Sincronizado.'); intRender(x); }).catch(() => { rapida('Não consegui sincronizar.'); }); };
+  trocar(box, cabTela('Reservio', { voltar: VOLTA_INT, sub: 'O ' + nomePlat + ' manda nos horários: a assistente pergunta lá na hora e só confirma depois da reserva feita.',
+    mais: { id: 'intMais', lista: [['Sincronizar agora', 'relogio', sincronizar], ['Como funciona', 'info', comoFunciona]] } }),
+    msg, erroTxt ? aviso('perigo', erroTxt) : null, estado, linhaPend,
     el('h2', { class: 'tit-bloco', text: 'Serviços que a assistente oferece' }),
-    !(r.servicos_ia || []).length ? aviso('atencao', 'Marque os serviços que a assistente pode oferecer. Sem nenhum, ela não marca e passa os pedidos para a equipe.') : null,
-    el('p', { class: 'dica', text: 'Os horários e a duração vêm do ' + nomePlat + ' na hora. A assistente escolhe o serviço pela conversa e confirma com o paciente.' }),
-    linhas.map(l => l.el),
-    el('div', { class: 'cartao pad bloco form' }, campo('Profissional', sRec, 'Todos: a assistente oferece o primeiro horário livre e diz com quem é. A consulta de um não ocupa o horário do outro.'),
-      el('label', { class: 'marcar' }, cbH, el('span', { text: 'Usar os dias e horários de atendimento do ' + nomePlat })),
-      el('p', { class: 'dica', text: r.importar_horarios !== false ? ((r.horarios || []).length ? 'Horários vindos do ' + nomePlat + ': ' + intHorariosResumo(r.horarios) + '. Atualizam sozinhos a cada 30 minutos.' : 'Os horários são lidos do ' + nomePlat + ' quando você salvar.') : 'Desligado: a grade da RXSync fica como está.' }),
-      el('div', { class: 'pilha' }, salvar)),
-    el('div', { class: 'linha-botoes bloco' }, btn('Sincronizar agora', ev => { ocupado(ev.currentTarget, 'Sincronizando…'); c12('sincronizar').then(x => intRender(x)).catch(() => { rapida('Não consegui sincronizar.'); intRender(r); }); }, 'sec'),
-      btn('Atualizar a lista de serviços', ev => { ocupado(ev.currentTarget, 'Atualizando…'); c12('atualizar_opcoes').then(x => intRender(x)).catch(() => { rapida('Não consegui atualizar.'); intRender(r); }); }, 'sec')),
-    el('div', { class: 'cartao pad bloco' }, el('p', { class: 'tit-bloco', text: 'Como funciona' }), [
-      'A cada 2 minutos, as consultas do ' + nomePlat + ' aparecem aqui e ocupam o horário do profissional.',
-      'A assistente pergunta ao ' + nomePlat + ' os horários livres na hora, cria a reserva lá e só então confirma ao paciente.',
-      'Nova consulta, Remarcar e Bloquear horário na Agenda também vão para o ' + nomePlat + '. Cancelar e bloquear você faz também lá: a lista "Para fazer" acima e o WhatsApp de avisos lembram.',
-      'Feriados seguem o que estiver em Agenda › Ajustes da agenda › Feriados.'
-    ].map(t => el('p', { class: 'dica', text: t }))),
-    el('div', { class: 'perigo-zona' }, btn('Desconectar do ' + nomePlat, async ev => {
-      const b = ev.currentTarget;
-      if (!(await confirmar({ titulo: 'Desconectar do ' + nomePlat + '?', texto: 'As consultas que vieram de lá saem da agenda da RXSync, e a assistente deixa de marcar pelo ' + nomePlat + '.', botao: 'Desconectar', perigo: true }))) return;
-      ocupado(b, 'Desconectando…'); c12('desconectar').then(x => intRender(x)).catch(() => { rapida('Não consegui desconectar.'); intRender(r); });
-    }, 'perigo-sec plena')));
+    !estadoServ.some(e => e.marcado) ? aviso('atencao', 'Marque os serviços que a assistente pode oferecer. Sem nenhum, ela não marca e passa os pedidos para a equipe.') : null,
+    el('p', { class: 'dica', text: 'A assistente escolhe pela conversa e confirma com o paciente. Salva ao sair de cada campo.' }),
+    el('div', { class: 'campos bloco', id: 'intServicos' }, servLinhas),
+    el('h2', { class: 'tit-bloco', text: 'Profissional e horários' }),
+    el('div', { class: 'campos bloco' }, campo('Profissional', sRec, 'A assistente oferece o primeiro horário livre de qualquer um e diz com quem é.'),
+      el('div', { class: 'chave-linha' }, el('div', { class: 'tx' }, el('div', { class: 't1', text: 'Usar os dias e horários do ' + nomePlat }),
+        el('p', { class: 'dica', text: importar ? ((r.horarios || []).length ? 'Vindos do ' + nomePlat + ': ' + intHorariosResumo(r.horarios) + '. Atualizam sozinhos a cada 30 minutos.' : 'Lidos do ' + nomePlat + ' na próxima sincronização.') : 'Desligada: a grade da RXSync fica como está.' })),
+        chaveSolta('Usar os dias e horários do ' + nomePlat, importar, v => { importar = v; salvarCfg(true); }))),
+    desconectar);
+}
+// Passo 2 de 2: os serviços que a assistente oferece. Com o mesmo negócio de antes, os marcados ficam: o conectar do 12
+// guarda os servicos_ia no banco, mas a resposta dele vem vazia (ou só com o serviço único); por isso o passo 2 junta os
+// de antes (INT.antes, os ids só existem no mesmo negócio). Sem isso, o "Concluir" apagaria o que estava salvo.
+function intPasso2(x) {
+  INT.passo = 2; INT.status = x;
+  const box = $('intBox'), nomePlat = x.plataforma_nome || 'Reservio';
+  const ids = new Set((x.servicos || []).map(s => s.id)), ja = {};
+  (INT.antes || []).concat(x.servicos_ia || []).forEach(s => { if (ids.has(s.id)) ja[s.id] = Object.assign({}, ja[s.id], s); });
+  const linhas = (x.servicos || []).map(s => ({ s, cb: el('input', { type: 'checkbox', checked: !!ja[s.id] || (x.servicos || []).length === 1, 'aria-label': 'A assistente oferece ' + s.nome }) }));
+  const bt = el('button', { class: 'btn pri plena', type: 'button', id: 'intConcluir', text: 'Concluir' });
+  bt.addEventListener('click', () => {
+    bt.disabled = true; bt.textContent = 'Salvando…';
+    c12('configurar', { servicos_ia: linhas.filter(l => l.cb.checked).map(l => ({ id: l.s.id, quando_usar: ja[l.s.id] ? ja[l.s.id].quando_usar || '' : '', convenio: !!(ja[l.s.id] && ja[l.s.id].convenio) })),
+      recurso_id: x.recurso_id || '', importar_horarios: x.importar_horarios !== false })
+      .then(y => { INT.passo = null; intRender(y); rapida(nomePlat + ' conectado.'); }).catch(() => { bt.disabled = false; bt.textContent = 'Concluir'; rapida('Não consegui salvar. Tente de novo.'); });
+  });
+  trocar(box, el('button', { class: 'voltar', type: 'button', onclick: () => intRender(Object.assign({}, x, { mensagem: '' }), Object.assign({ passo: 1 }, INT.passo1 || {})) }, icone('voltar'), 'Voltar'),
+    el('div', { class: 'cab-tela' }, el('h1', { text: 'Quais serviços a assistente oferece?' })),
+    el('p', { class: 'subtitulo', text: 'Conectado' + (x.business_nome ? ' ao ' + x.business_nome : '') + ', com ' + pl(linhas.length, 'serviço', 'serviços') + '. Marque os que a assistente pode marcar pelo WhatsApp; dá para mudar depois.' }),
+    passosF('intPassos', ['Token', 'Serviços'], 2),
+    el('div', { class: 'campos bloco', id: 'intServicos' }, linhas.map(l => el('label', { class: 'marcar' }, l.cb, el('span', { text: l.s.nome + (l.s.duracao_min ? ' · ' + l.s.duracao_min + ' min' : '') })))),
+    el('p', { class: 'dica bloco', text: 'O "quando usar" e o convênio de cada um ficam na página do ' + nomePlat + ', depois de conectar.' }),
+    el('div', { class: 'pilha' }, bt));
 }
 
 // ---------------------------------------------------------------- planilhas (CSV) lidas no aparelho: as mesmas regras da importação de pacientes

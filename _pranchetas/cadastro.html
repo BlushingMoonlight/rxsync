@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Prancheta: o cadastro progressivo | RXSync</title>
+<!--
+  Prancheta (ADR 0004 do saas-standards; rxsync-sistema docs/front/cadastro-progressivo.md e o plano
+  docs/planos/2026-12-05-cadastro-progressivo.md, PR CP-1): o criar a conta, o código no e-mail, o mínimo, o conectar o
+  WhatsApp, o painel no dia 1 e o pagar, para o Jean aprovar pelas fotos antes de qualquer código. Não é código do site
+  nem do painel e não é publicada (a pasta começa com "_"). Usa só o tokens.css e o estilo do painel: nenhuma cor,
+  tamanho ou peso novo. Tudo é simulado aqui: nada chama servidor, nada é guardado no navegador. A clínica, as pessoas,
+  os e-mails e os telefones são inventados.
+  Sem parâmetro: todas as telas lado a lado (cada uma num quadro de 390 px). Com ?tela=ID: só aquela tela, na largura
+  da janela (é o que o scripts/prancheta_fotos.mjs fotografa).
+-->
+<link rel="stylesheet" href="../assets/ancora/tokens.css">
+<link rel="stylesheet" href="../painel/fonte/estilo.css">
+<style>
+  body { background: var(--fundo); }
+  .prancheta { display: flex; flex-wrap: wrap; gap: var(--e-6); padding: var(--e-6); }
+  .prancheta figure { margin: 0; width: 390px; }
+  .prancheta figcaption { font-size: var(--t-2); line-height: var(--l-2); color: var(--texto-2); margin-bottom: var(--e-2); }
+  .prancheta iframe { width: 390px; height: 844px; border: 1px solid var(--borda); border-radius: var(--r-janela); background: var(--superficie); }
+  .tela-p { display: none; }
+  .so-uma .tela-p.ativa { display: block; }
+
+  /* o topo do site (o contratar novo é uma página do site, CP-3) */
+  .site-topo { display: flex; align-items: center; gap: var(--e-3); min-height: var(--barra-h); padding: 0 var(--e-4); border-bottom: 1px solid var(--borda); background: var(--fundo); }
+  .site-topo .marca { display: flex; align-items: center; gap: var(--e-2); font-weight: 600; font-size: var(--t-bloco); line-height: var(--l-bloco); }
+  .site-topo .marca img { width: 32px; height: 32px; }
+  .site-topo .espaco { flex: 1; }
+  .site-topo a { color: var(--primaria); font-size: var(--t-2); min-height: var(--alvo); display: inline-flex; align-items: center; font-weight: 500; }
+
+  /* a página de uma coisa só (o mesmo jeito da entrada do painel, assets/ancora/entrada.css, sem os ids dela) */
+  .fundo-f { min-height: 100vh; padding: var(--e-6) var(--e-4) var(--e-10); background: var(--superficie-2); }
+  .cartao-f { width: 100%; max-width: 480px; margin: 0 auto; padding: var(--e-6); background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--r-janela); }
+  @media (min-width: 768px) { .fundo-f { padding-top: var(--e-10); } .cartao-f { padding: var(--e-8); } }
+  .cartao-f h1 { font-size: var(--t-titulo); line-height: var(--l-titulo); margin-bottom: var(--e-2); }
+  .cartao-f .sub { color: var(--texto-2); margin-bottom: var(--e-5); }
+  .form-f { display: flex; flex-direction: column; gap: var(--e-4); }
+  .form-f > .campo { padding: 0; display: flex; flex-direction: column; gap: var(--e-2); }
+  .form-f > .campo .dica { margin: 0; }
+  .form-f .marcar { padding: 0; }
+  .fone { display: flex; gap: var(--e-2); align-items: stretch; }
+  .fone .ddi { flex: none; display: inline-flex; align-items: center; padding: 0 var(--e-3); border: 1px solid var(--borda); border-radius: var(--r-botao); background: var(--superficie-2); color: var(--texto-2); }
+  .fone .entrada { flex: 1; min-width: 0; }
+  .msg-erro { display: flex; align-items: flex-start; gap: var(--e-2); padding: var(--e-3); border-radius: var(--r-botao); background: var(--perigo-fundo); color: var(--perigo-texto); font-size: var(--t-2); line-height: var(--l-2); font-weight: 500; }
+  .msg-erro svg { flex: none; margin-top: 0; }
+  .msg-ok { display: flex; align-items: flex-start; gap: var(--e-2); padding: var(--e-3); border-radius: var(--r-botao); background: var(--ok-fundo); color: var(--ok-texto); font-size: var(--t-2); line-height: var(--l-2); font-weight: 500; }
+  .entrada.com-erro { border-color: var(--perigo-texto); }
+  .pe-f { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--e-2) var(--e-4); }
+  .legenda-f { font-size: var(--t-2); line-height: var(--l-2); color: var(--texto-2); }
+  .dias { display: flex; flex-wrap: wrap; gap: var(--e-2); }
+  .dias button { min-width: var(--alvo); min-height: var(--alvo); padding: 0 var(--e-2); border-radius: var(--r-capsula); border: 1px solid var(--borda-campo); background: var(--superficie); color: var(--texto); font-weight: 500; cursor: pointer; }
+  .dias button[aria-pressed="true"] { background: var(--primaria-suave); border-color: var(--primaria); color: var(--primaria); font-weight: 600; }
+  .horas { display: flex; align-items: center; gap: var(--e-2); }
+  .horas .entrada { flex: 1; min-width: 0; }
+  .qr-desenho { display: block; width: 200px; height: 200px; margin: var(--e-2) auto; color: var(--texto); }
+  .passos-lista { margin: 0; padding-left: var(--e-5); display: flex; flex-direction: column; gap: var(--e-2); }
+  .espera { display: flex; align-items: center; gap: var(--e-3); padding: var(--e-4); border-radius: var(--r-cartao); background: var(--superficie-2); }
+  .resumo-antes { margin: 0; padding: 0; list-style: none; }
+  .resumo-antes li { padding: var(--e-3) var(--e-4); }
+  .resumo-antes li + li { border-top: 1px solid var(--borda); }
+  .resumo-antes .t1 { font-weight: 600; }
+  .resumo-antes .t2 { font-size: var(--t-2); line-height: var(--l-2); color: var(--texto-2); }
+  .conteudo.sem-barra { padding-bottom: var(--e-10); }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ ANTES. O contratar de hoje, resumido -->
+<section class="tela-p" id="antes" data-titulo="ANTES · O contratar de hoje: 5 passos e 15 campos antes de ver a assistente">
+  <header class="site-topo"><span class="marca"><img src="../assets/icones/rxsync-192.png" alt="" width="32" height="32">RXSync</span><span class="espaco"></span></header>
+  <div class="fundo-f">
+    <div class="cartao-f">
+      <h1>Hoje: o contratar</h1>
+      <p class="sub">O que a clínica preenche, em ordem, antes de a assistente responder o primeiro paciente. As fotos de cada passo estão no documento.</p>
+      <div class="lista">
+        <ol class="resumo-antes">
+          <li><span class="t1">1. Escolha o plano</span><br><span class="t2">Plano, ciclo, forma de pagamento e a Implantação completa (opcional).</span></li>
+          <li><span class="t1">2. Quem vamos atender</span><br><span class="t2">Nome, nome da clínica, e-mail e o seu WhatsApp, que não é o da assistente. Aqui o cadastro já vira lead.</span></li>
+          <li><span class="t1">3. Dados de faturamento</span><br><span class="t2">Pessoa jurídica ou física, CNPJ, razão social, CEP, rua, número, complemento, bairro, UF, cidade, CPF e titular. Mesmo no teste grátis, que não cobra nada.</span></li>
+          <li><span class="t1">4. Termos da contratação</span><br><span class="t2">O contrato inteiro para ler.</span></li>
+          <li><span class="t1">5. Confira suas respostas</span><br><span class="t2">Duas caixas de aceite, a de novidades e dois botões: "Começar 7 dias grátis" e "Contratar e pagar agora".</span></li>
+          <li><span class="t1">Depois, por e-mail</span><br><span class="t2">O formulário longo do onboarding e, só no fim, conectar o WhatsApp.</span></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ D1. Criar a conta -->
+<section class="tela-p" id="d1" data-titulo="D1 · Criar a conta (site): 4 coisas e a caixa opcional; sem plano, sem CPF ou CNPJ, sem senha">
+  <header class="site-topo"><span class="marca"><img src="../assets/icones/rxsync-192.png" alt="" width="32" height="32">RXSync</span><span class="espaco"></span><a href="#">Já tenho conta</a></header>
+  <div class="fundo-f">
+    <div class="cartao-f">
+      <ol class="passos-f" aria-label="Passos"><li class="agora">Conta</li><li>Clínica</li><li>WhatsApp</li></ol>
+      <h1>Comece os 7 dias grátis</h1>
+      <p class="sub">Sem cartão e sem plano para escolher agora. São 3 passos: a conta, a clínica e o WhatsApp.</p>
+      <form class="form-f" novalidate>
+        <div class="campo"><label for="d1nome">Seu nome</label><input class="entrada" id="d1nome" type="text" autocomplete="name" value="Ana Souza"></div>
+        <div class="campo"><label for="d1email">E-mail</label><input class="entrada" id="d1email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" value="ana@clinicaexemplo.com.br"><p class="dica">Um código chega aqui para confirmar. Não há senha para criar.</p></div>
+        <div class="campo"><label for="d1zap">WhatsApp da clínica</label>
+          <div class="fone"><span class="ddi" aria-hidden="true">+55</span><input class="entrada num" id="d1zap" type="tel" inputmode="tel" autocomplete="tel-national" value="(11) 90000-0000" aria-describedby="d1zapDica"></div>
+          <p class="dica" id="d1zapDica">O número em que os pacientes falam com a clínica. É nele que a assistente vai atender.</p></div>
+        <label class="marcar"><input type="checkbox"><span>Li e aceito os <a href="#">Termos de Uso</a> (com o Acordo de Tratamento de Dados) e a <a href="#">Política de Privacidade</a>.</span></label>
+        <label class="marcar"><input type="checkbox"><span>Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pela assistente virtual dela. <span class="mudo">(opcional)</span></span></label>
+        <button class="btn pri plena" type="button">Criar a conta</button>
+        <p class="legenda-f">Se você parar no meio, a RXSync lembra você pelo WhatsApp (até 3 vezes) e por e-mail. Dá para pedir para parar quando quiser.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ D1-ERRO. Criar a conta com erro -->
+<section class="tela-p" id="d1-erro" data-titulo="D1 · Erro: um aviso só, acima do botão; cada campo diz o que falta">
+  <header class="site-topo"><span class="marca"><img src="../assets/icones/rxsync-192.png" alt="" width="32" height="32">RXSync</span><span class="espaco"></span><a href="#">Já tenho conta</a></header>
+  <div class="fundo-f">
+    <div class="cartao-f">
+      <ol class="passos-f" aria-label="Passos"><li class="agora">Conta</li><li>Clínica</li><li>WhatsApp</li></ol>
+      <h1>Comece os 7 dias grátis</h1>
+      <p class="sub">Sem cartão e sem plano para escolher agora. São 3 passos: a conta, a clínica e o WhatsApp.</p>
+      <form class="form-f" novalidate>
+        <div class="campo"><label for="e1nome">Seu nome</label><input class="entrada" id="e1nome" type="text" autocomplete="name" value="Ana Souza"></div>
+        <div class="campo"><label for="e1email">E-mail</label><input class="entrada com-erro" id="e1email" type="email" inputmode="email" value="ana@clinicaexemplo" aria-invalid="true" aria-describedby="e1emailErro"><p class="erro-txt" id="e1emailErro">Falta o final do e-mail, como ".com.br".</p></div>
+        <div class="campo"><label for="e1zap">WhatsApp da clínica</label>
+          <div class="fone"><span class="ddi" aria-hidden="true">+55</span><input class="entrada num com-erro" id="e1zap" type="tel" inputmode="tel" value="(11) 9000-000" aria-invalid="true" aria-describedby="e1zapErro"></div>
+          <p class="erro-txt" id="e1zapErro">O número tem o DDD e 8 ou 9 dígitos. Confira.</p></div>
+        <label class="marcar"><input type="checkbox" aria-invalid="true" aria-describedby="e1termosErro"><span>Li e aceito os <a href="#">Termos de Uso</a> (com o Acordo de Tratamento de Dados) e a <a href="#">Política de Privacidade</a>.</span></label>
+        <p class="erro-txt" id="e1termosErro">Para criar a conta, marque que leu e aceita os Termos e a Política.</p>
+        <label class="marcar"><input type="checkbox"><span>Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pela assistente virtual dela. <span class="mudo">(opcional)</span></span></label>
+        <p class="msg-erro" role="alert"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M12 8v4M12 16h.01"/></svg><span>Faltam 3 coisas: o e-mail, o WhatsApp e o aceite dos Termos.</span></p>
+        <button class="btn pri plena" type="button">Criar a conta</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ D1-JA. O e-mail ou o número já têm conta -->
+<section class="tela-p" id="d1-ja" data-titulo="D1 · O WhatsApp já fez o teste ou o e-mail já tem conta: entrar, sem segundo teste">
+  <header class="site-topo"><span class="marca"><img src="../assets/icones/rxsync-192.png" alt="" width="32" height="32">RXSync</span><span class="espaco"></span><a href="#">Já tenho conta</a></header>
+  <div class="fundo-f">
+    <div class="cartao-f">
+      <ol class="passos-f" aria-label="Passos"><li class="agora">Conta</li><li>Clínica</li><li>WhatsApp</li></ol>
+      <h1>Este número já tem uma conta</h1>
+      <p class="sub">Não deu para começar um teste novo com este WhatsApp. Se você já tem conta, entre por ela para continuar; senão, fale com a gente.</p>
+      <div class="form-f">
+        <button class="btn pri plena" type="button">Entrar na conta</button>
+        <div class="pe-f"><button class="link" type="button">‹ Usar outro número</button><button class="link" type="button">Falar com a RXSync</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ D2. O código no e-mail -->
+<section class="tela-p" id="d2" data-titulo="D2 · O código no e-mail: um campo só, colar funciona, reenviar com espera">
+  <header class="site-topo"><span class="marca"><img src="../assets/icones/rxsync-192.png" alt="" width="32" height="32">RXSync</span><span class="espaco"></span></header>
+  <div class="fundo-f">
+    <div class="cartao-f">
+      <ol class="passos-f" aria-label="Passos"><li class="agora">Conta</li><li>Clínica</li><li>WhatsApp</li></ol>
+      <button class="voltar" type="button"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Voltar</button>
+      <h1>Confira o seu e-mail</h1>
+      <p class="sub">Mandamos um código de 6 dígitos para <strong class="quebra">ana@clinicaexemplo.com.br</strong>. Ele vale por 15 minutos.</p>
+      <form class="form-f" novalidate>
+        <div class="campo"><label for="d2cod">Código do e-mail</label><input class="entrada codigo num" id="d2cod" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" value="482 9"></div>
+        <button class="btn pri plena" type="button">Confirmar</button>
+        <div class="pe-f"><span class="legenda-f">Não chegou? Olhe o spam. Reenviar em 0:42</span><button class="link" type="button">Corrigir o e-mail</button></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ D2-ERRO. Código errado ou vencido -->
+<section class="tela-p" id="d2-erro" data-titulo="D2 · Código errado: o aviso diz o que fazer; o reenviar já liberado">
+  <header class="site-topo"><span class="marca"><img src="../assets/icones/rxsync-192.png" alt="" width="32" height="32">RXSync</span><span class="espaco"></span></header>
+  <div class="fundo-f">
+    <div class="cartao-f">
+      <ol class="passos-f" aria-label="Passos"><li class="agora">Conta</li><li>Clínica</li><li>WhatsApp</li></ol>
+      <button class="voltar" type="button"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Voltar</button>
+      <h1>Confira o seu e-mail</h1>
+      <p class="sub">Mandamos um código de 6 dígitos para <strong class="quebra">ana@clinicaexemplo.com.br</strong>. Ele vale por 15 minutos.</p>
+      <form class="form-f" novalidate>
+        <div class="campo"><label for="e2cod">Código do e-mail</label><input class="entrada codigo num com-erro" id="e2cod" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" value="482 913" aria-invalid="true" aria-describedby="e2msg"></div>
+        <p class="msg-erro" id="e2msg" role="alert"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M12 8v4M12 16h.01"/></svg><span>Este código não confere. Use o do último e-mail ou peça outro.</span></p>
+        <button class="btn pri plena" type="button">Confirmar</button>
+        <div class="pe-f"><button class="link" type="button">Mandar outro código</button><button class="link" type="button">Corrigir o e-mail</button></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ D3. O mínimo: 3 perguntas -->
+<section class="tela-p" id="d3" data-titulo="D3 · O mínimo (painel, molde F): 3 perguntas, o que a assistente precisa para a primeira resposta">
+  <header class="topo"><span class="estado-ia"><span class="ponto"></span><span>Teste grátis</span></span><span class="espaco"></span></header>
+  <main class="conteudo sem-barra molde-f">
+    <ol class="passos-f" aria-label="Passos"><li class="feito">Conta</li><li class="agora">Clínica</li><li>WhatsApp</li></ol>
+    <div class="cab-tela"><h1>Sobre a clínica</h1></div>
+    <p class="subtitulo">Conta criada. Agora, o que a assistente precisa para responder o primeiro paciente. O resto você ajusta depois, aos poucos.</p>
+    <form class="form-f" novalidate>
+      <div class="campo"><label for="d3nome">Nome da clínica</label><input class="entrada" id="d3nome" type="text" autocomplete="organization" value="Clínica Exemplo"><p class="dica">É como a assistente apresenta a clínica.</p></div>
+      <div class="campo"><label for="d3oque">O que a clínica atende</label><textarea class="entrada" id="d3oque" rows="3">Pediatria e dermatologia. Consultas particulares.</textarea><p class="dica">As especialidades ou os serviços, do jeito que você diria ao paciente.</p></div>
+      <div class="campo"><label for="d3end">Endereço</label><input class="entrada" id="d3end" type="text" autocomplete="street-address" value="Rua Exemplo, 100, sala 12, São Paulo"><label class="marcar"><input type="checkbox"><span>Atendo só online</span></label></div>
+      <div class="campo"><span class="rot" id="d3diasRot">Horários de atendimento</span>
+        <div class="dias" role="group" aria-labelledby="d3diasRot"><button type="button" aria-pressed="true" aria-label="segunda">Seg</button><button type="button" aria-pressed="true" aria-label="terça">Ter</button><button type="button" aria-pressed="true" aria-label="quarta">Qua</button><button type="button" aria-pressed="true" aria-label="quinta">Qui</button><button type="button" aria-pressed="true" aria-label="sexta">Sex</button><button type="button" aria-pressed="false" aria-label="sábado">Sáb</button><button type="button" aria-pressed="false" aria-label="domingo">Dom</button></div>
+        <div class="horas"><select class="entrada" aria-label="Das"><option>08:00</option></select><span class="mudo">às</span><select class="entrada" aria-label="Até"><option>18:00</option></select></div>
+        <p class="dica">Horário diferente em algum dia? Ajuste depois em Agenda › Ajustes da agenda.</p></div>
+      <button class="btn pri plena" type="button">Continuar</button>
+      <p class="legenda-f">Já vem ligado: a assistente não dá orientação de saúde, indica o atendimento de emergência em urgência e diz que é uma assistente virtual quando perguntam.</p>
+    </form>
+  </main>
+</section>
+
+<!-- ============================================================ D3-ERRO. O mínimo com o que falta -->
+<section class="tela-p" id="d3-erro" data-titulo="D3 · Vazio e erro: o que falta, no campo; o botão diz quantas faltam">
+  <header class="topo"><span class="estado-ia"><span class="ponto"></span><span>Teste grátis</span></span><span class="espaco"></span></header>
+  <main class="conteudo sem-barra molde-f">
+    <ol class="passos-f" aria-label="Passos"><li class="feito">Conta</li><li class="agora">Clínica</li><li>WhatsApp</li></ol>
+    <div class="cab-tela"><h1>Sobre a clínica</h1></div>
+    <p class="subtitulo">Conta criada. Agora, o que a assistente precisa para responder o primeiro paciente. O resto você ajusta depois, aos poucos.</p>
+    <form class="form-f" novalidate>
+      <div class="campo"><label for="f3nome">Nome da clínica</label><input class="entrada" id="f3nome" type="text" value="Clínica Exemplo"></div>
+      <div class="campo"><label for="f3oque">O que a clínica atende</label><textarea class="entrada com-erro" id="f3oque" rows="3" aria-invalid="true" aria-describedby="f3oqueErro" placeholder="Ex.: clínica geral, pediatria, limpeza de pele"></textarea><p class="erro-txt" id="f3oqueErro">Escreva pelo menos uma especialidade ou serviço. Sem isso, a assistente não sabe o que oferecer.</p></div>
+      <div class="campo"><label for="f3end">Endereço</label><input class="entrada com-erro" id="f3end" type="text" aria-invalid="true" aria-describedby="f3endErro"><p class="erro-txt" id="f3endErro">Escreva o endereço ou marque "Atendo só online".</p><label class="marcar"><input type="checkbox"><span>Atendo só online</span></label></div>
+      <div class="campo"><span class="rot" id="f3diasRot">Horários de atendimento</span>
+        <div class="dias" role="group" aria-labelledby="f3diasRot"><button type="button" aria-pressed="true" aria-label="segunda">Seg</button><button type="button" aria-pressed="true" aria-label="terça">Ter</button><button type="button" aria-pressed="true" aria-label="quarta">Qua</button><button type="button" aria-pressed="true" aria-label="quinta">Qui</button><button type="button" aria-pressed="true" aria-label="sexta">Sex</button><button type="button" aria-pressed="false" aria-label="sábado">Sáb</button><button type="button" aria-pressed="false" aria-label="domingo">Dom</button></div>
+        <div class="horas"><select class="entrada" aria-label="Das"><option>08:00</option></select><span class="mudo">às</span><select class="entrada" aria-label="Até"><option>18:00</option></select></div></div>
+      <p class="msg-erro" role="alert"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M12 8v4M12 16h.01"/></svg><span>Faltam 2 respostas: o que a clínica atende e o endereço.</span></p>
+      <button class="btn pri plena" type="button">Continuar</button>
+    </form>
+  </main>
+</section>
+
+<!-- ============================================================ D4. Conectar o WhatsApp no celular: o código de 8 letras e números -->
+<section class="tela-p" id="d4" data-titulo="D4 · Conectar no celular da clínica: o código de 8 letras e números (o QR não se lê na própria tela)">
+  <header class="topo"><span class="estado-ia"><span class="ponto alerta"></span><span>Falta conectar o WhatsApp</span></span><span class="espaco"></span></header>
+  <main class="conteudo sem-barra molde-f">
+    <ol class="passos-f" aria-label="Passos"><li class="feito">Conta</li><li class="feito">Clínica</li><li class="agora">WhatsApp</li></ol>
+    <button class="voltar" type="button"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Sobre a clínica</button>
+    <div class="cab-tela"><h1>Conectar o WhatsApp</h1></div>
+    <p class="subtitulo">O número (11) 90000-0000. Os pacientes continuam escrevendo para o mesmo número; a assistente passa a responder.</p>
+    <div class="cartao pad bloco">
+      <p class="mudo">Digite este código no WhatsApp da clínica:</p>
+      <p class="codigo-numeros num" aria-label="Código: K 7 Q D, 2 M 9 X">K7QD-2M9X</p>
+      <ol class="passos-lista">
+        <li>Abra o WhatsApp da clínica neste celular.</li>
+        <li>Toque em Aparelhos conectados e em Conectar um aparelho.</li>
+        <li>Toque em Conectar com número de telefone e digite o código.</li>
+      </ol>
+      <div class="pilha"><button class="btn pri plena" type="button">Copiar o código</button></div>
+      <p class="dica" role="status">O código vale por poucos minutos. Se o WhatsApp recusar, volte aqui e toque em "Gerar outro código".</p>
+    </div>
+    <div class="pe-f"><button class="link" type="button">Mostrar o código QR</button><button class="link" type="button">Preciso de ajuda</button></div>
+    <p class="legenda-f bloco">Ninguém da RXSync pede este código. Use só no WhatsApp da clínica.</p>
+  </main>
+</section>
+
+<!-- ============================================================ D4-PC. Conectar no computador: o QR -->
+<section class="tela-p" id="d4-pc" data-titulo="D4 · Conectar no computador ou no iPad: o código QR para a câmera do celular">
+  <header class="topo"><span class="estado-ia"><span class="ponto alerta"></span><span>Falta conectar o WhatsApp</span></span><span class="espaco"></span></header>
+  <main class="conteudo sem-barra molde-f">
+    <ol class="passos-f" aria-label="Passos"><li class="feito">Conta</li><li class="feito">Clínica</li><li class="agora">WhatsApp</li></ol>
+    <button class="voltar" type="button"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Sobre a clínica</button>
+    <div class="cab-tela"><h1>Conectar o WhatsApp</h1></div>
+    <p class="subtitulo">O número (11) 90000-0000. Os pacientes continuam escrevendo para o mesmo número; a assistente passa a responder.</p>
+    <div class="cartao pad bloco">
+      <svg class="qr-desenho" viewBox="0 0 29 29" role="img" aria-label="Código QR para conectar o WhatsApp (ilustração)"><g fill="currentColor"><path d="M0 0h7v7H0zM22 0h7v7h-7zM0 22h7v7H0z"/><path fill="var(--superficie)" d="M1 1h5v5H1zM23 1h5v5h-5zM1 23h5v5H1z"/><path d="M2 2h3v3H2zM24 2h3v3h-3zM2 24h3v3H2zM9 1h1v2H9zM11 0h2v1h-2zM14 2h2v2h-2zM18 1h2v1h-2zM9 5h3v1H9zM13 6h1v3h-1zM16 5h2v2h-2zM19 4h1v3h-1zM1 9h2v1H1zM4 10h3v1H4zM8 9h2v2H8zM11 10h3v1h-3zM15 9h1v3h-1zM17 10h3v1h-3zM21 9h2v2h-2zM24 10h2v1h-2zM27 9h2v3h-2zM0 13h1v3H0zM2 14h3v1H2zM6 13h2v2H6zM9 14h1v3H9zM11 13h2v1h-2zM14 15h3v1h-3zM18 13h1v2h-1zM20 14h3v1h-3zM24 13h1v3h-1zM26 15h2v1h-2zM1 18h3v1H1zM5 17h1v3H5zM7 19h3v1H7zM11 17h2v2h-2zM14 18h1v3h-1zM16 19h3v1h-3zM20 17h2v2h-2zM23 18h1v2h-1zM25 19h3v1h-3zM9 22h2v1H9zM12 23h3v1h-3zM16 22h1v3h-1zM18 23h2v2h-2zM21 22h3v1h-3zM25 23h1v3h-1zM27 22h2v1h-2zM9 26h1v3H9zM11 27h3v1h-3zM15 26h2v2h-2zM19 27h3v1h-3zM23 26h2v2h-2zM27 26h1v3h-1z"/></g></svg>
+      <ol class="passos-lista">
+        <li>No celular da clínica, abra o WhatsApp.</li>
+        <li>Toque em Aparelhos conectados e em Conectar um aparelho.</li>
+        <li>Aponte a câmera para este código.</li>
+      </ol>
+      <p class="dica" role="status">Se o código vencer, toque em "Gerar outro código".</p>
+    </div>
+    <div class="pe-f"><button class="link" type="button">Conectar com o código de números</button><button class="link" type="button">Preciso de ajuda</button></div>
+  </main>
+</section>
+
+<!-- ============================================================ D4-CONECTANDO. Lido: conectando -->
+<section class="tela-p" id="d4-conectando" data-titulo="D4 · Lido, conectando: o estado com ícone e palavra; nada para tocar">
+  <header class="topo"><span class="estado-ia"><span class="ponto alerta"></span><span>Conectando</span></span><span class="espaco"></span></header>
+  <main class="conteudo sem-barra molde-f">
+    <ol class="passos-f" aria-label="Passos"><li class="feito">Conta</li><li class="feito">Clínica</li><li class="agora">WhatsApp</li></ol>
+    <div class="cab-tela"><h1>Conectar o WhatsApp</h1></div>
+    <p class="subtitulo">O número (11) 90000-0000.</p>
+    <div class="espera bloco" role="status"><svg class="icone g" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg><div><strong>Conectando…</strong><p class="mudo">O WhatsApp aceitou o código. Pode levar até um minuto; deixe o WhatsApp aberto no celular.</p></div></div>
+  </main>
+</section>
+
+<!-- ============================================================ D4-OK. Conectado -->
+<section class="tela-p" id="d4-ok" data-titulo="D4 · Conectado: a assistente no ar; a ação é testar com um &quot;oi&quot;">
+  <header class="topo"><span class="estado-ia"><span class="ponto on"></span><span>Atendendo</span></span><span class="espaco"></span></header>
+  <main class="conteudo sem-barra molde-f">
+    <ol class="passos-f" aria-label="Passos"><li class="feito">Conta</li><li class="feito">Clínica</li><li class="feito">WhatsApp</li></ol>
+    <div class="cab-tela"><h1>A assistente está no ar</h1></div>
+    <div class="aviso ok" role="status"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div class="tx"><strong>WhatsApp conectado.</strong> Os 7 dias grátis começam hoje e vão até sáb. 12/12.</div></div>
+    <p class="bloco">Mande "oi" de outro celular para o WhatsApp da clínica e veja a assistente responder. Daqui para frente, ela pede no painel o que faltar, um assunto por vez.</p>
+    <button class="btn pri plena" type="button">Ir para o painel</button>
+  </main>
+</section>
+
+<!-- ============================================================ D4-ERRO. Não conectou -->
+<section class="tela-p" id="d4-erro" data-titulo="D4 · Não conectou: o motivo, o que fazer e a ajuda de uma pessoa">
+  <header class="topo"><span class="estado-ia"><span class="ponto alerta"></span><span>Falta conectar o WhatsApp</span></span><span class="espaco"></span></header>
+  <main class="conteudo sem-barra molde-f">
+    <ol class="passos-f" aria-label="Passos"><li class="feito">Conta</li><li class="feito">Clínica</li><li class="agora">WhatsApp</li></ol>
+    <button class="voltar" type="button"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Sobre a clínica</button>
+    <div class="cab-tela"><h1>Conectar o WhatsApp</h1></div>
+    <div class="aviso perigo" role="alert"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M12 8v4M12 16h.01"/></svg><div class="tx"><strong>Não conectou.</strong> O código venceu antes de ser digitado. Peça um novo e digite logo em seguida.</div></div>
+    <div class="cartao pad bloco">
+      <p class="mudo">O que costuma resolver:</p>
+      <ul class="passos-lista">
+        <li>Use o WhatsApp do número (11) 90000-0000, não outro.</li>
+        <li>Atualize o WhatsApp do celular, se ele pedir.</li>
+        <li>Veja se o celular tem internet.</li>
+      </ul>
+    </div>
+    <button class="btn pri plena" type="button">Pedir um código novo</button>
+    <div class="pe-f bloco"><button class="link" type="button">Mostrar o código QR</button><button class="link" type="button">Preciso de ajuda</button></div>
+    <p class="legenda-f">Preciso de ajuda: alguém da RXSync chama você no e-mail ou no WhatsApp, no horário comercial, para conectar junto.</p>
+  </main>
+</section>
+
+<!-- ============================================================ D5. O painel no dia 1 -->
+<section class="tela-p" id="d5" data-titulo="D5 · Hoje, dia 1 (molde A): o estado, o próximo passo e o vazio do dia">
+  <header class="topo"><span class="estado-ia"><span class="ponto on"></span><span>Atendendo</span></span><span class="espaco"></span></header>
+  <main class="conteudo">
+    <div class="cab-tela"><h1>Hoje</h1><span class="mudo peq">sábado, 5 de dezembro</span></div>
+    <div class="cartao pad bloco"><p class="tit-bloco"><span class="ponto on"></span>Teste grátis até sáb. 12/12</p><p class="mudo">Nada é cobrado sem você escolher o plano. Escolha quando quiser, em Conta › Plano e pagamento.</p></div>
+    <div class="bloco passos-ini"><h2>Primeiros passos</h2>
+      <div class="lista">
+        <div class="linha"><span class="ic feito"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="tx"><span class="t1">WhatsApp conectado</span><span class="t2">Feito</span></span></div>
+        <div class="linha"><span class="ic"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M12 6v6l4 2"/></svg></span><span class="tx"><span class="t1">Mande "oi" de outro celular e veja a assistente responder</span><span class="t2">A fazer</span></span></div>
+        <button class="linha" type="button"><span class="ic"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M12 6v6l4 2"/></svg></span><span class="tx"><span class="t1">Atendimentos e valores</span><span class="t2">Próximo passo: para a assistente responder "quanto custa"</span></span><span class="seta"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+      </div>
+    </div>
+    <div class="bloco"><h2>Precisa de você</h2><div class="cartao"><div class="vazio">Nada pendente agora.</div></div></div>
+    <div class="bloco"><h2>Consultas de hoje</h2><div class="cartao"><div class="vazio"><strong>Nenhuma consulta hoje</strong>As que a assistente marcar aparecem aqui.</div></div></div>
+    <button class="btn pri acao-fixa" type="button">Preencher atendimentos e valores</button>
+  </main>
+  <nav class="barra"><button type="button" aria-current="page">Hoje</button><button type="button">Agenda</button><button type="button">Pacientes</button><button type="button">Assistente</button></nav>
+</section>
+
+<!-- ============================================================ D5-LACUNA. O pedido em contexto -->
+<section class="tela-p" id="d5-lacuna" data-titulo="D5 · Dia 2: o pedido em contexto, quando a assistente não soube (CP-5)">
+  <header class="topo"><span class="estado-ia"><span class="ponto on"></span><span>Atendendo</span></span><span class="espaco"></span></header>
+  <main class="conteudo">
+    <div class="cab-tela"><h1>Hoje</h1><span class="mudo peq">domingo, 6 de dezembro</span></div>
+    <div class="cartao pad bloco"><p class="tit-bloco"><span class="ponto on"></span>Teste grátis até sáb. 12/12</p><p class="mudo">Nada é cobrado sem você escolher o plano.</p></div>
+    <div class="bloco"><h2>Precisa de você</h2>
+      <div class="lista">
+        <div class="linha chamado"><span class="ic"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="tx"><span class="t1">Um paciente perguntou de convênio</span><span class="t2">A assistente não soube responder e disse que a clínica retorna. Quais convênios vocês aceitam?</span></span></div>
+      </div>
+    </div>
+    <div class="bloco"><h2>Consultas de hoje</h2>
+      <div class="lista"><div class="linha"><span class="hora">10:00</span><span class="tx"><span class="t1">Paciente Exemplo</span><span class="t2">Consulta · marcada pela assistente</span></span></div></div>
+    </div>
+    <button class="btn pri acao-fixa" type="button">Responder agora</button>
+  </main>
+  <nav class="barra"><button type="button" aria-current="page">Hoje</button><button type="button">Agenda</button><button type="button">Pacientes</button><button type="button">Assistente</button></nav>
+</section>
+
+<!-- ============================================================ D6. O pagar -->
+<section class="tela-p" id="d6" data-titulo="D6 · Pagar (CP-4): o plano, o CPF ou CNPJ e o endereço só aqui; o CNPJ preenche o resto">
+  <header class="topo"><span class="estado-ia"><span class="ponto on"></span><span>Atendendo</span></span><span class="espaco"></span></header>
+  <main class="conteudo sem-barra molde-f">
+    <button class="voltar" type="button"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Plano e pagamento</button>
+    <div class="cab-tela"><h1>Escolher o plano</h1></div>
+    <p class="subtitulo">O teste grátis vai até sáb. 12/12. A primeira cobrança é no dia seguinte, dom. 13/12, e nada é cobrado antes de você tocar em "Ir para o pagamento".</p>
+    <form class="form-f" novalidate>
+      <div class="campo"><span class="rot">Plano</span><div class="seg seg-plena" role="group" aria-label="Plano"><button type="button" aria-pressed="false">Essencial</button><button type="button" aria-pressed="true">Gestão Inteligente</button></div></div>
+      <div class="campo"><span class="rot">Ciclo</span><div class="seg seg-plena" role="group" aria-label="Ciclo"><button type="button" aria-pressed="true">Mensal</button><button type="button" aria-pressed="false">Anual</button></div></div>
+      <div class="campo"><label for="d6doc">CPF ou CNPJ de quem paga</label><input class="entrada num" id="d6doc" type="text" inputmode="numeric" value="00.000.000/0001-00"><p class="dica">É o que vai na nota fiscal. Com o CNPJ, a razão social e o endereço vêm da consulta pública.</p></div>
+      <div class="cartao"><dl class="dados"><dt>Razão social</dt><dd>Clínica Exemplo Ltda</dd><dt>Endereço</dt><dd>Rua Exemplo, São Paulo, SP</dd></dl></div>
+      <div class="campo"><label for="d6cep">CEP</label><input class="entrada num" id="d6cep" type="text" inputmode="numeric" autocomplete="postal-code" value="00000-000"></div>
+      <div class="duas-col"><div class="campo" style="padding:0"><label for="d6num">Número</label><input class="entrada num" id="d6num" type="text" inputmode="numeric" value="100"></div><div class="campo" style="padding:0"><label for="d6comp">Complemento</label><input class="entrada" id="d6comp" type="text" value="sala 12"></div></div>
+      <div class="campo"><label for="d6tit">Nome de quem paga</label><input class="entrada" id="d6tit" type="text" autocomplete="name" value="Ana Souza"><p class="dica">Com o CNPJ, a razão social. Com o CPF, o nome da pessoa.</p></div>
+      <label class="marcar"><input type="checkbox"><span>Quero a Implantação completa <span class="mudo">(opcional, uma vez só)</span></span></label>
+      <button class="btn pri plena" type="button">Ir para o pagamento</button>
+      <p class="legenda-f">O pagamento é no Asaas, por Pix, boleto ou cartão. A nota fiscal vai para ana@clinicaexemplo.com.br.</p>
+    </form>
+  </main>
+</section>
+
+<!-- ============================================================ D6-ERRO. CNPJ não encontrado -->
+<section class="tela-p" id="d6-erro" data-titulo="D6 · CNPJ não encontrado: preencher à mão, sem travar">
+  <header class="topo"><span class="estado-ia"><span class="ponto on"></span><span>Atendendo</span></span><span class="espaco"></span></header>
+  <main class="conteudo sem-barra molde-f">
+    <button class="voltar" type="button"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Plano e pagamento</button>
+    <div class="cab-tela"><h1>Escolher o plano</h1></div>
+    <form class="form-f" novalidate>
+      <div class="campo"><label for="g6doc">CPF ou CNPJ de quem paga</label><input class="entrada num com-erro" id="g6doc" type="text" inputmode="numeric" value="11.111.111/0001-11" aria-invalid="true" aria-describedby="g6docErro"><p class="erro-txt" id="g6docErro">Não achamos este CNPJ na consulta pública. Confira os números ou preencha a razão social abaixo.</p></div>
+      <div class="campo"><label for="g6razao">Razão social</label><input class="entrada" id="g6razao" type="text"></div>
+      <div class="campo"><label for="g6cep">CEP</label><input class="entrada num" id="g6cep" type="text" inputmode="numeric" autocomplete="postal-code"></div>
+      <button class="btn pri plena" type="button">Ir para o pagamento</button>
+    </form>
+  </main>
+</section>
+
+<div class="prancheta" id="prancheta"></div>
+<script>
+  // Com ?tela=ID mostra só aquela tela; sem, todas lado a lado, cada uma num quadro de 390 px.
+  const id = new URLSearchParams(location.search).get('tela');
+  const telas = [...document.querySelectorAll('.tela-p')];
+  if (id) { document.body.classList.add('so-uma'); const t = document.getElementById(id); if (t) t.classList.add('ativa'); document.getElementById('prancheta').remove(); }
+  else for (const t of telas) {
+    const f = document.createElement('figure'), c = document.createElement('figcaption'), q = document.createElement('iframe');
+    c.textContent = t.dataset.titulo; q.src = location.pathname + '?tela=' + t.id; q.title = t.dataset.titulo; f.append(c, q);
+    document.getElementById('prancheta').append(f);
+  }
+</script>
+</body>
+</html>

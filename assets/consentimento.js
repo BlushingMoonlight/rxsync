@@ -2,11 +2,16 @@
 // - Google Analytics: só carrega depois de "Aceitar". Sem escolha, ou com "Só os necessários", o gtag() da página não faz
 //   nada (os eventos são descartados) e nenhum cookie do Google é gravado. A escolha fica no aparelho (localStorage
 //   'rx_cookies': 'sim' ou 'nao'); window.rxCookies.reabrir() mostra o aviso de novo ("Preferências de cookies").
-// - Chat da RXSync (Chatwoot): não carrega sozinho. Um botão leve carrega o chat quando a pessoa toca nele (o toque é o
-//   pedido do chat) ou quando a página abre com ?suporte=1 (link de suporte). window.rxChat.abrir() faz o mesmo.
+// - O chat da Maria (rxsync-sistema DEC-266): o botão do canto abre a janela da Maria na própria página
+//   (assets/chat-maria.js, do próprio site, sem script de terceiro); window.rxChat.abrir() faz o mesmo ("Pergunte no
+//   chat."). A conversa segue no WhatsApp; nada fica no navegador.
+// - O chat da equipe (Chatwoot), só até o passo 16 do plano da Maria: não carrega sozinho nem tem botão próprio (um botão
+//   só); abre pelo "Abrir o chat da equipe" da janela da Maria (window.rxChat.equipe()) ou quando a página inicial abre
+//   com ?suporte=1 (link de suporte).
 // Na tag <script>: data-ga-sem-query manda ao Google o endereço sem a query (o onboarding tem o token no ?t=);
-// data-sem-ga é para página sem Google Analytics (só o chat); data-chat-fora abre o chat numa aba nova, na página inicial
-// (as páginas com a regra de segurança estrita não deixam os estilos que o chat põe na página). Em todas as páginas, o
+// data-sem-ga é para página sem Google Analytics (só o chat); data-chat-fora abre o chat da equipe numa aba nova, na
+// página inicial (as páginas com a regra de segurança estrita não deixam os estilos que o Chatwoot põe na página; a
+// janela da Maria abre nelas, porque o estilo dela vem de arquivo). Em todas as páginas, o
 // token do onboarding (?t=) nunca vai ao Google, nem no endereço da página nem no da página
 // anterior; o resto da query (plano, ciclo) continua.
 (function () {
@@ -29,6 +34,36 @@
     if (!q.get('gclid') && !q.get('utm_source') && !q.get('utm_medium') && !q.get('utm_campaign')) return;
     gravarAba('rx_chegada', semToken(location.href));
   })();
+  // A campanha que trouxe a pessoa (rxsync-sistema DEC-259): as utm_* da chegada ficam na aba (sessionStorage 'rx_utm') e
+  // vão junto do cadastro, do teste ao vivo e do pedido de demonstração, que a pessoa envia (Política, a origem do lead).
+  // Não depende do "Aceitar" dos cookies: não vai ao Google, só ao formulário que a própria pessoa manda.
+  (function guardarCampanha() {
+    var q; try { q = new URL(location.href).searchParams; } catch (e) { return; }
+    var o = {}, tem = false;
+    ['utm_source', 'utm_medium', 'utm_campaign'].forEach(function (k) {
+      var v = (q.get(k) || '').replace(/[^\w.+-]/g, '').slice(0, 80);
+      if (v) { o[k] = v; tem = true; }
+    });
+    if (tem) gravarAba('rx_utm', JSON.stringify(o));
+  })();
+  // Só as três chaves da campanha, mesmo que a aba tenha outra coisa guardada.
+  window.rxOrigem = function () {
+    var o = {}, g;
+    try { g = JSON.parse(lerAba('rx_utm') || '{}') || {}; } catch (e) { g = {}; }
+    ['utm_source', 'utm_medium', 'utm_campaign'].forEach(function (k) {
+      var v = typeof g[k] === 'string' ? g[k].replace(/[^\w.+-]/g, '').slice(0, 80) : '';
+      if (v) o[k] = v;
+    });
+    return o;
+  };
+  // A página para os formulários: o endereço sem a query, mais só a campanha (nunca o código do clique do Google nem
+  // outro identificador de anúncio, que ficam só na aba, para o Google, depois do "Aceitar").
+  window.rxPagina = function () {
+    var o = window.rxOrigem(), q = [];
+    try { var u = new URL(location.href); ['utm_source', 'utm_medium', 'utm_campaign'].forEach(function (k) { var v = (u.searchParams.get(k) || '').replace(/[^\w.+-]/g, '').slice(0, 80); if (v) o[k] = v; }); } catch (e) { /* segue com a da aba */ }
+    Object.keys(o).forEach(function (k) { q.push(k + '=' + encodeURIComponent(o[k])); });
+    return location.origin + location.pathname + (q.length ? '?' + q.join('&') : '');
+  };
 
   // ---------- Google Analytics ----------
   var gaLigado = false;
@@ -98,51 +133,72 @@
     document.body.appendChild(aviso);
   }
 
-  // ---------- chat sob demanda ----------
-  var chatEstado = 'parado', abrirQuandoPronto = false, botao = null, dica = null;
+  // ---------- o chat da Maria (rxsync-sistema DEC-266) e o chat da equipe ----------
+  var chatEstado = 'parado', abrirQuandoPronto = false, botao = null, dica = null, mariaCarregada = false;
   function fecharDica() { if (dica) { dica.remove(); dica = null; } }
-  function carregarChat(abrir) {
-    if (chatFora) { if (abrir) window.open('/?suporte=1', '_blank', 'noopener'); return; }
-    if (abrir) abrirQuandoPronto = true;
-    if (chatEstado === 'pronto') { if (abrir && window.$chatwoot) window.$chatwoot.toggle('open'); return; }
+  // A janela da Maria: o estilo e o script do próprio site, uma vez; com abrir, abre (ou guarda o pedido até o script chegar).
+  function carregarMaria(abrir, quem) {
+    if (!mariaCarregada) {
+      mariaCarregada = true;
+      // A janela usa só as cores e os tamanhos do Âncora; a página inicial não carrega o tokens.css (tem o estilo dela), e
+      // então ele vem aqui (só variáveis e as fontes do próprio site; nenhum nome dele coincide com os da página).
+      // O script da janela só entra depois dos estilos, para a janela nunca abrir sem as cores e os tamanhos.
+      var falta = 0;
+      var estilo = function (href) {
+        falta++;
+        var e = document.createElement('link'); e.rel = 'stylesheet'; e.href = href;
+        e.onload = e.onerror = function () { if (--falta === 0) { var m = document.createElement('script'); m.src = '/assets/chat-maria.js'; m.async = true; document.head.appendChild(m); } };
+        document.head.appendChild(e);
+      };
+      if (!getComputedStyle(document.documentElement).getPropertyValue('--primaria')) estilo('/assets/ancora/tokens.css');
+      estilo('/assets/css/chat-maria.css');
+    }
+    if (!abrir) return;
+    if (window.rxChatMaria) window.rxChatMaria.abrir(quem || null); else window.rxChatMariaPedido = quem || true;
+  }
+  // O chat da equipe (Chatwoot), só até o passo 16: sem o balão próprio (o botão do canto é o da Maria).
+  function carregarEquipe() {
+    if (window.rxChatMaria) window.rxChatMaria.fechar();
+    if (chatFora) { window.open('/?suporte=1', '_blank', 'noopener'); return; }
+    abrirQuandoPronto = true;
+    if (chatEstado === 'pronto') { if (window.$chatwoot) window.$chatwoot.toggle('open'); return; }
     if (chatEstado === 'carregando') return;
     chatEstado = 'carregando';
-    if (botao) botao.setAttribute('aria-busy', 'true');
+    window.chatwootSettings = { hideMessageBubble: true };
     var s = document.createElement('script');
     s.async = true;
     s.src = CHAT_URL + '/packs/js/sdk.js';
     s.onload = function () { window.chatwootSDK.run({ websiteToken: CHAT_TOKEN, baseUrl: CHAT_URL }); };
-    s.onerror = function () { chatEstado = 'parado'; if (botao) botao.removeAttribute('aria-busy'); };
+    s.onerror = function () { chatEstado = 'parado'; };
     document.head.appendChild(s);
   }
-  // Mais rápido sem gravar nada no aparelho (rxsync-sistema #225, item 11): com a página parada, o script do chat é só
-  // baixado para o cache do navegador (sem rodar e sem cookie); o chat começa a carregar no toque (pointerdown).
+  // Mais rápido sem gravar nada no aparelho: com a página parada, o script da janela (do próprio site) já vem; nada é
+  // pedido ao servidor antes de a pessoa abrir a janela.
   function adiantar() {
-    if (chatFora || chatEstado !== 'parado' || (navigator.connection && navigator.connection.saveData)) return;
-    try { fetch(CHAT_URL + '/packs/js/sdk.js', { mode: 'no-cors', credentials: 'omit' }).catch(function () {}); } catch (e) { /* sem fetch */ }
+    if (navigator.connection && navigator.connection.saveData) return;
+    carregarMaria(false);
   }
   window.addEventListener('chatwoot:ready', function () {
     chatEstado = 'pronto';
-    if (botao) { botao.remove(); botao = null; }   // o chat mostra o próprio botão (o mesmo desenho e a mesma cor)
-    fecharDica();
     if (abrirQuandoPronto && window.$chatwoot) window.$chatwoot.toggle('open');
   });
   function criarBotao() {
     botao = document.createElement('button');
     botao.type = 'button';
     botao.className = 'rxc-chat';
-    botao.setAttribute('aria-label', 'Conversar com a RXSync no chat');
-    // O mesmo desenho do botão do Chatwoot (64 px, redondo, o balão cheio), para não mudar depois de abrir e fechar.
+    botao.setAttribute('aria-label', 'Tirar uma dúvida com a Maria, assistente virtual da RXSync');
+    botao.setAttribute('aria-haspopup', 'dialog');
+    botao.setAttribute('aria-expanded', 'false');
     botao.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.48 3 2 6.94 2 11.8c0 2.6 1.29 4.93 3.33 6.54L4.5 21.5l3.73-1.86c1.17.38 2.44.58 3.77.58 5.52 0 10-3.94 10-8.8S17.52 3 12 3Z"/></svg><i class="rxc-ponto" aria-hidden="true"></i>';
-    botao.addEventListener('pointerdown', function () { if (!chatFora) carregarChat(false); });
-    botao.addEventListener('click', function () { if (typeof window.gtag === 'function') window.gtag('event', 'abrir_chat'); fecharDica(); carregarChat(true); });
+    botao.addEventListener('pointerdown', function () { carregarMaria(false); });
+    botao.addEventListener('click', function () { if (typeof window.gtag === 'function') window.gtag('event', 'abrir_chat'); fecharDica(); carregarMaria(true, botao); });
     document.body.appendChild(botao);
     // Uma vez por visita, depois de 12 s, um balão curto ao lado do botão; some sozinho em 6 s ou ao tocar.
     var jaViu = false; try { jaViu = sessionStorage.getItem('rx_chat_dica') === '1'; } catch (e) { /* aba privada */ }
     if (!jaViu) setTimeout(function () {
-      if (!botao || document.querySelector('.rxc-aviso')) return;
-      dica = document.createElement('button'); dica.type = 'button'; dica.className = 'rxc-dica'; dica.textContent = 'Dúvidas? Fale com a gente';
-      dica.addEventListener('click', function () { fecharDica(); carregarChat(true); });
+      if (!botao || document.querySelector('.rxc-aviso') || (window.rxChatMaria && window.rxChatMaria.aberta())) return;
+      dica = document.createElement('button'); dica.type = 'button'; dica.className = 'rxc-dica'; dica.textContent = 'Dúvidas? Pergunte à Maria';
+      dica.addEventListener('click', function () { fecharDica(); carregarMaria(true, botao); });
       document.body.appendChild(dica);
       try { sessionStorage.setItem('rx_chat_dica', '1'); } catch (e) { /* aba privada */ }
       setTimeout(fecharDica, 6000);
@@ -153,7 +209,7 @@
   // "Preferências de cookies" (data-cookies) em qualquer página com este script: o rodapé da página do painel e o da página do
   // anúncio usam só isto (rxsync-sistema DEC-200). Chamar duas vezes dá no mesmo (fecha e mostra o aviso de novo).
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-cookies]')) window.rxCookies.reabrir(); });
-  window.rxChat = { abrir: function () { carregarChat(true); } };
+  window.rxChat = { abrir: function () { carregarMaria(true); }, equipe: carregarEquipe };
 
   function iniciar() {
     var escolha = ler();
@@ -161,7 +217,7 @@
     else if (escolha !== 'nao') mostrarAviso();
     criarBotao();
     if ('requestIdleCallback' in window) window.requestIdleCallback(adiantar, { timeout: 8000 }); else setTimeout(adiantar, 4000);
-    if (!chatFora && /[?&]suporte=1\b/.test(location.search)) carregarChat(true);
+    if (!chatFora && /[?&]suporte=1\b/.test(location.search)) carregarEquipe();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();

@@ -1,14 +1,33 @@
 name: Conferir pull request
 
+# ADR 0016 do saas-standards (GitHub Actions econômico):
+# - a conferência leve (o job "conferir") roda em todo PR, sem filtro: é a execução sempre presente;
+# - os testes de tela e os do Safari só rodam quando o PR mexe no que eles testam (o job "conferir" olha os arquivos e
+#   diz), e só depois de a conferência leve passar (needs);
+# - um push novo na mesma branch cancela a rodada velha (concurrency);
+# - os testes completos rodam também uma vez por dia na main, às 6h17 (Brasília), logo depois da cópia diária do n8n,
+#   só quando houve Merge nas últimas 24 horas; a falha vira Issue no rxsync-sistema (este repositório é público e não
+#   tem Issues), pelo workflow "Aviso dos testes do dia" de lá.
 on:
   pull_request:
+  schedule:
+    - cron: '17 9 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: conferir-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   conferir:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      tela: ${{ steps.mudou.outputs.tela }}
+      safari: ${{ steps.mudou.outputs.safari }}
     steps:
       # O histórico inteiro: o verificar_site.mjs compara o lastmod do sitemap com a data do último commit de cada página.
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -17,13 +36,35 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22
+      - name: O que o PR mexe (para os testes pesados)
+        id: mudou
+        env:
+          EVENTO: ${{ github.event_name }}
+        run: |
+          if [ "$EVENTO" = "pull_request" ]; then
+            # O GitHub testa o PR juntado com a base: o primeiro pai do commit de junção é a base.
+            git diff --name-only HEAD^1 HEAD > /tmp/mudou.txt
+          elif [ "$EVENTO" = "schedule" ] && ! git log --since='24 hours ago' --format=%an | grep -qvx 'rxsync-backup'; then
+            : > /tmp/mudou.txt   # nenhum Merge nas últimas 24 horas: nada a testar de novo
+          else
+            echo "tudo" > /tmp/mudou.txt   # o dia com Merge e o botão "Run workflow": todos os testes
+          fi
+          echo "Arquivos:"; cat /tmp/mudou.txt
+          # Os testes de tela não olham Markdown, pranchetas, a pasta docs/, o domínio, o robots nem o sitemap. O Markdown dos
+          # guias (guias/_fonte/) vira o guias/<endereço>/index.html montado, que muda no mesmo PR e liga os testes.
+          if grep -qvE '(\.md$|^_pranchetas/|^docs/|^CNAME$|^robots\.txt$|^sitemap\.xml$)' /tmp/mudou.txt; then echo "tela=true" >> "$GITHUB_OUTPUT"; else echo "tela=false" >> "$GITHUB_OUTPUT"; fi
+          # O Safari roda só os testes do painel: o painel e a Central (o painel_alcance percorre as duas), os assets, os Termos e a
+          # Política (abertos pelo painel), os scripts de teste dele e as Actions.
+          if grep -qE '^(tudo$|painel/|central/|assets/|termos/|privacidade\.html|scripts/(painel_|testes_tela|central_simulado|csp_teste|csp\.mjs|caminhos_validos\.json)|\.github/workflows/)' /tmp/mudou.txt; then echo "safari=true" >> "$GITHUB_OUTPUT"; else echo "safari=false" >> "$GITHUB_OUTPUT"; fi
       - run: node scripts/verificar_site.mjs
 
   # Os testes de tela, com o n8n simulado (nada sai para a internet; dados inventados). Sem nenhum segredo.
   telas:
     name: Testes de tela
+    needs: conferir
+    if: needs.conferir.outputs.tela == 'true'
     runs-on: ubuntu-latest
-    # Os testes no Chrome já passam de 29 minutos (o painel_revisitar.mjs percorre todas as telas duas vezes).
+    # Os testes no Chrome levam de 25 a 37 minutos (o painel_revisitar.mjs percorre todas as telas duas vezes).
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -32,15 +73,28 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22
+      - name: Guardar o npm e o Chrome de teste
+        id: cache
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: |
+            ~/.npm
+            ~/.cache/ms-playwright
+          key: playwright-1.63.0-chromium-${{ runner.os }}
       - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.63.0
-      - run: npx --no-install playwright install --with-deps chromium
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: npx --no-install playwright install --with-deps chromium
+      - if: steps.cache.outputs.cache-hit == 'true'
+        run: npx --no-install playwright install-deps chromium
       - run: node scripts/testes_tela.mjs
 
   # Os testes do painel também no motor do Safari (WebKit), o do iPhone e do iPad (rxsync-sistema DEC-156).
   safari:
     name: Testes do painel no Safari
+    needs: conferir
+    if: needs.conferir.outputs.safari == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 45   # como o Chrome: a instalação do Safari de teste às vezes demora (rxsync-sistema DEC-217)
+    timeout-minutes: 45   # levam de 17 a 42 minutos: a instalação do Safari de teste às vezes demora (rxsync-sistema DEC-217)
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -48,8 +102,19 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22
+      - name: Guardar o npm e o Safari de teste
+        id: cache
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: |
+            ~/.npm
+            ~/.cache/ms-playwright
+          key: playwright-1.63.0-webkit-${{ runner.os }}
       - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.63.0
-      - run: npx --no-install playwright install --with-deps webkit
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: npx --no-install playwright install --with-deps webkit
+      - if: steps.cache.outputs.cache-hit == 'true'
+        run: npx --no-install playwright install-deps webkit
       - run: node scripts/testes_tela.mjs painel_
         env:
           NAVEGADOR: webkit

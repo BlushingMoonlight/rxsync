@@ -25,7 +25,7 @@ export const CHAVES = ['tela_inicio', 'tela_clientes', 'tela_dinheiro', 'tela_us
   'tela_registro', 'tela_chaves_api', 'tela_agregados_pacientes', 'editar_limites', 'editar_onboarding', 'editar_chaves_api', 'editar_avisos_eventos', 'tela_cliente_completa', 'tela_cliente_sensivel',
   'tela_cliente_asaas', 'editar_empresa', 'editar_assistente', 'editar_configuracoes', 'editar_recursos', 'liberar_recursos', 'editar_plano', 'editar_preco', 'editar_cobranca', 'editar_teste',
   'editar_situacao', 'editar_links',
-  'tela_assistente', 'tela_metricas'];
+  'tela_assistente', 'tela_metricas', 'tela_leads'];
 export const cli = (id, nome, plano, status, extra) => ({ cliente_id: id, nome, plano, status, ativo: status === 'Ativo', modalidade: 'contratado', mensagens_mes: 1800, franquia: 5000, whatsapp: 'open', interna: false, ...extra });
 export const ficha = () => ({ cliente_id: 'CLI-001', nome: 'Clínica Sorriso Odontologia Integrada', razao_social: 'Sorriso Ltda', representante: 'Ana', email: 'ana@exemplo.com', telefone: '48999990001', email_entrada: 'dono@clinica-sorriso.com.br',
   plano: 'Essencial', status: 'Ativo', modalidade: 'teste', ativo: true, interna: false, valor_mensal: 299, valor_setup: 999, ciclo: 'mensal', forma_pagamento: 'boleto', aceite: '2026-10-01',
@@ -70,7 +70,7 @@ export const DADOS = {
     uso_ia_central_mes: { perguntas: 37, propostas: 9, confirmadas: 6 } } },
   inicio: { dados: { pendencias: { whatsapp_fora: [{ cliente_id: 'CLI-002', nome: 'Clínica Vida', desde: '2026-10-15T08:00:00Z' }], suspensos: [{ cliente_id: 'CLI-003', nome: 'Odonto Mais' }], aviso_atraso: [],
       cancelamentos_agendados: [{ cliente_id: 'CLI-004', nome: 'Derma Sul', em: '2026-11-01' }], onboarding_vencido: [], franquia_80: [{ cliente_id: 'CLI-001', nome: 'Clínica Sorriso', usadas: 4100, franquia: 5000 }],
-      falhas_24h: 2, integracoes_com_erro: 1, avisos_eventos_desistidos_7d: 0, pedidos_demonstracao_7d: 3 },
+      falhas_24h: 2, integracoes_com_erro: 1, avisos_eventos_desistidos_7d: 0, pedidos_demonstracao_7d: 3, leads_sem_resposta: 3, leads_24h: 1, leads_mais_antigo: '2026-12-04T13:12:00Z' },
     numeros: { asaas_ambiente: 'sandbox', pagantes_no_ar: 12, receita_mensal: 5388, em_teste: 4, em_implantacao: 2, mensagens_hoje: 830, falhas_hoje: 1, avisos_hoje: 27 },
     funil_30d: { totais: { pedidos_demonstracao: 9, mini_testes: 41, mini_testes_com_consulta: 12, cadastros_teste: 7, cadastros_contratacao: 3, go_lives: 4 }, por_dia: dias(30, (d, i) => ({ dia: d, pedidos: i % 3, mini_testes: i % 5, cadastros: i % 2 })) },
     ultimos_avisos: [{ recebido_em: '2026-10-15T10:00:00Z', categoria: 'vendas', tipo: 'pedido_demonstracao', cliente_id: '' }, { recebido_em: '2026-10-15T09:00:00Z', categoria: 'financeiro', tipo: 'mensalidade_recebida', cliente_id: 'CLI-001', nome: 'Clínica Sorriso' }] } },
@@ -92,11 +92,17 @@ export const DADOS = {
     github: { recebido_em: '2026-10-15T12:00:00Z', dados: { actions: [{ nome: 'Publicar no n8n', quando: '2026-10-15T12:00:00Z', evento: 'push', resultado: 'success' }], issues: { abertas: 14, por_prioridade: { P1: 1, P2: 5 }, p1: [{ numero: 66, titulo: 'Sair do sandbox do Asaas' }] }, prs_abertos: 1 } } } },
   avisos: { dados: { por_categoria_7d: { vendas: 9, financeiro: 14 }, avisos: [{ recebido_em: '2026-10-15T10:00:00Z', categoria: 'vendas', tipo: 'pedido_demonstracao' }, { recebido_em: '2026-10-15T09:00:00Z', categoria: 'financeiro', tipo: 'mensalidade_recebida', cliente_id: 'CLI-001', nome: 'Clínica Sorriso' }] } },
   funil: { dados: { totais: { pedidos_demonstracao: 9, mini_testes: 41, mini_testes_com_consulta: 12, cadastros_teste: 7, cadastros_contratacao: 3, go_lives: 4 }, por_dia: dias(30, (d, i) => ({ dia: d, pedidos: i % 3, mini_testes: i % 5, cadastros: i % 2 })),
-    pedidos: [{ criado_em: '2026-10-15T10:00:00Z', nome: 'Maria Teste', clinica: 'Clínica Exemplo', email: 'maria@exemplo.com', telefone: '48999990000', sistema_atual: 'planilha', plano_interesse: 'gestao' }],
-    // sql/059 (DEC-134): os mini testes do site
-    mini_testes: [{ id: 'mt-1', criado_em: '2026-10-15T11:00:00Z', clinica: 'Clínica Exemplo', especialidade: 'Odontologia', profissionais: ['Dra. Ana'], telefone: '48999990002', origem: 'https://rxsync.com.br/',
-      mensagens: 3, agendamento: { dia: '2026-10-20', hora: '10:00' }, conversa: [{ r: 'u', t: 'Quero marcar uma limpeza.' }, { r: 'a', t: 'Claro! Tenho terça às 10h. Pode ser?' }] },
-      { id: 'mt-2', criado_em: '2026-10-14T09:00:00Z', clinica: 'Consultório Teste', especialidade: 'Dermatologia', profissionais: [], telefone: '48999990003', origem: '', mensagens: 0, agendamento: null, conversa: [] }] } },
+    // sql/124 (DEC-264): as listas saíram para Leads; fica a medição dos leads
+    leads: { total: 23, pedidos: 9, testes: 11, cadastros: 3, respondidos_24h: 21, mediana_min: 100, clientes: 4, por_origem: [{ origem: 'campanha frente-a', leads: 12 }, { origem: 'direto', leads: 11 }] } } },
+  // sql/124 (DEC-264): os leads, um por pessoa (nomes e telefones inventados)
+  leads: { dados: { visao: 'sem_resposta', contagem: { sem_resposta: 3, sem_resposta_24h: 1, conversa: 2, encerrados: 1 }, leads: [
+    { id: 'a'.repeat(32), nome: 'Paulo Reis', clinica: 'Clínica Mar Azul', telefone: '48999990010', email: 'paulo@exemplo.com.br', origem: 'campanha frente-b', fontes: ['pedido'], horas: 26, estado: 'sem_resposta' },
+    { id: 'b'.repeat(32), nome: null, clinica: 'Clínica Pequenos Passos', telefone: '48999990011', email: null, origem: 'campanha frente-a', fontes: ['teste', 'cadastro'], horas: 2, estado: 'sem_resposta' }] } },
+  lead: { dados: { id: 'a'.repeat(32), nome: 'Paulo Reis', clinica: 'Clínica Mar Azul', telefone: '48999990010', email: 'paulo@exemplo.com.br', origem: 'campanha frente-b', fontes: ['pedido', 'cadastro'], horas: 26,
+    primeiro: '2026-12-04T13:12:00Z', ultimo: '2026-12-04T13:12:00Z', estado: 'sem_resposta', aceite_whatsapp: true,
+    fontes_detalhe: [{ fonte: 'pedido', ref: '7', criado_em: '2026-12-04T13:12:00Z', detalhe: { plano_interesse: 'Gestão', sistema_atual: 'planilha' } },
+      { fonte: 'cadastro', ref: 'CLI-001', criado_em: '2026-12-04T12:00:00Z', detalhe: { cliente_id: 'CLI-001', plano: 'Essencial', ciclo: 'mensal' } }],
+    linha: [{ quando: '2026-12-04T13:13:00Z', tipo: 'maria_recebeu' }, { quando: '2026-12-04T13:12:30Z', tipo: 'maria_avisada' }, { quando: '2026-12-04T13:12:00Z', tipo: 'pedido' }] } },
   // sql/060 (DEC-136): ficha › Histórico do painel, com o IP e o e-mail
   cliente_painel_historico: { dados: { acessos: [{ quando: '2026-10-15T12:00:00Z', evento: 'assistente_pausada', o_que: 'Pausou a assistente', quem: 'equipe · s•••@exemplo.com', quem_email: 'sec@exemplo.com', aparelho: 'iPad · Safari', ip: '10.0.0.5' },
     { quando: '2026-10-15T09:00:00Z', evento: 'entrada', o_que: 'Entrou', quem: 'dono · a•••@exemplo.com', quem_email: 'ana@exemplo.com', aparelho: 'iPhone · Safari', ip: '10.0.0.4' }] } },

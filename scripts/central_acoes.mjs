@@ -263,14 +263,30 @@ await page.fill('input.codigo', '123456'); await page.click('button[type=submit]
   await hist.getByText('Pausou a assistente').waitFor().catch(() => {});
   ok(await hist.getByText('Pausou a assistente').count() === 1 && /equipe · sec@exemplo\.com/.test(await hist.innerText()) && /IP 10\.0\.0\.5/.test(await hist.innerText()), 'histórico do painel: o quê, quem (e-mail) e o IP');
   ok(chamadas.some(x => x.acao === 'cliente_painel_historico' && x.dados.cliente_id === 'CLI-001'), 'histórico do painel: lê cliente_painel_historico da clínica');
+  // Os leads (sql/124, DEC-264): o Crescimento fica só com a medição; a lista, o lead, o "Já respondi" com "Desfazer" e o "Encerrar o lead".
   await abrir('crescimento');
-  const mt = page.locator('#conteudo .cartao', { has: page.getByRole('heading', { name: 'Mini testes do site' }) });
-  ok(await mt.getByText('Clínica Exemplo · Odontologia').count() === 1 && /marcou consulta/.test(await mt.innerText()), 'mini testes: a clínica, a especialidade e se marcou');
-  await mt.getByText('Ver a conversa').click();
-  ok(await mt.getByText('Assistente: Claro! Tenho terça às 10h. Pode ser?').isVisible(), 'mini testes: a conversa abre ao tocar');
+  ok(await page.getByRole('heading', { name: 'Mini testes do site' }).count() === 0 && /Respondidos em 24 horas/.test(await page.locator('#conteudo').innerText()), 'crescimento: as listas saíram, fica a medição dos leads');
+  await abrir('leads');
+  const item = page.locator('#conteudo ul.lista li', { hasText: 'Clínica Mar Azul · Paulo Reis' });
+  ok(/Sem resposta há mais de 24 horas/.test(await item.innerText()) && await item.getByRole('link', { name: 'WhatsApp' }).getAttribute('href') === 'https://wa.me/5548999990010', 'leads: o item com o estado e o WhatsApp');
+  respostas.lead_marcar = { ok: true, registro_id: 91, pode_desfazer: true, mensagem: 'Marcado como em conversa.' };
+  respostas.desfazer = { ok: true, mensagem: 'Desfeito.' };
+  await item.getByRole('button', { name: 'Já respondi' }).click();
+  await page.locator('#rapida button', { hasText: 'Desfazer' }).click();
+  await page.waitForTimeout(300);
+  ok(chamadas.some(x => x.acao === 'lead_marcar' && x.dados.id === 'a'.repeat(32)) && chamadas.some(x => x.acao === 'desfazer' && x.dados.registro_id === 91), 'leads: "Já respondi" num toque, sem janela, e o "Desfazer"');
+  await abrir('leads/' + 'a'.repeat(32));
+  ok(/Linha do tempo/.test(await page.locator('#conteudo').innerText()) && /\(48\) 9••••-0010/.test(await page.locator('#conteudo').innerText()) && await botao('Abrir a ficha').count() === 1, 'lead: quem, a linha do tempo e "Abrir a ficha"');
+  respostas.lead_encerrar = { ok: true, registro_id: 92, pode_desfazer: true, mensagem: 'Lead encerrado.' };
+  await botao('Encerrar o lead').click();
+  await page.selectOption('#c-motivo', 'nao_quis');
+  await page.locator(janela).getByRole('button', { name: 'Encerrar' }).click();
+  await page.waitForTimeout(300);
+  ok(chamadas.some(x => x.acao === 'lead_encerrar' && x.dados.motivo === 'nao_quis'), 'lead: "Encerrar o lead" com o motivo');
+  delete respostas.lead_marcar; delete respostas.desfazer; delete respostas.lead_encerrar;
   await abrir('ajustes');
   ok(await page.getByRole('switch', { name: /link\s+antigo/ }).count() === 0 && await page.getByRole('switch').count() > 5, 'ajustes: a chave do link do painel saiu, e as outras continuam');
-  feitos += 3;
+  feitos += 6;
 }
 // Chaves com nível do servidor (rxsync-sistema sql/063): ligar a termos_v7 abre a janela do nível 3 ("Termos v7"),
 // depois pede a senha (a última há mais de 12 horas) e repete uma vez; uma chave que o servidor sobe de nível sem a página

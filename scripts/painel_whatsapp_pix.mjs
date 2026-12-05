@@ -30,7 +30,7 @@ function responder(caminho, b, op) {
   if (caminho === 'autoedicao') {
     if (b.acao === 'abrir') return { ok: true, papel: op.equipe ? 'equipe' : 'dono', editaveis: { nome_exibicao: 'Clínica Sorriso', fuso_horario: 'America/Sao_Paulo' },
       somenteLeitura: { plano: 'Essencial', numero_whatsapp: '5548999990000', razao_social: 'Sorriso Ltda' }, recursos: {}, limite_catalogo: 2000,
-      conta: { situacao: 'ativo', no_ar: true, whatsapp_desconectado: !!op.caiu } };
+      conta: { situacao: 'ativo', no_ar: true, whatsapp_desconectado: !!op.caiu, whatsapp_precisa_ler: !!op.ler } };
     if (b.acao === 'assinatura_ver') return { ok: true, assinatura: op.pix
       ? { situacao: 'pix_combinado', pix_combinado: true, plano_chave: 'essencial', plano: 'Essencial', forma: 'mensal', valor: '299', abertas: [], proxima: null, historico: [], proximo_vencimento: '' }
       : { situacao: 'atrasada', plano_chave: 'essencial', plano: 'Essencial', forma: 'mensal', valor: '299',
@@ -75,6 +75,15 @@ const faixa = page => page.locator('#faixaWhatsapp');
   await page.locator('#zapNumeros').filter({ hasText: 'ABCD-1234' }).waitFor();
   ok(true, 'DEC-251: o "Reconectar" da faixa já pede o código (1 toque), sem tocar de novo na tela');
   ok(!erros.length, 'sem erro de JavaScript (WhatsApp caiu)' + (erros.length ? ': ' + erros.join(' | ') : ''));
+  await ctx.close();
+}
+// 1b. Desconectado pelo próprio WhatsApp (DEC-257): a faixa diz que precisa reconectar
+{
+  const { ctx, page, erros } = await abrir({ caiu: true, ler: true });
+  await ir(page, 'hoje');
+  const t = await faixa(page).innerText();
+  ok(await faixa(page).isVisible() && t.includes('WhatsApp desconectado pelo WhatsApp:') && t.includes('precisa reconectar para a assistente voltar a responder.'), 'DEC-257: o aparelho desfeito pelo WhatsApp mostra "precisa reconectar" na faixa');
+  ok(!erros.length, 'sem erro de JavaScript (desfeito pelo WhatsApp)' + (erros.length ? ': ' + erros.join(' | ') : ''));
   await ctx.close();
 }
 {
