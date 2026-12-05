@@ -16,7 +16,7 @@ perguntas:
   - pergunta: Quanto tempo dar para o paciente aceitar a vaga?
     resposta: Um prazo curto e dito na mensagem, para a vaga não ficar parada. Se ele não responder no prazo, a vaga vai para o próximo da lista.
   - pergunta: Marcar pacientes a mais, contando com a falta, funciona?
-    resposta: A prova é incerta. Uma revisão sistemática não conseguiu dizer se marcar a mais reduz o problema; já o lembrete antes da consulta tem prova forte (fonte: Oikonomidi e outros, JAMIA, 2023).
+    resposta: A prova é incerta. Uma revisão sistemática não conseguiu dizer se marcar a mais reduz o problema; a mesma revisão achou mais apoio para o lembrete antes da consulta dirigido a esses pacientes (fonte: Oikonomidi e outros, JAMIA, 2023).
   - pergunta: Que dados guardar na lista de espera?
     resposta: Só o necessário para oferecer a vaga: o nome, o contato, o médico ou o tipo de consulta e os dias e horários que servem ao paciente.
 chamada-titulo: Veja a lista de espera oferecendo a vaga
@@ -75,7 +75,7 @@ Uma revisão sistemática de 2023 reuniu estudos sobre ações dirigidas aos pac
 Marcar mais perto da data também ajuda: numa revisão de 16 estudos sobre acesso aberto, 10 mostraram queda da falta ([fonte: Mazaheri Habibi e outros, Health Science Reports, 2024](https://europepmc.org/article/MED/38983686)). O guia sobre [como reduzir faltas no consultório](/guias/reduzir-faltas-consultorio/) traz o lembrete passo a passo.
 
 :::na-rxsync
-Na RXSync, no plano Gestão, a assistente põe o paciente na lista de espera pelo WhatsApp, e a equipe vê a lista na Agenda. Quando uma vaga abre, ela oferece a uma pessoa da lista por vez, com 1 hora para responder antes de passar para a próxima (fonte: o funcionamento da assistente). A RXSync não faz encaixe: ela não marca duas consultas no mesmo horário.
+Na RXSync, no plano Gestão, a assistente põe o paciente na lista de espera pelo WhatsApp, e a equipe vê a lista na Agenda. Quando uma vaga abre, ela oferece a uma pessoa da lista por vez, com 1 hora para responder antes de passar para a próxima. A RXSync não faz encaixe: ela não marca duas consultas no mesmo horário do mesmo médico.
 :::
 
 :::perguntas
