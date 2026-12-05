@@ -266,7 +266,7 @@ async function agCancelar(a) {
   const motivo = sel && sel.value ? { motivo: sel.value, ...(sel.value === 'outro' ? { motivo_outro: outro.value.trim().slice(0, 100) } : {}) } : {};
   d24('agenda_cancelar', { id: a.id, ...motivo }).then(r => { rsvAviso(r, bloq ? 'Horário desbloqueado.' : 'Consulta cancelada.'); consultaFechar(); agCarregar(); }).catch(() => rapida('Não consegui cancelar.'));
 }
-// Desmarcar "vista" (S10): a consulta volta a aparecer como nova em Hoje e no filtro Novos; fecha a consulta, porque abrir de
+// Desmarcar "vista" (S10): a consulta volta a aparecer como nova em Hoje e no filtro Novas; fecha a consulta, porque abrir de
 // novo marca como vista (decisão 8).
 function agVistoDesfazer(a) {
   d24('agenda_visto_desfazer', { id: a.id }).then(r => {
