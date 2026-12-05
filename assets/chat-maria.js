@@ -78,9 +78,9 @@
       if (r && r.ok === true) { s.resultado = { rota: r.rota === 'maria' ? 'maria' : 'equipe', final: r.final || final4(s.tel) }; s.passo = 'enviado'; evento('enviar_chat'); }
       else if (r && r.motivo === 'limite') s.passo = 'limite';
       else if (r && (r.motivo === 'campos' || r.motivo === 'caixa')) { s.passo = 'contato'; s.erroCampos = true; }
-      else s.passo = 'falhou';
+      else { s.passo = 'falhou'; s.ocupado = !!(r && r.motivo === 'ocupado'); }
       desenhar();
-    }, function () { s.enviando = false; s.passo = 'falhou'; desenhar(); });
+    }, function () { s.enviando = false; s.passo = 'falhou'; s.ocupado = false; desenhar(); });
   }
 
   // ---------- a janela ----------
@@ -178,7 +178,8 @@
 
     if (s.passo === 'contato' || s.passo === 'falhou') {
       if (s.passo === 'falhou') {
-        log.appendChild(estado('perigo', 'Não consegui enviar.', 'Confira a internet e toque em "Tentar de novo". Sua dúvida e o seu contato continuam aqui.', 'alert'));
+        // O teto geral do chat (rxsync-sistema DEC-268): a internet da pessoa está boa; o site recebeu muitos pedidos nesta hora.
+        log.appendChild(estado('perigo', 'Não consegui enviar.', s.ocupado ? 'Chegaram muitos pedidos agora. Espere alguns minutos e toque em "Tentar de novo". Sua dúvida e o seu contato continuam aqui.' : 'Confira a internet e toque em "Tentar de novo". Sua dúvida e o seu contato continuam aqui.', 'alert'));
         var tentar = el('button', { class: 'rxm-btn rxm-pri rxm-cheio', type: 'button', texto: 'Tentar de novo', aoClicar: function () { s.passo = 'contato'; enviar(); } });
         pe.appendChild(tentar);
         alvo = tentar;

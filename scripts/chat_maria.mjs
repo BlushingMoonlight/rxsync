@@ -7,7 +7,8 @@
 //      o envio (a caixa, a página sem a query, a campanha, o campo-isca vazio) e o "Enviado" com o final do WhatsApp;
 //   3. a reserva (o estado sem resposta em 3 segundos): "Enviar para a equipe" e o chat da equipe a um toque;
 //   4. sem internet: "Não consegui enviar" e "Tentar de novo", com a dúvida e o contato guardados na janela;
-//   5. o limite (3 por WhatsApp por hora) e o "Quero falar com uma pessoa";
+//   5. o limite (3 por WhatsApp por hora) e o "Quero falar com uma pessoa"; o teto geral (30 por hora, rxsync-sistema
+//      DEC-268): "Chegaram muitos pedidos agora", sem pedir para conferir a internet;
 //   6. nada fica no navegador (nem a dúvida, nem o nome, nem o WhatsApp).
 // Uso (precisa do Playwright): node scripts/chat_maria.mjs   (NAVEGADOR=webkit roda no motor do Safari)
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
@@ -25,6 +26,7 @@ const responder = (caminho, b) => {
   if (caminho !== 'chat-maria') return { ok: true };
   if (b.acao === 'estado') return { maria: modo.maria };
   if (modo.envio === 'limite') return { __status: 429, ok: false, motivo: 'limite' };
+  if (modo.envio === 'ocupado') return { __status: 503, ok: false, motivo: 'ocupado' };
   return { ok: true, rota: modo.maria ? 'maria' : 'equipe', final: String(b.telefone || '').replace(/\D/g, '').slice(-4) };
 };
 async function abrirPagina(caminho, largura, extra = {}) {
@@ -159,6 +161,24 @@ for (const caminho of PAGINAS) for (const w of LARGURAS) {
   await page.getByRole('button', { name: 'Pedir o contato no WhatsApp' }).click();
   await page.getByText('Recebemos várias dúvidas deste WhatsApp agora há pouco.').waitFor();
   ok(true, 'o limite: "Recebemos várias dúvidas deste WhatsApp agora há pouco."');
+  await ctx.close();
+}
+
+// 5b. O teto geral do chat: o site recebeu muitos pedidos nesta hora; a pessoa espera e tenta de novo.
+{
+  modo = { maria: true, envio: 'ocupado' };
+  const { ctx, page } = await abrirPagina('/', 390);
+  await page.click('.rxc-chat');
+  await page.fill('#rxm-duvida', DUVIDA); await page.keyboard.press('Enter');
+  await page.fill('#rxm-nome', 'Pessoa Inventada'); await page.fill('#rxm-zap', '48900000705'); await page.check('#rxm-caixa');
+  await page.getByRole('button', { name: 'Receber a resposta no WhatsApp' }).click();
+  await page.getByText('Chegaram muitos pedidos agora.', { exact: false }).waitFor();
+  ok(await page.getByText('Confira a internet', { exact: false }).count() === 0 && await page.getByRole('button', { name: 'Tentar de novo' }).count() === 1,
+    'o teto geral: "Chegaram muitos pedidos agora", com "Tentar de novo" e sem pedir para conferir a internet');
+  modo = { maria: true, envio: 'ok' };
+  await page.getByRole('button', { name: 'Tentar de novo' }).click();
+  await page.getByText('terminado em 0705').first().waitFor();
+  ok(true, 'o teto geral: "Tentar de novo" envia quando o site volta a receber');
   await ctx.close();
 }
 

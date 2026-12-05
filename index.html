@@ -501,7 +501,9 @@ h1, h2, h3, h4, .h2, .marca { font-family: 'Figtree', 'Inter', -apple-system, 'S
 .rodape-base { border-top-color: var(--line); color: var(--ink-2); }
 .erro-form { background: #FCEDEB; color: #962318; }
 .nav a, .link-entrar { white-space: nowrap; }
-@media (min-width: 1024px) and (max-width: 1199px) { .nav { gap: 0; } .nav a { padding: 8px 8px; font-size: 14px; } }
+/* De 1024 a 1199 px, o menu e os dois botões cabem mesmo com a letra de reserva (antes de a fonte do site chegar, ou se
+   ela não chegar): com 8 px de cada lado, o "Começar grátis" passava 2 px da tela a 1024 px. */
+@media (min-width: 1024px) and (max-width: 1199px) { .nav { gap: 0; } .nav a { padding: 8px 6px; font-size: 14px; } .topo .wrap { gap: 12px; } }
 /* ---- Página inicial pela P7 (rxsync-sistema docs/auditorias/2026-10-26-landing-page.md) ---- */
 .pular:focus, .eyebrow, .btn, .marca, .wa-av, .wa-nome, .numero .valor, .ao-vivo, .passo .n, .tag,
 .campo-r label output, .calc-res .grande, .ciclo button, .plano .fita, .preco .moeda, .preco .val, .plano .inc li.forte,
