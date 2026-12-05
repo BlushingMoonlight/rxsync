@@ -83,7 +83,7 @@ Para a vaga que abre, uma lista de espera ajuda a reaproveitar parte dela. Nos E
 O guia sobre [como reduzir faltas no consultório](/guias/reduzir-faltas-consultorio/) traz o passo a passo. Refaça a conta um mês depois de mudar algo e compare com a primeira.
 
 :::na-rxsync
-Na RXSync, a equipe marca "Chegou" ou "Faltou" em cada consulta, e o painel mostra a taxa de faltas em Resultados: é o primeiro número da conta. A assistente manda o lembrete com opção de confirmar ou desmarcar e, no plano Gestão, oferece a vaga que abre para quem está na lista de espera. Ela também responde as mensagens fora do horário da recepção.
+Na RXSync, a equipe marca "Chegou" ou "Faltou" em cada consulta, e o painel mostra a taxa de faltas em Resultados: é o primeiro número da conta. Com os lembretes ligados (eles vêm assim), a assistente manda o lembrete com opção de confirmar ou desmarcar e, no plano Gestão, oferece a vaga que abre para quem está na lista de espera. Ela também responde as mensagens fora do horário da recepção.
 :::
 
 :::perguntas
