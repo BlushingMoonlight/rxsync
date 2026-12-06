@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   const P = window.rxPainel && window.rxPainel.importar; if (!P) return;
-  const { $, el, anexar, trocar, icone, btn, aviso, vazio, pl, largura, baixarArquivo, cab, d24, p24, c12, rapida, confirmar, sem, ligado, ir,
+  const { $, el, anexar, trocar, icone, btn, aviso, vazio, pl, largura, baixarArquivo, d24, p24, c12, rapida, confirmar, sem, ligado, ir,
     contar, indicador, MED, agCarregar, PAC, PAC_ERROS, pacErro, pacTel, passosF, impDesfazer } = P;
   // ---------------------------------------------------------------- planilhas (CSV) lidas no aparelho: as mesmas regras da importação de pacientes
   function impSem(t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[_.]+/g, ' ').replace(/\s+/g, ' ').trim(); }

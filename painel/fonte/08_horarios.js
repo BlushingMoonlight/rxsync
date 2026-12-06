@@ -617,8 +617,10 @@ function intPasso2(x) {
 // As duas importações por planilha moram em painel/importar.js (como o faq.js e o plano.js: o painel fica abaixo de 400
 // KB), carregado na primeira vez que uma delas abre. São usadas uma vez ou outra, na chegada da clínica; o que a pessoa
 // vê não muda. O histórico (Importações) e o "Desfazer" ficam aqui.
-const importarArquivo = () => window.rxImportar ? Promise.resolve(window.rxImportar) : new Promise((ok, falha) => {
-  const s = el('script', { src: '/painel/importar.js' }); s.onload = () => window.rxImportar ? ok(window.rxImportar) : falha(); s.onerror = falha; document.head.append(s); });
+let IMPORTAR_P = null; // a mesma promessa para as duas telas: o arquivo entra uma vez só (zerada se falhar)
+const importarArquivo = () => IMPORTAR_P || (IMPORTAR_P = window.rxImportar ? Promise.resolve(window.rxImportar) : new Promise((ok, falha) => {
+  const s = el('script', { src: '/painel/importar.js' }); s.onload = () => window.rxImportar ? ok(window.rxImportar) : falha(); s.onerror = falha; document.head.append(s); })
+  .catch(e => { IMPORTAR_P = null; throw e; }));
 const importarAbrir = (id, qual) => importarArquivo().then(m => m[qual]()).catch(() => { const t = $(id); if (t) trocar(t, aviso('perigo', 'A página não carregou. Tente de novo.')); });
 const passosF = (id, nomes, atual) => el('ol', { class: 'passos-f', id, 'aria-label': 'Etapas' }, nomes.map((n, i) => el('li', { class: i + 1 < atual ? 'feito' : i + 1 === atual ? 'agora' : '', 'aria-current': i + 1 === atual ? 'step' : null, text: n })));
 tela('agenda/horarios/integracao/importar', {
