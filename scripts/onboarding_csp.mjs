@@ -4,7 +4,7 @@
 //   2. o formulário inteiro: as 6 etapas, a grade de horários (ligar o sábado, mais um horário, remover), mais uma
 //      pergunta, a aprovação do responsável técnico e o envio, com a tela do fim;
 //   3. com o aceite de cookies, o Google Analytics (simulado) carrega e recebe o endereço sem a query (sem o token);
-//   4. o botão do chat abre a página inicial com o chat numa aba nova;
+//   4. o botão do chat abre a janela da Maria na própria página, sem o chat da equipe (DEC-288);
 //   5. o link que não abre mostra a mensagem do servidor, e o "Tentar de novo" recarrega;
 //   em todos, nenhum bloqueio da regra.
 // Uso (precisa do Playwright): node scripts/onboarding_csp.mjs
@@ -93,17 +93,14 @@ ok(await page.locator('#caminhoPainel:not(.hidden) #linkPainel[href="/painel/"]'
 ok(/\/conectar\.html\?t=/.test(await page.getAttribute('#linkConectar', 'href')), 'a tela do fim mostra o link para conectar o WhatsApp');
 await semBloqueio(page, 'as 6 etapas e o envio');
 
-// O chat (rxsync-sistema DEC-266): o botão abre a janela da Maria na própria página; o chat da equipe (Chatwoot) abre a
-// página inicial com ?suporte=1 numa aba nova.
+// O chat (rxsync-sistema DEC-266): o botão abre a janela da Maria na própria página; sem o chat da equipe (o Chatwoot
+// saiu do site no passo 16, DEC-288).
 await page.click('.rxc-chat');
 await page.locator('.rxm-janela').waitFor();
 ok(await page.locator('#rxm-duvida').count() === 1, 'o botão do chat abre a janela da Maria na própria página');
 await page.keyboard.press('Escape');
 ok(await page.locator('.rxm-janela').isHidden(), '"Esc" fecha a janela');
-const [nova] = await Promise.all([ctx.waitForEvent('page'), page.evaluate(() => window.rxChat.equipe())]);
-await nova.waitForLoadState('domcontentloaded').catch(() => {});
-ok(/\/\?suporte=1$/.test(nova.url()), 'o chat da equipe abre a página inicial com o Chatwoot numa aba nova (' + nova.url().replace(site.base, '') + ')');
-await nova.close();
+ok(await page.evaluate(() => !(window.rxChat && window.rxChat.equipe) && !window.$chatwoot), 'sem o chat da equipe (DEC-288)');
 await semBloqueio(page, 'o botão do chat');
 
 // 5. Link que não abre

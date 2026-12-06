@@ -126,11 +126,6 @@
     input.addEventListener('input', function () { aoMudar(input.value); });
     return { caixa: el('div', {}, [el('label', { class: 'rxm-rotulo', for: id, texto: rotulo }), input]), input: input };
   }
-  function linkEquipe() {
-    return el('button', { class: 'rxm-link', type: 'button', texto: 'Prefere agora? Abrir o chat da equipe', aoClicar: function () {
-      if (window.rxChat && typeof window.rxChat.equipe === 'function') window.rxChat.equipe(); else window.open('/?suporte=1', '_blank', 'noopener');
-    } });
-  }
   function abertura() {
     if (s.maria === null) return [el('p', { class: 'rxm-espera', role: 'status', texto: 'Abrindo o chat…' })];
     if (reserva()) return [estado('atencao', 'A Maria não está respondendo agora.', 'Deixe sua dúvida e o seu WhatsApp: uma pessoa da RXSync responde, em horário comercial.')];
@@ -220,7 +215,6 @@
         var miuda = el('p', { class: 'rxm-miuda' }, [document.createTextNode('Para não receber mais, é só responder "pare" no WhatsApp. '),
           el('a', { href: '/privacidade.html#assistente-rxsync', target: '_blank', rel: 'noopener', texto: 'Política de Privacidade' })]);
         form2.appendChild(miuda);
-        if (reserva() || s.pessoa) form2.appendChild(linkEquipe());
         form2.addEventListener('submit', function (e) {
           e.preventDefault();
           if (s.enviando) return;

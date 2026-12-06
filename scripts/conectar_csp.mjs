@@ -3,7 +3,7 @@
 //   1. a regra está na página e bloqueia de verdade (um script escrito depois não roda);
 //   2. o QR (inventado, data:image/png) aparece e o "Prefiro testar antes" mostra o link do ambiente de teste;
 //   3. "conectado" e "link vencido" (a mensagem do servidor) aparecem;
-//   4. o botão do chat abre a página inicial com o chat numa aba nova;
+//   4. o botão do chat abre a janela da Maria na própria página, sem o chat da equipe (DEC-288);
 //   em todos, nenhum bloqueio da regra.
 // Uso (precisa do Playwright): node scripts/conectar_csp.mjs
 import { abrirNavegador, servirSite, qrDeMentira } from './central_simulado.mjs';
@@ -31,17 +31,15 @@ await semBloqueio(page, 'QR');
 await page.click('#btnTestar'); await page.click('#btnConfirmarTestar');
 await page.getByRole('link', { name: 'Abrir meu ambiente de teste' }).waitFor();
 await semBloqueio(page, '"Prefiro testar antes" com o link do teste');
-// O chat (rxsync-sistema DEC-266): o botão abre a janela da Maria na própria página; o chat da equipe (Chatwoot) abre a
-// página inicial com ?suporte=1 numa aba nova.
+// O chat (rxsync-sistema DEC-266): o botão abre a janela da Maria na própria página; sem o chat da equipe (o Chatwoot
+// saiu do site no passo 16, DEC-288).
 await page.click('.rxc-chat');
 await page.locator('.rxm-janela').waitFor();
 ok(await page.locator('#rxm-duvida').count() === 1, 'o botão do chat abre a janela da Maria na própria página');
 await page.keyboard.press('Escape');
 ok(await page.locator('.rxm-janela').isHidden(), '"Esc" fecha a janela');
-const [nova] = await Promise.all([ctx.waitForEvent('page'), page.evaluate(() => window.rxChat.equipe())]);
-await nova.waitForLoadState('domcontentloaded').catch(() => {});
-ok(/\/\?suporte=1$/.test(nova.url()), 'o chat da equipe abre a página inicial com o Chatwoot numa aba nova (' + nova.url().replace(site.base, '') + ')');
-ok(await page.evaluate(() => !document.querySelector('script[src*="rxsync-chatwoot-7680ea-187-127-49-110.sslip.io"]')), 'o chat não carrega nesta página');
+ok(await page.evaluate(() => !(window.rxChat && window.rxChat.equipe) && !window.$chatwoot), 'sem o chat da equipe (DEC-288)');
+ok(await page.evaluate(() => !document.querySelector('script[src*="sslip.io"]')), 'nenhum script de chat de fora nesta página');
 await semBloqueio(page, 'o botão do chat');
 estado.status = 'conectado';
 await page.getByText('Conectado!').waitFor({ timeout: 10000 });
