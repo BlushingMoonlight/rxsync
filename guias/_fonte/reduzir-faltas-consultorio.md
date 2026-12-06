@@ -11,7 +11,7 @@ rascunho: não
 relacionados: calculadora-faltas, lista-de-espera-e-encaixe, paciente-sem-resposta-whatsapp, mensagens-prontas-recepcao
 perguntas:
   - pergunta: Quando mandar o lembrete da consulta?
-    resposta: O que tem mais prova é o lembrete na véspera, cerca de um dia antes, com a opção de confirmar ou desmarcar ali mesmo. Um segundo lembrete alguns dias antes ajuda o paciente a desmarcar a tempo.
+    resposta: O que tem mais prova é o lembrete por mensagem. Na véspera, cerca de um dia antes, foi o horário que mais reduziu as faltas num estudo grande, ainda sem revisão. O lembrete precisa chegar a tempo de o paciente reorganizar o dia e desmarcar.
   - pergunta: Paciente que não respondeu o lembrete confirmou?
     resposta: Não. Silêncio não é confirmação. Vale tentar de novo e, perto da hora, ligar para quem não respondeu.
   - pergunta: Cobrar multa de quem falta resolve?
@@ -24,7 +24,7 @@ chamada-titulo: Lembretes com confirmar e desmarcar na mesma conversa
 chamada-texto: No teste grátis, a assistente manda os lembretes nos horários que a clínica escolher, e o paciente confirma, remarca ou desmarca respondendo a mensagem.
 ---
 :::resposta-curta
-O que mais tem prova é o lembrete por mensagem na véspera, com a opção de confirmar ou desmarcar ali mesmo. Junte a isso um jeito fácil de remarcar e uma lista de espera para ocupar a vaga que abriu. Multa não mostrou efeito na pesquisa mais forte sobre o assunto.
+O que mais tem prova é o lembrete por mensagem, com a opção de confirmar ou desmarcar ali mesmo; a véspera é um bom horário para ele. Junte a isso um jeito fácil de remarcar e uma lista de espera para ocupar a vaga que abriu. Multa não mostrou efeito na pesquisa mais forte sobre o assunto.
 :::
 
 ## Primeiro, meça a sua taxa de faltas
