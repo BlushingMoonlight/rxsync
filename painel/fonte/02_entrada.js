@@ -87,13 +87,23 @@ document.querySelectorAll('[data-ent]').forEach(b => b.addEventListener('click',
     entInicio(''); return;
   }
   ENT.modo = o; $('entEmailPedir').value = $('entEmail').value.trim();
-  entTela('entPedir', o === 'criar' ? 'Criar a senha' : 'Esqueci a senha', 'Um código de 6 dígitos vai para o e-mail da clínica.', '');
+  // A conta criada pelo código no e-mail não tem senha (rxsync-sistema DEC-280 e DEC-285): entra só com o código.
+  entTela('entPedir', o === 'criar' ? 'Criar a senha' : o === 'email' ? 'Entrar com um código' : 'Esqueci a senha', 'Um código de 6 dígitos vai para o e-mail da clínica.', '');
 }));
 $('entPedir').addEventListener('submit', ev => {
   ev.preventDefault();
   const f = $('entPedir'), email = $('entEmailPedir').value.trim();
   if (!email) { entMsg('Digite o e-mail.', true); return; }
   entOcupado(f, true); entMsg('Mandando…');
+  if (ENT.modo === 'email') {
+    c29('entrar_email', { email }).then(r => {
+      entOcupado(f, false);
+      if (!r.ok || !r.desafio) { entMsg(r.mensagem || 'Não consegui mandar o código.', true); return; }
+      ENT.desafio = r.desafio; ENT.lembrar = $('entLembrar').checked; $('entCod').value = '';
+      entTela('entCodigo', 'Código no e-mail', 'Para confirmar que é você.', r.mensagem);
+    });
+    return;
+  }
   c29('senha_pedir', { email }).then(r => {
     entOcupado(f, false);
     if (!r.ok || !r.desafio) { entMsg(r.mensagem || 'Não consegui mandar o código.', true); return; }

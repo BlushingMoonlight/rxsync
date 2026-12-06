@@ -337,6 +337,20 @@ select.entrada { background-image: linear-gradient(45deg, transparent 50%, curre
 .passos-f li.feito { border-top-color: var(--primaria); }
 .passos-f li.agora { border-top-color: var(--primaria); color: var(--primaria); font-weight: 600; }
 .molde-f { max-width: 560px; }
+/* o primeiro acesso da conta nova (rxsync-sistema DEC-285): sem a barra de baixo nem o menu */
+.estado-fixo { cursor: default; }
+.link-topo { padding: 0 var(--e-2); }
+.conteudo.conteudo-prim { padding-bottom: var(--e-12); }
+.dias { display: flex; flex-wrap: wrap; gap: var(--e-1); }
+.dias button { flex: 1 1 0; min-width: var(--alvo); min-height: var(--alvo); border: 1px solid var(--borda-campo); border-radius: var(--r-botao); background: var(--superficie); color: var(--texto); font-weight: 500; cursor: pointer; }
+.dias button[aria-pressed="true"] { background: var(--primaria-suave); color: var(--primaria); border-color: var(--primaria); font-weight: 600; }
+.horas { display: flex; align-items: center; gap: var(--e-2); margin-top: var(--e-2); }
+.horas .entrada { flex: 1; min-width: 0; }
+.passos-lista { margin: var(--e-3) 0; padding-left: var(--e-6); }
+.passos-lista li + li { margin-top: var(--e-1); }
+.pe-f { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--e-2); margin-top: var(--e-3); }
+.pe-f a.link { display: inline-flex; align-items: center; }
+.espera { display: flex; gap: var(--e-3); align-items: flex-start; }
 .arquivo { display: flex; flex-direction: column; align-items: center; gap: var(--e-2); padding: var(--e-8) var(--e-4); border: 1px dashed var(--borda-campo); border-radius: var(--r-cartao); text-align: center; cursor: pointer; }
 .arquivo input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .mapa-colunas { display: grid; grid-template-columns: 1fr; gap: 0; }

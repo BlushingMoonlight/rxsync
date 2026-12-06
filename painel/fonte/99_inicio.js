@@ -25,12 +25,6 @@ function abrirPainel(termos) {
     TESTE.aberto = CONTA.atendendo_teste === true;   // S1 (rxsync-sistema#203): a faixa "Atendendo só no teste" já ao abrir
     aplicarFuso(VAL.fuso_horario);
     document.querySelectorAll('[data-nome-clinica]').forEach(x => { x.textContent = VAL.nome_exibicao || 'Sua clínica'; });
-    montarNav();
-    $('app').hidden = false;
-    if (sessao) termosConferir(termos);
-    pausaCarregar(); agCarregar(); gradeCarregar();
-    if (!sem('medicos')) medCarregar();
-    faixasAtualizar(); estadoMostrar();
     // Arquivos à parte (rxsync-sistema DEC-178): instalar e notificações (app.js), o tour (tour.js) e as perguntas frequentes
     // (faq.js, carregado ao abrir a página). Eles só veem estas funções do painel; o objeto existe antes do rotear(), porque
     // a página das perguntas pode ser a primeira a abrir.
@@ -38,12 +32,32 @@ function abrirPainel(termos) {
     if (novo) window.rxPainel = Object.freeze({ el, btn, c29, d24, rapida, ir, folha, confirmar, aviso, vazio, esqueleto, trocar, cresce, icone,
       faqContar: n => { FAQ.n = n; assistenteResumos(); }, comSessao: () => !!sessao, papel: () => PAPEL,
       c24, precos: ASSIN_PRECOS, assin: assinCarregar, esperar: ms => { ASSIN_ESPERA = Date.now() + ms; },
+      // O primeiro acesso da conta nova (painel/primeiro.js, rxsync-sistema DEC-285): o mínimo e o conectar.
+      primeiro: Object.freeze({ c23, foneBonito, passosF, sairPainel, zapNoCelular, zapCodigoBonito, ler: () => ({ val: { ...VAL }, ro: { ...RO }, conta: { ...CONTA } }) }),
       // As importações por planilha (painel/importar.js): o que o código delas usa do painel, sem mudar nada.
       importar: Object.freeze({ $, el, anexar, trocar, icone, btn, aviso, vazio, pl, largura, baixarArquivo, d24, p24, c12, rapida, confirmar, sem, ligado, ir,
         contar, indicador, MED, agCarregar, PAC, PAC_ERROS, pacErro, pacTel, passosF, impDesfazer }) });
+    // A conta nova que ainda não tem a assistente no ar (rxsync-sistema DEC-285, o primeiro_acesso do termos_estado): só o
+    // dono vê "Sobre a clínica" e "Conectar o WhatsApp", sem o resto do painel; feito o conectar, o painel de sempre.
+    const passo = PAPEL === 'dono' && termos && ['clinica', 'whatsapp'].includes(termos.primeiro_acesso) ? termos.primeiro_acesso : '';
+    if (passo) { primeiroAbrir(passo); return; }
+    montarNav();
+    $('app').hidden = false;
+    if (sessao) termosConferir(termos);
+    pausaCarregar(); agCarregar(); gradeCarregar();
+    if (!sem('medicos')) medCarregar();
+    faixasAtualizar(); estadoMostrar();
     rotear();
     if (novo) ['/painel/app.js', '/painel/tour.js'].forEach(src => { const s = el('script', { src, defer: true }); document.head.append(s); });
   }).catch(() => { $('carregando').hidden = true; mostrarErro('Sem conexão. Confira a internet e abra o painel de novo.'); });
+}
+// O primeiro acesso mora num arquivo à parte (painel/primeiro.js, como o plano.js: o painel fica abaixo de 400 KB).
+function primeiroAbrir(passo) {
+  $('app').hidden = true; $('primeiro').hidden = false;
+  $('btnPrimSair').addEventListener('click', e => sairPainel(e.currentTarget));
+  const falha = () => trocar($('primTela'), vazio('A página não abriu', 'Confira a internet e abra o painel de novo.', btn('Tentar de novo', () => location.reload(), 'sec')));
+  const s = el('script', { src: '/painel/primeiro.js' });
+  s.onload = () => { if (window.rxPrimeiro) window.rxPrimeiro.abrir(passo); else falha(); }; s.onerror = falha; document.head.append(s);
 }
 if (!sessao) entradaAbrir();
 else c29('termos_estado').then(r => { if (r && r.so_baixar === true) fimContratoMostrar(r.papel); else abrirPainel(r); });

@@ -16,7 +16,7 @@ import { contextoCsp, conferidor } from './csp_teste.mjs';
 
 const { ok, semBloqueio, falhas } = conferidor();
 const site = await servirSite(); const browser = await abrirNavegador();
-const PAGINAS = ['/', '/contratar.html?plano=gestao&ciclo=mensal', '/onboarding.html?t=tok-inventado', '/conectar.html?t=tok-inventado', '/assistente-whatsapp-clinica/', '/painel-da-clinica/', '/precos/'];
+const PAGINAS = ['/', '/contratar.html', '/onboarding.html?t=tok-inventado', '/conectar.html?t=tok-inventado', '/assistente-whatsapp-clinica/', '/painel-da-clinica/', '/precos/'];
 const LARGURAS = [360, 390, 820, 1024];
 const DUVIDA = 'Funciona com o Reservio que uso hoje na clínica?';
 
@@ -72,7 +72,7 @@ for (const caminho of PAGINAS) for (const w of LARGURAS) {
 // 2. Com a Maria: a sugestão, a caixa, o WhatsApp e o envio (no contratar, com a campanha na aba e a query na página).
 {
   modo = { maria: true, envio: 'ok' };
-  const { ctx, page, chamadas } = await abrirPagina('/contratar.html?plano=gestao&ciclo=mensal&utm_source=google&utm_campaign=verao&gclid=XYZ', 390);
+  const { ctx, page, chamadas } = await abrirPagina('/contratar.html?utm_source=google&utm_campaign=verao&gclid=XYZ', 390);
   await page.click('.rxc-chat');
   await page.getByRole('button', { name: 'Quanto custa?' }).click();
   await page.getByText('Boa pergunta. Para onde eu mando a resposta?').waitFor();

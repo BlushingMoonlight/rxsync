@@ -42,7 +42,7 @@ for (const w of [390, 820, 1024]) {
   ok(precos.implantacao === P.implantacao, `a Implantação completa na tela é a oficial (${precos.implantacao})`);
   ok((await p.title()).includes(`R$ ${P.essencial.mensal}/mês`), 'a <title> diz o preço de entrada oficial');
   const botoes = await p.evaluate(() => [...document.querySelectorAll('a[data-origem]')].map(a => [a.dataset.origem, a.getAttribute('href'), a.textContent.trim()]));
-  ok(botoes.length === 3 && botoes.every(([, h]) => h === '/contratar.html?plano=gestao&ciclo=mensal') && botoes.map(b => b[0]).join() === 'precos_pagina_menu,precos_pagina_topo,precos_pagina_final',
+  ok(botoes.length === 3 && botoes.every(([, h]) => h === '/contratar.html') && botoes.map(b => b[0]).join() === 'precos_pagina_menu,precos_pagina_topo,precos_pagina_final',
     'uma chamada só: os botões levam ao contratar sem a origem no endereço (precos_pagina_menu, precos_pagina_topo e precos_pagina_final)');
   ok(botoes.filter(b => b[0] !== 'precos_pagina_menu').every(b => b[2] === 'Começar 7 dias grátis'), 'a chamada é "Começar 7 dias grátis"');
   const perguntas = p.locator('details.pergunta');

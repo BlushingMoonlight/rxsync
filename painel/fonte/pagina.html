@@ -30,6 +30,7 @@
       <label class="marcar"><input id="entLembrar" type="checkbox"><span>Lembrar este aparelho (até 90 dias). Não marque num aparelho de outra pessoa.</span></label>
       <button class="btn pri plena" type="submit">Entrar</button>
       <div class="links"><button type="button" class="link link-entrada" data-ent="criar">Criar senha</button><button type="button" class="link link-entrada" data-ent="esqueci">Esqueci a senha</button></div>
+      <div class="links"><button type="button" class="link link-entrada" data-ent="email">Entrar só com um código no e-mail</button></div>
     </form>
     <form id="entCodigo" novalidate hidden>
       <div class="campo"><label for="entCod">Código de 6 dígitos</label><input class="entrada codigo" id="entCod" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></div>
@@ -45,7 +46,7 @@
       <div class="campo"><label for="entCodNova">Código de 6 dígitos (chegou no e-mail)</label><input class="entrada codigo" id="entCodNova" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></div>
       <div class="campo"><label for="entSenhaNova">Senha nova (10 caracteres ou mais)</label><input class="entrada" id="entSenhaNova" type="password" autocomplete="new-password"></div>
       <div class="campo"><label for="entSenhaNova2">Repita a senha</label><input class="entrada" id="entSenhaNova2" type="password" autocomplete="new-password"></div>
-      <label class="marcar" id="entTermosRot" hidden><input id="entTermos" type="checkbox"><span>Li e aceito os <a id="entTermosLink" href="/termos/2026-12-v11.html" target="_blank" rel="noopener">Termos de Uso</a>, versão <span id="entTermosVer">2026-12-v11</span>.</span></label>
+      <label class="marcar" id="entTermosRot" hidden><input id="entTermos" type="checkbox"><span>Li e aceito os <a id="entTermosLink" href="/termos/2026-12-v12.html" target="_blank" rel="noopener">Termos de Uso</a>, versão <span id="entTermosVer">2026-12-v12</span>.</span></label>
       <label class="marcar"><input id="entLembrarNova" type="checkbox"><span>Lembrar este aparelho (até 90 dias). Não marque num aparelho de outra pessoa.</span></label>
       <button class="btn pri plena" type="submit">Salvar a senha e entrar</button>
       <div class="links"><button type="button" class="link link-entrada" data-ent="voltar">Voltar</button></div>
@@ -94,6 +95,17 @@
   </main>
   <nav class="barra" id="navBarra" aria-label="Seções"></nav>
 </div>
+<!-- O primeiro acesso da conta nova (rxsync-sistema DEC-285): "Sobre a clínica" e "Conectar o WhatsApp", antes do painel
+     de sempre. O conteúdo vem do painel/primeiro.js. -->
+<div id="primeiro" class="casca" hidden>
+  <header class="topo">
+    <span class="estado-ia estado-fixo"><span class="ponto alerta" id="primPonto"></span><span id="primEstado">Teste grátis</span></span>
+    <span class="espaco"></span>
+    <button type="button" class="link link-topo" id="btnPrimSair">Sair</button>
+  </header>
+  <main class="conteudo conteudo-prim molde-f" id="primTela" tabindex="-1"><p class="mudo">Carregando…</p></main>
+</div>
+
 <div id="painelChat" class="painel-chat" role="dialog" aria-modal="true" aria-labelledby="chatTitulo" hidden></div>
 <div id="camada"></div>
 <div id="toast" class="rapida" role="status" aria-live="polite" hidden></div>

@@ -4,7 +4,7 @@
 //      ad_personalization fica sempre negado), o aviso cita o Google Ads, e a primeira
 //      página vista leva o endereço de chegada (com o gclid e as UTMs), uma vez por aba;
 //   3. o contratar não manda ao cadastro o código do clique do Google; só a campanha (utm_*, DEC-259);
-//   4. o contratar manda o begin_checkout (com o valor do plano e BRL) uma vez, ao sair do passo 1;
+//   4. o contratar manda o begin_checkout (em BRL, sem valor: o plano é escolhido no painel, DEC-285) uma vez, no "Criar a conta";
 //   5. a página do anúncio tem noindex, uma chamada principal e a regra de segurança ligada, sem bloqueio.
 // Uso (precisa do Playwright): node scripts/anuncio_analytics.mjs
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
@@ -26,7 +26,7 @@ ok(await page.locator('meta[name="robots"][content^="noindex"]').count() === 1, 
 ok(await page.locator('main a.chamada').first().textContent() === 'Testar 7 dias grátis, sem cartão', 'a chamada principal: "Testar 7 dias grátis, sem cartão"');
 ok(/default-src 'none'/.test(await regraDa(page)) && !(await bloqueios(page)).length, 'a regra de segurança está ligada e nada é bloqueado');
 // 2. O "Aceitar" na página seguinte: o Google lê o endereço de chegada
-await page.goto(site.base + '/contratar.html?plano=gestao&ciclo=mensal');
+await page.goto(site.base + '/contratar.html');
 ok((await page.locator('.rxc-aviso').textContent()).includes('Google Analytics e do Google Ads para medir as visitas e os anúncios, só se você aceitar'), 'o aviso de cookies cita o Google Analytics e o Google Ads');
 await page.getByRole('button', { name: 'Aceitar' }).click();
 await page.waitForFunction(() => (window.dataLayer || []).some(a => a[0] === 'config'));
@@ -38,9 +38,12 @@ ok(f[iUpd][2].ad_storage === 'granted' && f[iUpd][2].ad_user_data === 'granted' 
   'o "Aceitar" libera só a medição (analytics_storage, ad_storage, ad_user_data); ad_personalization fica sempre negado');
 ok(/gclid=TESTE123/.test(f[iCfg][2].page_location) && /utm_campaign=Clinicas/.test(f[iCfg][2].page_location), 'a primeira página vista depois do "Aceitar" leva o endereço de chegada (gclid e UTMs)');
 ok(await page.evaluate(() => Object.keys(sessionStorage).every(k => k === 'rx_chegada' || k === 'rx_utm')), 'o contratar guarda da chegada só a campanha para o cadastro (DEC-259)');
-await page.locator('section[data-etapa="1"] .proximo').click(); f = await fila(page);
+await page.fill('#nome', 'Ana Inventada'); await page.fill('#email', 'ana@clinica-inventada.test'); await page.fill('#whatsapp', '41999990101'); await page.check('#aceite');
+await page.click('#btnCriar'); await page.locator('#d2:visible').waitFor();
+await page.click('#btnCorrigir'); await page.click('#btnCriar'); await page.locator('#d2:visible').waitFor();
+f = await fila(page);
 const bc = f.filter(a => a[0] === 'event' && a[1] === 'begin_checkout');
-ok(bc.length === 1 && bc[0][2].currency === 'BRL' && bc[0][2].value === 599, 'begin_checkout uma vez, com o valor do plano (599) e BRL');
+ok(bc.length === 1 && bc[0][2].currency === 'BRL' && !('value' in bc[0][2]), 'begin_checkout uma vez no "Criar a conta", em BRL e sem valor (o plano é escolhido no painel)');
 await page.reload(); await page.waitForFunction(() => (window.dataLayer || []).some(a => a[0] === 'config'));
 f = await fila(page);
 ok(!/gclid/.test(f.find(a => a[0] === 'config')[2].page_location), 'o endereço de chegada vale uma vez por aba');

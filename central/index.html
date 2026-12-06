@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-C29l6rxlggGMco869c26KmXsEx96dbxWbHgxpRdb3eM='; style-src 'sha256-Spx4Q3kwQ/No91213CBXXjXcTRF19pxq9zjzU+9ohsw='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ca+1JDVweEksvqCwYSqRReZpGONkewU6FvR+fK41SMw='; style-src 'sha256-Spx4Q3kwQ/No91213CBXXjXcTRF19pxq9zjzU+9ohsw='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -2009,7 +2009,7 @@ const TEXTO_CHAVE = {
   tela_assistente: 'As perguntas e o que as telas da Central mostram vão à OpenAI, sem o "nunca" (CPF, CNPJ, senhas, chaves, dados de pacientes e o texto das conversas; e-mails e telefones mascarados). Nada muda sem o seu Confirmar.',
   termos_v7: 'Os Termos v7 passam a valer para quem já é cliente, com os 30 dias do aviso contados de hoje. Desligar depois não volta a v6 nem muda a data.' };
 const ROTULO_CHAVE = { tela_assistente: 'dados de clientes vão à OpenAI', termos_v7: 'não tem volta' };
-const SEM_DESFAZER = ['termos_v7'];   // desligar não desfaz a troca dos Termos
+const SEM_DESFAZER = ['termos_v7', 'termos_v8', 'termos_v9', 'termos_v10', 'termos_v11', 'termos_v12'];   // desligar não desfaz a troca dos Termos (rxsync-sistema DEC-286)
 async function mudarChave(chave, valor, desfazendo, pedido) {
   const nome = NOME_CHAVE[chave] || chave;
   let d = { chave, valor };

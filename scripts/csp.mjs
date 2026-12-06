@@ -41,9 +41,10 @@ export const PAGINAS = {
   // - conectar o WhatsApp: os ícones e o aviso do chat (arquivos do site), o QR (data:) e o n8n. O chat da Maria na página (o n8n);
   //   o chat da equipe abre numa aba nova.
   'conectar.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: N8N },
-  // - contratar: os ícones e o aviso de cookies (arquivos do site), o Google Analytics, a seta dos campos (data:), o n8n,
-  //   a BrasilAPI (CEP e CNPJ) e os Termos dentro da página (frame do próprio site). O chat da Maria na página (o n8n); o chat da equipe abre numa aba nova.
-  'contratar.html': { script: juntar("'self'", GA.script), estilo: "'self'", img: juntar("'self' data:", GA.img), connect: juntar(N8N, BRASILAPI, GA.connect), frame: "'self'" },
+  // - contratar (criar a conta, rxsync-sistema DEC-285): os ícones e o aviso de cookies (arquivos do site), o Google
+  //   Analytics e o n8n (o código no e-mail). Sem a BrasilAPI e sem os Termos dentro da página: o CNPJ e o CEP saíram para o
+  //   painel (Conta › Plano e pagamento › "Escolher o plano"). O chat da Maria na página (o n8n); o chat da equipe abre numa aba nova.
+  'contratar.html': { script: juntar("'self'", GA.script), estilo: "'self'", img: juntar("'self' data:", GA.img), connect: juntar(N8N, GA.connect) },
   // - onboarding: os ícones e o aviso de cookies (arquivos do site), o Google Analytics e o n8n. O chat da Maria na página (o n8n);
   //   o chat da equipe abre numa aba nova.
   'onboarding.html': { script: juntar("'self'", GA.script), estilo: "'self'", img: juntar("'self'", GA.img), connect: juntar(N8N, GA.connect) },
@@ -77,6 +78,8 @@ export const PAGINAS = {
   'termos/2026-12-v10.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
   // Termos v11 (rxsync-sistema DEC-276): o mesmo da v10.
   'termos/2026-12-v11.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
+  // Termos v12 (rxsync-sistema DEC-286): o mesmo da v11.
+  'termos/2026-12-v12.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
   // O endereço fixo (/termos/, DEC-281): a cópia da versão mais nova, com a mesma regra dela.
   'termos/index.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
 };
