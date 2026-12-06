@@ -91,7 +91,7 @@ for (const w of [360, 390, 820, 1280]) {
   ok(await ch.getAttribute('data-origem') === 'guia-' + G.endereco && !new URL(await ch.getAttribute('href'), site.base).searchParams.has('origem'), `a chamada tem o data-origem="guia-${G.endereco}" e o endereço do contratar sem a origem`);
   ok(await page.evaluate(() => [...document.scripts].every(s => s.type === 'application/ld+json')), 'nenhum script na página, só os dados estruturados');
   await ch.click(); await page.waitForURL(/contratar\.html/);
-  ok(new URL(page.url()).searchParams.get('plano') === 'gestao' && !new URL(page.url()).searchParams.has('origem'), 'tocar na chamada abre o contratar (Gestão), sem a origem no endereço');
+  ok(!new URL(page.url()).searchParams.has('plano') && !new URL(page.url()).searchParams.has('origem'), 'tocar na chamada abre o contratar, sem o plano nem a origem no endereço (rxsync-sistema DEC-285)');
   await ctx.close();
 }
 
