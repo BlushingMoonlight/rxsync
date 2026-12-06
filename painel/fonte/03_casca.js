@@ -196,8 +196,10 @@ function faixaMontar(id, f) {
   if (id === 'faixaTermos') {
     const ok = el('input', { type: 'checkbox', id: 'termosOk' });
     trocar(f, icone('documento'), el('div', { class: 'txt', role: 'region', 'aria-label': 'Termos de Uso atualizados' }, el('strong', { text: 'Os Termos de Uso mudaram (versão ' + VERSAO_TERMOS + '). ' }),
-      'A taxa de implantação deixa de ser obrigatória e vira o serviço opcional Implantação completa; a RXSync passa a ser identificada pelo nome RXSync Tecnologia e Automação em Saúde e pelo CNPJ; a lista de suboperadores foi atualizada. Valem para a sua clínica a partir de ',
-      el('span', { id: 'termosData', text: TERMOS.desde || '30 dias depois do aviso por e-mail' }), ', ou antes, se você aceitar agora. ', el('a', { href: '/termos/' + VERSAO_TERMOS + '.html', target: '_blank', rel: 'noopener', text: 'Ler os Termos' })),
+      // rxsync-sistema DEC-290: com o aviso por e-mail, a data dele (a versão vale depois dela); sem aviso ainda, sem data.
+      'O que mudou está no começo do documento. ',
+      ...(TERMOS.desde ? ['Valem para a sua clínica depois de ', el('span', { id: 'termosData', text: TERMOS.desde }), ', ou antes, se você aceitar agora. ']
+        : ['A versão nova está disponível para aceite. ']), el('a', { href: '/termos/' + VERSAO_TERMOS + '.html', target: '_blank', rel: 'noopener', text: 'Ler os Termos' })),
       el('label', {}, ok, el('span', { text: 'Li e aceito os Termos de Uso, versão ' + VERSAO_TERMOS + '.' })),
       el('div', { class: 'acoes' }, el('button', { class: 'btn pri', type: 'button', id: 'btnTermosAceitar', text: 'Aceitar', onclick: e => termosAceitar(e.currentTarget) }),
         el('button', { class: 'btn sec', type: 'button', id: 'btnTermosDepois', text: 'Ver depois', onclick: () => { TERMOS.mostrar = false; faixasAtualizar(); } })));
