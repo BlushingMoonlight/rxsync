@@ -17,6 +17,9 @@
   const HORAS = []; for (let m = 6 * 60; m <= 22 * 60; m += 30) HORAS.push(String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'));
   const AJUDA = 'mailto:contato@rxsync.com.br?subject=' + encodeURIComponent('Ajuda para conectar o WhatsApp');
   let DADOS = Q.ler();
+  // A grade já salva (agenda_grade_listar do 24: { dia 0 = domingo … 6 = sábado, inicio, fim }); undefined = ainda não lida.
+  let GRADE;
+  const DIA_NUM = { dom: 0, seg: 1, ter: 2, qua: 3, qui: 4, sex: 5, sab: 6 };
 
   function estado(ponto, texto) { $('primPonto').className = 'ponto ' + ponto; $('primEstado').textContent = texto; }
   function mostrar(...filhos) {
@@ -35,6 +38,14 @@
   function clinica() {
     pararZap();
     estado('alerta', 'Teste grátis');
+    // Ao voltar a "Sobre a clínica", os dias e os horários vêm do que já foi salvo; o padrão (seg a sex, 08:00 às 18:00) é só
+    // para a primeira vez, sem grade nenhuma. Sem resposta do servidor, fica o padrão.
+    if (GRADE === undefined) {
+      mostrar(Q.passosF('primPassos', NOMES, 2), cab('Sobre a clínica'), el('p', { class: 'mudo', text: 'Carregando…' }));
+      P.d24('agenda_grade_listar').then(r => { GRADE = Array.isArray(r) ? r : []; }).catch(() => { GRADE = []; }).then(clinica);
+      return;
+    }
+    const salva = GRADE.filter(g => g && DIAS.some(([k]) => DIA_NUM[k] === Number(g.dia)) && /^\d\d:\d\d/.test(g.inicio || '') && /^\d\d:\d\d/.test(g.fim || ''));
     const v = DADOS.val || {};
     const online = String(v.endereco_atendimento || '') === ONLINE;
     const erroDe = id => el('p', { class: 'erro-txt', id: id + 'Erro', hidden: true });
@@ -46,11 +57,18 @@
     end.disabled = online;
     soOnline.addEventListener('change', () => { end.disabled = soOnline.checked; if (soOnline.checked) marcar(end, ''); });
     const esc = { seg: true, ter: true, qua: true, qui: true, sex: true, sab: false, dom: false };
+    let ini = '08:00', fim = '18:00';
+    if (salva.length) {
+      DIAS.forEach(([k]) => { esc[k] = salva.some(g => Number(g.dia) === DIA_NUM[k]); });
+      ini = salva.map(g => g.inicio.slice(0, 5)).sort()[0]; fim = salva.map(g => g.fim.slice(0, 5)).sort().pop();
+    }
+    // O horário salvo que não está na lista de meia em meia hora entra nela, para não sumir.
+    const horas = HORAS.concat([ini, fim].filter(h => !HORAS.includes(h))).sort();
     const dias = el('div', { class: 'dias', role: 'group', 'aria-labelledby': 'primDiasRot', id: 'primDias' }, DIAS.map(([k, t, longo]) => el('button', {
       type: 'button', 'data-dia': k, 'aria-label': longo, 'aria-pressed': String(esc[k]), text: t,
       onclick: e => { esc[k] = !esc[k]; e.currentTarget.setAttribute('aria-pressed', String(esc[k])); } })));
-    const sel = (id, rotulo, valor) => el('select', { class: 'entrada', id, 'aria-label': rotulo }, HORAS.map(h => el('option', { value: h, text: h, selected: h === valor })));
-    const das = sel('primDas', 'Das', '08:00'), ate = sel('primAte', 'Até', '18:00');
+    const sel = (id, rotulo, valor) => el('select', { class: 'entrada', id, 'aria-label': rotulo }, horas.map(h => el('option', { value: h, text: h, selected: h === valor })));
+    const das = sel('primDas', 'Das', ini), ate = sel('primAte', 'Até', fim);
     const msg = el('div', { id: 'primMsg' });
     const continuar = btn('Continuar', enviar, 'pri plena', null, { id: 'primContinuar' });
     function marcar(campo, texto) {
@@ -84,6 +102,7 @@
           avisar((r && r.mensagem) || 'Não deu para salvar agora. Confira a internet e toque em Continuar de novo.');
           return;
         }
+        GRADE = []; DIAS.forEach(([k]) => { if (hor[k]) GRADE.push({ dia: DIA_NUM[k], inicio: hor[k][0].abre, fim: hor[k][0].fecha }); });
         return c24('abrir').then(a => { if (a && a.ok) DADOS = { val: a.editaveis || {}, ro: a.somenteLeitura || {}, conta: a.conta || {} }; }).catch(() => {}).then(() => whatsapp());
       }).catch(() => { continuar.disabled = false; continuar.textContent = 'Continuar'; avisar('Sem conexão. Confira a internet e toque em Continuar de novo.'); });
     }

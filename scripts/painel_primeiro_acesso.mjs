@@ -6,7 +6,8 @@
 //   2. logo depois, "Conectar o WhatsApp": no celular, o código de 8 letras e números com "Copiar o código"; de volta do
 //      WhatsApp, "Conectando…"; conectado, "A assistente está no ar" com a data do fim do teste e "Ir para o painel";
 //   3. no computador (primeiro_acesso "whatsapp"), o QR, a troca para o código de números, "Preciso de ajuda" e o voltar a
-//      "Sobre a clínica";
+//      "Sobre a clínica", com os dias e os horários já salvos (do servidor ou do que acabou de ser salvo); o padrão de
+//      segunda a sexta, das 08:00 às 18:00, só na primeira vez;
 //   4. o que não conectou: "Não conectou.", o motivo e "Pedir um código novo", que pede de novo;
 //   5. o painel de sempre não muda: o passo vazio e a equipe abrem o painel com o menu;
 //   6. a entrada só com o código no e-mail (a conta nova não tem senha): "Entrar só com um código no e-mail" chama o
@@ -35,6 +36,7 @@ function responder(caminho, b, op) {
     if (b.acao === 'abrir') return { ok: true, papel: op.papel || 'dono', editaveis: { nome_exibicao: 'Clínica Inventada', servicos: '', endereco_atendimento: '', fuso_horario: 'America/Sao_Paulo' },
       somenteLeitura: { plano: '', numero_whatsapp: '41999990101' }, recursos: {}, limite_catalogo: 2000,
       conta: { situacao: 'em_teste', dias_restantes: 7, no_ar: op.conectado === true, trial_fim_br: op.conectado ? 'dom. 13/12' : '' } };
+    if (b.acao === 'agenda_grade_listar') { op.grades = (op.grades || 0) + 1; return { ok: true, data: op.grade || [] }; }
     return { ok: true, data: [] };
   }
   if (caminho === 'conectar') {
@@ -153,12 +155,39 @@ for (const largura of [390, 820, 1024]) {
   for (const l of [1024, 820, 390]) { await page.setViewportSize({ width: l, height: 844 }); await foto(page, 'd4-erro', l); }
   await page.setViewportSize({ width: 1024, height: 844 });
   op.falha = false;
+  // A grade que já está salva no servidor (terça em duas faixas e sábado de manhã) vem para "Sobre a clínica" ao voltar.
+  op.grade = [{ dia: 2, inicio: '07:30:00', fim: '12:00:00' }, { dia: 2, inicio: '13:00:00', fim: '19:00:00' }, { dia: 6, inicio: '08:00:00', fim: '12:00:00' }];
   const antes = op.c23.length;
   await page.click('#primDeNovo');
   await page.locator('#primQr').waitFor();
   ok(op.c23.length > antes && op.c23[antes].acao === 'qr', '"Pedir um código novo" pede o código de novo');
   await page.locator('#primTela .voltar').click();
   ok(await h1(page) === 'Sobre a clínica', '"‹ Sobre a clínica" volta ao mínimo');
+  await page.locator('#primDas').waitFor();
+  ok(await page.locator('#primDias button[aria-pressed="true"]').count() === 2 && await page.locator('#primDias button[data-dia="ter"]').getAttribute('aria-pressed') === 'true'
+    && await page.locator('#primDias button[data-dia="sab"]').getAttribute('aria-pressed') === 'true' && await page.inputValue('#primDas') === '07:30' && await page.inputValue('#primAte') === '19:00',
+    'ao voltar, os dias e os horários vêm da grade salva no servidor, não do padrão de segunda a sexta');
+  ok(!erros.length, 'sem erro de script' + (erros.length ? ': ' + erros.join(' | ') : ''));
+  await ctx.close();
+}
+
+// 4b. Depois de salvar o mínimo, voltar a "Sobre a clínica" mostra o que acabou de ser salvo.
+{
+  const op = { passo: 'clinica', largura: 390 };
+  const { ctx, page, erros } = await abrir(op);
+  await page.locator('#primDas').waitFor();
+  ok(op.grades === 1 && await page.locator('#primDias button[aria-pressed="true"]').count() === 5 && await page.inputValue('#primDas') === '08:00' && await page.inputValue('#primAte') === '18:00',
+    'a primeira vez, sem grade salva: segunda a sexta, das 08:00 às 18:00');
+  await page.fill('#primOque', 'Psicologia'); await page.fill('#primEnd', 'Rua Inventada, 100');
+  await page.click('#primDias button[data-dia="seg"]'); await page.click('#primDias button[data-dia="dom"]');
+  await page.selectOption('#primDas', '10:00'); await page.selectOption('#primAte', '20:00');
+  await page.click('#primContinuar');
+  await page.locator('#primTela h1', { hasText: 'Conectar o WhatsApp' }).waitFor();
+  await page.locator('#primTela .voltar').click();
+  await page.locator('#primDas').waitFor();
+  ok(await page.locator('#primDias button[aria-pressed="true"]').count() === 5 && await page.locator('#primDias button[data-dia="seg"]').getAttribute('aria-pressed') === 'false'
+    && await page.locator('#primDias button[data-dia="dom"]').getAttribute('aria-pressed') === 'true' && await page.inputValue('#primDas') === '10:00' && await page.inputValue('#primAte') === '20:00',
+    'depois de salvar, "‹ Sobre a clínica" mostra os dias e os horários salvos');
   ok(!erros.length, 'sem erro de script' + (erros.length ? ': ' + erros.join(' | ') : ''));
   await ctx.close();
 }
