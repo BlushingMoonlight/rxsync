@@ -25,6 +25,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rxsync.com.br/guias/agenda-de-pacientes/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rxsync.com.br/guias/agendamento-pelo-whatsapp/</loc>
     <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
@@ -37,6 +43,18 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://rxsync.com.br/guias/cfm-whatsapp/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rxsync.com.br/guias/confirmacao-de-consulta/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://rxsync.com.br/guias/escolher-sistema-whatsapp/</loc>
     <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
@@ -44,6 +62,12 @@
   </url>
   <url>
     <loc>https://rxsync.com.br/guias/ia-whatsapp-clinica-cfm/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://rxsync.com.br/guias/lembrete-de-consulta/</loc>
     <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>

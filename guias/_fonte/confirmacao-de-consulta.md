@@ -7,8 +7,8 @@ tema: agenda
 pesquisa-alvo: mensagem de confirmação de consulta
 publicado-em: 2026-12-05
 revisado-em: 2026-12-05
-rascunho: sim
-relacionados: mensagens-prontas-recepcao, reduzir-faltas-consultorio, lista-de-espera-e-encaixe, agendamento-pelo-whatsapp
+rascunho: não
+relacionados: lembrete-de-consulta, mensagens-prontas-recepcao, reduzir-faltas-consultorio, lista-de-espera-e-encaixe
 perguntas:
   - pergunta: Paciente que não respondeu a confirmação vai à consulta?
     resposta: Não dá para saber. Silêncio não é confirmação. Vale tentar de novo e, perto da hora, ligar para quem não respondeu.

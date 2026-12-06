@@ -7,8 +7,8 @@ tema: agenda
 pesquisa-alvo: agenda de pacientes
 publicado-em: 2026-12-05
 revisado-em: 2026-12-05
-rascunho: sim
-relacionados: lista-de-espera-e-encaixe, calculadora-faltas, agendamento-pelo-whatsapp, reduzir-faltas-consultorio
+rascunho: não
+relacionados: lista-de-espera-e-encaixe, lembrete-de-consulta, calculadora-faltas, agendamento-pelo-whatsapp
 perguntas:
   - pergunta: Preciso de um sistema para a agenda da clínica?
     resposta: Não é obrigatório. Papel, planilha e sistema funcionam se as regras da agenda estiverem escritas e todos as seguirem. Compare o que cada um faz no seu dia a dia, como avisar conflito de horário, mandar lembrete, mostrar as faltas e limitar quem vê os dados.
@@ -92,7 +92,7 @@ A lista de espera guarda quem quer uma vaga e a oferece quando alguém desmarca.
 
 Uma agenda bem montada ainda tem faltas se o paciente esquece. O lembrete por mensagem aumenta o comparecimento em revisões de muitos estudos ([fonte: Robotham e outros, BMJ Open, 2016](https://europepmc.org/article/MED/27798006); [fonte: Gurol-Urganci e outros, Cochrane, 2013](https://europepmc.org/article/MED/24310741)). Os lembretes também fizeram mais pacientes desmarcar ou remarcar a tempo a consulta que não iam usar ([fonte: McLean e outros, Patient Preference and Adherence, 2016](https://europepmc.org/article/MED/27110102)), o que devolve a vaga para a agenda.
 
-O guia sobre [como reduzir faltas no consultório](/guias/reduzir-faltas-consultorio/) traz o lembrete passo a passo e um modelo de mensagem.
+O guia sobre [lembrete de consulta](/guias/lembrete-de-consulta/) traz quando mandar, quantos mandar e modelos de mensagem.
 
 ## O que olhar toda semana
 
