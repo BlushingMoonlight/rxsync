@@ -279,18 +279,13 @@ for (const arq of ['painel/index.html']) {
   const planos = ['essencial', 'gestao'];
   const ler = f => fs.readFileSync(f, 'utf8');
   const confere = (f, achou, esperado, oque) => { if (String(achou) !== String(esperado)) erro(`${f}: ${oque} é ${achou}, mas o preço oficial é ${esperado} (scripts/precos_oficiais.json, rxsync-sistema#79)`); };
-  // Implantação completa (rxsync-sistema DEC-182, opcional): toda menção "R$ NNN" junto de "Implantação completa" e o valor
-  // que a contratação manda quando a caixa vem marcada (const IMPLANTACAO).
-  for (const f of ['index.html', 'contratar.html']) for (const m of ler(f).matchAll(/Implantação completa[^<"]{0,80}?R\$(?:\s|&nbsp;|\\u00a0)*([\d.]+)/gi)) confere(f, m[1], P.implantacao, 'a Implantação completa');
-  confere('contratar.html', (ler('contratar.html').match(/const IMPLANTACAO = '([\d.]+)';/) || [])[1], P.implantacao, 'a Implantação completa (IMPLANTACAO)');
-  // contratar.html: o objeto PLANOS.
-  const c = ler('contratar.html');
-  for (const k of planos) {
-    const m = c.match(new RegExp(k + ":\\s*\\{[^}]*?mensal:\\s*'?([\\d.,]+)'?,\\s*anual12:\\s*'([\\d.,]+)',\\s*anualTotal:\\s*'([\\d.,]+)',\\s*avista:\\s*'([\\d.,]+)'"));
-    if (!m) { erro(`contratar.html: não achei os preços de ${k} no objeto PLANOS`); continue; }
-    confere('contratar.html', m[1], P[k].mensal, `a mensalidade do ${k}`); confere('contratar.html', m[2], P[k].parcelado, `o anual em 12x do ${k}`);
-    confere('contratar.html', m[3], br(num(P[k].parcelado) * 12), `o total do anual em 12x do ${k}`); confere('contratar.html', m[4], P[k].avista, `o anual à vista do ${k}`);
-  }
+  // Implantação completa (rxsync-sistema DEC-182, opcional): toda menção "R$ NNN" junto de "Implantação completa".
+  for (const f of ['index.html']) for (const m of ler(f).matchAll(/Implantação completa[^<"]{0,80}?R\$(?:\s|&nbsp;|\\u00a0)*([\d.]+)/gi)) confere(f, m[1], P.implantacao, 'a Implantação completa');
+  // O contratar só cria a conta (rxsync-sistema DEC-285): sem plano, sem preço e sem o plano no endereço; o plano e o preço
+  // ficam no painel (Conta › Plano e pagamento › "Escolher o plano", a tabela de baixo) e nas páginas de venda.
+  if (/R\$|const PLANOS|const IMPLANTACAO/.test(ler('contratar.html'))) erro('contratar.html: o contratar só cria a conta, sem plano nem preço (rxsync-sistema DEC-285)');
+  for (const f of todos.filter(f => f.endsWith('.html') && !f.startsWith('_pranchetas/')))
+    if (/\/contratar\.html\?plano=/.test(ler(f))) erro(`${f}: o link do contratar vai sem o plano (/contratar.html), que é escolhido no painel (rxsync-sistema DEC-285)`);
   // o painel: a tabela de Conta › Plano e pagamento.
   for (const f of ['painel/index.html']) {
   const a = ler(f);
@@ -764,7 +759,7 @@ if (avisosGuias) console.log(`⚠️ ${avisosGuias} aviso(s) dos guias (não blo
 for (const f of todos.filter(f => f.endsWith('.json'))) { try { JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { erro(`${f}: JSON inválido`); } }
 // Os arquivos à parte do painel e da Central (rxsync-sistema DEC-178 e DEC-181): carregados só quando precisam, cada um até
 // 60 KB, sem innerHTML e sem eval; o service worker só pergunta os números (push_resumo) e nunca guarda a sessão.
-for (const arq of ['painel/app.js', 'painel/sw.js', 'painel/tour.js', 'painel/faq.js', 'painel/plano.js', 'painel/importar.js', 'central/sw.js'].filter(f => fs.existsSync(f))) {
+for (const arq of ['painel/app.js', 'painel/sw.js', 'painel/tour.js', 'painel/faq.js', 'painel/plano.js', 'painel/importar.js', 'painel/primeiro.js', 'central/sw.js'].filter(f => fs.existsSync(f))) {
   const c = fs.readFileSync(arq, 'utf8');
   if (Buffer.byteLength(c, 'utf8') > 60 * 1024) erro(`${arq}: passou de 60 KB (DEC-178)`);
   if (/\.innerHTML\s*=|\beval\(|new Function\(/.test(c)) erro(`${arq}: sem innerHTML nem eval`);
@@ -772,7 +767,7 @@ for (const arq of ['painel/app.js', 'painel/sw.js', 'painel/tour.js', 'painel/fa
   // consulta pública do CNPJ e do CEP na BrasilAPI (a mesma do contratar, permitida na CSP do painel); os outros, nenhum fetch.
   const fetches = [...c.matchAll(/\bfetch\(([^)]*)\)/g)].map(m => m[1].trim());
   if (arq === 'painel/plano.js' ? fetches.some(f => f !== "'https://brasilapi.com.br/api/' + url") || !/buscar\('cnpj\/v1\/' \+ d\)/.test(c) || /buscar\('cpf/.test(c)
-    : /painel\/(app|tour|faq|importar)\.js$/.test(arq) && fetches.length) erro(`${arq}: fetch fora do lugar (o painel fala com o n8n pelo c24; o plano.js, também com a BrasilAPI, só o CNPJ e o CEP)`);
+    : /painel\/(app|tour|faq|importar|primeiro)\.js$/.test(arq) && fetches.length) erro(`${arq}: fetch fora do lugar (o painel fala com o n8n pelo c24; o plano.js, também com a BrasilAPI, só o CNPJ e o CEP)`);
   if (/sw\.js$/.test(arq) && (/sessao|sessionStorage|localStorage/.test(c) || !/push_resumo/.test(c))) erro(`${arq}: o service worker só pergunta os números (push_resumo), sem a sessão (DEC-181)`);
 }
 // O /conectar no visual das outras páginas do molde F (rxsync-sistema #225, item 20): cabeçalho branco com a marca, sem

@@ -37,7 +37,7 @@ function inline(t) {
 const textoPuro = t => String(t).replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\[([^\[\]]+)\]\([^)]*\)/g, '$1').trim();
 export const ancora = t => textoPuro(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'secao';
 const data = iso => iso.split('-').reverse().join('/');
-const LINK_TESTE = '/contratar.html?plano=gestao&amp;ciclo=mensal';
+const LINK_TESTE = '/contratar.html';
 
 // ---------------------------------------------------------------- fontes
 export function lerCabecalho(txt, arq) {

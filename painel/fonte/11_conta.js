@@ -156,6 +156,8 @@ let zapEspera = null;
 // cadastro.
 let ZAP_MODO = null;
 const zapNoCelular = () => !!(window.matchMedia && matchMedia('(max-width: 600px), (pointer: coarse) and (max-height: 500px)').matches);
+// O código de 8 letras e números como o WhatsApp mostra (ABCD-1234); também no primeiro acesso (painel/primeiro.js).
+const zapCodigoBonito = v => { const c = String(v || '').replace(/[^0-9A-Za-z]/g, '').toUpperCase(); return c.length === 8 ? c.slice(0, 4) + '-' + c.slice(4) : c; };
 const zapPedir = acao => c23(acao, ZAP_MODO === 'numeros' ? { numeros: true } : null);
 // O que a página diz quando o código não vem (rxsync-sistema DEC-243): nunca só "tente de novo"; diz o que fazer.
 const ZAP_ENQUANTO = ' Enquanto isso, as mensagens dos pacientes continuam chegando no WhatsApp da clínica: responda por lá.';
@@ -165,8 +167,7 @@ function zapQr(r) {
   if (!img || !msg) { zapParar(); return; }   // a clínica saiu da tela: a espera para
   if (r && r.ok && r.status === 'conectado') { zapParar(); if (CONTA && CONTA.whatsapp_desconectado) { CONTA.whatsapp_desconectado = false; CONTA.whatsapp_precisa_ler = false; faixasAtualizar(); } img.hidden = true; img.removeAttribute('src'); if (nums) nums.hidden = true; if (trocar) trocar.hidden = true; msg.textContent = 'WhatsApp conectado. A assistente volta a responder em instantes.'; return; }
   if (r && r.ok && r.codigo_numeros && nums) {
-    const c = String(r.codigo_numeros).replace(/[^0-9A-Za-z]/g, '').toUpperCase();
-    nums.textContent = c.length === 8 ? c.slice(0, 4) + '-' + c.slice(4) : c; nums.hidden = false; img.hidden = true; if (trocar) trocar.hidden = false;
+    nums.textContent = zapCodigoBonito(r.codigo_numeros); nums.hidden = false; img.hidden = true; if (trocar) trocar.hidden = false;
     msg.textContent = 'No WhatsApp da clínica, toque em Aparelhos conectados, depois em Conectar um aparelho e em Conectar com número de telefone, e digite este código.' + (r.final_numero ? ' Vale para o número terminado em ' + r.final_numero + '.' : '') + ' O código muda a cada poucos segundos: se o WhatsApp recusar, volte aqui e digite o novo.';
     return;
   }
