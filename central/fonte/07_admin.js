@@ -100,7 +100,7 @@ const TEXTO_CHAVE = {
   tela_assistente: 'As perguntas e o que as telas da Central mostram vão à OpenAI, sem o "nunca" (CPF, CNPJ, senhas, chaves, dados de pacientes e o texto das conversas; e-mails e telefones mascarados). Nada muda sem o seu Confirmar.',
   termos_v7: 'Os Termos v7 passam a valer para quem já é cliente, com os 30 dias do aviso contados de hoje. Desligar depois não volta a v6 nem muda a data.' };
 const ROTULO_CHAVE = { tela_assistente: 'dados de clientes vão à OpenAI', termos_v7: 'não tem volta' };
-const SEM_DESFAZER = ['termos_v7'];   // desligar não desfaz a troca dos Termos
+const SEM_DESFAZER = ['termos_v7', 'termos_v8', 'termos_v9', 'termos_v10', 'termos_v11', 'termos_v12'];   // desligar não desfaz a troca dos Termos (rxsync-sistema DEC-286)
 async function mudarChave(chave, valor, desfazendo, pedido) {
   const nome = NOME_CHAVE[chave] || chave;
   let d = { chave, valor };
