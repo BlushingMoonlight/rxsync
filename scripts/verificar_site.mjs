@@ -495,7 +495,7 @@ if (avisosTermos) console.log(`⚠️ ${avisosTermos} citação(ões) de Termos 
       // Busca (05/12/2026): o canonical igual ao endereço do sitemap; a <title> até 60 letras e a descrição até 155, que é o
       // que o Google mostra sem cortar (a Política fica de fora: texto jurídico com versão e data no próprio documento).
       if (fs.existsSync(arq)) {
-        const h = fs.readFileSync(arq, 'utf8'), txt = v => (v || '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+        const h = fs.readFileSync(arq, 'utf8'), txt = v => (v || '').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&[a-z]+;/gi, 'x');
         const can = (h.match(/<link rel="canonical" href="([^"]*)"/) || [])[1];
         if (can !== 'https://rxsync.com.br/' + m[1]) erro(`${arq}: o canonical (${can || 'nenhum'}) não é o endereço do sitemap (https://rxsync.com.br/${m[1]})`);
         if (arq !== 'privacidade.html') {
