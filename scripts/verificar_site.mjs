@@ -428,6 +428,12 @@ for (const f of htmls) {
   if (n) erro(`${g}: ${n} preço(s) com "R$ " e espaço comum; use "R$&nbsp;" no texto e 'R$\\u00a0' nos scripts (DEC-202)`);
 }
 if (avisosTermos) console.log(`⚠️ ${avisosTermos} citação(ões) de Termos que não são a versão mais nova (só aviso, não bloqueia).`);
+// O endereço fixo dos Termos (/termos/, rxsync-sistema DEC-281): a cópia da versão mais nova, montada pelo termos_fixo.mjs.
+{
+  const { montarTermosFixo, versaoMaisNova, ARQUIVO } = await import('./termos_fixo.mjs');
+  if (!fs.existsSync(ARQUIVO)) erro(`${ARQUIVO}: falta o endereço fixo dos Termos (rode node scripts/termos_fixo.mjs)`);
+  else if (fs.readFileSync(ARQUIVO, 'utf8') !== montarTermosFixo()) erro(`${ARQUIVO}: não é a cópia de termos/${versaoMaisNova()}.html (rode node scripts/termos_fixo.mjs)`);
+}
 // Sitemap
 {
   // A página do anúncio tem noindex: fica fora do sitemap.

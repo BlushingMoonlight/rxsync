@@ -74,6 +74,8 @@ export const PAGINAS = {
   'termos/2026-12-v10.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
   // Termos v11 (rxsync-sistema DEC-276): o mesmo da v10.
   'termos/2026-12-v11.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
+  // O endereço fixo (/termos/, DEC-281): a cópia da versão mais nova, com a mesma regra dela.
+  'termos/index.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
 };
 export const META_CSP = /<meta http-equiv="Content-Security-Policy" content="([^"]*)">/;
 const resumo = t => `'sha256-${crypto.createHash('sha256').update(t, 'utf8').digest('base64')}'`;
