@@ -51,6 +51,10 @@ const AGENDA = [
   { id: 1, nome_paciente: 'Maria Souza', telefone_paciente: '48999990001', servico: 'Consulta', inicio: h(2), fim: h(2.5), status: 'confirmado', visto: false, criado_por: 'ia' },
   { id: 2, nome_paciente: 'João Lima', telefone_paciente: '48999990002', servico: 'Retorno', inicio: h(4), fim: h(4.5), status: 'confirmado', visto: true, pago_em: h(-1) }];
 const PAC = { paciente_id: 'PAC-0001', nome: 'Maria Souza', telefone: '48999990001', criado_em: h(-200) };
+// rxsync-sistema DEC-283: a conta em teste sem plano (o cadastro progressivo) vê "Escolher o plano" em Plano e pagamento.
+// O explorador passa por ela numa segunda rodada, só dentro de Plano e pagamento; o resto usa a conta em dia.
+let SEM_PLANO = false;
+const ASSIN_SEM_PLANO = { situacao: 'teste', sem_plano: true, plano_chave: '', plano: '', forma: 'mensal', valor: '', trial_fim: '12/12/2026', primeira_cobranca: '12/12/2026', implantacao_valor: '999', email_cobranca: 'dono@clinica.test', abertas: [], pagas: [] };
 function responderPainel(caminho, b) {
   if (caminho === 'painel-entrada') {
     if (b.acao === 'assistente_estado') return { ok: true, ativo: true, status: 'Ativo', pode_pausar: true };
@@ -69,6 +73,7 @@ function responderPainel(caminho, b) {
     if (b.acao === 'paciente_ver') return { ok: true, data: { ok: true, paciente: PAC, consultas_futuras: [], consultas_passadas: [], possiveis_duplicados: [] } };
     if (b.acao === 'paciente_duplicados') return { ok: true, data: { ok: true, grupos: [] } };
     if (b.acao === 'paciente_importacoes') return { ok: true, data: { ok: true, importacoes: [] } };
+    if (b.acao === 'assinatura_ver' && SEM_PLANO) return { ok: true, assinatura: ASSIN_SEM_PLANO };
     if (b.acao === 'assinatura_ver') return { ok: true, assinatura: { situacao: 'em_dia', plano_chave: 'gestao', plano: 'Gestão Inteligente', forma: 'mensal', valor: '599', abertas: [], pagas: [] } };
     if (b.acao === 'faq_listar') return { ok: true, data: { ok: true, itens: [] } };
     if (b.acao === 'agenda_chamados') return { ok: true, data: { ok: true, chamados: [] } };
@@ -150,7 +155,7 @@ async function explorar(page, op) {
   const naTela = new Map(), naFolha = new Map();   // rota → { botoes, campos }; "rota|toque" → botões da janela que o toque abre
   const inicio = await op.rotaDe(page); alcancadas.add(inicio);
   const fila = [op.inicio], hashes = new Map([[inicio, op.inicio]]);
-  const novo = (rota, hash) => { if (!alcancadas.has(rota)) { alcancadas.add(rota); hashes.set(rota, hash); fila.push(hash); } };
+  const novo = (rota, hash) => { if (!alcancadas.has(rota) && (!op.so || op.so(rota))) { alcancadas.add(rota); hashes.set(rota, hash); fila.push(hash); } };
   const tocadosNaRota = new Set();
   while (fila.length) {
     const hash = fila.shift();
@@ -273,7 +278,7 @@ if (!SO || SO === 'painel') for (const largura of LARGURAS) {
   page.on('dialog', d => d.dismiss().catch(() => {}));
   await page.goto(site.base + '/painel/#hoje'); await page.locator('#app').waitFor({ state: 'visible' }); await page.waitForTimeout(400);
   const rotas = ROTAS_PAINEL;
-  const r = await explorar(page, {
+  const opPainel = {
     inicio: 'hoje',
     rotaDe: async (p, hash) => hash != null ? rotaPainel(hash) : (rotaPainel(await p.evaluate(() => location.hash.slice(1) || 'hoje')) || 'hoje'),
     repor: async (p, hash) => {
@@ -283,7 +288,19 @@ if (!SO || SO === 'painel') for (const largura of LARGURAS) {
       await p.evaluate(x => { if (location.hash !== '#' + x) location.hash = x; else window.dispatchEvent(new HashChangeEvent('hashchange')); }, hash);
       await p.waitForTimeout(260);
     },
-  });
+  };
+  const r = await explorar(page, opPainel);
+  // A segunda rodada (DEC-283): a conta em teste sem plano, a partir de Plano e pagamento, só dentro dele.
+  SEM_PLANO = true;
+  await page.evaluate(() => { location.hash = 'conta/assinatura'; }); await page.waitForTimeout(400);
+  const r2 = await explorar(page, { inicio: 'conta/assinatura', so: x => x.startsWith('conta/assinatura'), rotaDe: opPainel.rotaDe, repor: opPainel.repor });
+  SEM_PLANO = false;
+  for (const a of r2.arestas) if (!r.arestas.some(x => x.de === a.de && x.para === a.para && x.rotulo === a.rotulo)) r.arestas.push(a);
+  for (const x of r2.alcancadas) r.alcancadas.add(x);
+  r.voltas.push(...r2.voltas); r.quebrados.push(...r2.quebrados);
+  for (const [rota, d] of r2.disposicao) if (!r.disposicao.has(rota)) r.disposicao.set(rota, d);
+  for (const [rota, t] of r2.naTela) { const t1 = r.naTela.get(rota); r.naTela.set(rota, t1 ? { botoes: [...new Set([...t1.botoes, ...t.botoes])], campos: [...new Set([...t1.campos, ...t.campos])] } : t); }
+  for (const [k, v] of r2.naFolha) if (!r.naFolha.has(k)) r.naFolha.set(k, v);
   const faltam = rotas.filter(x => !r.alcancadas.has(x));
   ok(!faltam.length, `painel, ${largura} px: ${rotas.length - faltam.length} de ${rotas.length} telas alcançadas só tocando a partir de Hoje` + lista(faltam));
   // Pelo diagrama (painel-novo.md, seção 9): cada tela sai da tela de cima com um toque (ou pelo ⋯ dela), e o voltar

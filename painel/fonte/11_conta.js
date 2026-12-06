@@ -36,9 +36,22 @@ tela('conta/assinatura', {
   montar: () => [cabTela('Plano e pagamento', { voltar: VOLTA_CONTA }), el('div', { id: 'assinConteudo' }, el('div', { class: 'cartao' }, esqueleto()))],
   entrar: () => assinCarregar()
 });
+// ---------------------------------------------------------------- Escolher o plano (o D6 do cadastro progressivo, rxsync-sistema DEC-283)
+// A página mora num arquivo à parte (painel/plano.js, como o faq.js: o painel fica abaixo de 400 KB), carregado na
+// primeira vez que ela abre. Quem confere tudo de novo e decide o valor (tabela precos) é o servidor (rx_conta_pagar).
+// É o terceiro nível: no iPad deitado e no computador, o voltar dela fica à vista (o :not([data-tela$="/plano"]) do estilo).
+const planoArquivo = () => window.rxPlano ? Promise.resolve(window.rxPlano) : new Promise((ok, falha) => {
+  const s = el('script', { src: '/painel/plano.js' }); s.onload = () => window.rxPlano ? ok(window.rxPlano) : falha(); s.onerror = falha; document.head.append(s); });
+tela('conta/assinatura/plano', {
+  montar: () => [cabTela('Escolher o plano', { voltar: ['conta/assinatura', 'Plano e pagamento'] }), el('div', { id: 'planoConteudo' })],
+  entrar: () => planoArquivo().then(p => p.entrar($('planoConteudo'))).catch(() => trocar($('planoConteudo'), aviso('perigo', 'A página não carregou. Tente de novo.')))
+});
+// Depois do "Ir para o pagamento" (plano.js): Plano e pagamento mostra "Gerando…" e só carrega de novo quando o 30 já gerou.
+let ASSIN_ESPERA = 0;
 function assinCarregar() {
   const box = $('assinConteudo');
   if (!ehDono()) { trocar(box, aviso('', 'Plano e pagamento ficam só com o dono da conta.')); return; }
+  if (Date.now() < ASSIN_ESPERA) return;
   if (!box.firstChild) trocar(box, el('div', { class: 'cartao' }, esqueleto()));   // ao voltar, o que já está na tela fica até chegar o novo
   c24('assinatura_ver', {}).then(r => { if (!r || !r.ok || !r.assinatura) throw new Error(); assinRender(r.assinatura); })
     .catch(() => trocar(box, el('div', { class: 'cartao' }, vazio('Não deu para carregar', 'A assinatura não carregou agora.', btn('Tentar de novo', assinCarregar, 'sec')))));
@@ -59,8 +72,9 @@ function assinRender(a) {
     pix_combinado: ['Pagamento por Pix combinado com a RXSync', 'ok'] };
   const sit = SIT[a.situacao] || SIT.em_dia, encerrada = a.situacao === 'cancelada' || a.situacao === 'teste_encerrado';
   const abertas = (a.abertas && a.abertas.length) ? a.abertas : (a.proxima ? [a.proxima] : []);
-  const blocos = [el('div', { class: 'cartao pad bloco' }, el('div', { class: 'item-cab' }, el('div', { class: 'tx' }, el('p', { class: 'legenda', text: 'Sua assinatura RXSync' }), el('h2', { text: a.plano || '—' }),
-    el('p', { class: 'mudo', text: 'R$\u00a0' + (a.valor || '—') + assinSufixo(a.forma) + ' · ' + assinForma(a.forma) }),
+  const blocos = [el('div', { class: 'cartao pad bloco' }, el('div', { class: 'item-cab' }, el('div', { class: 'tx' }, el('p', { class: 'legenda', text: 'Sua assinatura RXSync' }), el('h2', { text: a.sem_plano ? 'Teste grátis' : (a.plano || '—') }),
+    // rxsync-sistema DEC-283: a conta do cadastro progressivo fica no teste sem plano até escolher o plano.
+    a.sem_plano ? null : el('p', { class: 'mudo', text: 'R$\u00a0' + (a.valor || '—') + assinSufixo(a.forma) + ' · ' + assinForma(a.forma) }),
     // rxsync-sistema DEC-182: a Implantação completa e o ano de suporte no WhatsApp (o servidor manda quando a clínica tem).
     a.implantacao_suporte_ate ? el('p', { class: 'mudo', text: 'Implantação completa: suporte no WhatsApp até ' + String(a.implantacao_suporte_ate).split('-').reverse().join('/') + '.' }) : null), etq(sit[0], sit[1])),
     a.cancelar_em ? aviso('atencao', 'Cancelamento agendado para ' + a.cancelar_em + '. Até lá tudo funciona normalmente.') : null,
@@ -71,7 +85,15 @@ function assinRender(a) {
     el('p', { class: 'tit-bloco', text: 'R$\u00a0' + p.valor + ' · ' + (p.vencida ? 'venceu em ' : 'vence em ') + p.vencimento }), p.descricao ? el('p', { class: 'mudo peq', text: p.descricao }) : null,
     p.link ? el('div', { class: 'pilha' }, el('a', { class: 'btn pri plena', href: p.link, target: '_blank', rel: 'noopener', text: 'Pagar agora' }), el('p', { class: 'dica', text: 'Pix, boleto ou cartão, na página segura do Asaas.' })) : null)));
   if (!abertas.length && a.proximo_vencimento) blocos.push(el('p', { class: 'mudo bloco', text: 'Próxima cobrança: ' + a.proximo_vencimento + '. O link chega por e-mail alguns dias antes.' }));
-  if ((a.situacao === 'teste' || a.situacao === 'teste_encerrado') && !abertas.length && !a.cobranca_gerada) blocos.push(el('div', { class: 'cartao pad bloco' },
+  // rxsync-sistema DEC-283 (sql/138): a conta em teste sem plano escolhe o plano e os dados de quem paga numa página só
+  // (Conta › Plano e pagamento › "Escolher o plano"); antes de a assistente ir ao ar, o teste ainda não começou.
+  const pagavel = (a.situacao === 'teste' || a.situacao === 'teste_encerrado') && !abertas.length && !a.cobranca_gerada;
+  if (pagavel && a.sem_plano) blocos.push(el('div', { class: 'cartao pad bloco' },
+    el('p', { class: 'tit-bloco', text: a.situacao === 'teste' ? 'Gostou? Escolha o plano para continuar' : 'Quer reativar a assistente?' }),
+    a.trial_fim ? [el('p', { class: 'mudo', text: 'A primeira cobrança vence em ' + a.primeira_cobranca + ', e nada é cobrado antes disso.' }),
+      el('div', { class: 'pilha' }, el('button', { class: 'btn pri plena', type: 'button', 'data-ir': 'conta/assinatura/plano', text: 'Escolher o plano' }))]
+      : el('p', { class: 'mudo', text: 'O plano é escolhido depois que a assistente entrar no ar.' })));
+  else if (pagavel) blocos.push(el('div', { class: 'cartao pad bloco' },
     el('p', { class: 'tit-bloco', text: a.situacao === 'teste' ? 'Gostou? Garanta a continuidade agora' : 'Quer reativar a assistente?' }),
     el('p', { class: 'mudo', text: 'Geramos o pagamento do plano ' + (a.plano || '') + ' (R$\u00a0' + (a.valor || '—') + assinSufixo(a.forma) + (Number(String(a.valor_setup || '').replace(/\D/g, '')) > 0 ? ', mais a Implantação completa de R$\u00a0' + a.valor_setup + ', uma única vez' : '') + '). ' + (a.situacao === 'teste' && a.trial_fim ? 'O primeiro vencimento fica para o fim do teste, ' + a.trial_fim + ', e a assistente segue sem interrupção.' : 'Assim que o pagamento for confirmado, a assistente volta ao ar.') }),
     el('div', { class: 'pilha' }, btn(a.situacao === 'teste' ? 'Quero continuar: gerar pagamento' : 'Pagar o teste agora', ev => assinAcao('assinatura_pagar_teste', {}, { titulo: 'Gerar o pagamento agora?', texto: 'Para continuar com a RXSync depois do teste.', botao: 'Gerar pagamento' }, ev.currentTarget), 'pri plena'))));

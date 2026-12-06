@@ -35,7 +35,7 @@ const paginasGuias = () => !fs.existsSync(GUIAS) ? [] : [
 export const PAGINAS = {
   ...Object.fromEntries(paginasGuias().map(f => [f, PAGINA_GUIA])),
   // - painel (DEC-156): só o próprio site e o n8n. Gravada pelo painel_montar.mjs (não pelo node scripts/csp.mjs).
-  'painel/index.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: `'self' ${N8N}`, manifest: "'self'", montada: true },
+  'painel/index.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: `'self' ${N8N} ${BRASILAPI}`, manifest: "'self'", montada: true },
   // - exclusão da conta: só o próprio código, as fontes do site e o n8n.
   'conta-excluir.html': { estilo: "'self'", img: "'self'", connect: N8N },
   // - conectar o WhatsApp: os ícones e o aviso do chat (arquivos do site), o QR (data:) e o n8n. O chat da Maria na página (o n8n);

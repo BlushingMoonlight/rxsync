@@ -36,7 +36,8 @@ function abrirPainel(termos) {
     // a página das perguntas pode ser a primeira a abrir.
     const novo = !window.rxPainel;
     if (novo) window.rxPainel = Object.freeze({ el, btn, c29, d24, rapida, ir, folha, confirmar, aviso, vazio, esqueleto, trocar, cresce, icone,
-      faqContar: n => { FAQ.n = n; assistenteResumos(); }, comSessao: () => !!sessao, papel: () => PAPEL });
+      faqContar: n => { FAQ.n = n; assistenteResumos(); }, comSessao: () => !!sessao, papel: () => PAPEL,
+      c24, precos: ASSIN_PRECOS, assin: assinCarregar, esperar: ms => { ASSIN_ESPERA = Date.now() + ms; } });
     rotear();
     if (novo) ['/painel/app.js', '/painel/tour.js'].forEach(src => { const s = el('script', { src, defer: true }); document.head.append(s); });
   }).catch(() => { $('carregando').hidden = true; mostrarErro('Sem conexão. Confira a internet e abra o painel de novo.'); });

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gCRDsxJ3wq8ARzun78KCNK5M6oudKwLXSI8MJvlfAmQ=' 'self'; style-src 'sha256-/Y0JaOVHQ1/w4xA9/PadNXUaBb00P217nACZxR+FErc=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KIIcYbJz7DyYc/JQ8Z5UkmjeC6IadrwRh1P6/N7TEPs=' 'self'; style-src 'sha256-JYey1KuVxgo9Hgg1gOOUVtEzkZEJOYmPFrnCLTRpd60=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://brasilapi.com.br; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -324,6 +324,7 @@ select.entrada { background-image: linear-gradient(45deg, transparent 50%, curre
 .contagem.estourou { color: var(--perigo-texto); font-weight: 500; }
 .erro-txt { color: var(--perigo-texto); font-size: var(--t-2); line-height: var(--l-2); margin-top: 6px; }
 .duas-col { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-3); }
+.duas-col.rente > .campo { padding-left: 0; padding-right: 0; }
 .tres-col { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: var(--e-2); }
 .marcar { display: flex; align-items: flex-start; gap: var(--e-3); min-height: var(--alvo); padding: 10px 0; cursor: pointer; }
 .marcar input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; accent-color: var(--primaria); }
@@ -554,7 +555,7 @@ select.entrada { background-image: linear-gradient(45deg, transparent 50%, curre
   body.com-assuntos #telas { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: var(--e-8); align-items: start; }
   body.com-assuntos #telas > section.assuntos { grid-column: 1; grid-row: 1; position: sticky; top: 72px; max-height: calc(100vh - 88px); overflow: auto; }
   body.com-assuntos #telas > section:not(.assuntos) { grid-column: 2; grid-row: 1; min-width: 0; max-width: 760px; }
-  body.com-assuntos #telas > section:not(.assuntos) .voltar { display: none; }
+  body.com-assuntos #telas > section:not(.assuntos):not([data-tela$="/plano"]) .voltar { display: none; }
   body.com-assuntos .assuntos .subtitulo { display: none; }
   body.com-assuntos .assuntos .linha .tx { display: flex; flex-direction: column; align-items: stretch; }
   body.com-assuntos .assuntos .linha .tx > .valor { text-align: left; max-width: none; margin-top: 2px; }
@@ -3668,9 +3669,17 @@ tela('conta/assinatura', {
   montar: () => [cabTela('Plano e pagamento', { voltar: VOLTA_CONTA }), el('div', { id: 'assinConteudo' }, el('div', { class: 'cartao' }, esqueleto()))],
   entrar: () => assinCarregar()
 });
+const planoArquivo = () => window.rxPlano ? Promise.resolve(window.rxPlano) : new Promise((ok, falha) => {
+  const s = el('script', { src: '/painel/plano.js' }); s.onload = () => window.rxPlano ? ok(window.rxPlano) : falha(); s.onerror = falha; document.head.append(s); });
+tela('conta/assinatura/plano', {
+  montar: () => [cabTela('Escolher o plano', { voltar: ['conta/assinatura', 'Plano e pagamento'] }), el('div', { id: 'planoConteudo' })],
+  entrar: () => planoArquivo().then(p => p.entrar($('planoConteudo'))).catch(() => trocar($('planoConteudo'), aviso('perigo', 'A página não carregou. Tente de novo.')))
+});
+let ASSIN_ESPERA = 0;
 function assinCarregar() {
   const box = $('assinConteudo');
   if (!ehDono()) { trocar(box, aviso('', 'Plano e pagamento ficam só com o dono da conta.')); return; }
+  if (Date.now() < ASSIN_ESPERA) return;
   if (!box.firstChild) trocar(box, el('div', { class: 'cartao' }, esqueleto()));   // ao voltar, o que já está na tela fica até chegar o novo
   c24('assinatura_ver', {}).then(r => { if (!r || !r.ok || !r.assinatura) throw new Error(); assinRender(r.assinatura); })
     .catch(() => trocar(box, el('div', { class: 'cartao' }, vazio('Não deu para carregar', 'A assinatura não carregou agora.', btn('Tentar de novo', assinCarregar, 'sec')))));
@@ -3690,8 +3699,8 @@ function assinRender(a) {
     pix_combinado: ['Pagamento por Pix combinado com a RXSync', 'ok'] };
   const sit = SIT[a.situacao] || SIT.em_dia, encerrada = a.situacao === 'cancelada' || a.situacao === 'teste_encerrado';
   const abertas = (a.abertas && a.abertas.length) ? a.abertas : (a.proxima ? [a.proxima] : []);
-  const blocos = [el('div', { class: 'cartao pad bloco' }, el('div', { class: 'item-cab' }, el('div', { class: 'tx' }, el('p', { class: 'legenda', text: 'Sua assinatura RXSync' }), el('h2', { text: a.plano || '—' }),
-    el('p', { class: 'mudo', text: 'R$\u00a0' + (a.valor || '—') + assinSufixo(a.forma) + ' · ' + assinForma(a.forma) }),
+  const blocos = [el('div', { class: 'cartao pad bloco' }, el('div', { class: 'item-cab' }, el('div', { class: 'tx' }, el('p', { class: 'legenda', text: 'Sua assinatura RXSync' }), el('h2', { text: a.sem_plano ? 'Teste grátis' : (a.plano || '—') }),
+    a.sem_plano ? null : el('p', { class: 'mudo', text: 'R$\u00a0' + (a.valor || '—') + assinSufixo(a.forma) + ' · ' + assinForma(a.forma) }),
     a.implantacao_suporte_ate ? el('p', { class: 'mudo', text: 'Implantação completa: suporte no WhatsApp até ' + String(a.implantacao_suporte_ate).split('-').reverse().join('/') + '.' }) : null), etq(sit[0], sit[1])),
     a.cancelar_em ? aviso('atencao', 'Cancelamento agendado para ' + a.cancelar_em + '. Até lá tudo funciona normalmente.') : null,
     a.situacao === 'teste' ? el('p', { class: 'dica', text: a.trial_fim ? 'O teste grátis vai até ' + a.trial_fim + '. Nada é cobrado sem você confirmar.' : 'Os 7 dias grátis começam quando a assistente entrar no ar, depois que você conectar o WhatsApp.' }) : null,
@@ -3701,7 +3710,13 @@ function assinRender(a) {
     el('p', { class: 'tit-bloco', text: 'R$\u00a0' + p.valor + ' · ' + (p.vencida ? 'venceu em ' : 'vence em ') + p.vencimento }), p.descricao ? el('p', { class: 'mudo peq', text: p.descricao }) : null,
     p.link ? el('div', { class: 'pilha' }, el('a', { class: 'btn pri plena', href: p.link, target: '_blank', rel: 'noopener', text: 'Pagar agora' }), el('p', { class: 'dica', text: 'Pix, boleto ou cartão, na página segura do Asaas.' })) : null)));
   if (!abertas.length && a.proximo_vencimento) blocos.push(el('p', { class: 'mudo bloco', text: 'Próxima cobrança: ' + a.proximo_vencimento + '. O link chega por e-mail alguns dias antes.' }));
-  if ((a.situacao === 'teste' || a.situacao === 'teste_encerrado') && !abertas.length && !a.cobranca_gerada) blocos.push(el('div', { class: 'cartao pad bloco' },
+  const pagavel = (a.situacao === 'teste' || a.situacao === 'teste_encerrado') && !abertas.length && !a.cobranca_gerada;
+  if (pagavel && a.sem_plano) blocos.push(el('div', { class: 'cartao pad bloco' },
+    el('p', { class: 'tit-bloco', text: a.situacao === 'teste' ? 'Gostou? Escolha o plano para continuar' : 'Quer reativar a assistente?' }),
+    a.trial_fim ? [el('p', { class: 'mudo', text: 'A primeira cobrança vence em ' + a.primeira_cobranca + ', e nada é cobrado antes disso.' }),
+      el('div', { class: 'pilha' }, el('button', { class: 'btn pri plena', type: 'button', 'data-ir': 'conta/assinatura/plano', text: 'Escolher o plano' }))]
+      : el('p', { class: 'mudo', text: 'O plano é escolhido depois que a assistente entrar no ar.' })));
+  else if (pagavel) blocos.push(el('div', { class: 'cartao pad bloco' },
     el('p', { class: 'tit-bloco', text: a.situacao === 'teste' ? 'Gostou? Garanta a continuidade agora' : 'Quer reativar a assistente?' }),
     el('p', { class: 'mudo', text: 'Geramos o pagamento do plano ' + (a.plano || '') + ' (R$\u00a0' + (a.valor || '—') + assinSufixo(a.forma) + (Number(String(a.valor_setup || '').replace(/\D/g, '')) > 0 ? ', mais a Implantação completa de R$\u00a0' + a.valor_setup + ', uma única vez' : '') + '). ' + (a.situacao === 'teste' && a.trial_fim ? 'O primeiro vencimento fica para o fim do teste, ' + a.trial_fim + ', e a assistente segue sem interrupção.' : 'Assim que o pagamento for confirmado, a assistente volta ao ar.') }),
     el('div', { class: 'pilha' }, btn(a.situacao === 'teste' ? 'Quero continuar: gerar pagamento' : 'Pagar o teste agora', ev => assinAcao('assinatura_pagar_teste', {}, { titulo: 'Gerar o pagamento agora?', texto: 'Para continuar com a RXSync depois do teste.', botao: 'Gerar pagamento' }, ev.currentTarget), 'pri plena'))));
@@ -4072,7 +4087,8 @@ function abrirPainel(termos) {
     faixasAtualizar(); estadoMostrar();
     const novo = !window.rxPainel;
     if (novo) window.rxPainel = Object.freeze({ el, btn, c29, d24, rapida, ir, folha, confirmar, aviso, vazio, esqueleto, trocar, cresce, icone,
-      faqContar: n => { FAQ.n = n; assistenteResumos(); }, comSessao: () => !!sessao, papel: () => PAPEL });
+      faqContar: n => { FAQ.n = n; assistenteResumos(); }, comSessao: () => !!sessao, papel: () => PAPEL,
+      c24, precos: ASSIN_PRECOS, assin: assinCarregar, esperar: ms => { ASSIN_ESPERA = Date.now() + ms; } });
     rotear();
     if (novo) ['/painel/app.js', '/painel/tour.js'].forEach(src => { const s = el('script', { src, defer: true }); document.head.append(s); });
   }).catch(() => { $('carregando').hidden = true; mostrarErro('Sem conexão. Confira a internet e abra o painel de novo.'); });
