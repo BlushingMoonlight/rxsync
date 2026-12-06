@@ -211,7 +211,7 @@ const READONLY = [['razao_social', 'Razão social'], ['cnpj', 'CNPJ'], ['represe
 // O que mudou no painel (entrega 3, a troca): onde ficou cada coisa do painel de antes. Nada muda no servidor.
 // caminhos-antigos: começo (a primeira coluna são os nomes de antes; a segunda, conferida, fica na tela abaixo)
 const MUDOU = [['Agenda › Horários', 'Agenda › Ajustes da agenda', 'agenda/horarios'],
-  ['Agenda › Integração', 'Agenda › Ajustes da agenda › Integração e planilhas', 'agenda/horarios/integracao'],
+  ['Agenda › Integração', 'Agenda › Ajustes da agenda › Integração e planilhas', 'agenda/horarios'],
   ['Agenda › Horários (a página longa)', 'Agenda › Ajustes da agenda: uma página por assunto (horários de atendimento, regras, médicos, perguntas, feriados, receber dos pacientes)', 'agenda/horarios'],
   ['Funções da assistente', 'Assistente › O que ela faz', 'assistente/funcoes'],
   ['Agenda por médico', 'Agenda › Ajustes da agenda › Médicos e tipos, no alto', 'agenda/horarios/medicos'],

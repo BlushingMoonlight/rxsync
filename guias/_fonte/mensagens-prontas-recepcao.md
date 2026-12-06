@@ -1,13 +1,14 @@
 ---
 titulo: Mensagens prontas para a recepção da clínica: modelos para copiar
+titulo-busca: Mensagens prontas para a recepção da clínica
 descricao: Modelos de mensagem para o WhatsApp da recepção, de boas-vindas a lembrete, valor da consulta e urgência, dentro das regras do CFM.
 endereco: mensagens-prontas-recepcao
 tema: atendimento
 pesquisa-alvo: mensagens prontas para recepção de clínica
 publicado-em: 2026-10-28
-revisado-em: 2026-11-10
+revisado-em: 2026-12-05
 rascunho: não
-relacionados: paciente-sem-resposta-whatsapp, reduzir-faltas-consultorio, agendamento-pelo-whatsapp
+relacionados: paciente-manda-audio, lista-de-espera-e-encaixe, agendamento-pelo-whatsapp, reduzir-faltas-consultorio
 perguntas:
   - pergunta: A recepção pode mandar o valor da consulta pelo WhatsApp?
     resposta: Pode. A resolução do CFM sobre publicidade permite informar o valor das consultas e as formas de pagamento, além dos horários e de como marcar.
@@ -18,7 +19,7 @@ perguntas:
   - pergunta: Vale mandar mensagem em áudio?
     resposta: Para avisos da clínica, o texto é mais prático: o paciente lê quando puder e não precisa ouvir em público. Mas a clínica deve aceitar e ouvir os áudios dos pacientes, porque muita gente prefere mandar assim.
 chamada-titulo: A assistente usa as mensagens que a clínica escreve
-chamada-texto: No teste grátis, você escreve a primeira mensagem, a resposta fora do horário e os lembretes, e vê a assistente usar cada uma.
+chamada-texto: No teste grátis, você escreve a primeira mensagem e a resposta fora do horário, escolhe quando os lembretes saem e vê a assistente usar cada uma.
 ---
 :::resposta-curta
 Abaixo estão os modelos prontos para copiar, do primeiro contato ao depois da consulta; os que mais ajudam são boas-vindas, fora do horário, valor e formas de pagamento, confirmação, lembrete na véspera, remarcação, pedido de orientação médica e urgência. Eles poupam tempo e deixam a recepção falando do mesmo jeito. Todos podem dizer valor, horário e como marcar; nenhum pode prometer resultado nem orientar tratamento.
@@ -97,7 +98,7 @@ Olá, [nome]! Obrigado por vir à [nome da clínica]. Se precisar marcar o retor
 :::
 
 :::na-rxsync
-Na RXSync, a clínica escreve no painel a primeira mensagem, a resposta fora do horário, a resposta de urgência e os textos dos lembretes, e a assistente usa cada um no momento certo. As perguntas frequentes da clínica também ficam no painel, para a assistente responder com as palavras da clínica.
+Na RXSync, a clínica escreve no painel a primeira mensagem, a resposta fora do horário, e a resposta de urgência, e escolhe quando os lembretes saem; a assistente usa cada um no momento certo. As perguntas frequentes da clínica também ficam no painel, para a assistente responder com as palavras da clínica.
 :::
 
 :::perguntas

@@ -10,7 +10,8 @@ As páginas são montadas por `node scripts/guias_montar.mjs` e conferidas pelo 
 ```
 ---
 titulo: Título, com a pergunta que a pessoa digita no Google
-descricao: Uma frase para o Google e para a prévia do link
+titulo-busca: (opcional) o título curto da aba e do Google, até 51 letras (vira "<título> | RXSync", até 60)
+descricao: Uma frase para o Google e para a prévia do link, até 155 letras, com a busca no começo
 endereco: o-endereco-do-guia        (vira /guias/o-endereco-do-guia/; depois de publicado, nunca muda)
 tema: atendimento | agenda | regras
 pesquisa-alvo: o que a pessoa digita no Google

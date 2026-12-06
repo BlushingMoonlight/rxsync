@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-K42pcv2zIXbJGoLMFgIzGSxkV57hHeVvU3vvIE5zZTo=' 'self'; style-src 'sha256-/Y0JaOVHQ1/w4xA9/PadNXUaBb00P217nACZxR+FErc=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gCRDsxJ3wq8ARzun78KCNK5M6oudKwLXSI8MJvlfAmQ=' 'self'; style-src 'sha256-/Y0JaOVHQ1/w4xA9/PadNXUaBb00P217nACZxR+FErc=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -597,7 +597,7 @@ select.entrada { background-image: linear-gradient(45deg, transparent 50%, curre
       <div class="campo"><label for="entCodNova">Código de 6 dígitos (chegou no e-mail)</label><input class="entrada codigo" id="entCodNova" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></div>
       <div class="campo"><label for="entSenhaNova">Senha nova (10 caracteres ou mais)</label><input class="entrada" id="entSenhaNova" type="password" autocomplete="new-password"></div>
       <div class="campo"><label for="entSenhaNova2">Repita a senha</label><input class="entrada" id="entSenhaNova2" type="password" autocomplete="new-password"></div>
-      <label class="marcar" id="entTermosRot" hidden><input id="entTermos" type="checkbox"><span>Li e aceito os <a id="entTermosLink" href="/termos/2026-12-v10.html" target="_blank" rel="noopener">Termos de Uso</a>, versão <span id="entTermosVer">2026-12-v10</span>.</span></label>
+      <label class="marcar" id="entTermosRot" hidden><input id="entTermos" type="checkbox"><span>Li e aceito os <a id="entTermosLink" href="/termos/2026-12-v11.html" target="_blank" rel="noopener">Termos de Uso</a>, versão <span id="entTermosVer">2026-12-v11</span>.</span></label>
       <label class="marcar"><input id="entLembrarNova" type="checkbox"><span>Lembrar este aparelho (até 90 dias). Não marque num aparelho de outra pessoa.</span></label>
       <button class="btn pri plena" type="submit">Salvar a senha e entrar</button>
       <div class="links"><button type="button" class="link link-entrada" data-ent="voltar">Voltar</button></div>
@@ -655,7 +655,7 @@ select.entrada { background-image: linear-gradient(45deg, transparent 50%, curre
 const BASE = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/';
 const EP = { e24: BASE + 'autoedicao', e29: BASE + 'painel-entrada', e13: BASE + 'assistente-dono', e12: BASE + 'integracao-agenda', e23: BASE + 'conectar', e32: BASE + 'pagamento-clinica' };
 const ORIGEM = 'rxsync-site-2026';
-const VERSAO_TERMOS = '2026-12-v10';
+const VERSAO_TERMOS = '2026-12-v11';
 
 if (window.top !== window.self) { document.body.textContent = 'O painel não abre dentro de outra página.'; throw new Error('moldura'); }
 
@@ -1185,7 +1185,7 @@ const BUSCA_TELAS = [
   ['Ajustes da agenda', 'agenda/horarios', 'horários configurar agenda'], ['Horários de atendimento', 'agenda/horarios/grade', 'grade dias horário atendimento'],
   ['Regras da agenda', 'agenda/horarios/regras', 'duração intervalo antecedência janela fuso agrupar empilhamento'], ['Médicos e tipos', 'agenda/horarios/medicos', 'médicos profissionais tipos de consulta agenda por médico'],
   ['Perguntas antes de agendar', 'agenda/horarios/perguntas', 'pré-consulta perguntas'], ['Feriados', 'agenda/horarios/feriados', 'feriado cidade facultativo'],
-  ['Receber dos pacientes', 'agenda/horarios/pagamento', 'pagamento link de pagamento asaas cobrar valor da consulta'], ['Integração e planilhas', 'agenda/horarios/integracao', 'integração reservio importar agenda planilha link de agendamento'],
+  ['Receber dos pacientes', 'agenda/horarios/pagamento', 'pagamento link de pagamento asaas cobrar valor da consulta'], ['Integração e planilhas', 'agenda/horarios', 'integração reservio importar agenda planilha link de agendamento'],
   ['Pacientes', 'pacientes', 'cadastro ficha'], ['Possíveis duplicados', 'pacientes/duplicados', 'juntar repetidos'], ['Importar pacientes', 'pacientes/importar', 'planilha csv'],
   ['Assistente', 'assistente', 'pausar testar ia'], ['Sua clínica', 'assistente/clinica', 'nome endereço serviços profissionais apresentação'], ['Jeito de conversar', 'assistente/conversa', 'saudação tom horário de funcionamento'],
   ['Valores, convênios e regras', 'assistente/valores', 'preço preços valores convênio pagamento formas de pagamento'], ['Urgência e equipe', 'assistente/urgencia', 'urgência emergência chamar equipe whatsapp de avisos'],
@@ -2303,8 +2303,12 @@ function horIndice() {
     linhaLink('Médicos e tipos', sem('medicos') ? 'Plano Gestão' : (ligado('func_medicos') ? 'Agenda por médico ligada' : 'Agenda por médico desligada') + (med ? ' · ' + pl(med, 'médico', 'médicos') : ''), 'agenda/horarios/medicos', 'medico'),
     linhaLink('Perguntas antes de agendar', sem('preconsulta') ? 'Plano Gestão' : ligado('func_preconsulta') ? 'Ligada' : 'Desligada', 'agenda/horarios/perguntas', 'pergunta'),
     linhaLink('Feriados', feriadosLigados() ? 'Não atende em feriados' + (FER.cfg && FER.cfg.cidade ? ' · ' + FER.cfg.cidade + '/' + FER.cfg.uf : '') : 'Atende em feriados', 'agenda/horarios/feriados', 'agenda'),
-    linhaLink('Receber dos pacientes', ligado('func_pagamento_link') ? 'Link de pagamento ligado' : 'Link de pagamento desligado', 'agenda/horarios/pagamento', 'dinheiro'),
-    linhaLink('Integração e planilhas', st.conectado ? (st.plataforma_nome || 'Reservio') + ((st.pendencias || []).length ? ': ' + st.pendencias.length + ' para fazer lá' : st.token_recusado ? ': conecte de novo' : ' conectado') : 'Reservio, link do seu sistema e importar a agenda', 'agenda/horarios/integracao', 'link')));
+    linhaLink('Receber dos pacientes', ligado('func_pagamento_link') ? 'Link de pagamento ligado' : 'Link de pagamento desligado', 'agenda/horarios/pagamento', 'dinheiro')),
+    el('div', { class: 'bloco' }, el('h2', { text: 'Integração e planilhas' }), el('div', { class: 'lista' },
+      linhaLink('Reservio', st.conectado ? (st.status === 'erro' || st.token_recusado ? 'Com problema' : (st.pendencias || []).length ? (st.pendencias.length + ' para fazer no Reservio') : 'Conectado') + (st.business_nome ? ' · ' + st.business_nome : '') : 'Não conectado', 'agenda/horarios/integracao/reservio', 'link'),
+      linhaLink('Link de agendamento do seu sistema', ligado('link_agendamento_ativo') ? 'Ligado: a assistente manda o link em vez de marcar' : 'Desligado', 'agenda/horarios/integracao/link', 'link'),
+      linhaLink('Importar a agenda de outro sistema', 'Planilha CSV, em 4 passos', 'agenda/horarios/integracao/importar', 'importar'),
+      linhaLink('Importações da agenda', 'Ver e desfazer em até 7 dias', 'agenda/horarios/integracao/importacoes', 'notas'))));
 }
 function pedirAjuda(b) {
   b.disabled = true;
@@ -2678,7 +2682,7 @@ function asaasConectar() {
   });
 }
 
-const VOLTA_INT = ['agenda/horarios/integracao', 'Integração e planilhas'];
+const VOLTA_INT = VOLTA_HOR;
 function intStatus() { return c12('status').then(r => { INT.status = r || {}; return INT.status; }).catch(() => ({})); }
 const rsvConectado = () => ligado('func_reservio') && !!(INT.status && INT.status.conectado);
 const rsvTarefas = () => rsvConectado() ? (INT.status.pendencias || []) : [];
@@ -2696,18 +2700,6 @@ function rsvTarefaLinha(p) {
         rapida('Feito.', { desfazer: () => c12('pendencia_reabrir', { id: String(p.id) }).then(y => { if (y && y.ok === false) rapida('Não deu para desfazer: passou do tempo, ou já há outra igual na lista.', { ms: 6000 }); return intStatus(); }).then(rsvRedesenhar).catch(() => rapida('Não consegui desfazer.')) });
       }).catch(() => { b.disabled = false; rapida('Não consegui.'); });
     }, 'sec'));
-}
-tela('agenda/horarios/integracao', {
-  montar: () => [cabTela('Integração e planilhas', { voltar: VOLTA_HOR, sub: 'Ligue a agenda da RXSync à que a clínica já usa, mande o link do seu sistema ou traga as consultas de uma planilha.' }), el('div', { id: 'intIndice' })],
-  entrar: () => { intIndice(); intStatus().then(intIndice); }
-});
-function intIndice() {
-  const st = INT.status || {};
-  trocar($('intIndice'), el('div', { class: 'lista' },
-    linhaLink('Reservio', st.conectado ? (st.status === 'erro' || st.token_recusado ? 'Com problema' : (st.pendencias || []).length ? (st.pendencias.length + ' para fazer no Reservio') : 'Conectado') + (st.business_nome ? ' · ' + st.business_nome : '') : 'Não conectado', 'agenda/horarios/integracao/reservio', 'link'),
-    linhaLink('Link de agendamento do seu sistema', ligado('link_agendamento_ativo') ? 'Ligado: a assistente manda o link em vez de marcar' : 'Desligado', 'agenda/horarios/integracao/link', 'link'),
-    linhaLink('Importar a agenda de outro sistema', 'Planilha CSV, em 4 passos', 'agenda/horarios/integracao/importar', 'importar'),
-    linhaLink('Importações da agenda', 'Ver e desfazer em até 7 dias', 'agenda/horarios/integracao/importacoes', 'notas')));
 }
 tela('agenda/horarios/integracao/link', {
   montar: () => [cabTela('Link de agendamento do seu sistema', { voltar: VOLTA_INT, sub: 'Para quem agenda por iClinic, Doctoralia, Feegow, Clinicorp ou outro sistema com página de agendamento. Em vez de marcar, a assistente envia o link.' }),
@@ -3834,7 +3826,7 @@ tela('conta/gestao', {
 });
 const READONLY = [['razao_social', 'Razão social'], ['cnpj', 'CNPJ'], ['representante_nome', 'Representante'], ['representante_cpf', 'CPF do representante'], ['endereco_faturamento', 'Endereço de faturamento'], ['plano', 'Plano'], ['valor_mensal', 'Valor'], ['numero_whatsapp', 'WhatsApp que a assistente atende']];
 const MUDOU = [['Agenda › Horários', 'Agenda › Ajustes da agenda', 'agenda/horarios'],
-  ['Agenda › Integração', 'Agenda › Ajustes da agenda › Integração e planilhas', 'agenda/horarios/integracao'],
+  ['Agenda › Integração', 'Agenda › Ajustes da agenda › Integração e planilhas', 'agenda/horarios'],
   ['Agenda › Horários (a página longa)', 'Agenda › Ajustes da agenda: uma página por assunto (horários de atendimento, regras, médicos, perguntas, feriados, receber dos pacientes)', 'agenda/horarios'],
   ['Funções da assistente', 'Assistente › O que ela faz', 'assistente/funcoes'],
   ['Agenda por médico', 'Agenda › Ajustes da agenda › Médicos e tipos, no alto', 'agenda/horarios/medicos'],

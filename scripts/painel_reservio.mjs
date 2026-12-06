@@ -95,10 +95,10 @@ await page.evaluate(() => { location.hash = '#agenda'; }); await page.locator('#
 
 // 2. a página do Reservio, só tocando: Agenda › Ajustes da agenda › Integração e planilhas › Reservio (R-13)
 await page.locator('.cab-tela').getByRole('button', { name: 'Ajustes da agenda' }).click();
-await page.getByText('Integração e planilhas').first().click();
-await page.locator('#intIndice').getByText('1 para fazer no Reservio').waitFor();
-ok(true, 'a tela da integração abre só tocando, a partir da Agenda, e o índice mostra o que há para fazer no Reservio');
-await page.locator('#intIndice').getByText('Reservio', { exact: true }).click();
+await page.locator('#horIndice').getByRole('heading', { name: 'Integração e planilhas' }).waitFor();
+await page.locator('#horIndice').getByText('1 para fazer no Reservio').waitFor();
+ok(true, 'o grupo "Integração e planilhas" fica em Ajustes da agenda e mostra o que há para fazer no Reservio (AF-25)');
+await page.locator('#horIndice').getByText('Reservio', { exact: true }).click();
 await page.getByText('Serviços que a assistente oferece').waitFor();
 ok(await page.getByRole('button', { name: 'Salvar' }).count() === 0 && await page.locator('#intBox .cartao').count() === 0, 'a página não tem "Salvar" nem cartões (molde E)');
 ok(await page.locator('#intPendLinha').getByText('1 para fazer no Reservio').count() === 1, 'a página mostra só a linha de contagem do que fazer no Reservio');

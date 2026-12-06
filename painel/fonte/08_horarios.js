@@ -22,8 +22,13 @@ function horIndice() {
     linhaLink('Médicos e tipos', sem('medicos') ? 'Plano Gestão' : (ligado('func_medicos') ? 'Agenda por médico ligada' : 'Agenda por médico desligada') + (med ? ' · ' + pl(med, 'médico', 'médicos') : ''), 'agenda/horarios/medicos', 'medico'),
     linhaLink('Perguntas antes de agendar', sem('preconsulta') ? 'Plano Gestão' : ligado('func_preconsulta') ? 'Ligada' : 'Desligada', 'agenda/horarios/perguntas', 'pergunta'),
     linhaLink('Feriados', feriadosLigados() ? 'Não atende em feriados' + (FER.cfg && FER.cfg.cidade ? ' · ' + FER.cfg.cidade + '/' + FER.cfg.uf : '') : 'Atende em feriados', 'agenda/horarios/feriados', 'agenda'),
-    linhaLink('Receber dos pacientes', ligado('func_pagamento_link') ? 'Link de pagamento ligado' : 'Link de pagamento desligado', 'agenda/horarios/pagamento', 'dinheiro'),
-    linhaLink('Integração e planilhas', st.conectado ? (st.plataforma_nome || 'Reservio') + ((st.pendencias || []).length ? ': ' + st.pendencias.length + ' para fazer lá' : st.token_recusado ? ': conecte de novo' : ' conectado') : 'Reservio, link do seu sistema e importar a agenda', 'agenda/horarios/integracao', 'link')));
+    linhaLink('Receber dos pacientes', ligado('func_pagamento_link') ? 'Link de pagamento ligado' : 'Link de pagamento desligado', 'agenda/horarios/pagamento', 'dinheiro')),
+    // AF-25 (DEC-277): as 4 linhas da integração num grupo com título, aqui mesmo (antes, uma tela a mais no meio).
+    el('div', { class: 'bloco' }, el('h2', { text: 'Integração e planilhas' }), el('div', { class: 'lista' },
+      linhaLink('Reservio', st.conectado ? (st.status === 'erro' || st.token_recusado ? 'Com problema' : (st.pendencias || []).length ? (st.pendencias.length + ' para fazer no Reservio') : 'Conectado') + (st.business_nome ? ' · ' + st.business_nome : '') : 'Não conectado', 'agenda/horarios/integracao/reservio', 'link'),
+      linhaLink('Link de agendamento do seu sistema', ligado('link_agendamento_ativo') ? 'Ligado: a assistente manda o link em vez de marcar' : 'Desligado', 'agenda/horarios/integracao/link', 'link'),
+      linhaLink('Importar a agenda de outro sistema', 'Planilha CSV, em 4 passos', 'agenda/horarios/integracao/importar', 'importar'),
+      linhaLink('Importações da agenda', 'Ver e desfazer em até 7 dias', 'agenda/horarios/integracao/importacoes', 'notas'))));
 }
 function pedirAjuda(b) {
   b.disabled = true;
@@ -413,7 +418,8 @@ function asaasConectar() {
 }
 
 // ---------------------------------------------------------------- Integração e planilhas (D): Reservio, link do seu sistema, importar a agenda e as importações
-const VOLTA_INT = ['agenda/horarios/integracao', 'Integração e planilhas'];
+// AF-25 (DEC-277): as 4 telas da integração voltam direto a Ajustes da agenda, onde fica o grupo "Integração e planilhas".
+const VOLTA_INT = VOLTA_HOR;
 function intStatus() { return c12('status').then(r => { INT.status = r || {}; return INT.status; }).catch(() => ({})); }
 // DEC-248: as tarefas para fazer no Reservio (o que a API não deixa: cancelar, bloquear, tirar a reserva antiga, lançar)
 // aparecem em Hoje ("Precisa de você") e no "Filtro" da Agenda; a página do Reservio só conta e leva para lá.
@@ -434,18 +440,6 @@ function rsvTarefaLinha(p) {
         rapida('Feito.', { desfazer: () => c12('pendencia_reabrir', { id: String(p.id) }).then(y => { if (y && y.ok === false) rapida('Não deu para desfazer: passou do tempo, ou já há outra igual na lista.', { ms: 6000 }); return intStatus(); }).then(rsvRedesenhar).catch(() => rapida('Não consegui desfazer.')) });
       }).catch(() => { b.disabled = false; rapida('Não consegui.'); });
     }, 'sec'));
-}
-tela('agenda/horarios/integracao', {
-  montar: () => [cabTela('Integração e planilhas', { voltar: VOLTA_HOR, sub: 'Ligue a agenda da RXSync à que a clínica já usa, mande o link do seu sistema ou traga as consultas de uma planilha.' }), el('div', { id: 'intIndice' })],
-  entrar: () => { intIndice(); intStatus().then(intIndice); }
-});
-function intIndice() {
-  const st = INT.status || {};
-  trocar($('intIndice'), el('div', { class: 'lista' },
-    linhaLink('Reservio', st.conectado ? (st.status === 'erro' || st.token_recusado ? 'Com problema' : (st.pendencias || []).length ? (st.pendencias.length + ' para fazer no Reservio') : 'Conectado') + (st.business_nome ? ' · ' + st.business_nome : '') : 'Não conectado', 'agenda/horarios/integracao/reservio', 'link'),
-    linhaLink('Link de agendamento do seu sistema', ligado('link_agendamento_ativo') ? 'Ligado: a assistente manda o link em vez de marcar' : 'Desligado', 'agenda/horarios/integracao/link', 'link'),
-    linhaLink('Importar a agenda de outro sistema', 'Planilha CSV, em 4 passos', 'agenda/horarios/integracao/importar', 'importar'),
-    linhaLink('Importações da agenda', 'Ver e desfazer em até 7 dias', 'agenda/horarios/integracao/importacoes', 'notas')));
 }
 tela('agenda/horarios/integracao/link', {
   montar: () => [cabTela('Link de agendamento do seu sistema', { voltar: VOLTA_INT, sub: 'Para quem agenda por iClinic, Doctoralia, Feegow, Clinicorp ou outro sistema com página de agendamento. Em vez de marcar, a assistente envia o link.' }),

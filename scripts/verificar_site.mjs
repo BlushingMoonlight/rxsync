@@ -492,6 +492,18 @@ if (avisosTermos) console.log(`⚠️ ${avisosTermos} citação(ões) de Termos 
       const arq = !m[1] || m[1].endsWith('/') ? m[1] + 'index.html' : m[1];
       noMapa.add(arq);
       if (m[2] > hoje) erro(`sitemap.xml: o lastmod de ${arq} (${m[2]}) está no futuro`);
+      // Busca (05/12/2026): o canonical igual ao endereço do sitemap; a <title> até 60 letras e a descrição até 155, que é o
+      // que o Google mostra sem cortar (a Política fica de fora: texto jurídico com versão e data no próprio documento).
+      if (fs.existsSync(arq)) {
+        const h = fs.readFileSync(arq, 'utf8'), txt = v => (v || '').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&[a-z]+;/gi, 'x');
+        const can = (h.match(/<link rel="canonical" href="([^"]*)"/) || [])[1];
+        if (can !== 'https://rxsync.com.br/' + m[1]) erro(`${arq}: o canonical (${can || 'nenhum'}) não é o endereço do sitemap (https://rxsync.com.br/${m[1]})`);
+        if (arq !== 'privacidade.html') {
+          const tit = txt((h.match(/<title>([^<]*)<\/title>/) || [])[1]), des = txt((h.match(/<meta name="description" content="([^"]*)"/) || [])[1]);
+          if (tit.length > 60) erro(`${arq}: a <title> tem ${tit.length} letras; o Google corta depois de 60`);
+          if (des.length > 155) erro(`${arq}: a descrição tem ${des.length} letras; o Google corta depois de 155`);
+        }
+      }
       if (!fs.existsSync(arq) || arq.startsWith('guias/')) continue;
       const mudouAgora = git(`git status --porcelain -- "${arq}"`) !== '';
       // Numa cópia rasa (git clone --depth), o commit da borda parece mudar todos os arquivos: a data dele não vale.

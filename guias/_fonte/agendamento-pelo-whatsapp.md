@@ -1,13 +1,14 @@
 ---
 titulo: Agendamento de consultas pelo WhatsApp: como organizar na clínica
-descricao: Como marcar, remarcar e desmarcar consultas pelo WhatsApp sem horário duplicado: o que perguntar ao paciente, o que confirmar e o que a clínica pode informar.
+titulo-busca: Agendamento de consultas pelo WhatsApp
+descricao: Como marcar, remarcar e desmarcar consultas pelo WhatsApp sem horário duplicado: o que perguntar, o que confirmar e o que a clínica pode informar.
 endereco: agendamento-pelo-whatsapp
 tema: agenda
 pesquisa-alvo: agendamento de consultas pelo WhatsApp
 publicado-em: 2026-10-28
-revisado-em: 2026-11-03
+revisado-em: 2026-12-05
 rascunho: não
-relacionados: reduzir-faltas-consultorio, ia-whatsapp-clinica-cfm, mensagens-prontas-recepcao
+relacionados: lista-de-espera-e-encaixe, secretaria-virtual, escolher-sistema-whatsapp, mensagens-prontas-recepcao
 perguntas:
   - pergunta: O que perguntar ao paciente para marcar a consulta pelo WhatsApp?
     resposta: Nome completo, com qual médico, se é primeira consulta ou retorno, se é particular ou convênio e qual período prefere. Depois, ofereça dois ou três horários livres.

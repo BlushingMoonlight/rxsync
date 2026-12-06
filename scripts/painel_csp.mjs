@@ -70,7 +70,7 @@ await ctx.close();
 await page.goto(PAINEL + '#hoje');
 await page.locator('#app').waitFor({ state: 'visible' });
 const TELAS = ['hoje', 'resultados', 'agenda', 'agenda/espera', 'agenda/documentos', 'agenda/horarios', 'agenda/horarios/grade', 'agenda/horarios/regras', 'agenda/horarios/medicos',
-  'agenda/horarios/perguntas', 'agenda/horarios/feriados', 'agenda/horarios/pagamento', 'agenda/horarios/integracao', 'agenda/horarios/integracao/link', 'agenda/horarios/integracao/reservio',
+  'agenda/horarios/perguntas', 'agenda/horarios/feriados', 'agenda/horarios/pagamento', 'agenda/horarios/integracao/link', 'agenda/horarios/integracao/reservio',
   'agenda/horarios/integracao/importar', 'agenda/horarios/integracao/importacoes', 'pacientes', 'pacientes/ficha/PAC-0001', 'pacientes/organizar', 'pacientes/importar',
   'pacientes/importacoes', 'pacientes/duplicados', 'assistente', 'assistente/clinica', 'assistente/conversa', 'assistente/valores', 'assistente/urgencia', 'assistente/automaticas',
   'assistente/limites', 'assistente/extras', 'assistente/faq', 'assistente/funcoes', 'conta', 'conta/contato', 'conta/assinatura', 'conta/contrato',

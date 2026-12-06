@@ -1,13 +1,14 @@
 ---
 titulo: Como separar o WhatsApp pessoal do médico do WhatsApp da clínica
+titulo-busca: Como separar o WhatsApp pessoal e o da clínica
 descricao: Por que vale ter um número só da clínica, como levar os pacientes do celular pessoal do médico para ele e o que diz o CFM sobre o WhatsApp com o paciente.
 endereco: whatsapp-pessoal-e-da-clinica
 tema: atendimento
 pesquisa-alvo: separar WhatsApp pessoal do médico e da clínica
 publicado-em: 2026-10-28
-revisado-em: 2026-10-28
+revisado-em: 2026-12-05
 rascunho: não
-relacionados: paciente-sem-resposta-whatsapp, ia-whatsapp-clinica-cfm, mensagens-prontas-recepcao
+relacionados: lgpd-whatsapp-recepcao, paciente-manda-audio, ia-whatsapp-clinica-cfm
 perguntas:
   - pergunta: O médico pode falar com o paciente pelo WhatsApp?
     resposta: Pode. O CFM permite o WhatsApp entre médico e paciente, com sigilo. Com quem já é paciente, serve para tirar dúvidas e passar orientações, e o que for relevante vai para o prontuário.

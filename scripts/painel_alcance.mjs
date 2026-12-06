@@ -35,6 +35,8 @@ const TELAS_CENTRAL = [...FONTE_CENTRAL.matchAll(/TELAS\.(\w+)\s*=/g)].map(m => 
 const paiPainel = r => {
   if (r === 'resultados') return 'hoje';
   if (['pacientes/duplicados', 'pacientes/importar', 'pacientes/importacoes'].includes(r)) return 'pacientes/organizar';
+  // AF-25 (DEC-277): as telas de integração abrem direto dos Ajustes da agenda (o índice da integração saiu).
+  if (r.startsWith('agenda/horarios/integracao/')) return 'agenda/horarios';
   const p = r.split('/'); return p.length > 1 ? p.slice(0, -1).join('/') : 'hoje';
 };
 const rotaPainel = hash => { const partes = String(hash).replace(/^#/, '').split('/'); for (let n = partes.length; n > 0; n--) { const k = partes.slice(0, n).join('/'); if (ROTAS_PAINEL.includes(k)) return k; } return null; };
@@ -54,7 +56,7 @@ function responderPainel(caminho, b) {
     if (b.acao === 'assistente_estado') return { ok: true, ativo: true, status: 'Ativo', pode_pausar: true };
     if (b.acao === 'equipe_listar') return { ok: true, limite: 3, pessoas: [{ id: 1, email: 'dono@clinica.test', papel: 'dono', situacao: 'ativa' }] };
     if (b.acao === 'acessos_recentes') return { ok: true, acessos: [{ quando: h(-2), o_que: 'Entrou', quem: 'dono · d•••@clinica.test', aparelho: 'iPad · Safari' }] };
-    return { ok: true, pendente: false, versao: '2026-12-v10' };
+    return { ok: true, pendente: false, versao: '2026-12-v11' };
   }
   if (caminho === 'autoedicao') {
     if (b.acao === 'abrir') return { ok: true, papel: 'dono', editaveis: { nome_exibicao: 'Clínica Sorriso', fuso_horario: 'America/Sao_Paulo', lembrete_ativo: 'SIM', assistente_dono_ativa: 'SIM', func_pagamento_link: 'SIM', func_reservio: 'SIM' },
