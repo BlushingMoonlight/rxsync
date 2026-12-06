@@ -35,6 +35,8 @@ const TELAS_CENTRAL = [...FONTE_CENTRAL.matchAll(/TELAS\.(\w+)\s*=/g)].map(m => 
 const paiPainel = r => {
   if (r === 'resultados') return 'hoje';
   if (['pacientes/duplicados', 'pacientes/importar', 'pacientes/importacoes'].includes(r)) return 'pacientes/organizar';
+  // AF-25 (DEC-277): as telas de integração abrem direto dos Ajustes da agenda (o índice da integração saiu).
+  if (r.startsWith('agenda/horarios/integracao/')) return 'agenda/horarios';
   const p = r.split('/'); return p.length > 1 ? p.slice(0, -1).join('/') : 'hoje';
 };
 const rotaPainel = hash => { const partes = String(hash).replace(/^#/, '').split('/'); for (let n = partes.length; n > 0; n--) { const k = partes.slice(0, n).join('/'); if (ROTAS_PAINEL.includes(k)) return k; } return null; };
