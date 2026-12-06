@@ -764,7 +764,7 @@ if (avisosGuias) console.log(`⚠️ ${avisosGuias} aviso(s) dos guias (não blo
 for (const f of todos.filter(f => f.endsWith('.json'))) { try { JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { erro(`${f}: JSON inválido`); } }
 // Os arquivos à parte do painel e da Central (rxsync-sistema DEC-178 e DEC-181): carregados só quando precisam, cada um até
 // 60 KB, sem innerHTML e sem eval; o service worker só pergunta os números (push_resumo) e nunca guarda a sessão.
-for (const arq of ['painel/app.js', 'painel/sw.js', 'painel/tour.js', 'painel/faq.js', 'painel/plano.js', 'central/sw.js'].filter(f => fs.existsSync(f))) {
+for (const arq of ['painel/app.js', 'painel/sw.js', 'painel/tour.js', 'painel/faq.js', 'painel/plano.js', 'painel/importar.js', 'central/sw.js'].filter(f => fs.existsSync(f))) {
   const c = fs.readFileSync(arq, 'utf8');
   if (Buffer.byteLength(c, 'utf8') > 60 * 1024) erro(`${arq}: passou de 60 KB (DEC-178)`);
   if (/\.innerHTML\s*=|\beval\(|new Function\(/.test(c)) erro(`${arq}: sem innerHTML nem eval`);
@@ -772,7 +772,7 @@ for (const arq of ['painel/app.js', 'painel/sw.js', 'painel/tour.js', 'painel/fa
   // consulta pública do CNPJ e do CEP na BrasilAPI (a mesma do contratar, permitida na CSP do painel); os outros, nenhum fetch.
   const fetches = [...c.matchAll(/\bfetch\(([^)]*)\)/g)].map(m => m[1].trim());
   if (arq === 'painel/plano.js' ? fetches.some(f => f !== "'https://brasilapi.com.br/api/' + url") || !/buscar\('cnpj\/v1\/' \+ d\)/.test(c) || /buscar\('cpf/.test(c)
-    : /painel\/(app|tour|faq)\.js$/.test(arq) && fetches.length) erro(`${arq}: fetch fora do lugar (o painel fala com o n8n pelo c24; o plano.js, também com a BrasilAPI, só o CNPJ e o CEP)`);
+    : /painel\/(app|tour|faq|importar)\.js$/.test(arq) && fetches.length) erro(`${arq}: fetch fora do lugar (o painel fala com o n8n pelo c24; o plano.js, também com a BrasilAPI, só o CNPJ e o CEP)`);
   if (/sw\.js$/.test(arq) && (/sessao|sessionStorage|localStorage/.test(c) || !/push_resumo/.test(c))) erro(`${arq}: o service worker só pergunta os números (push_resumo), sem a sessão (DEC-181)`);
 }
 // O /conectar no visual das outras páginas do molde F (rxsync-sistema #225, item 20): cabeçalho branco com a marca, sem
