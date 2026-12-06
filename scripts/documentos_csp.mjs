@@ -2,14 +2,14 @@
 // saindo para a internet: cada um abre com a regra, ela bloqueia de verdade (um script escrito depois não roda), nada do
 // documento é bloqueado e a versão aparece no topo. Os Termos antigos (v1 a v6) são, letra por letra, o arquivo de antes,
 // só com a linha da regra e as linhas da identidade (favicon, theme-color e prévia, rxsync-sistema DEC-156, entrega 4) a
-// mais; e os Termos aparecem dentro da contratação com os dados de quem contrata.
+// mais; e o criar a conta leva aos Termos e à Política numa aba nova (rxsync-sistema DEC-285).
 // Uso (precisa do Playwright): node scripts/documentos_csp.mjs
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
 import crypto from 'node:crypto'; import fs from 'node:fs';
 import { contextoCsp, regraDa, provarBloqueio, conferidor } from './csp_teste.mjs';
 import { META_CSP } from './csp.mjs';
 const { ok, semBloqueio, falhas } = conferidor();
-const DOCUMENTOS = [['privacidade.html', /Versão 2026-12-v29<\/strong> · Vigente a partir de 5 de dezembro de 2026/],
+const DOCUMENTOS = [['privacidade.html', /Versão 2026-12-v30<\/strong> · Vigente a partir de 6 de dezembro de 2026/],
   ...[1, 2, 3, 4, 5, 6, 7].map(v => [`termos/2026-10-v${v}.html`, new RegExp(`Versão 2026-10-v${v}</strong>`)]), ['termos/2026-11-v8.html', /Versão 2026-11-v8<\/strong>/], ['termos/2026-11-v9.html', /Versão 2026-11-v9<\/strong>/], ['termos/2026-12-v10.html', /Versão 2026-12-v10<\/strong>/], ['termos/2026-12-v11.html', /Versão 2026-12-v11<\/strong>/]];
 // O resumo (SHA-256) de cada Termos antigo antes da regra: o arquivo sem a linha da regra tem de dar o mesmo resumo.
 const ANTES = {
@@ -34,12 +34,12 @@ for (const [arq, versao] of DOCUMENTOS) {
   ok(versao.test(await page.content()), `${arq}: a versão e a data no topo`);
   await semBloqueio(page, arq);
 }
-// Os Termos v7 dentro da contratação, preenchidos com os dados de quem contrata (a página de fora preenche o quadro).
+// Criar a conta (rxsync-sistema DEC-285): o aceite único leva aos Termos (o endereço fixo, que mostra a versão vigente)
+// e à Política, numa aba nova; os Termos não ficam mais dentro da página.
 await page.goto(site.base + '/contratar.html');
-await page.evaluate(() => { const p = (id, v) => { document.getElementById(id).value = v; }; p('nome', 'Maria Teste'); p('cpf', '529.982.247-25'); p('razao', 'Clínica Teste Ltda'); p('cnpj', '11.222.333/0001-81'); mostrar(4); });
-await page.frameLocator('#frameTermos').locator('[data-cli="rep"]').filter({ hasText: 'Maria Teste' }).waitFor({ state: 'attached' });
-ok(/2026-12-v11\.html$/.test(await page.locator('#frameTermos').getAttribute('src')), 'a contratação mostra os Termos v11 dentro da página, preenchidos');
-await semBloqueio(page, 'os Termos v7 dentro da contratação');
+ok(await page.locator('#d1 a[href="/termos/"][target="_blank"]').count() === 1 && await page.locator('#d1 a[href="/privacidade.html"][target="_blank"]').count() === 1
+  && await page.locator('iframe').count() === 0, 'o contratar leva aos Termos e à Política numa aba nova, sem os Termos dentro da página');
+await semBloqueio(page, 'o contratar');
 ok(!erros.length, 'sem erro de script nem aviso da regra no console' + (erros.length ? ': ' + erros.join(' | ') : ''));
 await browser.close(); site.fechar();
 console.log(falhas() ? `${falhas()} falha(s).` : 'Tudo certo: os documentos abrem com a regra de segurança, sem nenhum bloqueio.');

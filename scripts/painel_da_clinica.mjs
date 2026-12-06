@@ -66,7 +66,7 @@ for (const w of [390, 820, 1024]) {
   ok(n === linhas, `o resumo da manhã diz ${n} consultas e lista ${linhas}`);
   // botões e telefones
   const hrefs = await p.evaluate(() => [...document.querySelectorAll('a[data-origem]')].map(a => [a.dataset.origem, a.getAttribute('href')]));
-  ok(hrefs.length === 3 && hrefs.every(([, h]) => h === '/contratar.html?plano=gestao&ciclo=mensal') && hrefs.map(x => x[0]).join() === 'painel_pagina_menu,painel_pagina_topo,painel_pagina_final', 'os botões levam ao contratar sem a origem no endereço (o data-origem vai só ao Google Analytics: painel_pagina_menu, painel_pagina_topo e painel_pagina_final)');
+  ok(hrefs.length === 3 && hrefs.every(([, h]) => h === '/contratar.html') && hrefs.map(x => x[0]).join() === 'painel_pagina_menu,painel_pagina_topo,painel_pagina_final', 'os botões levam ao contratar sem a origem no endereço (o data-origem vai só ao Google Analytics: painel_pagina_menu, painel_pagina_topo e painel_pagina_final)');
   const corpo = await p.evaluate(() => document.body.innerText);
   ok(!/\(?\b\d{2}\)?\s?9?\d{4}-?\d{4}\b/.test(corpo), 'nenhum telefone completo no texto da página');
   await ctx.close();
@@ -84,7 +84,7 @@ for (const w of [390, 820, 1024]) {
   ok(await p.locator('.menu-m-lista a[href="/painel-da-clinica/"]').isVisible(), 'o menu do celular abre e tem "O painel da clínica"');
   const rod = await p.locator('footer.rodape').innerText();
   ok(/O painel da clínica/.test(rod) && /Termos de Uso/.test(rod) && /Política de Privacidade/.test(rod) && /contato@rxsync\.com\.br/.test(rod) && /Guias/.test(rod), 'o rodapé do site completo, com "O painel da clínica"');
-  for (const [url, nome] of [['/painel-da-clinica/', 'página do painel'], ['/assistente-whatsapp-clinica/', 'página do anúncio'], ['/contratar.html?plano=gestao&ciclo=mensal', 'contratar'], ['/onboarding.html', 'onboarding']]) {
+  for (const [url, nome] of [['/painel-da-clinica/', 'página do painel'], ['/assistente-whatsapp-clinica/', 'página do anúncio'], ['/contratar.html', 'contratar'], ['/onboarding.html', 'onboarding']]) {
     await p.goto(site.base + url, { waitUntil: 'load' });
     ok(!(await p.locator('.rxc-aviso').count()), `${nome}: com a escolha feita, o aviso de cookies não aparece`);
     await p.getByRole('button', { name: 'Preferências de cookies' }).click();

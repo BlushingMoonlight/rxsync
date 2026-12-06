@@ -1,5 +1,5 @@
 // Painel: a página do "Escolher o plano", em Conta › Plano e pagamento › "Escolher o plano". É o D6 do cadastro
-// progressivo (rxsync-sistema DEC-283, sql/138).
+// progressivo (rxsync-sistema DEC-283, sql/137).
 // Arquivo à parte (como o faq.js: o painel fica abaixo de 400 KB), carregado na primeira vez que a página abre. Usa só o
 // que o painel expõe em window.rxPainel.
 // Molde F, uma página: o plano, o ciclo, quem paga e o endereço de cobrança. A consulta pública do CNPJ e do CEP (BrasilAPI,

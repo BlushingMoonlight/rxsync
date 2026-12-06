@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/Nl6HMAd8tuIwcd/n7X1cY0+/ge08SAodQYVry+Calg=' 'self' https://*.googletagmanager.com; style-src 'sha256-jAsVu4pIKHsfqgMey0Wv+URg+UQnw40D1g0DwGuT3jw=' 'sha256-faKvU4xhBKYKif3U0HhnVvAPY7QSEGClMRC4UsJ3OOE=' 'self'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://brasilapi.com.br https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-c+rVG5wSmH2JXHCfj6c3hEwzYzW8C6/FWDfDNABwP1s=' 'self' https://*.googletagmanager.com; style-src 'sha256-gF6NxZm3Sg7jctjD9ViEwidK8X8mNxdimoh3cnYLw4c=' 'self'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icones/rxsync-32.png">
@@ -12,266 +12,133 @@
 <meta property="og:site_name" content="RXSync">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:url" content="https://rxsync.com.br/contratar.html">
-<meta property="og:title" content="Contratar — RXSync">
-<meta property="og:description" content="Escolha o plano e comece 7 dias grátis, sem cartão: a assistente atende os pacientes da clínica no WhatsApp, 24 horas.">
+<meta property="og:title" content="Comece os 7 dias grátis — RXSync">
+<meta property="og:description" content="Crie a conta com o seu nome, o e-mail e o WhatsApp da clínica, sem cartão e sem plano para escolher agora: a assistente atende os pacientes da clínica no WhatsApp, 24 horas.">
 <meta property="og:image" content="https://rxsync.com.br/assets/og-rxsync.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Contratar — RXSync">
-<meta name="twitter:description" content="Escolha o plano e comece 7 dias grátis, sem cartão: a assistente atende os pacientes da clínica no WhatsApp, 24 horas.">
+<meta name="twitter:title" content="Comece os 7 dias grátis — RXSync">
+<meta name="twitter:description" content="Crie a conta com o seu nome, o e-mail e o WhatsApp da clínica, sem cartão e sem plano para escolher agora: a assistente atende os pacientes da clínica no WhatsApp, 24 horas.">
 <meta name="twitter:image" content="https://rxsync.com.br/assets/og-rxsync.png">
 <meta name="robots" content="noindex, nofollow">
-<title>Contratar — RXSync</title>
+<title>Comece os 7 dias grátis — RXSync</title>
 <link rel="stylesheet" href="/assets/fontes/fontes.css">
 <link rel="stylesheet" href="/assets/ancora/tokens.css">
-<!-- Tailwind CSS -->
-    <!-- CSS do Tailwind 3.4.17 gerado uma vez e guardado no site (#93) -->
-<link rel="stylesheet" href="/assets/css/contratar.css">
-    
-    <!-- Lucide Icons -->
-    <script src="/assets/vendor/lucide-0.468.0.min.js"></script>
-
-    <style>
-        section[id], main [id] { scroll-margin-top: 6rem; }
-        .faq-content { max-height: 0; overflow: hidden; transition: max-height 0.4s ease-out; }
-        .faq-item.active .faq-content { max-height: 1000px; }
-        .select-field {
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-            background-repeat: no-repeat; background-position: right 1rem center; background-size: 1.1rem; padding-right: 2.75rem;
-        }
-        @media (prefers-reduced-motion: reduce) {
-            html { scroll-behavior: auto; }
-            .animate-pulse { animation: none; }
-        }
-        .faq-item.active .faq-icon { transform: rotate(180deg); }
-        .mockup-scroll::-webkit-scrollbar { width: 4px; }
-        .mockup-scroll::-webkit-scrollbar-track { background: transparent; }
-        .mockup-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-    </style>
+<!-- Criar a conta (rxsync-sistema DEC-285, o D1 e o D2 do cadastro progressivo): molde F, uma coisa por tela, os passos
+     Conta, Clínica e WhatsApp no alto. Cores, tamanhos e espaços só do assets/ancora/tokens.css. -->
 <style>
-  .campo { width:100%; border:1px solid #cbd5e1; border-radius:.75rem; padding:.8rem 1rem; font-size:1rem; color:#0f172a; background:#fff; }
-  .campo:focus { outline:none; border-color:#10b981; box-shadow:0 0 0 3px rgba(16,185,129,.15); }
-  .campo.erro { border-color:#dc2626; background:#fef2f2; }
-  .msg-erro { font-size:.75rem; color:#dc2626; margin-top:.35rem; display:none; }
-  .msg-erro.on { display:block; }
-  .rotulo { display:block; font-size:.8rem; font-weight:700; color:#334155; margin-bottom:.35rem; }
-  .etapa { display:none; } .etapa.ativa { display:block; }
-  .termos-box { height:300px; overflow-y:auto; border:1px solid #cbd5e1; border-radius:.75rem; background:#fff; }
-  .termos-box iframe { width:100%; height:100%; border:0; }
-  .isca { position:absolute; left:-9999px; opacity:0; height:0; overflow:hidden; }
+  body { margin: 0; background: var(--superficie-2); line-height: var(--l-corpo); font-size: var(--t-corpo); }
+  .fundo-f { padding: var(--e-6) var(--e-4) var(--e-10); }
+  .cartao-f { max-width: 480px; margin: 0 auto; background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--r-cartao); padding: var(--e-6) var(--e-5); }
+  .passos-f { display: flex; gap: var(--e-1); list-style: none; margin: 0 0 var(--e-5); padding: 0; }
+  .passos-f li { flex: 1; font-size: var(--t-peq); line-height: var(--l-peq); font-weight: 500; color: var(--texto-2); padding-top: var(--e-2); border-top: 3px solid var(--borda); }
+  .passos-f li.agora { border-top-color: var(--primaria); color: var(--primaria); font-weight: 600; }
+  .cartao-f h1 { font-size: var(--t-titulo); line-height: var(--l-titulo); margin: 0 0 var(--e-2); }
+  .sub { color: var(--texto-2); margin: 0 0 var(--e-5); }
+  .quebra { overflow-wrap: anywhere; }
+  .cf-campo { margin-bottom: var(--e-4); }
+  .cf-campo label { display: block; font-size: var(--t-2); line-height: var(--l-2); font-weight: 500; margin-bottom: 6px; }
+  .entrada { display: block; box-sizing: border-box; width: 100%; min-height: var(--alvo); padding: 10px var(--e-3); border: 1px solid var(--borda-campo); border-radius: var(--r-botao);
+    background: var(--superficie); color: var(--texto); font: inherit; -webkit-appearance: none; appearance: none; }
+  .entrada:focus { outline: 2px solid var(--primaria); outline-offset: 1px; }
+  .entrada.com-erro { border: 2px solid var(--perigo-texto); }
+  .codigo { letter-spacing: 6px; font-size: var(--t-bloco); text-align: center; }
+  .fone { display: flex; align-items: stretch; }
+  .fone .ddi { display: inline-flex; align-items: center; padding: 0 var(--e-3); border: 1px solid var(--borda-campo); border-right: 0; border-radius: var(--r-botao) 0 0 var(--r-botao); background: var(--superficie-2); color: var(--texto-2); }
+  .fone .entrada { border-radius: 0 var(--r-botao) var(--r-botao) 0; }
+  .dica { font-size: var(--t-2); line-height: var(--l-2); color: var(--texto-2); margin: 6px 0 0; }
+  .erro-txt { font-size: var(--t-2); line-height: var(--l-2); color: var(--perigo-texto); margin: 6px 0 0; }
+  .marcar { display: flex; align-items: flex-start; gap: var(--e-3); min-height: var(--alvo); padding: var(--e-2) 0; cursor: pointer; font-size: var(--t-2); line-height: var(--l-2); }
+  .marcar input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; accent-color: var(--primaria); }
+  .mudo { color: var(--texto-2); }
+  .aviso-erro { display: flex; gap: var(--e-2); align-items: flex-start; padding: var(--e-3); border-radius: var(--r-cartao); background: var(--perigo-fundo); color: var(--perigo-texto); margin: var(--e-3) 0; font-size: var(--t-2); line-height: var(--l-2); }
+  .aviso-erro svg { flex: none; width: 20px; height: 20px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--e-2); min-height: var(--alvo-principal); padding: 0 var(--e-5); border-radius: var(--r-botao); font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; box-sizing: border-box; }
+  .btn.pri { background: var(--primaria); color: var(--botao-texto); border: 1px solid var(--primaria); }
+  .btn.pri:disabled { opacity: .6; cursor: default; }
+  .btn.plena { width: 100%; margin-top: var(--e-3); }
+  .link { background: none; border: 0; padding: 0; color: var(--primaria); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font: inherit; min-height: var(--alvo); display: inline-flex; align-items: center; }
+  .pe-f { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--e-2); margin-top: var(--e-3); }
+  .legenda-f { font-size: var(--t-2); line-height: var(--l-2); color: var(--texto-2); margin: var(--e-4) 0 0; }
+  .voltar { display: inline-flex; align-items: center; gap: var(--e-1); min-height: var(--alvo); padding: 0 var(--e-2) 0 0; border: 0; background: none; color: var(--primaria); font: inherit; font-weight: 500; cursor: pointer; margin-bottom: var(--e-1); }
+  .voltar svg { width: 16px; height: 16px; }
+  .isca { position: absolute; left: -9999px; opacity: 0; height: 0; overflow: hidden; }
+  .pe-pagina { text-align: center; padding: 0 var(--e-4) var(--e-8); }
+  .pe-pagina button { font-size: var(--t-peq); line-height: var(--l-peq); color: var(--texto-2); }
+  [hidden] { display: none !important; }
+  @media (min-width: 768px) { .fundo-f { padding-top: var(--e-10); } .cartao-f { padding: var(--e-8); } }
 </style>
 <link rel="stylesheet" href="/assets/ancora/site.css">
 </head>
-<body class="bg-slate-50 font-sans antialiased">
+<body>
 
 <!-- Cabeçalho da contratação: o mesmo do onboarding e do conectar (estilo no assets/ancora/site.css; rxsync-sistema #225, item 20). -->
 <header class="topo-f">
   <div class="topo-f-in">
     <a href="/" class="topo-f-marca"><img src="/assets/icones/rxsync-32.png" width="28" height="28" alt="">RXSync</a>
-    <a href="/#precos" id="voltarPlanos" class="topo-f-passo">Voltar aos planos</a>
+    <a href="/painel/" id="jaTenho" class="topo-f-passo">Já tenho conta</a>
   </div>
 </header>
 
-<main class="max-w-3xl mx-auto px-5 py-8">
+<main class="fundo-f">
+  <div class="cartao-f">
+    <ol class="passos-f" aria-label="Passos"><li class="agora" aria-current="step">Conta</li><li>Clínica</li><li>WhatsApp</li></ol>
 
-  <!-- Molde F (rxsync-sistema DEC-156): uma coisa por tela, "Passo N de 5", "Continuar" fixo embaixo no celular e o
-       "Confira suas respostas" no fim, com o aceite e os botões de concluir. -->
-  <div class="passos-barra" id="progresso" aria-hidden="true"><div data-p="1" class="feito"></div><div data-p="2"></div><div data-p="3"></div><div data-p="4"></div><div data-p="5"></div></div>
-
-  <form id="form" novalidate>
-
-    <section class="etapa ativa bg-white rounded-2xl border border-slate-200 p-6" data-etapa="1">
-      <p class="passo-de">Passo 1 de 5</p>
-      <h2 class="text-lg font-bold text-primary-900 mb-1">Escolha o plano</h2>
-      <p class="text-slate-500 text-sm mb-5">Dá para mudar de plano depois, pelo painel.</p>
-      <div class="border border-slate-200 rounded-2xl overflow-hidden">
-    <div class="px-5 pt-5">
-      <div class="grid grid-cols-2 gap-2 mb-3">
-        <button type="button" data-plano="essencial" class="btnPlano text-sm font-bold py-3 rounded-xl border-2">Essencial</button>
-        <button type="button" data-plano="gestao" class="btnPlano text-sm font-bold py-3 rounded-xl border-2">Gestão Inteligente</button>
-      </div>
-      <div class="grid grid-cols-2 gap-2 mb-3">
-        <button type="button" data-ciclo="mensal" class="btnCiclo text-sm font-bold py-2.5 rounded-xl border-2">Mensal</button>
-        <button type="button" data-ciclo="anual" class="btnCiclo text-sm font-bold py-2.5 rounded-xl border-2">Anual <span class="text-emerald-600">economize</span></button>
-      </div>
-      <div id="blocoForma" class="hidden grid-cols-2 gap-2 mb-3">
-        <button type="button" data-forma="parcelado" class="btnForma text-xs font-bold py-2.5 rounded-lg border-2">Parcelado em 12x</button>
-        <button type="button" data-forma="avista" class="btnForma text-xs font-bold py-2.5 rounded-lg border-2">À vista <span class="text-emerald-600">(12 meses pelo preço de 10)</span></button>
-      </div>
-    </div>
-
-    <div class="caixa-preco px-5 py-5">
-      <div class="flex items-end justify-between gap-4 flex-wrap">
-        <div>
-          <p id="precoPrincipal" class="text-3xl font-black leading-none">R$&nbsp;299<span class="text-base font-medium text-white/60">/mês</span></p>
-          <p id="precoDetalhe" class="text-sm text-white/70 mt-2">Sem fidelidade</p>
-        </div>
-        <span id="selo" class="hidden text-xs font-bold bg-emerald-500 text-white rounded-full px-3 py-1.5 shrink-0"></span>
-      </div>
-    </div>
-
-    <div class="px-5 py-5 bg-slate-50 border-t border-slate-200">
-      <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">O que está incluso</p>
-      <ul id="features" class="space-y-2.5"></ul>
-      <p id="notaUpgrade" class="text-xs text-slate-500 mt-4 pt-4 border-t border-slate-200"></p>
-    </div>
-      </div>
-      <!-- rxsync-sistema DEC-182: a Implantação completa é opcional (desmarcada). Fica no passo do plano, porque muda o que
-           se paga (auditoria de 01/11/2026, FD-33); o preço acima e o "Confira suas respostas" mostram quando marcada. -->
-      <label class="flex items-start gap-3 p-4 rounded-xl border-2 border-slate-200 cursor-pointer mt-4 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50">
-        <input type="checkbox" id="querImplantacao" class="mt-1 w-5 h-5 accent-emerald-600 shrink-0">
-        <span class="text-sm text-slate-700"><strong>Quero a Implantação completa</strong> (opcional, R$&nbsp;999, uma vez só). Fazemos as perguntas, configuramos a assistente com você, conectamos o WhatsApp, deixamos o painel pronto e damos 1 ano de suporte no WhatsApp para mudanças na configuração. Sem ela, você mesmo configura pelo formulário e pelo painel. No teste grátis, só é cobrada se você continuar.</span>
-      </label>
-      <div class="acao-fixa-f"><button type="button" class="proximo w-full mt-6 bg-primary-900 text-white font-bold py-3.5 rounded-xl hover:bg-primary-800 transition-colors">Continuar</button></div>
+    <!-- D1. Criar a conta: o nome, o e-mail, o WhatsApp da clínica e o aceite único; sem plano, sem CPF ou CNPJ, sem senha. -->
+    <section id="d1">
+      <h1>Comece os 7 dias grátis</h1>
+      <p class="sub">Sem cartão e sem plano para escolher agora. São 3 passos: a conta, a clínica e o WhatsApp.</p>
+      <form id="formConta" novalidate>
+        <div class="cf-campo"><label for="nome">Seu nome</label><input class="entrada" id="nome" type="text" autocomplete="name" maxlength="120"><p class="erro-txt" id="nomeErro" hidden></p></div>
+        <div class="cf-campo"><label for="email">E-mail</label><input class="entrada" id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="160">
+          <p class="erro-txt" id="emailErro" hidden></p><p class="dica">Um código chega aqui para confirmar. Não há senha para criar.</p></div>
+        <div class="cf-campo"><label for="whatsapp">WhatsApp da clínica</label>
+          <div class="fone"><span class="ddi" aria-hidden="true">+55</span><input class="entrada" id="whatsapp" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="16" aria-describedby="whatsappDica"></div>
+          <p class="erro-txt" id="whatsappErro" hidden></p><p class="dica" id="whatsappDica">O número em que os pacientes falam com a clínica. É nele que a assistente vai atender.</p></div>
+        <label class="marcar"><input type="checkbox" id="aceite"><span>Li e aceito os <a href="/termos/" target="_blank" rel="noopener">Termos de Uso</a> (com o Acordo de Tratamento de Dados) e a <a href="/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
+        <p class="erro-txt" id="aceiteErro" hidden></p>
+        <label class="marcar"><input type="checkbox" id="aceiteWhatsapp"><span>Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pela assistente virtual dela. <span class="mudo">(opcional)</span></span></label>
+        <div class="isca" aria-hidden="true"><label for="empresa_site">Não preencher</label><input id="empresa_site" tabindex="-1" autocomplete="off"></div>
+        <div id="msgConta" role="alert"></div>
+        <button class="btn pri plena" type="submit" id="btnCriar">Criar a conta</button>
+        <p class="legenda-f">Se você parar no meio, a RXSync lembra você pelo WhatsApp (até 3 vezes) e por e-mail. Dá para pedir para parar quando quiser.</p>
+      </form>
     </section>
 
-    <section class="etapa bg-white rounded-2xl border border-slate-200 p-6" data-etapa="2">
-      <button type="button" class="voltar voltar-topo">‹ Voltar</button>
-      <p class="passo-de">Passo 2 de 5</p>
-      <h2 class="text-lg font-bold text-primary-900 mb-1">Quem vamos atender</h2>
-      <p class="text-slate-500 text-sm mb-6">Começamos pelo básico. Leva menos de um minuto.</p>
-      <div class="space-y-4">
-        <div aria-hidden="true" class="isca">
-          <label for="empresa_site">Não preencher</label>
-          <input id="empresa_site" tabindex="-1" autocomplete="off">
-        </div>
-        <div><label class="rotulo" for="nome">Seu nome completo</label><input id="nome" class="campo" autocomplete="name"><p class="msg-erro" data-de="nome">Informe nome e sobrenome.</p></div>
-        <div><label class="rotulo" for="clinica">Nome da clínica ou consultório</label><input id="clinica" class="campo" autocomplete="organization"><p class="msg-erro" data-de="clinica">Informe o nome do seu negócio.</p></div>
-        <div><label class="rotulo" for="email">E-mail</label><input id="email" type="email" class="campo" autocomplete="email" inputmode="email"><p class="msg-erro" data-de="email">E-mail inválido.</p></div>
-        <div><label class="rotulo" for="whatsapp">Seu WhatsApp, com DDD</label><p class="text-xs text-slate-500 mb-2 leading-relaxed">É por aqui que falamos com você durante a implantação. Pode ser o seu pessoal, ou o de quem responde pela contratação.<br><strong class="text-slate-600">Não é o número que a assistente vai atender</strong> — esse você escolhe depois, na configuração.</p><input id="whatsapp" class="campo" inputmode="numeric" maxlength="15" placeholder="(00) 00000-0000"><p class="msg-erro" data-de="whatsapp">Telefone inválido.</p></div>
-        <!-- rxsync-sistema DEC-259: a caixa do WhatsApp, desmarcada e opcional, separada dos Termos. -->
-        <label class="flex items-start gap-3 p-3 rounded-xl border-2 border-slate-200 cursor-pointer has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50">
-          <input type="checkbox" id="aceiteWhatsapp" class="mt-1 w-5 h-5 accent-emerald-600 shrink-0">
-          <span class="text-sm text-slate-700">Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pela assistente virtual dela. <span class="text-slate-500">(opcional)</span></span>
-        </label>
-      </div>
-      <div class="acao-fixa-f"><button type="button" class="proximo w-full mt-6 bg-primary-900 text-white font-bold py-3.5 rounded-xl hover:bg-primary-800 transition-colors">Continuar</button></div>
-      <p class="text-xs text-slate-400 mt-4 text-center">Seus dados são usados apenas para esta contratação.</p>
+    <!-- D1. O WhatsApp já fez o teste: entrar na conta, sem segundo teste. -->
+    <section id="dJa" hidden>
+      <h1>Este número já tem uma conta</h1>
+      <p class="sub">Não deu para começar um teste novo com este WhatsApp. Se você já tem conta, entre por ela para continuar; senão, fale com a gente.</p>
+      <a class="btn pri plena" href="/painel/" id="btnEntrarConta">Entrar na conta</a>
+      <div class="pe-f"><button class="link" type="button" id="btnOutroNumero">‹ Usar outro número</button><a class="link" href="mailto:contato@rxsync.com.br">Falar com a RXSync</a></div>
     </section>
 
-    <section class="etapa bg-white rounded-2xl border border-slate-200 p-6" data-etapa="3">
-      <button type="button" class="voltar voltar-topo">‹ Voltar</button>
-      <p class="passo-de">Passo 3 de 5</p>
-      <h2 class="text-lg font-bold text-primary-900 mb-1">Dados de faturamento</h2>
-      <p class="text-slate-500 text-sm mb-5">Para emitir a nota fiscal e identificar quem está contratando nos Termos.</p>
-
-      <div class="flex gap-2 mb-5">
-        <button type="button" data-tipo="pj" class="btnTipo flex-1 text-sm font-bold py-2.5 rounded-xl border-2">Pessoa jurídica</button>
-        <button type="button" data-tipo="pf" class="btnTipo flex-1 text-sm font-bold py-2.5 rounded-xl border-2">Pessoa física</button>
-      </div>
-
-      <div class="space-y-4">
-        <div id="wrapCnpj">
-          <label class="rotulo" for="cnpj">CNPJ</label>
-          <input id="cnpj" class="campo" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00">
-          <p class="msg-erro" data-de="cnpj">CNPJ inválido.</p>
-          <p id="cnpjMsg" class="text-xs mt-1.5 hidden"></p>
-        </div>
-        <div id="wrapRazao"><label class="rotulo" for="razao">Razão social</label><input id="razao" class="campo"><p class="msg-erro" data-de="razao">Informe a razão social.</p></div>
-
-        <div>
-          <label class="rotulo" for="cep">CEP</label>
-          <input id="cep" class="campo" inputmode="numeric" maxlength="9" placeholder="00000-000">
-          <p class="msg-erro" data-de="cep">CEP não encontrado.</p>
-          <p id="cepMsg" class="text-xs mt-1.5 hidden"></p>
-        </div>
-
-        <div id="blocoEndereco" class="hidden space-y-4">
-          <div><label class="rotulo" for="logradouro">Rua / avenida</label><input id="logradouro" class="campo"><p class="msg-erro" data-de="logradouro">Informe o logradouro.</p></div>
-          <div class="grid grid-cols-3 gap-3">
-            <div><label class="rotulo" for="numero">Número</label><input id="numero" class="campo" inputmode="numeric" maxlength="8"><p class="msg-erro" data-de="numero">Obrigatório.</p></div>
-            <div class="col-span-2"><label class="rotulo" for="complemento">Complemento</label><input id="complemento" class="campo" placeholder="Sala 302, bloco B..."></div>
-          </div>
-          <div class="grid grid-cols-3 gap-3">
-            <div class="col-span-2"><label class="rotulo" for="bairro">Bairro</label><input id="bairro" class="campo"><p class="msg-erro" data-de="bairro">Informe o bairro.</p></div>
-            <div><label class="rotulo" for="uf">UF</label><input id="uf" class="campo" maxlength="2"></div>
-          </div>
-          <div><label class="rotulo" for="cidade">Cidade</label><input id="cidade" class="campo"><p class="msg-erro" data-de="cidade">Informe a cidade.</p></div>
-        </div>
-
-        <div><label class="rotulo" for="cpf"><span id="rotuloCpf">CPF de quem está contratando</span></label><input id="cpf" class="campo" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"><p class="msg-erro" data-de="cpf">CPF inválido.</p></div>
-        <div id="wrapTitular" class="hidden"><label class="rotulo" for="titular">Nome do titular do CPF</label><input id="titular" class="campo"><p class="text-xs text-slate-500 mt-1.5">Preenchido a partir da etapa anterior. Ajuste se necessário.</p></div>
-      </div>
-
-      <div class="acao-fixa-f"><button type="button" class="proximo w-full mt-6 bg-primary-900 text-white font-bold py-3.5 rounded-xl hover:bg-primary-800 transition-colors">Continuar</button></div>
+    <!-- D2. O código no e-mail: um campo só, colar funciona, reenviar com espera. -->
+    <section id="d2" hidden>
+      <button class="voltar" type="button" id="btnVoltarD1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Voltar</button>
+      <h1>Confira o seu e-mail</h1>
+      <p class="sub">Mandamos um código de 6 dígitos para <strong class="quebra" id="emailMostrado"></strong>. Ele vale por 15 minutos.</p>
+      <form id="formCodigo" novalidate>
+        <div class="cf-campo"><label for="codigo">Código do e-mail</label><input class="entrada codigo" id="codigo" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></div>
+        <div id="msgCodigo" role="alert"></div>
+        <button class="btn pri plena" type="submit" id="btnConfirmar">Confirmar</button>
+        <div class="pe-f"><span class="legenda-f" id="reenviarEspera" aria-live="polite"></span><button class="link" type="button" id="btnReenviar" hidden>Mandar outro código</button><button class="link" type="button" id="btnCorrigir">Corrigir o e-mail</button></div>
+      </form>
     </section>
 
-    <section class="etapa bg-white rounded-2xl border border-slate-200 p-6" data-etapa="4">
-      <button type="button" class="voltar voltar-topo">‹ Voltar</button>
-      <p class="passo-de">Passo 4 de 5</p>
-      <h2 class="text-lg font-bold text-primary-900 mb-1">Termos da contratação</h2>
-      <p class="text-slate-500 text-sm mb-5">Leia antes de aceitar. Este é o contrato entre você e a RXSync, já preenchido com os seus dados.</p>
-
-      <div class="termos-box mb-3"><iframe id="frameTermos" title="Termos de Uso RXSync versão 2026-12-v11"></iframe></div>
-      <p class="text-xs text-slate-500 mb-5">Versão <strong>2026-12-v11</strong> · <a id="linkTermos" href="/termos/2026-12-v11.html" target="_blank" rel="noopener" class="text-primary-600 underline">abrir em nova aba</a></p>
-      <p class="text-xs text-slate-500 mb-5 -mt-3">Os dados deste cadastro são tratados pela RXSync conforme a <a href="/privacidade.html" target="_blank" rel="noopener" class="text-primary-600 underline">Política de Privacidade</a>.</p>
-
-      <div class="acao-fixa-f"><button type="button" class="proximo w-full mt-6 bg-primary-900 text-white font-bold py-3.5 rounded-xl hover:bg-primary-800 transition-colors">Continuar</button></div>
+    <!-- Conta criada: o painel abre já com a sessão, em "Sobre a clínica". -->
+    <section id="dPronto" hidden>
+      <h1>Conta criada</h1>
+      <p class="sub" role="status">Abrindo o painel para o próximo passo: sobre a clínica.</p>
+      <a class="btn pri plena" href="/painel/">Abrir o painel</a>
     </section>
-
-    <section class="etapa bg-white rounded-2xl border border-slate-200 p-6" data-etapa="5">
-      <button type="button" class="voltar voltar-topo">‹ Voltar</button>
-      <p class="passo-de">Passo 5 de 5</p>
-      <h2 class="text-lg font-bold text-primary-900 mb-1">Confira suas respostas</h2>
-      <p class="text-slate-500 text-sm mb-5">Se algo estiver errado, toque em "Alterar". Depois, aceite os Termos e escolha como começar.</p>
-      <dl class="resumo-f mb-5" id="resumo"></dl>
-      <label class="flex items-start gap-3 p-4 rounded-xl border-2 border-slate-200 cursor-pointer mb-3 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50">
-        <input type="checkbox" id="aceiteTermos" class="mt-1 w-5 h-5 accent-emerald-600 shrink-0">
-        <span class="text-sm text-slate-700">Li e aceito os <strong>Termos de Uso e Condições de Contratação</strong>, versão 2026-12-v11.</span>
-      </label>
-      <label class="flex items-start gap-3 p-4 rounded-xl border-2 border-slate-200 cursor-pointer mb-5 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50">
-        <input type="checkbox" id="aceiteDpa" class="mt-1 w-5 h-5 accent-emerald-600 shrink-0">
-        <span class="text-sm text-slate-700">Li e aceito o <strong>Acordo de Tratamento de Dados Pessoais</strong> (Anexo II), na condição de controlador dos dados dos meus pacientes.</span>
-      </label>
-
-      <!-- rxsync-sistema DEC-183: o aceite dos e-mails de novidades é separado dos Termos e desmarcado. -->
-      <label class="flex items-start gap-3 p-4 rounded-xl border-2 border-slate-200 cursor-pointer mb-5 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50">
-        <input type="checkbox" id="aceiteNovidades" class="mt-1 w-5 h-5 accent-emerald-600 shrink-0">
-        <span class="text-sm text-slate-700">Aceito receber e-mails com novidades e promoções <span class="text-slate-500">(opcional; você pode sair quando quiser)</span>.</span>
-      </label>
-
-      <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 mb-5">
-        <p class="text-xs text-slate-600 leading-relaxed"><strong class="text-primary-900">Sete dias para desistir.</strong> Você pode cancelar sem custo e sem justificativa em até 7 dias corridos, e devolvemos integralmente o que tiver sido pago.</p>
-        <p class="text-xs text-slate-600 leading-relaxed mt-2"><strong class="text-primary-900">Teste grátis.</strong> Se você escolher &ldquo;Começar 7 dias grátis&rdquo;, não paga nada agora. Os 7 dias contam a partir do dia em que a assistente entrar no ar. Você só paga se decidir continuar.</p>
-      </div>
-
-      <div id="erroAceite" class="hidden text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl p-3 mb-4"></div>
-      <div class="flex flex-col gap-3">
-        <button type="submit" id="btnTeste" data-modalidade="teste" class="w-full bg-emerald-500 text-white font-bold py-3.5 rounded-xl hover:bg-emerald-400 transition-colors shadow-lg">Começar 7 dias grátis</button>
-        <p class="text-xs text-slate-500 text-center -mt-1">Sem cartão e sem cobrança automática.</p>
-        <button type="submit" id="btnEnviar" data-modalidade="contratado" class="w-full bg-white text-primary-900 font-bold py-3.5 rounded-xl border-2 border-primary-900 hover:bg-slate-50 transition-colors">Contratar e pagar agora</button>
-      </div>
-    </section>
-
-  </form>
-
-  <section id="sucesso" class="hidden bg-white rounded-2xl border border-emerald-200 shadow-sm p-8 text-center">
-    <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-4 text-3xl">&check;</div>
-    <h2 id="sucessoTitulo" class="text-xl font-extrabold text-primary-900 mb-2">Contratação registrada</h2>
-    <p id="sucessoTexto" class="text-slate-600 text-sm leading-relaxed max-w-md mx-auto">Falta só o pagamento da primeira mensalidade. Assim que ele for confirmado, você recebe por e-mail o link para configurar a sua assistente.</p>
-    <div id="pagamentoBox" class="hidden mt-6 max-w-md mx-auto text-left border border-slate-200 rounded-xl p-5 bg-slate-50">
-      <div id="pagamentoCarregando" class="flex items-center gap-3 text-sm text-slate-600">
-        <span class="inline-block w-4 h-4 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin"></span>
-        Gerando o seu link de pagamento...
-      </div>
-      <div id="pagamentoPronto" class="hidden">
-        <div class="text-xs text-slate-500">Primeira cobrança</div>
-        <div id="pagamentoResumo" class="text-base font-bold text-primary-900 mt-0.5"></div>
-        <a id="pagamentoLink" href="#" target="_blank" rel="noopener" class="block text-center mt-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl">Pagar agora</a>
-        <p class="text-xs text-slate-500 mt-3">Pix, boleto ou cartão, na página segura do Asaas. O mesmo link também foi para o seu e-mail. Assim que o pagamento for confirmado, você recebe um e-mail com o próximo passo.</p>
-      </div>
-      <p id="pagamentoDemorou" class="hidden text-sm text-slate-600">O link está demorando um pouco. Ele chega no seu e-mail em alguns minutos (confira também o spam).</p>
-    </div>
-    <a id="linkOnboarding" href="#" class="hidden block text-center mt-6 bg-primary-900 hover:bg-primary-800 text-white font-bold py-3.5 rounded-xl max-w-md mx-auto">Configurar a assistente agora</a>
-    <a href="/" class="inline-block mt-6 text-sm font-bold text-primary-700 underline">Voltar ao site</a>
-  </section>
+  </div>
 </main>
 
-<!-- "Preferências de cookies" (rxsync-sistema DEC-200): o consentimento.js abre o aviso de novo (data-cookies). -->
-<footer class="max-w-3xl mx-auto px-5 py-8 text-center">
-  <button type="button" class="text-xs text-slate-500 underline" data-cookies>Preferências de cookies</button>
+<footer class="pe-pagina">
+  <button type="button" class="link" data-cookies>Preferências de cookies</button>
 </footer>
 
 <!-- Google Analytics só depois de "Aceitar" e chat só no toque (rxsync-sistema DEC-112). O chat abre numa aba nova, na
@@ -279,574 +146,147 @@
 <script src="/assets/consentimento.js" data-chat-fora></script>
 
 <script>
+// Criar a conta (rxsync-sistema DEC-280 e DEC-285): o workflow 20, ações conta_pedir e conta_confirmar. O servidor confere
+// tudo de novo; a página só ajuda a pessoa a acertar antes. Tudo o que vem do servidor entra como texto.
 const WEBHOOK = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/cadastro';
-
 const ORIGEM_CHAVE = 'rxsync-site-2026';
-const LINK_PAGAMENTO = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/link-pagamento';
-const COBRAR_AGORA = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/cobrar-agora';
+const VERSAO_TERMOS = '2026-12-v11';
+const VERSAO_POLITICA = '2026-12-v30';
+const $ = id => document.getElementById(id);
+const dig = v => String(v || '').replace(/\D/g, '');
+const ESTADO = { email: '', timer: null, inicio: Date.now(), checkout: false };
 
-// Depois da contratação paga: pergunta ao n8n (workflow 30) pelo link do Asaas até ele ficar pronto (~até 90 s).
-async function aguardarLink(clienteId, email) {
-  let chave = ''; try { chave = sessionStorage.getItem('rx_contratacao_chave') || ''; } catch (_) {}
-  const box = document.getElementById('pagamentoBox');
-  box.classList.remove('hidden');
-  // Pede ao workflow 30 para criar a cobrança agora (se falhar, o 30 cria sozinho em até 15 minutos e manda por e-mail).
-  try {
-    await fetch(COBRAR_AGORA, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-rxsync-origem': ORIGEM_CHAVE }, body: JSON.stringify({ cliente_id: clienteId }) });
-  } catch (e) { /* segue esperando o link */ }
-  for (let i = 0; i < 30; i++) {
-    await new Promise(res => setTimeout(res, i === 0 ? 2500 : 3000));
-    try {
-      const r = await fetch(LINK_PAGAMENTO, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-rxsync-origem': ORIGEM_CHAVE },
-        body: JSON.stringify({ cliente_id: clienteId, email, chave })
-      });
-      const j = await r.json().catch(() => ({}));
-      if (j && j.pronto && j.link) {
-        document.getElementById('pagamentoCarregando').classList.add('hidden');
-        document.getElementById('pagamentoResumo').textContent = j.resumo || 'RXSync';
-        document.getElementById('pagamentoLink').href = j.link;
-        document.getElementById('pagamentoPronto').classList.remove('hidden');
-        ev('link_pagamento_exibido', {});
-        esperarPagamento(clienteId, email, chave);
-        return;
-      }
-      if (j && j.erro) {
-        document.getElementById('pagamentoCarregando').classList.add('hidden');
-        document.getElementById('pagamentoDemorou').textContent = j.erro;
-        document.getElementById('pagamentoDemorou').classList.remove('hidden');
-        return;
-      }
-      if (j && j.pago) {
-        if (pagamentoConfirmado(j)) return;
-        document.getElementById('pagamentoCarregando').classList.add('hidden');
-        document.getElementById('pagamentoDemorou').textContent = 'Pagamento já confirmado. Confira o seu e-mail para o próximo passo.';
-        document.getElementById('pagamentoDemorou').classList.remove('hidden');
-        return;
-      }
-    } catch (e) { /* tenta de novo */ }
-  }
-  document.getElementById('pagamentoCarregando').classList.add('hidden');
-  document.getElementById('pagamentoDemorou').classList.remove('hidden');
+function ev(nome, extra) { if (typeof gtag === 'function') gtag('event', nome, extra || {}); }
+function mostrar(id) {
+  ['d1', 'dJa', 'd2', 'dPronto'].forEach(s => { $(s).hidden = s !== id; });
+  window.scrollTo(0, 0);
+  const alvo = $(id).querySelector('input:not([type=checkbox]), h1'); if (alvo && alvo.tagName === 'INPUT') try { alvo.focus(); } catch (e) {}
 }
-// Depois do "Pagar agora" (rxsync-sistema #225, item 15): continua perguntando a cada 5 s (até 30 minutos) e de novo
-// quando a pessoa volta para esta aba. Pago, a página mostra "Pagamento confirmado" e o botão para configurar.
-function pagamentoConfirmado(j) {
-  if (!j || !j.pago) return false;
-  document.getElementById('sucessoTitulo').textContent = 'Pagamento confirmado';
-  document.getElementById('sucessoTexto').textContent = j.link_onboarding ? 'Tudo certo. Agora é configurar a sua assistente.' : 'Tudo certo. O link para configurar a sua assistente chegou no seu e-mail.';
-  document.getElementById('pagamentoBox').classList.add('hidden');
-  const a = document.getElementById('linkOnboarding');
-  if (j.link_onboarding && /^https:\/\/rxsync\.com\.br\/onboarding\.html\?t=[A-Za-z0-9]+$/.test(j.link_onboarding)) { a.href = j.link_onboarding; a.classList.remove('hidden'); }
-  try { sessionStorage.removeItem('rx_contratacao_chave'); } catch (_) {}
-  ev('pagamento_confirmado_na_pagina', {});
-  if (!compraContada) { compraContada = true; ev('purchase', { currency: 'BRL', value: valorPrimeira(), transaction_id: codigoContratacao || undefined }); }
-  return true;
+// Um aviso só, acima do botão, com ícone e palavra (P12).
+function avisar(box, texto) {
+  box.replaceChildren();
+  if (!texto) return;
+  const p = document.createElement('p'); p.className = 'aviso-erro';
+  const ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), c = document.createElementNS(ns, 'path');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '1.75');
+  s.setAttribute('stroke-linecap', 'round'); s.setAttribute('aria-hidden', 'true'); c.setAttribute('d', 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M12 8v4M12 16h.01'); s.append(c);
+  const t = document.createElement('span'); t.textContent = texto; p.append(s, t); box.append(p);
 }
-function esperarPagamento(clienteId, email, chave) {
-  const inicio = Date.now(); let parar = false;
-  const perguntar = async () => {
-    if (parar || Date.now() - inicio > 30 * 60000 || document.visibilityState !== 'visible') return;
-    try {
-      const r = await fetch(LINK_PAGAMENTO, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-rxsync-origem': ORIGEM_CHAVE }, body: JSON.stringify({ cliente_id: clienteId, email, chave }) });
-      if (pagamentoConfirmado(await r.json())) parar = true;
-    } catch (e) { /* tenta de novo */ }
-  };
-  const t = setInterval(() => { if (parar) clearInterval(t); else perguntar(); }, 5000);
-  document.addEventListener('visibilitychange', perguntar);
+function marcar(id, texto) {
+  const campo = $(id), e = $(id + 'Erro');
+  e.textContent = texto || ''; e.hidden = !texto;
+  if (campo.type !== 'checkbox') campo.classList.toggle('com-erro', !!texto);
+  if (texto) { campo.setAttribute('aria-invalid', 'true'); campo.setAttribute('aria-describedby', id + 'Erro' + (id === 'whatsapp' ? ' whatsappDica' : '')); }
+  else { campo.removeAttribute('aria-invalid'); if (id === 'whatsapp') campo.setAttribute('aria-describedby', 'whatsappDica'); else campo.removeAttribute('aria-describedby'); }
 }
-const VERSAO = '2026-12-v11';
-// Implantação completa (rxsync-sistema DEC-182): o mesmo valor da tabela precos (scripts/precos_oficiais.json, chave implantacao).
-const IMPLANTACAO = '999';
-const querImplantacao = () => !!(document.getElementById('querImplantacao') || {}).checked;
-
-const PLANOS = {
-  essencial: { nome:'Essencial', mensal:299, anual12:'269,10', anualTotal:'3.229,20', avista:'2.990,00',
-    features: [
-      'Atendimento 24 horas por texto e áudio',
-      'Agenda da RXSync, com exportação e importação por planilha',
-      'Lembretes com confirmação e cancelamento',
-      'Urgências avisadas na hora',
-      'Link de pagamento depois de marcar',
-      'Painel com resultados',
-      'Até 3 pessoas da equipe no painel, cada uma com o próprio acesso',
-      'Espaço para instruções extras: até 500 letras',
-      'Até 5.000 mensagens por mês',
-      'Profissional da RXSync responsável pela sua conta',
-      'Treinamento da equipe (até 90 minutos)'
-    ] },
-  gestao: { nome:'Gestão Inteligente', mensal:599, anual12:'539,10', anualTotal:'6.469,20', avista:'5.990,00',
-    features: [
-      'Tudo do Essencial, e mais:',
-      'Lista de espera',
-      'Avaliação no Google para todos os pacientes',
-      'Avisos de retorno e convite para quem sumiu',
-      'Agenda por profissional e duração por tipo de consulta',
-      'Perguntas antes de agendar',
-      'Leitura de fotos e PDFs, só dados administrativos',
-      'Aba Pacientes, com importação por planilha',
-      'Assistente de gestão no painel e no seu WhatsApp',
-      'Até 3 pessoas da equipe no painel, cada uma com o próprio acesso',
-      'Instruções extras: até 2.000 letras',
-      'Até 5.000 mensagens por mês',
-      'Em implantação, sem custo extra quando chegar: integração com o sistema de gestão que tenha API aberta e acompanhamento de orçamentos.'
-    ] }
-};
-
-const q = new URLSearchParams(location.search);
-let plano = PLANOS[q.get('plano')] ? q.get('plano') : 'essencial';
-let ciclo = q.get('ciclo') === 'anual' ? 'anual' : 'mensal';
-let forma = 'parcelado';
-let tipo  = 'pj';
-let etapa = 1;
-const INICIO = Date.now();
-// De onde a pessoa chegou (o endereço anterior, ou "direto").
-const ORIGEM_CADASTRO = document.referrer || 'direto';
-let CLIENTE_ID = '';
-let LEAD_ENVIADO = false;
-
-const sel = (on) => on ? 'border-primary-900 bg-primary-900 text-white' : 'border-slate-200 text-slate-600 bg-white';
-
-function pintar() {
-  const P = PLANOS[plano];
-  document.querySelectorAll('.btnPlano').forEach(b => b.className = 'btnPlano text-sm font-bold py-3 rounded-xl border-2 ' + sel(b.dataset.plano === plano));
-  document.querySelectorAll('.btnCiclo').forEach(b => b.className = 'btnCiclo text-sm font-bold py-2.5 rounded-xl border-2 ' + sel(b.dataset.ciclo === ciclo));
-  document.querySelectorAll('.btnForma').forEach(b => b.className = 'btnForma text-xs font-bold py-2.5 rounded-lg border-2 ' + sel(b.dataset.forma === forma));
-  document.getElementById('blocoForma').className = (ciclo === 'anual' ? 'grid' : 'hidden') + ' grid-cols-2 gap-2 mb-3';
-
-  const ul = document.getElementById('features');
-  ul.innerHTML = P.features.map(f =>
-    '<li class="flex items-start gap-2.5 text-sm text-slate-700"><svg class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.7 5.3a1 1 0 010 1.4l-8 8a1 1 0 01-1.4 0l-4-4a1 1 0 111.4-1.4L8 12.6l7.3-7.3a1 1 0 011.4 0z" clip-rule="evenodd"/></svg><span>' + f + '</span></li>'
-  ).join('');
-
-  const selo = document.getElementById('selo');
-  if (ciclo === 'anual') {
-    selo.classList.remove('hidden');
-    selo.textContent = forma === 'avista' ? 'Economia de 2 mensalidades' : '12 meses';
-  } else { selo.classList.add('hidden'); }
-
-  document.getElementById('notaUpgrade').textContent = (ciclo === 'mensal')
-    ? 'Se depois você migrar de plano, a diferença vale a partir da próxima cobrança. E você tem 7 dias para desistir sem custo.'
-    : 'Se depois você migrar de plano, a diferença vale a partir da próxima cobrança. E você tem 7 dias para desistir sem custo.';
-
-  const pp = document.getElementById('precoPrincipal');
-  const pd = document.getElementById('precoDetalhe');
-  if (ciclo === 'mensal') {
-    pp.innerHTML = 'R$\u00a0' + P.mensal + '<span class="text-base font-medium text-white/60">/mês</span>';
-    pd.textContent = 'Sem fidelidade';
-  } else if (forma === 'parcelado') {
-    pp.innerHTML = '12x R$\u00a0' + P.anual12 + '<span class="text-base font-medium text-white/60"> (R$\u00a0' + P.anualTotal + ')</span>';
-    pd.textContent = 'Permanência de 12 meses';
-  } else {
-    pp.innerHTML = 'R$\u00a0' + P.avista + '<span class="text-base font-medium text-white/60"> à vista</span>';
-    pd.textContent = 'Equivale a 10 mensalidades, com 12 meses de serviço · permanência de 12 meses';
-  }
-  if (querImplantacao()) pd.textContent += ' · + R$\u00a0' + IMPLANTACAO + ' da Implantação completa, uma vez só';
-  const u = new URL(location);
-  u.searchParams.set('plano', plano); u.searchParams.set('ciclo', ciclo);
-  history.replaceState(null, '', u);
-}
-document.querySelectorAll('.btnPlano').forEach(b => b.onclick = () => { plano = b.dataset.plano; pintar(); });
-document.getElementById('querImplantacao').addEventListener('change', () => pintar());
-document.querySelectorAll('.btnCiclo').forEach(b => b.onclick = () => { ciclo = b.dataset.ciclo; pintar(); });
-document.querySelectorAll('.btnForma').forEach(b => b.onclick = () => { forma = b.dataset.forma; pintar(); });
-
-document.querySelectorAll('.btnTipo').forEach(b => b.onclick = () => {
-  tipo = b.dataset.tipo;
-  document.querySelectorAll('.btnTipo').forEach(x => x.className = 'btnTipo flex-1 text-sm font-bold py-2.5 rounded-xl border-2 ' + sel(x.dataset.tipo === tipo));
-  const pj = tipo === 'pj';
-  document.getElementById('wrapCnpj').style.display = pj ? '' : 'none';
-  document.getElementById('wrapRazao').style.display = pj ? '' : 'none';
-  document.getElementById('rotuloCpf').textContent = pj ? 'CPF de quem está contratando' : 'Seu CPF';
-  document.getElementById('wrapTitular').className = pj ? 'hidden' : '';
-  if (!pj) {
-    const t = document.getElementById('titular');
-    if (!t.value) t.value = document.getElementById('nome').value.trim();
-  }
+// O WhatsApp como a pessoa escreve: (41) 99999-0000.
+$('whatsapp').addEventListener('input', e => {
+  let d = dig(e.target.value); if ((d.length === 12 || d.length === 13) && d.slice(0, 2) === '55') d = d.slice(2); d = d.slice(0, 11);
+  e.target.value = d.length > 6 ? '(' + d.slice(0, 2) + ') ' + d.slice(2, d.length - 4) + '-' + d.slice(-4) : d.length > 2 ? '(' + d.slice(0, 2) + ') ' + d.slice(2) : d;
 });
+async function chamar(acao, dados) {
+  const r = await fetch(WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-rxsync-origem': ORIGEM_CHAVE },
+    body: JSON.stringify({ acao, dados, _armadilha: $('empresa_site').value || '' }) });
+  const j = await r.json().catch(() => null);
+  if (!j) throw new Error('resposta');
+  return j;
+}
+const juntar = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1];
 
-const dig = v => (v || '').replace(/\D/g, '');
-function mascara(el, fn, max) {
-  el.addEventListener('input', () => {
-    const p = el.selectionStart === el.value.length;
-    el.value = fn(dig(el.value).slice(0, max));
-    if (p) el.selectionStart = el.selectionEnd = el.value.length;
-  });
+// ---------------------------------------------------------------- D1
+async function pedirCodigo(reenvio) {
+  const nome = $('nome').value.trim(), email = $('email').value.trim(), tel = dig($('whatsapp').value);
+  const dados = { nome, email, whatsapp: tel, aceite: $('aceite').checked, versao_termos: VERSAO_TERMOS, versao_politica: VERSAO_POLITICA,
+    aceite_whatsapp: $('aceiteWhatsapp').checked, origem: location.origin + location.pathname, ...(window.rxOrigem ? window.rxOrigem() : {}) };
+  return chamar('conta_pedir', dados);
 }
-mascara(document.getElementById('whatsapp'), d =>
-  d.length <= 2 ? d.replace(/(\d{0,2})/, '($1')
-  : d.length <= 6 ? d.replace(/(\d{2})(\d+)/, '($1) $2')
-  : d.length <= 10 ? d.replace(/(\d{2})(\d{4})(\d+)/, '($1) $2-$3')
-  : d.replace(/(\d{2})(\d{5})(\d+)/, '($1) $2-$3'), 11);
-mascara(document.getElementById('cpf'), d =>
-  d.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2'), 11);
-mascara(document.getElementById('cep'), d => d.replace(/(\d{5})(\d)/, '$1-$2'), 8);
-mascara(document.getElementById('cnpj'), d =>
-  d.replace(/(\d{2})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1/$2').replace(/(\d{4})(\d{1,2})$/, '$1-$2'), 14);
-
-function cpfOk(v) {
-  const c = dig(v);
-  if (c.length !== 11 || /^(\d)\1{10}$/.test(c)) return false;
-  let s = 0;
-  for (let i = 0; i < 9; i++) s += +c[i] * (10 - i);
-  let r = (s * 10) % 11; if (r === 10) r = 0;
-  if (r !== +c[9]) return false;
-  s = 0;
-  for (let i = 0; i < 10; i++) s += +c[i] * (11 - i);
-  r = (s * 10) % 11; if (r === 10) r = 0;
-  return r === +c[10];
-}
-function cnpjOk(v) {
-  const c = dig(v);
-  if (c.length !== 14 || /^(\d)\1{13}$/.test(c)) return false;
-  const calc = (base) => {
-    let p = base.length === 12 ? 5 : 6, s = 0;
-    for (let i = 0; i < base.length; i++) { s += +base[i] * p; p = p === 2 ? 9 : p - 1; }
-    const r = s % 11;
-    return r < 2 ? 0 : 11 - r;
-  };
-  return calc(c.slice(0, 12)) === +c[12] && calc(c.slice(0, 13)) === +c[13];
-}
-function telOk(v) {
-  const d = dig(v);
-  if (d.length < 10 || d.length > 11) return false;
-  if (/^(\d)\1+$/.test(d)) return false;
-  if (+d.slice(0, 2) < 11) return false;
-  if (d.length === 11 && d[2] !== '9') return false;
-  return true;
-}
-const nomeOk = v => {
-  const partes = (v || '').trim().split(/\s+/).filter(p => p.length >= 2);
-  return partes.length >= 2 && /^[A-Za-zÀ-ÿ'\s.-]+$/.test(v.trim());
-};
-const emailOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((v || '').trim());
-
-function checar(id, teste) {
-  const el = document.getElementById(id);
-  const msg = document.querySelector('.msg-erro[data-de="' + id + '"]');
-  const bom = teste(el.value);
-  el.classList.toggle('erro', !bom);
-  if (msg) msg.classList.toggle('on', !bom);
-  return bom;
-}
-function validarEtapa(n) {
-  let ok = true, primeiro = null;
-  const testar = (id, fn) => { const r = checar(id, fn); if (!r && !primeiro) primeiro = id; ok = ok && r; };
-  if (n === 2) {
-    testar('nome', nomeOk); testar('clinica', v => v.trim().length > 1);
-    testar('email', emailOk); testar('whatsapp', telOk);
-  }
-  if (n === 3) {
-    if (tipo === 'pj') { testar('cnpj', cnpjOk); testar('razao', v => v.trim().length > 2); }
-    testar('cep', v => dig(v).length === 8);
-    testar('logradouro', v => v.trim().length > 2);
-    testar('numero', v => v.trim().length > 0);
-    testar('bairro', v => v.trim().length > 1);
-    testar('cidade', v => v.trim().length > 1);
-    testar('cpf', cpfOk);
-  }
-  if (primeiro) document.getElementById(primeiro).focus();
-  return ok;
-}
-['nome','clinica','email','whatsapp','cnpj','razao','cep','logradouro','numero','bairro','cidade','cpf'].forEach(id => {
-  const el = document.getElementById(id);
-  el.addEventListener('blur', () => {
-    if (!el.value) return;
-    const mapa = { nome:nomeOk, email:emailOk, whatsapp:telOk, cpf:cpfOk, cnpj:cnpjOk,
-                   clinica:v=>v.trim().length>1, razao:v=>v.trim().length>2,
-                   cep:v=>dig(v).length===8, logradouro:v=>v.trim().length>2,
-                   numero:v=>v.trim().length>0, bairro:v=>v.trim().length>1, cidade:v=>v.trim().length>1 };
-    checar(id, mapa[id]);
-  });
-});
-
-function ev(nome, extra) {
-  if (typeof gtag === 'function') gtag('event', nome, Object.assign({ plano: plano, ciclo: ciclo }, extra || {}));
-}
-// Os eventos recomendados do Google (rxsync-sistema DEC-191), junto dos de sempre: begin_checkout (ao sair do passo 1, uma vez),
-// sign_up (teste grátis criado) e purchase (pagamento confirmado na página). O valor é o da primeira cobrança; o
-// transaction_id é o código da contratação (CLI-…), sem dado pessoal.
-const numBR = v => Number(String(v).replace(/\./g, '').replace(',', '.')) || 0;
-function valorPrimeira() {
-  const P = PLANOS[plano]; if (!P) return 0;
-  const base = ciclo === 'mensal' ? numBR(P.mensal) : numBR(forma === 'parcelado' ? P.anual12 : P.avista);
-  return Math.round((base + (querImplantacao() ? numBR(IMPLANTACAO) : 0)) * 100) / 100;
-}
-let comecouCheckout = false, compraContada = false, codigoContratacao = '';
-function mostrar(n) {
-  etapa = n;
-  ev('checkout_etapa_' + n);
-  // begin_checkout ao sair do passo 1 (o plano escolhido): quem aceita os cookies já na página também conta.
-  if (n === 2 && !comecouCheckout) { comecouCheckout = true; ev('begin_checkout', { currency: 'BRL', value: valorPrimeira() }); }
-  document.querySelectorAll('.etapa').forEach(s => s.classList.toggle('ativa', +s.dataset.etapa === n));
-  document.querySelectorAll('#progresso div').forEach(d => d.classList.toggle('feito', +d.dataset.p <= n));
-  if (n === 4) carregarTermos();
-  if (n === 5) montarResumo();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-document.querySelectorAll('.proximo').forEach(b => b.onclick = () => {
-  if (!validarEtapa(etapa)) return;
-  if (etapa === 2) registrarLead();
-  mostrar(etapa + 1);
-});
-
-async function registrarLead() {
-  if (LEAD_ENVIADO) return;
-  LEAD_ENVIADO = true;
-  const v = id => (document.getElementById(id).value || '').trim();
-  try {
-    const r = await fetch(WEBHOOK, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-rxsync-origem': ORIGEM_CHAVE },
-      body: JSON.stringify({
-        _evento: 'lead',
-        status: 'Lead sem aceite',
-        produto: 'Clinica',
-        tipo_negocio: 'clínica médica',
-        representante_nome: v('nome'),
-        email: v('email'),
-        telefone: dig(v('whatsapp')),
-        plano: plano === 'gestao' ? 'Gestao' : 'Essencial',
-        observacoes: 'Iniciou a contratação no site. ' + descricaoPlano() + '.',
-        _nome_fantasia: v('clinica'),
-        _ciclo: ciclo,
-        _origem: ORIGEM_CADASTRO,
-        // rxsync-sistema DEC-259: a caixa do WhatsApp e a campanha que trouxe a pessoa (o servidor grava o texto e a hora).
-        aceite_whatsapp: document.getElementById('aceiteWhatsapp').checked,
-        ...(window.rxOrigem ? window.rxOrigem() : {})
-      })
-    });
-    const j = await r.json().catch(() => ({}));
-    if (j && j.cliente_id) CLIENTE_ID = j.cliente_id;
-  } catch (e) {
-    LEAD_ENVIADO = false;
-  }
-}
-document.querySelectorAll('.voltar').forEach(b => b.onclick = () => mostrar(etapa - 1));
-// Confira suas respostas (molde F): o que a pessoa escolheu e digitou, com "Alterar" que volta ao passo. Só texto.
-function montarResumo() {
-  const v = id => (document.getElementById(id).value || '').trim();
-  const linhas = [['Plano', descricaoPlano(true), 1], ['Implantação completa', querImplantacao() ? 'Sim, R$\u00a0' + IMPLANTACAO + ', uma vez só' : 'Não', 1], ['Seu nome', v('nome'), 2], ['Clínica', v('clinica'), 2], ['E-mail', v('email'), 2], ['WhatsApp', v('whatsapp'), 2],
-    tipo === 'pj' ? ['Empresa', v('razao') + ' · CNPJ ' + v('cnpj'), 3] : ['Titular', (v('titular') || v('nome')), 3],
-    ['Endereço', enderecoCompleto(), 3], [tipo === 'pj' ? 'CPF de quem contrata' : 'CPF', v('cpf'), 3]];
-  const dl = document.getElementById('resumo'); dl.replaceChildren();
-  linhas.forEach(([rot, val, passo]) => {
-    const dt = document.createElement('dt'); dt.textContent = rot;
-    const dd = document.createElement('dd'); dd.append(document.createTextNode(val || '—'));
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'alterar'; b.textContent = 'Alterar'; b.setAttribute('aria-label', 'Alterar ' + rot.toLowerCase());
-    b.onclick = () => mostrar(passo); dd.append(b);
-    dl.append(dt, dd);
-  });
-}
-
-function descricaoPlano(semImplantacao) {
-  const P = PLANOS[plano];
-  const impl = !semImplantacao && querImplantacao() ? ', com a Implantação completa (R$\u00a0' + IMPLANTACAO + ', uma vez só)' : '';
-  if (ciclo === 'mensal') return P.nome + ' — mensal, R$\u00a0' + P.mensal + '/mês' + impl;
-  if (forma === 'parcelado') return P.nome + ' — anual em 12x de R$\u00a0' + P.anual12 + impl;
-  return P.nome + ' — anual à vista de R$\u00a0' + P.avista + impl;
-}
-// Os termos aparecem preenchidos com os dados de quem contrata, mas os dados NUNCA vão no endereço da página (ficariam
-// nos registros do servidor e no histórico): a página dos termos abre limpa e esta página preenche os campos depois de
-// carregada (é o mesmo site, então dá para mexer no quadro e na aba nova).
-function preencherTermos(doc) {
-  const val = id => document.getElementById(id).value;
-  const posto = (chave, texto) => {
-    const el = doc && doc.querySelector('[data-cli="' + chave + '"]');
-    if (el && texto) { el.textContent = texto; el.classList.remove('pend'); }
-  };
-  if (tipo === 'pj' && val('razao')) posto('ident', val('razao') + ', CNPJ nº ' + val('cnpj') + ', com sede em ' + enderecoCompleto());
-  if (tipo === 'pf' && val('nome')) posto('ident', val('nome') + ', CPF nº ' + val('cpf') + ', residente em ' + enderecoCompleto());
-  posto('rep', val('nome') + ', CPF nº ' + val('cpf'));
-  posto('plano', descricaoPlano());
-}
-function carregarTermos() {
-  const url = '/termos/' + VERSAO + '.html';
-  const frame = document.getElementById('frameTermos');
-  frame.onload = () => { try { preencherTermos(frame.contentDocument); } catch (e) { /* sem os dados, os termos aparecem com os campos em branco */ } };
-  if (frame.getAttribute('src') === url && frame.contentDocument && frame.contentDocument.readyState === 'complete') frame.onload();
-  else frame.src = url;
-  const link = document.getElementById('linkTermos');
-  link.href = url;
-  link.onclick = e => {
-    const aba = window.open(url, '_blank');
-    if (!aba) return;   // bloqueado: o link abre os termos sem os dados
-    e.preventDefault();
-    aba.addEventListener('load', () => { try { preencherTermos(aba.document); } catch (err) { /* idem */ } });
-  };
-}
-
-document.getElementById('form').addEventListener('submit', async evt => {
-  // O parâmetro se chama evt para não esconder a função ev() de analytics, que era chamada depois do sucesso.
-  evt.preventDefault();
-  const box = document.getElementById('erroAceite');
-  if (!document.getElementById('aceiteTermos').checked || !document.getElementById('aceiteDpa').checked) {
-    box.classList.remove('hidden');
-    box.textContent = 'Para concluir, é necessário aceitar os Termos de Uso e o Acordo de Tratamento de Dados Pessoais.';
+$('formConta').addEventListener('submit', async e => {
+  e.preventDefault();
+  const falta = [];
+  const nome = $('nome').value.trim(), email = $('email').value.trim(), tel = dig($('whatsapp').value);
+  if (nome.length < 2) { falta.push('o seu nome'); marcar('nome', 'Escreva o seu nome.'); } else marcar('nome', '');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { falta.push('o e-mail'); marcar('email', email.includes('@') ? 'Falta o final do e-mail, como ".com.br".' : 'Escreva o e-mail, com o @, como nome@clinica.com.br.'); } else marcar('email', '');
+  if (!(tel.length === 10 || tel.length === 11) || tel[0] === '0') { falta.push('o WhatsApp'); marcar('whatsapp', 'O número tem o DDD e 8 ou 9 dígitos. Confira.'); } else marcar('whatsapp', '');
+  if (!$('aceite').checked) { falta.push('o aceite dos Termos'); marcar('aceite', 'Para criar a conta, marque que leu e aceita os Termos e a Política.'); } else marcar('aceite', '');
+  if (falta.length) {
+    avisar($('msgConta'), (falta.length === 1 ? 'Falta 1 coisa: ' : 'Faltam ' + falta.length + ' coisas: ') + juntar(falta) + '.');
+    const p = document.querySelector('#formConta [aria-invalid="true"]'); if (p) try { p.focus(); } catch (_) {}
     return;
   }
-  box.classList.add('hidden');
-  // Qual botão foi apertado define a modalidade: teste de 7 dias ou contratação com pagamento.
-  const btn = evt.submitter || document.getElementById('btnEnviar');
-  const modalidade = btn.dataset && btn.dataset.modalidade === 'teste' ? 'teste' : 'contratado';
-  const botoes = Array.from(document.querySelectorAll('#btnTeste, #btnEnviar'));
-  const textos = botoes.map(b => b.textContent);
-  botoes.forEach(b => { b.disabled = true; });
-  btn.textContent = 'Registrando...';
+  avisar($('msgConta'), '');
+  if (!ESTADO.checkout) { ESTADO.checkout = true; ev('begin_checkout', { currency: 'BRL' }); }
+  const b = $('btnCriar'); b.disabled = true; b.textContent = 'Mandando o código…';
+  try {
+    const r = await pedirCodigo(false);
+    if (r.whatsapp_repetido) { mostrar('dJa'); return; }
+    if (r.termos_mudaram) { avisar($('msgConta'), r.mensagem || 'Os Termos mudaram. Recarregue a página para ver a versão nova.'); return; }
+    if (!r.ok) {
+      if (['nome', 'email', 'whatsapp', 'aceite'].includes(r.campo)) marcar(r.campo, r.mensagem);
+      avisar($('msgConta'), r.mensagem || 'Não deu para mandar o código agora. Tente de novo em instantes.');
+      return;
+    }
+    ESTADO.email = email;
+    $('emailMostrado').textContent = r.email || email;
+    $('codigo').value = ''; avisar($('msgCodigo'), '');
+    esperarReenvio(r.reenviar_em || 60);
+    mostrar('d2');
+  } catch (_) {
+    avisar($('msgConta'), 'Sem conexão agora. Confira a internet e toque em Criar a conta de novo.');
+  } finally { b.disabled = false; b.textContent = 'Criar a conta'; }
+});
+$('btnOutroNumero').addEventListener('click', () => { mostrar('d1'); try { $('whatsapp').select(); } catch (_) {} });
 
-  const v = id => (document.getElementById(id).value || '').trim();
-  const P = PLANOS[plano];
-
-  const dados = {
-    _evento: 'aceite',
-    modalidade: modalidade,
-    cliente_id: CLIENTE_ID,
-    inbox_id: '',
-    status: 'Aceite registrado',
-    plano: plano === 'gestao' ? 'Gestao' : 'Essencial',
-    produto: 'Clinica',
-    tipo_negocio: 'clínica médica',
-    razao_social: tipo === 'pj' ? v('razao') : v('titular') || v('nome'),
-    cnpj: tipo === 'pj' ? dig(v('cnpj')) : '',
-    endereco: enderecoCompleto(),
-    representante_nome: v('nome'),
-    representante_cpf: dig(v('cpf')),
-    email: v('email'),
-    telefone: dig(v('whatsapp')),
-    data_aceite: new Date().toISOString(),
-    versao_termos: VERSAO,
-    ip_aceite: '',
-    aceite_dpa: 'SIM',
-    valor_mensal: ciclo === 'mensal' ? P.mensal : (forma === 'parcelado' ? P.anual12 : P.avista),
-    valor_setup: querImplantacao() ? IMPLANTACAO : '0',
-    // rxsync-sistema DEC-182 e DEC-183 (sql/083): a Implantação completa (opcional) e o aceite dos e-mails de novidades.
-    implantacao_completa: querImplantacao(),
-    aceite_novidades: document.getElementById('aceiteNovidades').checked,
-    aceite_whatsapp: document.getElementById('aceiteWhatsapp').checked,
-    ...(window.rxOrigem ? window.rxOrigem() : {}),
-    data_golive: '',
-    resp_tecnico_nome: '', resp_tecnico_conselho: '',
-    numero_whatsapp: '', numero_reserva: '', sistema_gestao: '',
-    usuarios_painel: '', website_token: '',
-    aprovacao_conteudo: 'NAO', data_aprovacao: '',
-    observacoes: 'Contratação pelo site. ' + descricaoPlano() + '.',
-
-    _tipo_pessoa: tipo,
-    _ciclo: ciclo,
-    _forma_pagamento: ciclo === 'anual' ? forma : 'mensal',
-    _nome_fantasia: v('clinica'),
-    _cep: dig(v('cep')),
-    _logradouro: v('logradouro'),
-    _numero: v('numero'),
-    _complemento: v('complemento'),
-    _bairro: v('bairro'),
-    _cidade: v('cidade'),
-    _uf: v('uf'),
-    _aceite_termos: true,
-    _armadilha: (document.getElementById('empresa_site').value || ''),
-    _tempo_preenchimento_s: Math.round((Date.now() - INICIO) / 1000),
-    _origem: ORIGEM_CADASTRO,
-    _user_agent: navigator.userAgent
+// ---------------------------------------------------------------- D2
+function esperarReenvio(s) {
+  clearInterval(ESTADO.timer);
+  const fim = Date.now() + s * 1000, txt = $('reenviarEspera'), b = $('btnReenviar');
+  const passo = () => {
+    const falta = Math.max(0, Math.ceil((fim - Date.now()) / 1000));
+    if (!falta) { clearInterval(ESTADO.timer); txt.textContent = 'Não chegou? Olhe o spam.'; b.hidden = false; return; }
+    b.hidden = true; txt.textContent = 'Não chegou? Olhe o spam. Reenviar em ' + Math.floor(falta / 60) + ':' + String(falta % 60).padStart(2, '0');
   };
-
-  try {
-    const r = await fetch(WEBHOOK, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-rxsync-origem': ORIGEM_CHAVE },
-      body: JSON.stringify(dados)
-    });
-    // 409: os Termos mudaram depois que a página abriu; mostra a mensagem do servidor (recarregar a página).
-    if (r.status === 409) {
-      let m = ''; try { m = ((await r.json()) || {}).mensagem || ''; } catch (_) {}
-      const e = new Error(m || 'Os Termos mudaram. Recarregue a página para ver a versão nova.'); e.doServidor = true; throw e;
-    }
-    if (!r.ok) throw new Error();
-    let clienteId = '';
-    let chave = '';
-    try { const j = (await r.json()) || {}; clienteId = j.cliente_id || ''; codigoContratacao = /^CLI-[A-Za-z0-9-]{1,40}$/.test(clienteId) ? clienteId : ''; chave = /^[0-9a-f]{48}$/.test(j.chave || '') ? j.chave : ''; } catch (_) {}
-    // A chave de uso único (rxsync-sistema sql/083) fica só nesta aba: com ela, depois do pagamento, o formulário abre aqui.
-    try { if (chave) sessionStorage.setItem('rx_contratacao_chave', chave); } catch (_) {}
-    document.getElementById('form').classList.add('hidden');
-    document.getElementById('progresso').classList.add('hidden');
-    document.querySelectorAll('main > div').forEach(d => d.classList.add('hidden'));
-    document.getElementById('sucesso').classList.remove('hidden');
-    if (modalidade === 'teste') {
-      document.getElementById('sucessoTitulo').textContent = 'Teste grátis registrado';
-      document.getElementById('sucessoTexto').textContent = 'Enviamos a confirmação para o seu e-mail. Em poucos minutos você recebe o link para configurar a sua assistente. Os 7 dias só começam a contar quando ela entrar no ar. Sem cartão e sem cobrança automática.';
-    }
-    if (modalidade !== 'teste' && clienteId) aguardarLink(clienteId, v('email'));
-    ev(modalidade === 'teste' ? 'teste_registrado' : 'contratacao_registrada', { forma: ciclo === 'anual' ? forma : 'mensal' });
-    if (modalidade === 'teste') ev('sign_up', { method: 'teste_7_dias' });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  } catch (e) {
-    botoes.forEach((b, i) => { b.disabled = false; b.textContent = textos[i]; });
-    box.classList.remove('hidden');
-    box.textContent = e && e.doServidor ? e.message : 'Não consegui registrar agora. Tente de novo em instantes ou fale com a gente pelo WhatsApp.';
-  }
-});
-
-const cepEl = document.getElementById('cep'), cepMsg = document.getElementById('cepMsg');
-function abrirEndereco() { document.getElementById('blocoEndereco').className = 'space-y-4'; }
-async function buscarCep() {
-  const d = dig(cepEl.value);
-  if (d.length !== 8) return;
-  cepMsg.className = 'text-xs mt-1.5 text-slate-500'; cepMsg.textContent = 'Buscando endereço...';
-  try {
-    const r = await fetch('https://brasilapi.com.br/api/cep/v2/' + d);
-    if (!r.ok) throw new Error();
-    const j = await r.json();
-    document.getElementById('logradouro').value = j.street || '';
-    document.getElementById('bairro').value = j.neighborhood || '';
-    document.getElementById('cidade').value = j.city || '';
-    document.getElementById('uf').value = j.state || '';
-    abrirEndereco();
-    cepMsg.className = 'text-xs mt-1.5 text-emerald-700';
-    cepMsg.textContent = 'Endereço encontrado. Falta só o número e o complemento.';
-    document.getElementById('numero').focus();
-  } catch (e) {
-    abrirEndereco();
-    cepMsg.className = 'text-xs mt-1.5 text-slate-500';
-    cepMsg.textContent = 'Não localizei esse CEP. Preencha o endereço manualmente.';
-  }
+  passo(); ESTADO.timer = setInterval(passo, 1000);
 }
-cepEl.addEventListener('blur', buscarCep);
-cepEl.addEventListener('input', () => { if (dig(cepEl.value).length === 8) buscarCep(); });
-
-document.getElementById('cpf').addEventListener('blur', () => {
-  const t = document.getElementById('titular');
-  if (!t.value) t.value = document.getElementById('nome').value.trim();
-});
-
-function enderecoCompleto() {
-  const v = id => document.getElementById(id).value.trim();
-  const linha1 = [v('logradouro'), v('numero')].filter(Boolean).join(', ');
-  return [linha1, v('complemento'), v('bairro'), v('cidade') + (v('uf') ? '/' + v('uf') : ''), 'CEP ' + v('cep')]
-    .filter(s => s && s !== 'CEP ').join(', ');
-}
-
-const cnpjEl = document.getElementById('cnpj'), cnpjMsg = document.getElementById('cnpjMsg');
-cnpjEl.addEventListener('blur', async () => {
-  if (!cnpjOk(cnpjEl.value)) return;
-  cnpjMsg.className = 'text-xs mt-1.5 text-slate-500'; cnpjMsg.textContent = 'Buscando dados da empresa...';
+$('btnReenviar').addEventListener('click', async () => {
+  const b = $('btnReenviar'); b.disabled = true;
   try {
-    const r = await fetch('https://brasilapi.com.br/api/cnpj/v1/' + dig(cnpjEl.value));
-    if (!r.ok) throw new Error();
-    const j = await r.json();
-    const razao = document.getElementById('razao');
-    if (!razao.value) razao.value = j.razao_social || '';
-    if (!document.getElementById('cep').value && j.cep) {
-      document.getElementById('cep').value = String(j.cep).replace(/(\d{5})(\d{3})/, '$1-$2');
-      buscarCep();
-    }
-    cnpjMsg.className = 'text-xs mt-1.5 text-emerald-700'; cnpjMsg.textContent = 'Razão social encontrada. Confira e ajuste se precisar.';
-  } catch (e) {
-    cnpjMsg.className = 'text-xs mt-1.5 text-slate-500'; cnpjMsg.textContent = 'Não consegui buscar automaticamente. Preencha a razão social abaixo.';
-  }
+    const r = await pedirCodigo(true);
+    if (r.whatsapp_repetido) { mostrar('dJa'); return; }
+    avisar($('msgCodigo'), r.ok ? '' : (r.mensagem || 'Não deu para mandar outro código agora.'));
+    esperarReenvio(r.reenviar_em || 60);
+  } catch (_) { avisar($('msgCodigo'), 'Sem conexão agora. Confira a internet e tente de novo.'); }
+  finally { b.disabled = false; }
 });
-
-document.querySelector('[data-tipo="pj"]').click();
-pintar();
+const voltarD1 = () => { clearInterval(ESTADO.timer); mostrar('d1'); };
+$('btnVoltarD1').addEventListener('click', voltarD1);
+$('btnCorrigir').addEventListener('click', () => { voltarD1(); try { $('email').select(); } catch (_) {} });
+$('formCodigo').addEventListener('submit', async e => {
+  e.preventDefault();
+  const cod = dig($('codigo').value), campo = $('codigo');
+  if (cod.length !== 6) { campo.classList.add('com-erro'); avisar($('msgCodigo'), 'O código tem 6 dígitos. Confira o e-mail e digite de novo.'); return; }
+  const b = $('btnConfirmar'); b.disabled = true; b.textContent = 'Conferindo…';
+  try {
+    const r = await chamar('conta_confirmar', { email: ESTADO.email, codigo: cod, lembrar: false });
+    if (r.ok && /^[0-9a-f]{64}$/.test(r.sessao || '')) {
+      // A sessão do painel (a mesma origem): só nesta aba, como na entrada do painel.
+      try { sessionStorage.setItem('painel_sessao', r.sessao); } catch (_) {}
+      try { if (/^[0-9a-f]{64}$/.test(r.lembranca || '')) localStorage.setItem('painel_lembranca', r.lembranca); } catch (_) {}
+      clearInterval(ESTADO.timer);
+      ev('sign_up', { method: 'codigo_email' });
+      mostrar('dPronto');
+      setTimeout(() => { location.href = '/painel/'; }, 600);
+      return;
+    }
+    if (r.ok) { mostrar('dPronto'); return; }   // conta criada sem a sessão: o "Abrir o painel" leva à entrada
+    if (r.whatsapp_repetido) { mostrar('dJa'); return; }
+    campo.classList.toggle('com-erro', r.campo === 'codigo');
+    if (r.recomecar) { $('btnReenviar').hidden = false; clearInterval(ESTADO.timer); $('reenviarEspera').textContent = ''; }
+    avisar($('msgCodigo'), r.mensagem || 'Este código não confere. Use o do último e-mail ou peça outro.');
+  } catch (_) {
+    avisar($('msgCodigo'), 'Sem conexão agora. Confira a internet e toque em Confirmar de novo.');
+  } finally { b.disabled = false; b.textContent = 'Confirmar'; }
+});
+$('codigo').addEventListener('input', e => { e.target.classList.remove('com-erro'); const d = dig(e.target.value).slice(0, 6); if (d.length === 6 && e.target.value !== d) e.target.value = d; });
 </script>
 </body>
 </html>

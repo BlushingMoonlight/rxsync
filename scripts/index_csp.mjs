@@ -60,7 +60,7 @@ await resposta.click();
 ok(await resposta.getAttribute('aria-expanded') === 'false', 'Dúvidas: e fecha no segundo toque');
 // Mensal e anual
 await page.locator('button[data-ciclo="anual"]').click();
-ok(await page.locator('button[data-ciclo="anual"]').getAttribute('aria-pressed') === 'true' && /ciclo=anual/.test(await page.locator('a[href^="/contratar.html"]').first().getAttribute('href')), 'Planos: "Anual" troca os preços e os links');
+ok(await page.locator('button[data-ciclo="anual"]').getAttribute('aria-pressed') === 'true' && await page.locator('a[href^="/contratar.html"]').first().getAttribute('href') === '/contratar.html', 'Planos: "Anual" troca os preços; os links do contratar vão sem o plano (rxsync-sistema DEC-285)');
 // Os botões do formulário
 await page.locator('[data-form-plano="Enterprise"]').click();
 await page.waitForFunction(() => document.getElementById('plano').value === 'Enterprise');
@@ -118,11 +118,11 @@ await semBloqueio(page, 'o chat da Maria e o chat da equipe (janela, <style> e s
 // 3 (fim). Os botões que levam à contratação
 await page.locator('[data-contratar="gestao"]').click();
 await page.waitForURL(u => u.pathname === '/contratar.html');
-ok(/plano=gestao&ciclo=anual/.test(page.url()), '"Começar" do Gestão leva à contratação, com o plano e o ciclo escolhido (anual)');
+ok(!new URL(page.url()).search, '"Começar" do Gestão leva ao criar a conta, sem o plano no endereço (o plano é escolhido no painel, DEC-285)');
 await page.goto(INICIO);
 await page.locator('[data-teste="essencial"][data-origem="calculadora"]').click();
 await page.waitForURL(u => u.pathname === '/contratar.html');
-ok(/plano=essencial/.test(page.url()), '"Testar grátis" da calculadora leva à contratação do Essencial');
+ok(!new URL(page.url()).search, '"Testar grátis" da calculadora leva ao criar a conta, sem o plano no endereço');
 // rxsync-sistema DEC-259: a campanha da chegada fica na aba, limpa (só letras, números e . _ - +), e passa à contratação.
 await page.goto(INICIO + '?utm_source=google&utm_medium=cpc&utm_campaign=maria%3Cx%3E');
 ok(await page.evaluate(() => window.rxOrigem().utm_campaign === 'mariax' && window.rxOrigem().utm_source === 'google'), 'a campanha da chegada fica na aba, limpa (DEC-259)');

@@ -1,0 +1,240 @@
+// Painel: o primeiro acesso da conta nova, o D3 "Sobre a clínica" e o D4 "Conectar o WhatsApp" do cadastro progressivo
+// (rxsync-sistema DEC-285, docs/front/cadastro-progressivo.md).
+// Arquivo à parte (como o plano.js: o painel fica abaixo de 400 KB), carregado só quando o termos_estado do 29 diz que a
+// conta nova ainda não tem a assistente no ar (primeiro_acesso "clinica" ou "whatsapp", sql/138). Usa só o que o painel
+// expõe em window.rxPainel. Molde F, uma coisa por tela, os passos Conta, Clínica e WhatsApp no alto.
+// O que a pessoa responde aqui vive depois onde já mora no painel (Assistente e Agenda › Ajustes da agenda); quem confere
+// tudo de novo é o servidor (rx_conta_minimo no 29; o 23 gera o código, confere a conexão e põe a assistente no ar).
+(function () {
+  'use strict';
+  const P = window.rxPainel; if (!P || !P.primeiro) return;
+  const { el, btn, c24, c29, aviso, trocar, icone, rapida } = P;
+  const Q = P.primeiro;
+  const $ = id => document.getElementById(id);
+  const NOMES = ['Conta', 'Clínica', 'WhatsApp'];
+  const ONLINE = 'Atendimento só online';
+  const DIAS = [['seg', 'Seg', 'segunda'], ['ter', 'Ter', 'terça'], ['qua', 'Qua', 'quarta'], ['qui', 'Qui', 'quinta'], ['sex', 'Sex', 'sexta'], ['sab', 'Sáb', 'sábado'], ['dom', 'Dom', 'domingo']];
+  const HORAS = []; for (let m = 6 * 60; m <= 22 * 60; m += 30) HORAS.push(String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'));
+  const AJUDA = 'mailto:contato@rxsync.com.br?subject=' + encodeURIComponent('Ajuda para conectar o WhatsApp');
+  let DADOS = Q.ler();
+
+  function estado(ponto, texto) { $('primPonto').className = 'ponto ' + ponto; $('primEstado').textContent = texto; }
+  function mostrar(...filhos) {
+    const t = $('primTela'); trocar(t, filhos);
+    try { window.scrollTo(0, 0); t.focus({ preventScroll: true }); } catch (e) {}
+  }
+  const cab = titulo => el('div', { class: 'cab-tela' }, el('h1', { text: titulo }));
+  const voltar = (texto, fn) => el('button', { class: 'voltar', type: 'button', onclick: fn }, icone('voltar', 'p'), texto);
+  // O número da clínica como a pessoa escreve: (41) 99999-0000.
+  const fone = v => { let d = String(v || '').replace(/\D/g, ''); if ((d.length === 12 || d.length === 13) && d.slice(0, 2) === '55') d = d.slice(2);
+    return d.length === 10 || d.length === 11 ? '(' + d.slice(0, 2) + ') ' + d.slice(2, -4) + '-' + d.slice(-4) : ''; };
+  const juntar = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1];
+  const sair = r => { if (r && r.sair) { location.reload(); return true; } return false; };
+
+  // ---------------------------------------------------------------- D3. Sobre a clínica: 3 perguntas
+  function clinica() {
+    pararZap();
+    estado('alerta', 'Teste grátis');
+    const v = DADOS.val || {};
+    const online = String(v.endereco_atendimento || '') === ONLINE;
+    const erroDe = id => el('p', { class: 'erro-txt', id: id + 'Erro', hidden: true });
+    const nome = el('input', { class: 'entrada', id: 'primNome', type: 'text', maxlength: '80', autocomplete: 'organization', value: v.nome_exibicao || '' });
+    const oque = el('textarea', { class: 'entrada', id: 'primOque', rows: '3', maxlength: '3000', placeholder: 'Ex.: clínica geral, pediatria, limpeza de pele' });
+    oque.value = v.servicos || '';
+    const end = el('input', { class: 'entrada', id: 'primEnd', type: 'text', maxlength: '300', autocomplete: 'street-address', value: online ? '' : (v.endereco_atendimento || '') });
+    const soOnline = el('input', { type: 'checkbox', id: 'primOnline', checked: online });
+    end.disabled = online;
+    soOnline.addEventListener('change', () => { end.disabled = soOnline.checked; if (soOnline.checked) marcar(end, ''); });
+    const esc = { seg: true, ter: true, qua: true, qui: true, sex: true, sab: false, dom: false };
+    const dias = el('div', { class: 'dias', role: 'group', 'aria-labelledby': 'primDiasRot', id: 'primDias' }, DIAS.map(([k, t, longo]) => el('button', {
+      type: 'button', 'data-dia': k, 'aria-label': longo, 'aria-pressed': String(esc[k]), text: t,
+      onclick: e => { esc[k] = !esc[k]; e.currentTarget.setAttribute('aria-pressed', String(esc[k])); } })));
+    const sel = (id, rotulo, valor) => el('select', { class: 'entrada', id, 'aria-label': rotulo }, HORAS.map(h => el('option', { value: h, text: h, selected: h === valor })));
+    const das = sel('primDas', 'Das', '08:00'), ate = sel('primAte', 'Até', '18:00');
+    const msg = el('div', { id: 'primMsg' });
+    const continuar = btn('Continuar', enviar, 'pri plena', null, { id: 'primContinuar' });
+    function marcar(campo, texto) {
+      const e = $(campo.id + 'Erro'); if (e) { e.textContent = texto; e.hidden = !texto; }
+      campo.classList.toggle('com-erro', !!texto);
+      if (texto) { campo.setAttribute('aria-invalid', 'true'); campo.setAttribute('aria-describedby', campo.id + 'Erro'); }
+      else { campo.removeAttribute('aria-invalid'); campo.removeAttribute('aria-describedby'); }
+    }
+    function avisar(texto) { trocar(msg, texto ? aviso('perigo', texto) : null); }
+    function enviar() {
+      const falta = [];
+      const hor = {}; DIAS.forEach(([k]) => { if (esc[k]) hor[k] = [{ abre: das.value, fecha: ate.value }]; });
+      if (nome.value.trim().length < 2) { falta.push('o nome da clínica'); marcar(nome, 'Escreva o nome da clínica, como a assistente vai apresentá-la.'); } else marcar(nome, '');
+      if (oque.value.trim().length < 3) { falta.push('o que a clínica atende'); marcar(oque, 'Escreva pelo menos uma especialidade ou serviço. Sem isso, a assistente não sabe o que oferecer.'); } else marcar(oque, '');
+      if (!soOnline.checked && end.value.trim().length < 3) { falta.push('o endereço'); marcar(end, 'Escreva o endereço ou marque "Atendo só online".'); } else marcar(end, '');
+      const semHora = !Object.keys(hor).length || das.value >= ate.value;
+      const he = $('primDiasErro');
+      if (semHora) { falta.push('os horários'); he.textContent = !Object.keys(hor).length ? 'Marque pelo menos um dia de atendimento.' : 'O horário de fim vem depois do de início.'; he.hidden = false; } else he.hidden = true;
+      if (falta.length) {
+        avisar((falta.length === 1 ? 'Falta 1 resposta: ' : 'Faltam ' + falta.length + ' respostas: ') + juntar(falta) + '.');
+        const prim = document.querySelector('#primTela .com-erro'); if (prim) try { prim.focus(); } catch (e) {}
+        return;
+      }
+      avisar(''); continuar.disabled = true; continuar.textContent = 'Salvando…';
+      c29('conta_minimo', { nome: nome.value.trim(), o_que_atende: oque.value.trim(), endereco: soOnline.checked ? ONLINE : end.value.trim(), horarios: hor }).then(r => {
+        if (sair(r)) return;
+        continuar.disabled = false; continuar.textContent = 'Continuar';
+        if (!r || !r.ok) {
+          const campo = { nome, o_que_atende: oque }[r && r.campo];
+          if (campo) marcar(campo, r.mensagem);
+          avisar((r && r.mensagem) || 'Não deu para salvar agora. Confira a internet e toque em Continuar de novo.');
+          return;
+        }
+        return c24('abrir').then(a => { if (a && a.ok) DADOS = { val: a.editaveis || {}, ro: a.somenteLeitura || {}, conta: a.conta || {} }; }).catch(() => {}).then(() => whatsapp());
+      }).catch(() => { continuar.disabled = false; continuar.textContent = 'Continuar'; avisar('Sem conexão. Confira a internet e toque em Continuar de novo.'); });
+    }
+    mostrar(Q.passosF('primPassos', NOMES, 2), cab('Sobre a clínica'),
+      el('p', { class: 'subtitulo', text: 'Conta criada. Agora, o que a assistente precisa para responder o primeiro paciente. O resto você ajusta depois, aos poucos.' }),
+      el('form', { class: 'form', novalidate: true, onsubmit: e => { e.preventDefault(); enviar(); } },
+        el('div', { class: 'campo' }, el('label', { for: 'primNome', text: 'Nome da clínica' }), nome, erroDe('primNome'), el('p', { class: 'dica', text: 'É como a assistente apresenta a clínica.' })),
+        el('div', { class: 'campo' }, el('label', { for: 'primOque', text: 'O que a clínica atende' }), oque, erroDe('primOque'), el('p', { class: 'dica', text: 'As especialidades ou os serviços, do jeito que você diria ao paciente.' })),
+        el('div', { class: 'campo' }, el('label', { for: 'primEnd', text: 'Endereço' }), end, erroDe('primEnd'), el('label', { class: 'marcar' }, soOnline, el('span', { text: 'Atendo só online' }))),
+        el('div', { class: 'campo' }, el('span', { class: 'rot', id: 'primDiasRot', text: 'Horários de atendimento' }), dias,
+          el('div', { class: 'horas' }, das, el('span', { class: 'mudo', text: 'às' }), ate), erroDe('primDias'),
+          el('p', { class: 'dica', text: 'Horário diferente em algum dia? Ajuste depois em Agenda › Ajustes da agenda.' })),
+        msg, continuar,
+        el('p', { class: 'legenda', text: 'Já vem ligado: a assistente não dá orientação de saúde, indica o atendimento de emergência em urgência e diz que é uma assistente virtual quando perguntam.' })));
+  }
+
+  // ---------------------------------------------------------------- D4. Conectar o WhatsApp (a mesma conversa com o 23 de Conta › WhatsApp da clínica)
+  // No celular da clínica, o código de 8 letras e números (o WhatsApp do próprio celular não lê o QR da tela dele); no
+  // computador e no iPad, o QR. A página pergunta a situação a cada 4 segundos, por até 3 minutos (rxsync-sistema DEC-251).
+  const Z = { espera: null, vez: 0, modo: null, tela: '', codigo: '', qr: '', final: '', semNumero: false, copiou: false, conectando: 0 };
+  function pararZap() { clearInterval(Z.espera); Z.espera = null; Z.vez++; }
+  const pedirZap = acao => Q.c23(acao, Z.modo === 'numeros' ? { numeros: true } : null);
+  const numeroTxt = () => fone(DADOS.ro && DADOS.ro.numero_whatsapp);
+  function pe() {
+    const link = (texto, fn) => el('button', { class: 'link', type: 'button', id: 'primModo', onclick: fn, text: texto });
+    const trocaModo = Z.modo === 'numeros' ? link('Mostrar o código QR', () => { Z.modo = 'qr'; conectar(); })
+      : Z.semNumero ? null : link('Conectar com o código de números', () => { Z.modo = 'numeros'; conectar(); });
+    return el('div', { class: 'pe-f' }, trocaModo, el('a', { class: 'link', href: AJUDA, id: 'primAjuda', text: 'Preciso de ajuda' }));
+  }
+  function topoZap() {
+    const n = numeroTxt();
+    return [Q.passosF('primPassos', NOMES, 3), voltar('Sobre a clínica', clinica), cab('Conectar o WhatsApp'),
+      el('p', { class: 'subtitulo', text: (n ? 'O número ' + n + '. ' : '') + 'Os pacientes continuam escrevendo para o mesmo número; a assistente passa a responder.' })];
+  }
+  function telaZap(qual) {
+    Z.tela = qual;
+    if (qual === 'gerando') {
+      estado('alerta', 'Falta conectar o WhatsApp');
+      mostrar(topoZap(), el('div', { class: 'cartao pad bloco' }, el('p', { class: 'mudo', role: 'status', id: 'primZapMsg', text: 'Gerando o código… pode levar até 1 minuto.' })), pe());
+    } else if (qual === 'numeros') {
+      estado('alerta', 'Falta conectar o WhatsApp');
+      const cod = Z.codigo;
+      mostrar(topoZap(), el('div', { class: 'cartao pad bloco' },
+        el('p', { class: 'mudo', text: 'Digite este código no WhatsApp da clínica:' }),
+        el('p', { class: 'codigo-numeros num', id: 'primCodigo', 'aria-label': 'Código: ' + cod.split('').join(' '), text: cod }),
+        el('ol', { class: 'passos-lista' }, el('li', { text: 'Abra o WhatsApp da clínica neste celular.' }), el('li', { text: 'Toque em Aparelhos conectados e em Conectar um aparelho.' }),
+          el('li', { text: 'Toque em Conectar com número de telefone e digite o código.' })),
+        el('div', { class: 'pilha' }, btn('Copiar o código', copiar, 'pri plena', null, { id: 'primCopiar' })),
+        el('p', { class: 'dica', role: 'status', text: 'O código muda a cada poucos segundos e vale por poucos minutos.' + (Z.final ? ' Vale para o número terminado em ' + Z.final + '.' : '') + ' Se o WhatsApp recusar, volte aqui e use o código que estiver na tela.' })),
+        pe(), el('p', { class: 'legenda bloco', text: 'Ninguém da RXSync pede este código. Use só no WhatsApp da clínica.' }));
+    } else if (qual === 'qr') {
+      estado('alerta', 'Falta conectar o WhatsApp');
+      mostrar(topoZap(), el('div', { class: 'cartao pad bloco' },
+        el('img', { class: 'qr', id: 'primQr', alt: 'Código QR para conectar o WhatsApp da clínica', src: Z.qr }),
+        el('ol', { class: 'passos-lista' }, el('li', { text: 'No celular da clínica, abra o WhatsApp.' }), el('li', { text: 'Toque em Aparelhos conectados e em Conectar um aparelho.' }),
+          el('li', { text: 'Aponte a câmera para este código.' })),
+        el('p', { class: 'dica', role: 'status', text: Z.semNumero ? 'O número da clínica não está no cadastro, então o código de números não sai: use a câmera de outro aparelho.' : 'O código muda sozinho a cada poucos segundos; deixe esta página aberta.' })),
+        pe(), el('p', { class: 'legenda bloco', text: 'Ninguém da RXSync pede este código. Use só no WhatsApp da clínica.' }));
+    } else if (qual === 'conectando') {
+      estado('alerta', 'Conectando');
+      const n = numeroTxt();
+      mostrar(Q.passosF('primPassos', NOMES, 3), cab('Conectar o WhatsApp'), n ? el('p', { class: 'subtitulo', text: 'O número ' + n + '.' }) : null,
+        el('div', { class: 'espera bloco', role: 'status' }, icone('relogio', 'g'), el('div', null, el('strong', { text: 'Conectando…' }),
+          el('p', { class: 'mudo', text: 'Se você já digitou o código no WhatsApp, a conexão leva até um minuto. Deixe o WhatsApp aberto no celular.' }))));
+    }
+  }
+  // Só troca o que mudou: o código novo entra no lugar do antigo, sem refazer a tela (o foco e a rolagem ficam).
+  function codigoNovo() {
+    if (Z.tela === 'conectando') return;
+    if (Z.tela === 'numeros' && Z.modo === 'numeros' && $('primCodigo')) { $('primCodigo').textContent = Z.codigo; $('primCodigo').setAttribute('aria-label', 'Código: ' + Z.codigo.split('').join(' ')); return; }
+    if (Z.tela === 'qr' && Z.modo === 'qr' && $('primQr')) { $('primQr').src = Z.qr; return; }
+    telaZap(Z.modo === 'numeros' && Z.codigo ? 'numeros' : Z.qr ? 'qr' : 'gerando');
+  }
+  function copiar() {
+    const ok = () => { Z.copiou = true; rapida('Código copiado. Agora abra o WhatsApp da clínica.', { ms: 5000 }); };
+    const falhou = () => { Z.copiou = true; rapida('Não deu para copiar. Toque e segure o código para copiar, ou digite no WhatsApp.', { ms: 7000 }); };
+    try { navigator.clipboard.writeText(Z.codigo.replace(/-/g, '')).then(ok, falhou); } catch (e) { falhou(); }
+  }
+  // De volta do WhatsApp depois de copiar o código: "Conectando…" por até uns 30 segundos; sem conexão, o código de novo.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && Z.copiou && Z.espera && Z.tela === 'numeros') { Z.copiou = false; Z.conectando = 0; telaZap('conectando'); }
+  });
+  function erroZap(motivo) {
+    pararZap();
+    estado('alerta', 'Falta conectar o WhatsApp');
+    const n = numeroTxt();
+    Z.tela = 'erro';
+    mostrar(Q.passosF('primPassos', NOMES, 3), voltar('Sobre a clínica', clinica), cab('Conectar o WhatsApp'),
+      el('div', { class: 'aviso perigo', role: 'alert', id: 'primErro' }, icone('alerta'), el('div', { class: 'tx' }, el('strong', { text: 'Não conectou.' }), ' ' + motivo)),
+      el('div', { class: 'cartao pad bloco' }, el('p', { class: 'mudo', text: 'O que costuma resolver:' }),
+        el('ul', { class: 'passos-lista' }, el('li', { text: n ? 'Use o WhatsApp do número ' + n + ', não outro.' : 'Use o WhatsApp do número da clínica, não outro.' }),
+          el('li', { text: 'Atualize o WhatsApp do celular, se ele pedir.' }), el('li', { text: 'Veja se o celular tem internet.' }))),
+      btn('Pedir um código novo', conectar, 'pri plena', null, { id: 'primDeNovo' }), pe(),
+      el('p', { class: 'legenda', text: 'Preciso de ajuda abre um e-mail para a RXSync. Alguém responde no horário comercial e conecta junto com você.' }));
+  }
+  function semCodigo() {
+    pararZap();
+    const fim = avisado => erroZap(avisado ? 'O código não veio. A RXSync já recebeu um aviso e fala com você pelo e-mail da clínica. Se quiser, peça um código novo daqui a alguns minutos.'
+      : 'O código não veio. Peça um código novo daqui a alguns minutos ou toque em Preciso de ajuda.');
+    Q.c23('qr_nao_veio').then(r => fim(!!(r && r.ok && r.avisado))).catch(() => fim(false));
+  }
+  function noAr() {
+    pararZap();
+    estado('on', 'Atendendo');
+    Z.tela = 'ok';
+    const pronto = conta => {
+      const ate = conta && conta.trial_fim_br ? ' Os 7 dias grátis começam hoje e vão até ' + conta.trial_fim_br + '.' : ' Os 7 dias grátis começam hoje.';
+      mostrar(Q.passosF('primPassos', NOMES, 4), cab('A assistente está no ar'),
+        el('div', { class: 'aviso ok', role: 'status', id: 'primNoAr' }, icone('ok'), el('div', { class: 'tx' }, el('strong', { text: 'WhatsApp conectado.' }), ate)),
+        el('p', { class: 'bloco', text: 'Mande "oi" de outro celular para o WhatsApp da clínica e veja a assistente responder. Daqui para frente, ela pede no painel o que faltar, um assunto por vez.' }),
+        btn('Ir para o painel', () => { location.hash = 'hoje'; location.reload(); }, 'pri plena', null, { id: 'primPainel' }));
+    };
+    c24('abrir').then(a => pronto(a && a.ok ? a.conta : null)).catch(() => pronto(null));
+  }
+  function conectar() {
+    pararZap();
+    const vez = Z.vez;
+    let voltas = 0, viu = false, perguntando = false;
+    if (!Z.modo) Z.modo = Q.zapNoCelular() ? 'numeros' : 'qr';
+    Z.codigo = ''; Z.qr = ''; Z.copiou = false;
+    telaZap('gerando');
+    const tratar = r => {
+      if (vez !== Z.vez) return;   // uma resposta de antes de trocar o modo ou de sair da tela
+      if (r && r.ok && r.status === 'conectado') { noAr(); return; }
+      if (r && r.ok && r.codigo_numeros && Z.modo === 'numeros') {
+        viu = true; Z.final = r.final_numero || ''; const c = Q.zapCodigoBonito(r.codigo_numeros); if (c !== Z.codigo) { Z.codigo = c; codigoNovo(); } return;
+      }
+      // No modo de números, um QR sem o código de números (o guardado de antes) não serve no próprio celular: continua esperando.
+      if (r && r.ok && r.qr && Z.modo === 'numeros' && !r.sem_numero) return;
+      if (r && r.ok && r.qr) {
+        viu = true; Z.semNumero = !!r.sem_numero; if (Z.semNumero) Z.modo = 'qr';
+        const q = r.qr.indexOf('data:image') === 0 ? r.qr : 'data:image/png;base64,' + r.qr; if (q !== Z.qr) { Z.qr = q; codigoNovo(); } return;
+      }
+      if (r && r.ok && r.status === 'gerando') return;   // a Evolution leva alguns segundos para gerar
+      erroZap((r && r.mensagem) || 'O código não veio. Peça um código novo ou toque em Preciso de ajuda.');
+    };
+    pedirZap('qr').then(r => {
+      tratar(r);
+      if (vez !== Z.vez || !(r && r.ok && (r.qr || r.codigo_numeros || r.status === 'gerando'))) return;
+      Z.espera = setInterval(() => {
+        ++voltas;
+        if (Z.tela === 'conectando' && ++Z.conectando > 8) telaZap(Z.modo === 'numeros' && Z.codigo ? 'numeros' : Z.qr ? 'qr' : 'gerando');
+        if (!viu && voltas > 11) { semCodigo(); return; }
+        if (voltas > 45) { erroZap('O código venceu antes de ser digitado. Peça um novo e digite logo em seguida.'); return; }
+        if (perguntando) return;   // uma pergunta de cada vez (o servidor pode levar até 20 segundos)
+        perguntando = true;
+        pedirZap('status').then(tratar).catch(() => {}).finally(() => { perguntando = false; });
+      }, 4000);
+    }).catch(() => { if (vez === Z.vez) erroZap('Este aparelho está sem internet agora. Confira a conexão e peça um código novo.'); });
+  }
+  function whatsapp() { conectar(); }
+
+  window.rxPrimeiro = Object.freeze({ abrir: passo => { if (passo === 'whatsapp') whatsapp(); else clinica(); } });
+})();

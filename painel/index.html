@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8qP0smpthZ1nxw9DpF34U4tTcMUEER76Mqa4rJ8TQbY=' 'self'; style-src 'sha256-JYey1KuVxgo9Hgg1gOOUVtEzkZEJOYmPFrnCLTRpd60=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://brasilapi.com.br; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ki+ecBU/Vic2kxTXnAezSiZJnozN1rHGi3Ldk0W9VRw=' 'self'; style-src 'sha256-5uUqmhCKe3u+MUjWWyNiNwEvXzjZsrk0dy+mG+z1QYo=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://brasilapi.com.br; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -440,6 +440,20 @@ select.entrada { background-image: linear-gradient(45deg, transparent 50%, curre
 .passos-f li.feito { border-top-color: var(--primaria); }
 .passos-f li.agora { border-top-color: var(--primaria); color: var(--primaria); font-weight: 600; }
 .molde-f { max-width: 560px; }
+/* o primeiro acesso da conta nova (rxsync-sistema DEC-285): sem a barra de baixo nem o menu */
+.estado-fixo { cursor: default; }
+.link-topo { padding: 0 var(--e-2); }
+.conteudo.conteudo-prim { padding-bottom: var(--e-12); }
+.dias { display: flex; flex-wrap: wrap; gap: var(--e-1); }
+.dias button { flex: 1 1 0; min-width: var(--alvo); min-height: var(--alvo); border: 1px solid var(--borda-campo); border-radius: var(--r-botao); background: var(--superficie); color: var(--texto); font-weight: 500; cursor: pointer; }
+.dias button[aria-pressed="true"] { background: var(--primaria-suave); color: var(--primaria); border-color: var(--primaria); font-weight: 600; }
+.horas { display: flex; align-items: center; gap: var(--e-2); margin-top: var(--e-2); }
+.horas .entrada { flex: 1; min-width: 0; }
+.passos-lista { margin: var(--e-3) 0; padding-left: var(--e-6); }
+.passos-lista li + li { margin-top: var(--e-1); }
+.pe-f { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--e-2); margin-top: var(--e-3); }
+.pe-f a.link { display: inline-flex; align-items: center; }
+.espera { display: flex; gap: var(--e-3); align-items: flex-start; }
 .arquivo { display: flex; flex-direction: column; align-items: center; gap: var(--e-2); padding: var(--e-8) var(--e-4); border: 1px dashed var(--borda-campo); border-radius: var(--r-cartao); text-align: center; cursor: pointer; }
 .arquivo input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .mapa-colunas { display: grid; grid-template-columns: 1fr; gap: 0; }
@@ -583,6 +597,7 @@ select.entrada { background-image: linear-gradient(45deg, transparent 50%, curre
       <label class="marcar"><input id="entLembrar" type="checkbox"><span>Lembrar este aparelho (até 90 dias). Não marque num aparelho de outra pessoa.</span></label>
       <button class="btn pri plena" type="submit">Entrar</button>
       <div class="links"><button type="button" class="link link-entrada" data-ent="criar">Criar senha</button><button type="button" class="link link-entrada" data-ent="esqueci">Esqueci a senha</button></div>
+      <div class="links"><button type="button" class="link link-entrada" data-ent="email">Entrar só com um código no e-mail</button></div>
     </form>
     <form id="entCodigo" novalidate hidden>
       <div class="campo"><label for="entCod">Código de 6 dígitos</label><input class="entrada codigo" id="entCod" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></div>
@@ -647,6 +662,17 @@ select.entrada { background-image: linear-gradient(45deg, transparent 50%, curre
   </main>
   <nav class="barra" id="navBarra" aria-label="Seções"></nav>
 </div>
+<!-- O primeiro acesso da conta nova (rxsync-sistema DEC-285): "Sobre a clínica" e "Conectar o WhatsApp", antes do painel
+     de sempre. O conteúdo vem do painel/primeiro.js. -->
+<div id="primeiro" class="casca" hidden>
+  <header class="topo">
+    <span class="estado-ia estado-fixo"><span class="ponto alerta" id="primPonto"></span><span id="primEstado">Teste grátis</span></span>
+    <span class="espaco"></span>
+    <button type="button" class="link link-topo" id="btnPrimSair">Sair</button>
+  </header>
+  <main class="conteudo conteudo-prim molde-f" id="primTela" tabindex="-1"><p class="mudo">Carregando…</p></main>
+</div>
+
 <div id="painelChat" class="painel-chat" role="dialog" aria-modal="true" aria-labelledby="chatTitulo" hidden></div>
 <div id="camada"></div>
 <div id="toast" class="rapida" role="status" aria-live="polite" hidden></div>
@@ -944,13 +970,22 @@ document.querySelectorAll('[data-ent]').forEach(b => b.addEventListener('click',
     entInicio(''); return;
   }
   ENT.modo = o; $('entEmailPedir').value = $('entEmail').value.trim();
-  entTela('entPedir', o === 'criar' ? 'Criar a senha' : 'Esqueci a senha', 'Um código de 6 dígitos vai para o e-mail da clínica.', '');
+  entTela('entPedir', o === 'criar' ? 'Criar a senha' : o === 'email' ? 'Entrar com um código' : 'Esqueci a senha', 'Um código de 6 dígitos vai para o e-mail da clínica.', '');
 }));
 $('entPedir').addEventListener('submit', ev => {
   ev.preventDefault();
   const f = $('entPedir'), email = $('entEmailPedir').value.trim();
   if (!email) { entMsg('Digite o e-mail.', true); return; }
   entOcupado(f, true); entMsg('Mandando…');
+  if (ENT.modo === 'email') {
+    c29('entrar_email', { email }).then(r => {
+      entOcupado(f, false);
+      if (!r.ok || !r.desafio) { entMsg(r.mensagem || 'Não consegui mandar o código.', true); return; }
+      ENT.desafio = r.desafio; ENT.lembrar = $('entLembrar').checked; $('entCod').value = '';
+      entTela('entCodigo', 'Código no e-mail', 'Para confirmar que é você.', r.mensagem);
+    });
+    return;
+  }
   c29('senha_pedir', { email }).then(r => {
     entOcupado(f, false);
     if (!r.ok || !r.desafio) { entMsg(r.mensagem || 'Não consegui mandar o código.', true); return; }
@@ -3437,6 +3472,7 @@ tela('conta/whatsapp', {
 let zapEspera = null;
 let ZAP_MODO = null;
 const zapNoCelular = () => !!(window.matchMedia && matchMedia('(max-width: 600px), (pointer: coarse) and (max-height: 500px)').matches);
+const zapCodigoBonito = v => { const c = String(v || '').replace(/[^0-9A-Za-z]/g, '').toUpperCase(); return c.length === 8 ? c.slice(0, 4) + '-' + c.slice(4) : c; };
 const zapPedir = acao => c23(acao, ZAP_MODO === 'numeros' ? { numeros: true } : null);
 const ZAP_ENQUANTO = ' Enquanto isso, as mensagens dos pacientes continuam chegando no WhatsApp da clínica: responda por lá.';
 function zapParar() { clearInterval(zapEspera); zapEspera = null; const b = $('btnReconectar'); if (b) b.disabled = false; }
@@ -3445,8 +3481,7 @@ function zapQr(r) {
   if (!img || !msg) { zapParar(); return; }   // a clínica saiu da tela: a espera para
   if (r && r.ok && r.status === 'conectado') { zapParar(); if (CONTA && CONTA.whatsapp_desconectado) { CONTA.whatsapp_desconectado = false; CONTA.whatsapp_precisa_ler = false; faixasAtualizar(); } img.hidden = true; img.removeAttribute('src'); if (nums) nums.hidden = true; if (trocar) trocar.hidden = true; msg.textContent = 'WhatsApp conectado. A assistente volta a responder em instantes.'; return; }
   if (r && r.ok && r.codigo_numeros && nums) {
-    const c = String(r.codigo_numeros).replace(/[^0-9A-Za-z]/g, '').toUpperCase();
-    nums.textContent = c.length === 8 ? c.slice(0, 4) + '-' + c.slice(4) : c; nums.hidden = false; img.hidden = true; if (trocar) trocar.hidden = false;
+    nums.textContent = zapCodigoBonito(r.codigo_numeros); nums.hidden = false; img.hidden = true; if (trocar) trocar.hidden = false;
     msg.textContent = 'No WhatsApp da clínica, toque em Aparelhos conectados, depois em Conectar um aparelho e em Conectar com número de telefone, e digite este código.' + (r.final_numero ? ' Vale para o número terminado em ' + r.final_numero + '.' : '') + ' O código muda a cada poucos segundos: se o WhatsApp recusar, volte aqui e digite o novo.';
     return;
   }
@@ -3744,21 +3779,31 @@ function abrirPainel(termos) {
     TESTE.aberto = CONTA.atendendo_teste === true;   // S1 (rxsync-sistema#203): a faixa "Atendendo só no teste" já ao abrir
     aplicarFuso(VAL.fuso_horario);
     document.querySelectorAll('[data-nome-clinica]').forEach(x => { x.textContent = VAL.nome_exibicao || 'Sua clínica'; });
+    const novo = !window.rxPainel;
+    if (novo) window.rxPainel = Object.freeze({ el, btn, c29, d24, rapida, ir, folha, confirmar, aviso, vazio, esqueleto, trocar, cresce, icone,
+      faqContar: n => { FAQ.n = n; assistenteResumos(); }, comSessao: () => !!sessao, papel: () => PAPEL,
+      c24, precos: ASSIN_PRECOS, assin: assinCarregar, esperar: ms => { ASSIN_ESPERA = Date.now() + ms; },
+      primeiro: Object.freeze({ c23, foneBonito, passosF, sairPainel, zapNoCelular, zapCodigoBonito, ler: () => ({ val: { ...VAL }, ro: { ...RO }, conta: { ...CONTA } }) }),
+      importar: Object.freeze({ $, el, anexar, trocar, icone, btn, aviso, vazio, pl, largura, baixarArquivo, d24, p24, c12, rapida, confirmar, sem, ligado, ir,
+        contar, indicador, MED, agCarregar, PAC, PAC_ERROS, pacErro, pacTel, passosF, impDesfazer }) });
+    const passo = PAPEL === 'dono' && termos && ['clinica', 'whatsapp'].includes(termos.primeiro_acesso) ? termos.primeiro_acesso : '';
+    if (passo) { primeiroAbrir(passo); return; }
     montarNav();
     $('app').hidden = false;
     if (sessao) termosConferir(termos);
     pausaCarregar(); agCarregar(); gradeCarregar();
     if (!sem('medicos')) medCarregar();
     faixasAtualizar(); estadoMostrar();
-    const novo = !window.rxPainel;
-    if (novo) window.rxPainel = Object.freeze({ el, btn, c29, d24, rapida, ir, folha, confirmar, aviso, vazio, esqueleto, trocar, cresce, icone,
-      faqContar: n => { FAQ.n = n; assistenteResumos(); }, comSessao: () => !!sessao, papel: () => PAPEL,
-      c24, precos: ASSIN_PRECOS, assin: assinCarregar, esperar: ms => { ASSIN_ESPERA = Date.now() + ms; },
-      importar: Object.freeze({ $, el, anexar, trocar, icone, btn, aviso, vazio, pl, largura, baixarArquivo, d24, p24, c12, rapida, confirmar, sem, ligado, ir,
-        contar, indicador, MED, agCarregar, PAC, PAC_ERROS, pacErro, pacTel, passosF, impDesfazer }) });
     rotear();
     if (novo) ['/painel/app.js', '/painel/tour.js'].forEach(src => { const s = el('script', { src, defer: true }); document.head.append(s); });
   }).catch(() => { $('carregando').hidden = true; mostrarErro('Sem conexão. Confira a internet e abra o painel de novo.'); });
+}
+function primeiroAbrir(passo) {
+  $('app').hidden = true; $('primeiro').hidden = false;
+  $('btnPrimSair').addEventListener('click', e => sairPainel(e.currentTarget));
+  const falha = () => trocar($('primTela'), vazio('A página não abriu', 'Confira a internet e abra o painel de novo.', btn('Tentar de novo', () => location.reload(), 'sec')));
+  const s = el('script', { src: '/painel/primeiro.js' });
+  s.onload = () => { if (window.rxPrimeiro) window.rxPrimeiro.abrir(passo); else falha(); }; s.onerror = falha; document.head.append(s);
 }
 if (!sessao) entradaAbrir();
 else c29('termos_estado').then(r => { if (r && r.so_baixar === true) fimContratoMostrar(r.papel); else abrirPainel(r); });
