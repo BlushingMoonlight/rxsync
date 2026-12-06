@@ -57,6 +57,9 @@ export const PAGINAS = {
   //   DEC-266, o n8n do chat da Maria (na própria página); o resto é texto. O teste ao vivo e o chat da equipe ficam na
   //   página inicial (links).
   'painel-da-clinica/index.html': { script: juntar("'self'", GA.script), estilo: "'self'", img: juntar("'self'", GA.img), connect: juntar(N8N, GA.connect) },
+  // - página de preços (/precos/, decisão do Jean de 05/12/2026): o mesmo da página do painel (o aviso de cookies, o Google
+  //   Analytics e o n8n do chat da Maria); o resto é texto.
+  'precos/index.html': { script: juntar("'self'", GA.script), estilo: "'self'", img: juntar("'self'", GA.img), connect: juntar(N8N, GA.connect) },
   'assistente-whatsapp-clinica/index.html': { script: juntar("'self'", GA.script), estilo: "'self'", img: juntar("'self'", GA.img), connect: juntar(N8N, GA.connect) },
   // - página 404 (DEC-156, entrega 4): só o estilo, as fontes e o ícone do site; nada roda.
   '404.html': { estilo: "'self'", img: "'self'", connect: "'none'" },

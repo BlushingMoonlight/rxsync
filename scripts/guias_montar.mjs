@@ -241,12 +241,15 @@ export function menuSiteCom(html, tem) {
   return s;
 }
 
-// O topo e o rodapé do site na página do painel (/painel-da-clinica/, rxsync-sistema DEC-200): os mesmos do molde, entre as
-// marcas "topo do site" e "rodapé do site", com o data-origem próprio no "Começar grátis" (só para o evento do Google
-// Analytics, depois do "Aceitar") e o botão "Preferências de cookies" (a página tem Google Analytics; os guias não). O resto da página não muda.
+// O topo e o rodapé do site nas páginas de venda fora dos guias: a do painel (/painel-da-clinica/, rxsync-sistema DEC-200) e a
+// de preços (/precos/, decisão do Jean de 05/12/2026): os mesmos do molde, entre as marcas "topo do site" e "rodapé do site",
+// com o data-origem próprio no "Começar grátis" (só para o evento do Google Analytics, depois do "Aceitar") e o botão
+// "Preferências de cookies" (as duas têm Google Analytics; os guias não). O resto da página não muda.
 export const PAGINA_PAINEL = 'painel-da-clinica/index.html';
-export function topoRodapeCom(html, ctx) {
-  const v = { ...linksSite(ctx), ORIGEM_TOPO: 'painel_pagina_menu',
+export const PAGINA_PRECOS = 'precos/index.html';
+export const PAGINAS_SITE = { [PAGINA_PAINEL]: 'painel_pagina_menu', [PAGINA_PRECOS]: 'precos_pagina_menu' };
+export function topoRodapeCom(html, ctx, arq = PAGINA_PAINEL) {
+  const v = { ...linksSite(ctx), ORIGEM_TOPO: PAGINAS_SITE[arq],
     RODAPE_COOKIES: '<li><button type="button" class="link-rodape" data-cookies>Preferências de cookies</button></li>' };
   const molde = ctx.molde.pagina;
   const trecho = (ini, fim) => { const a = molde.indexOf(ini), b = molde.indexOf(fim, a); if (a < 0 || b < 0) throw new Error(`molde: não achei ${ini}`); return molde.slice(a, b + fim.length); };
@@ -255,7 +258,7 @@ export function topoRodapeCom(html, ctx) {
   const trocar = (s, nome, novo) => {
     const ini = `<!-- ${nome} do site: montado pelo scripts/guias_montar.mjs a partir do guias/_fonte/molde.html (não edite à mão) -->`, fim = `<!-- /${nome} do site -->`;
     const a = s.indexOf(ini), b = s.indexOf(fim);
-    if (a < 0 || b < a) throw new Error(`${PAGINA_PAINEL}: faltam as marcas do ${nome} do site`);
+    if (a < 0 || b < a) throw new Error(`${arq}: faltam as marcas do ${nome} do site`);
     return s.slice(0, a + ini.length) + '\n' + novo + '\n' + s.slice(b);
   };
   return trocar(trocar(html, 'topo', topo), 'rodapé', rodape);
@@ -272,7 +275,7 @@ export function montar({ previa = false } = {}) {
   if (lista.length) arquivos['guias/index.html'] = paginaGuias(ctx);
   arquivos['sitemap.xml'] = sitemapCom(fs.readFileSync(path.join(RAIZ, 'sitemap.xml'), 'utf8'), lista);
   arquivos['index.html'] = menuSiteCom(fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8'), lista.length > 0);
-  if (fs.existsSync(path.join(RAIZ, PAGINA_PAINEL))) arquivos[PAGINA_PAINEL] = topoRodapeCom(fs.readFileSync(path.join(RAIZ, PAGINA_PAINEL), 'utf8'), ctx);
+  for (const f of Object.keys(PAGINAS_SITE)) if (fs.existsSync(path.join(RAIZ, f))) arquivos[f] = topoRodapeCom(fs.readFileSync(path.join(RAIZ, f), 'utf8'), ctx, f);
   return { arquivos, guias, publicados: lista };
 }
 // As páginas de guia que existem no repositório (para achar as que sobraram sem fonte).
