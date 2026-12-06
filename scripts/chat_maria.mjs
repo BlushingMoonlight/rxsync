@@ -5,7 +5,8 @@
 //      iPad em diante; "Esc" fecha e o foco volta ao botão;
 //   2. com a Maria atendendo: o aviso de IA no começo, uma sugestão, a caixa desmarcada (nada sai), o WhatsApp errado,
 //      o envio (a caixa, a página sem a query, a campanha, o campo-isca vazio) e o "Enviado" com o final do WhatsApp;
-//   3. a reserva (o estado sem resposta em 3 segundos): "Enviar para a equipe" e o chat da equipe a um toque;
+//   3. a reserva (o estado sem resposta em 3 segundos): "Enviar para a equipe", sem o chat da equipe (o Chatwoot saiu
+//      do site no passo 16, rxsync-sistema DEC-288): a dúvida vai à equipe pela Central;
 //   4. sem internet: "Não consegui enviar" e "Tentar de novo", com a dúvida e o contato guardados na janela;
 //   5. o limite (3 por WhatsApp por hora) e o "Quero falar com uma pessoa"; o teto geral (30 por hora, rxsync-sistema
 //      DEC-268): "Chegaram muitos pedidos agora", sem pedir para conferir a internet;
@@ -121,7 +122,7 @@ for (const caminho of PAGINAS) for (const w of LARGURAS) {
   await page.fill('#rxm-duvida', DUVIDA); await page.getByRole('button', { name: 'Continuar' }).click();
   ok(await page.getByText('Boa pergunta.').count() === 0, 'na reserva, a Maria não fala');
   await page.fill('#rxm-nome', 'Pessoa Inventada'); await page.fill('#rxm-zap', '48900000702'); await page.check('#rxm-caixa');
-  ok(await page.getByRole('button', { name: 'Prefere agora? Abrir o chat da equipe' }).count() === 1, 'na reserva, o chat da equipe a um toque');
+  ok(await page.getByRole('button', { name: 'Prefere agora? Abrir o chat da equipe' }).count() === 0, 'na reserva, sem o chat da equipe (DEC-288)');
   await page.getByRole('button', { name: 'Enviar para a equipe' }).click();
   await page.getByText('Uma pessoa da RXSync responde no seu WhatsApp terminado em 0702, em horário comercial.').waitFor();
   ok(true, 'na reserva, "Enviar para a equipe" e o "Enviado" da equipe');
@@ -155,8 +156,8 @@ for (const caminho of PAGINAS) for (const w of LARGURAS) {
   await page.click('.rxc-chat');
   await page.getByRole('button', { name: 'Quero falar com uma pessoa' }).click();
   await page.getByText('Claro. Eu combino com você pelo WhatsApp um horário para conversar com o Jean, da RXSync.').waitFor();
-  ok(await page.getByRole('button', { name: 'Pedir o contato no WhatsApp' }).count() === 1 && await page.getByRole('button', { name: 'Prefere agora? Abrir o chat da equipe' }).count() === 1,
-    '"Quero falar com uma pessoa": "Pedir o contato no WhatsApp" e o chat da equipe');
+  ok(await page.getByRole('button', { name: 'Pedir o contato no WhatsApp' }).count() === 1 && await page.getByRole('button', { name: 'Prefere agora? Abrir o chat da equipe' }).count() === 0,
+    '"Quero falar com uma pessoa": "Pedir o contato no WhatsApp", sem o chat da equipe (DEC-288)');
   await page.fill('#rxm-nome', 'Pessoa Inventada'); await page.fill('#rxm-zap', '48900000704'); await page.check('#rxm-caixa');
   await page.getByRole('button', { name: 'Pedir o contato no WhatsApp' }).click();
   await page.getByText('Recebemos várias dúvidas deste WhatsApp agora há pouco.').waitFor();

@@ -7,13 +7,13 @@
 // Uso (precisa do Playwright): node scripts/teste_csp.mjs
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
 import { contextoCsp, regraDa, provarBloqueio, conferidor } from './csp_teste.mjs';
-import { CHAT } from './csp.mjs';
+import { CHATWOOT } from './csp.mjs';
 const { ok, semBloqueio, falhas } = conferidor();
 const site = await servirSite(); const browser = await abrirNavegador();
 let { ctx, page, erros } = await contextoCsp(browser, { viewport: { width: 390, height: 844 } });
 await page.goto(site.base + '/teste.html?token=tokenDeTeste123');
 await page.getByRole('button', { name: 'Abrir a conversa' }).waitFor();
-ok(/default-src 'none'/.test(await regraDa(page)) && (await regraDa(page)).includes('frame-src ' + CHAT) && await provarBloqueio(page), 'a regra está na página (com a janela do chat) e bloqueia de verdade');
+ok(/default-src 'none'/.test(await regraDa(page)) && (await regraDa(page)).includes('frame-src ' + CHATWOOT) && await provarBloqueio(page), 'a regra está na página (com a janela do chat) e bloqueia de verdade');
 ok(await page.locator('iframe.woot-widget-holder').count() === 1, 'o chat (simulado) carrega, com a janela da conversa');
 await page.getByRole('button', { name: 'Abrir a conversa' }).click();
 ok(await page.evaluate(() => window.$chatwoot.aberto), '"Abrir a conversa" abre o chat');

@@ -3,7 +3,8 @@
 // Quem usa: os scripts/*_csp.mjs. Não é um teste (fica de fora do scripts/testes_tela.mjs).
 import crypto from 'node:crypto';
 export const N8N = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/';
-// Chat simulado: faz o que o chat de verdade faz na página (carrega o script, abre a janela da conversa, põe um <style>
+// Chat de teste da clínica simulado (o Chatwoot das clínicas, só na teste.html desde a DEC-288): faz o que o chat de
+// verdade faz na página (carrega o script, abre a janela da conversa, põe um <style>
 // e um style= no botão) e avisa que está pronto. O chat de verdade só se confere no aparelho.
 const SDK_SIMULADO = `window.chatwootSDK = { run: function (o) {
   var st = document.createElement('style'); st.innerHTML = '.woot-widget-holder{position:fixed;bottom:0;right:0}'; document.body.appendChild(st);
