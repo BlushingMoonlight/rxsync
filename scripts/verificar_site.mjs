@@ -524,10 +524,15 @@ if (avisosTermos) console.log(`⚠️ ${avisosTermos} citação(ões) de Termos 
   // lastmod (o último commit dela, ou uma mudança ainda não gravada, conta como hoje), lastmod no futuro e página que
   // pede para ser indexada (index, follow) fora do sitemap. Os guias usam a data de revisão (guias_montar.mjs).
   if (fs.existsSync('sitemap.xml')) {
-    const { execSync } = await import('node:child_process');
+    const { execFileSync } = await import('node:child_process');
     const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
-    const git = c => { try { return execSync(c, { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { return ''; } };
-    const rasoArq = git('git rev-parse --git-path shallow'), rasos = new Set(rasoArq && fs.existsSync(rasoArq) ? fs.readFileSync(rasoArq, 'utf8').split('\n').filter(Boolean) : []);
+    // Os argumentos vão em lista (sem shell): nome de arquivo com espaço ou aspas não quebra o comando. Antes, o comando
+    // ia por texto, o "%H\ %cs" perdia a barra, o git falhava calado e a conferência passava sempre (06/12/2026).
+    // Agora a falha do git é erro, nunca acerto.
+    const git = (...args) => { try { return { ok: true, v: execFileSync('git', args, { stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8' }).trim() }; } catch (e) { return { ok: false, v: String(e.stderr || e.message).trim().split('\n')[0] }; } };
+    const rasoRes = git('rev-parse', '--git-path', 'shallow');
+    if (!rasoRes.ok) erro(`sitemap.xml: não deu para conferir os lastmod pelo git (${rasoRes.v})`);
+    const rasoArq = rasoRes.ok ? rasoRes.v : '', rasos = new Set(rasoArq && fs.existsSync(rasoArq) ? fs.readFileSync(rasoArq, 'utf8').split('\n').filter(Boolean) : []);
     const sm = fs.readFileSync('sitemap.xml', 'utf8'), noMapa = new Set();
     for (const m of sm.matchAll(/<loc>https:\/\/rxsync\.com\.br\/([^<]*)<\/loc>\s*<lastmod>([0-9-]{10})<\/lastmod>/g)) {
       const arq = !m[1] || m[1].endsWith('/') ? m[1] + 'index.html' : m[1];
@@ -545,10 +550,18 @@ if (avisosTermos) console.log(`⚠️ ${avisosTermos} citação(ões) de Termos 
           if (des.length > 155) erro(`${arq}: a descrição tem ${des.length} letras; o Google corta depois de 155`);
         }
       }
-      if (!fs.existsSync(arq) || arq.startsWith('guias/')) continue;
-      const mudouAgora = git(`git status --porcelain -- "${arq}"`) !== '';
+      if (!rasoRes.ok || !fs.existsSync(arq) || arq.startsWith('guias/')) continue;
+      const st = git('status', '--porcelain', '--', arq);
+      if (!st.ok) { erro(`sitemap.xml: o git não respondeu sobre ${arq} (${st.v})`); continue; }
+      let hash = '', data = hoje;
+      if (st.v === '') {
+        // A data do commit no horário de Brasília (o %cs usaria o fuso de quem gravou o commit, às vezes o UTC).
+        const lg = git('log', '-1', '--format=%H %ct', '--', arq);
+        if (!lg.ok || !/^[0-9a-f]{40} \d+$/.test(lg.v)) { erro(`sitemap.xml: não deu para ler a data do último commit de ${arq} (${lg.v || 'sem commit'})`); continue; }
+        const [h, t] = lg.v.split(' ');
+        hash = h; data = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date(+t * 1000));
+      }
       // Numa cópia rasa (git clone --depth), o commit da borda parece mudar todos os arquivos: a data dele não vale.
-      const [hash, data] = mudouAgora ? ['', hoje] : git(`git log -1 --format=%H\ %cs -- "${arq}"`).split(' ');
       const dia = rasos.has(hash) ? '' : data;
       if (dia && dia > m[2]) erro(`sitemap.xml: ${arq} mudou em ${dia}, mas o lastmod está em ${m[2]}; atualize o lastmod`);
     }
