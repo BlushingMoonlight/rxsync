@@ -171,7 +171,7 @@ function nivelDe(acao, d) {
   d = d || {};
   if (acao === 'editar_limites' && String((d.campos || {}).limitar_franquia || '').toUpperCase() === 'SIM') return 2;
   // IA da Central (sql/061, DEC-145): ligar o assistente (tela_assistente) é nível 2.
-  // Termos v7 (sql/063): ligar a termos_v7 é nível 3. Chave que o servidor sobe sem estar aqui: mudarChave pergunta de novo.
+  // Chave que o servidor sobe sem estar aqui: mudarChave pergunta de novo (as chaves dos Termos saíram, rxsync-sistema DEC-290).
   if (acao === 'ligar_chave') return d.valor !== 'SIM' ? 1 : NIVEL_CHAVE[d.chave] || 1;
   if (acao === 'cobranca_teste_definir' && !d.cliente_id) return 2;
   if (acao === 'sair_todos') return 2;
@@ -179,8 +179,8 @@ function nivelDe(acao, d) {
   return n >= 1 && n <= 3 ? n : 2; // ação sem nível conhecido: pede pelo menos o Confirmar
 }
 // Ligar estas chaves pede nível (desligar é sempre um toque). No nível 3, o nome que se digita é o do servidor.
-const NIVEL_CHAVE = { tela_assistente: 2, termos_v7: 3 };
-const NOME_NIVEL3_CHAVE = { termos_v7: 'Termos v7' };
+const NIVEL_CHAVE = { tela_assistente: 2 };
+const NOME_NIVEL3_CHAVE = {};
 // Pede o que a ação precisa (campos, antes/depois, nome da clínica) e devolve os dados prontos para mandar, ou null.
 // op: { titulo, texto, linhas, campos: [{k, rot, tipo, valor, opcoes, longo, obrig, minimo, erro, ajuda, min, max, ph}], nome, botao, perigo }
 function pedirAcao(acao, d, op) {
