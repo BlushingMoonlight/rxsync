@@ -7,5 +7,6 @@
     { "nome": "Começar", "ids": ["R-012", "R-013", "R-014"] },
     { "nome": "Preço e contrato", "ids": ["R-015", "R-016", "R-017"] },
     { "nome": "WhatsApp e dados", "ids": ["R-018", "R-019"] }
-  ]
+  ],
+  "pagina_precos": { "_sobre": "As perguntas de preço da página /precos/ (precos/index.html), na ordem, pelo id da resposta; o texto é o mesmo do FAQ da página inicial.", "ids": ["R-015", "R-016", "R-017"] }
 }

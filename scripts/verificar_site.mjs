@@ -232,7 +232,7 @@ for (const arq of ['painel/index.html']) {
 // a 4: as páginas públicas, os Termos v1 a v7 e a 404, que também precisam da prévia de compartilhamento; a 5: a Central,
 // com manifest branco).
 {
-  const PUBLICAS = ['index.html', 'contratar.html', 'onboarding.html', 'conectar.html', 'teste.html', 'conta-excluir.html', 'privacidade.html', '404.html', 'assistente-whatsapp-clinica/index.html', 'painel-da-clinica/index.html',
+  const PUBLICAS = ['index.html', 'contratar.html', 'onboarding.html', 'conectar.html', 'teste.html', 'conta-excluir.html', 'privacidade.html', '404.html', 'assistente-whatsapp-clinica/index.html', 'painel-da-clinica/index.html', 'precos/index.html',
     ...[1, 2, 3, 4, 5, 6, 7].map(v => `termos/2026-10-v${v}.html`)];
   // Os guias (guias/, scripts/guias_montar.mjs) também, inclusive os rascunhos.
   const { paginasExistentes } = await import('./guias_montar.mjs');
@@ -321,27 +321,44 @@ for (const arq of ['painel/index.html']) {
     ['Implantação completa (opcional, uma vez só)', precoLd(P.implantacao)],
   ]);
   const oficiaisLd = new Set(esperadasLd.values());
-  for (const m of ix.matchAll(/"price":\s*"([\d.]+)"/g)) if (!oficiaisLd.has(m[1])) erro(`index.html: o preço ${m[1]} do JSON-LD não é um preço oficial (rxsync-sistema#79)`);
+  // O mesmo vale para a página de preços (/precos/, decisão do Jean de 05/12/2026), que repete as ofertas do produto.
+  for (const [f, h] of [['index.html', ix], ...(fs.existsSync('precos/index.html') ? [['precos/index.html', ler('precos/index.html')]] : [])]) {
+  for (const m of h.matchAll(/"price":\s*"([\d.]+)"/g)) if (!oficiaisLd.has(m[1])) erro(`${f}: o preço ${m[1]} do JSON-LD não é um preço oficial (rxsync-sistema#79)`);
   {
     let ofertas = null;
-    for (const m of ix.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+    for (const m of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
       try { const d = JSON.parse(m[1]); const app = (d['@graph'] || [d]).find(x => x['@type'] === 'SoftwareApplication'); if (app) ofertas = [].concat(app.offers || []); } catch (e) { /* acusado abaixo */ }
     }
-    if (!ofertas) erro('index.html: o JSON-LD não tem o SoftwareApplication com as ofertas (rxsync-sistema DEC-210)');
+    if (!ofertas) erro(`${f}: o JSON-LD não tem o SoftwareApplication com as ofertas (rxsync-sistema DEC-210)`);
     else {
       const achadas = new Map(ofertas.map(o => [o.name, o]));
       for (const [nome, preco] of esperadasLd) {
         const o = achadas.get(nome);
-        if (!o) { erro(`index.html: falta no JSON-LD a oferta "${nome}" (R$ ${preco}; rxsync-sistema DEC-210)`); continue; }
-        if (o.price !== preco) erro(`index.html: a oferta "${nome}" do JSON-LD diz ${o.price}, mas o preço oficial é ${preco} (scripts/precos_oficiais.json)`);
-        if (o.priceCurrency !== 'BRL') erro(`index.html: a oferta "${nome}" do JSON-LD precisa de priceCurrency BRL`);
+        if (!o) { erro(`${f}: falta no JSON-LD a oferta "${nome}" (R$ ${preco}; rxsync-sistema DEC-210)`); continue; }
+        if (o.price !== preco) erro(`${f}: a oferta "${nome}" do JSON-LD diz ${o.price}, mas o preço oficial é ${preco} (scripts/precos_oficiais.json)`);
+        if (o.priceCurrency !== 'BRL') erro(`${f}: a oferta "${nome}" do JSON-LD precisa de priceCurrency BRL`);
         const esp = [].concat(o.priceSpecification || []);
-        for (const e of esp) if (e.price !== preco) erro(`index.html: o priceSpecification da oferta "${nome}" diz ${e.price}, mas o preço oficial é ${preco}`);
+        for (const e of esp) if (e.price !== preco) erro(`${f}: o priceSpecification da oferta "${nome}" diz ${e.price}, mas o preço oficial é ${preco}`);
       }
-      for (const o of ofertas) if (!esperadasLd.has(o.name)) erro(`index.html: oferta "${o.name}" no JSON-LD sem preço oficial correspondente (rxsync-sistema DEC-210)`);
+      for (const o of ofertas) if (!esperadasLd.has(o.name)) erro(`${f}: oferta "${o.name}" no JSON-LD sem preço oficial correspondente (rxsync-sistema DEC-210)`);
     }
   }
-  for (const m of ix.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) { try { JSON.parse(m[1]); } catch (e) { erro(`index.html: JSON-LD inválido (${e.message})`); } }
+  for (const m of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) { try { JSON.parse(m[1]); } catch (e) { erro(`${f}: JSON-LD inválido (${e.message})`); } }
+  }
+  // A página de preços (/precos/): cada preço marcado com data-preco="plano.ciclo" é o oficial, todos os preços oficiais
+  // aparecem, a <title> diz o preço de entrada (o mensal do Essencial) e nenhum "R$ N" da página (texto, título, descrição
+  // e prévia) foge dos preços oficiais.
+  if (fs.existsSync('precos/index.html')) {
+    const f = 'precos/index.html', h = ler(f);
+    const valor = k => { const [a, b] = k.split('.'); const v = b ? (P[a] || {})[b] : P[a]; return v === undefined ? undefined : String(v).replace(/,00$/, ''); };
+    const marcados = [...h.matchAll(/data-preco="([\w.]+)">([^<]*)</g)];
+    for (const [, k, v] of marcados) { if (valor(k) === undefined) erro(`${f}: data-preco="${k}" não existe no scripts/precos_oficiais.json`); else confere(f, v, valor(k), `o preço ${k}`); }
+    for (const k of [...planos.flatMap(p => ['mensal', 'parcelado', 'avista'].map(c => p + '.' + c)), 'implantacao']) if (!marcados.some(m => m[1] === k)) erro(`${f}: falta o preço ${k} (data-preco="${k}")`);
+    confere(f, ((h.match(/<title>[^<]*?R\$&nbsp;([\d.,]+)/) || [])[1]), P.essencial.mensal, 'o preço de entrada da <title>');
+    const oficiais = new Set([...planos.flatMap(p => ['mensal', 'parcelado', 'avista'].map(c => valor(p + '.' + c))), valor('implantacao')]);
+    const semLd = h.replace(/<script[^>]*application\/ld\+json[^>]*>[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>(?=[\d.,]*<)/g, '').replace(/<(?!meta|title)[^>]+>/g, ' ');
+    for (const m of semLd.matchAll(/R\$(?:&nbsp;|\u00a0| )*([\d][\d.,]*\d|\d)/g)) if (!oficiais.has(m[1])) erro(`${f}: o preço R$ ${m[1]} não é um preço oficial (scripts/precos_oficiais.json)`);
+  }
   // As Dúvidas da página e o FAQPage dos dados estruturados dizem exatamente o mesmo, na mesma ordem: o Google só aceita
   // no FAQPage o que está visível, e uma pergunta mudada num lugar só deixa os dois diferentes (levantamento de 03/11/2026).
   {
@@ -428,6 +445,12 @@ for (const f of htmls) {
   if (n) erro(`${g}: ${n} preço(s) com "R$ " e espaço comum; use "R$&nbsp;" no texto e 'R$\\u00a0' nos scripts (DEC-202)`);
 }
 if (avisosTermos) console.log(`⚠️ ${avisosTermos} citação(ões) de Termos que não são a versão mais nova (só aviso, não bloqueia).`);
+// O endereço fixo dos Termos (/termos/, rxsync-sistema DEC-281): a cópia da versão mais nova, montada pelo termos_fixo.mjs.
+{
+  const { montarTermosFixo, versaoMaisNova, ARQUIVO } = await import('./termos_fixo.mjs');
+  if (!fs.existsSync(ARQUIVO)) erro(`${ARQUIVO}: falta o endereço fixo dos Termos (rode node scripts/termos_fixo.mjs)`);
+  else if (fs.readFileSync(ARQUIVO, 'utf8') !== montarTermosFixo()) erro(`${ARQUIVO}: não é a cópia de termos/${versaoMaisNova()}.html (rode node scripts/termos_fixo.mjs)`);
+}
 // Sitemap
 {
   // A página do anúncio tem noindex: fica fora do sitemap.
@@ -461,6 +484,24 @@ if (avisosTermos) console.log(`⚠️ ${avisosTermos} citação(ões) de Termos 
       if (pj.painel_sha256 !== agora) console.log('::warning title=Prints do painel::o painel mudou depois dos prints da página do painel; rode node scripts/painel_prints.mjs e confira as fotos no PR.');
     } catch (e) { erro('assets/painel-da-clinica/prints.json: não consegui ler (rode node scripts/painel_prints.mjs)'); }
   }
+  // A página de preços (/precos/, decisão do Jean de 05/12/2026): no sitemap, com o caminho Início › Preços e o WebPage nos
+  // dados estruturados, e com o link "Planos e preços" no rodapé da página inicial (o dos outros vem do molde dos guias).
+  if (fs.existsSync('precos/index.html')) {
+    const pg = fs.readFileSync('precos/index.html', 'utf8');
+    if (!fs.existsSync('sitemap.xml') || !fs.readFileSync('sitemap.xml', 'utf8').includes('<loc>https://rxsync.com.br/precos/</loc>')) erro('sitemap.xml: falta a página de preços (/precos/)');
+    try {
+      const ld = JSON.parse((pg.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/) || [])[1] || '{}');
+      const g = ld['@graph'] || [], cam = g.find(x => x['@type'] === 'BreadcrumbList');
+      const nomes = cam ? cam.itemListElement.map(i => i.name).join(' › ') : '';
+      if (nomes !== 'Início › Preços') erro(`precos/index.html: o caminho dos dados estruturados é "${nomes}" (esperado: Início › Preços)`);
+      if (!g.some(x => x['@type'] === 'WebPage')) erro('precos/index.html: falta o WebPage nos dados estruturados');
+    } catch (e) { erro(`precos/index.html: dados estruturados inválidos (${e.message})`); }
+    const ix = fs.readFileSync('index.html', 'utf8'), rod = ix.slice(ix.indexOf('<footer'));
+    if (!/<a href="\/precos\/">Planos e preços<\/a>/.test(rod)) erro('index.html: falta o link "Planos e preços" para /precos/ no rodapé');
+    // Uma chamada só (método de produto): todos os botões da página levam ao mesmo "Começar 7 dias grátis".
+    const destinos = new Set([...pg.matchAll(/<a [^>]*data-origem="[^"]*"[^>]*>/g)].map(m => (m[0].match(/href="([^"]*)"/) || [])[1]));
+    if (destinos.size !== 1) erro(`precos/index.html: uma chamada só; os botões levam a ${[...destinos].join(', ')}`);
+  }
   // A seção "O painel da clínica" (#gestao) da página inicial (rxsync-sistema DEC-201): os prints do painel que ela mostra
   // existem, têm texto alternativo, largura e altura, e só carregam quando a pessoa chega na seção (loading="lazy": a
   // abertura da página não pesa mais); e o link "Ver o painel por dentro" leva à página do painel, com o data-cta.
@@ -476,7 +517,7 @@ if (avisosTermos) console.log(`⚠️ ${avisosTermos} citação(ões) de Termos 
   }
   // As páginas de venda com Google Analytics têm o botão "Preferências de cookies" (data-cookies), que o consentimento.js
   // abre (rxsync-sistema DEC-200; o contratar.html e o onboarding.html desde a nota de 04/11/2026 na mesma decisão).
-  for (const f of ['index.html', 'painel-da-clinica/index.html', 'assistente-whatsapp-clinica/index.html', 'contratar.html', 'onboarding.html'])
+  for (const f of ['index.html', 'painel-da-clinica/index.html', 'precos/index.html', 'assistente-whatsapp-clinica/index.html', 'contratar.html', 'onboarding.html'])
     if (fs.existsSync(f) && !/<button type="button"[^>]*data-cookies[^>]*>Preferências de cookies<\/button>/.test(fs.readFileSync(f, 'utf8'))) erro(`${f}: falta o botão "Preferências de cookies" (data-cookies) no rodapé`);
   if (fs.existsSync('assistente-whatsapp-clinica/index.html') && !/<meta name="robots" content="noindex/.test(fs.readFileSync('assistente-whatsapp-clinica/index.html', 'utf8'))) erro('assistente-whatsapp-clinica/index.html: a página do anúncio precisa do noindex');
   // O lastmod do sitemap acompanha a página (rxsync-sistema DEC-210; antes só avisava). Bloqueia: a página mudou depois do
@@ -592,7 +633,7 @@ if (avisosTermos) console.log(`⚠️ ${avisosTermos} citação(ões) de Termos 
       + '\n' + [...h.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]).join('\n');
   };
   const fontes = [];
-  for (const f of ['index.html', 'contratar.html', 'onboarding.html', 'conectar.html', 'teste.html', 'conta-excluir.html', '404.html', 'assistente-whatsapp-clinica/index.html', 'painel-da-clinica/index.html'])
+  for (const f of ['index.html', 'contratar.html', 'onboarding.html', 'conectar.html', 'teste.html', 'conta-excluir.html', '404.html', 'assistente-whatsapp-clinica/index.html', 'painel-da-clinica/index.html', 'precos/index.html'])
     if (fs.existsSync(f)) fontes.push([f, textoHtml(fs.readFileSync(f, 'utf8'))]);
   for (const d of ['painel/fonte'])
     if (fs.existsSync(d)) for (const f of fs.readdirSync(d).filter(x => x.endsWith('.js'))) fontes.push([d + '/' + f, strings(fs.readFileSync(path.join(d, f), 'utf8'))]);
@@ -751,6 +792,11 @@ for (const arq of ['painel/app.js', 'painel/sw.js', 'painel/tour.js', 'painel/fa
   try { const { montar } = await import('./faq_montar.mjs'); const atual = fs.readFileSync('index.html', 'utf8');
     if (montar(atual) !== atual) erro('index.html: o FAQ não bate com o scripts/faq.json (o conhecimento da Maria no rxsync-sistema); rode node scripts/faq_montar.mjs, nunca edite o FAQ à mão');
   } catch (e) { erro('FAQ: ' + e.message); }
+  // As perguntas de preço da página /precos/ saem do mesmo arquivo (a lista pagina_precos do scripts/faq_abas.json).
+  try { const { montarPrecos, PAGINA_PRECOS } = await import('./faq_montar.mjs');
+    if (fs.existsSync(PAGINA_PRECOS)) { const atual = fs.readFileSync(PAGINA_PRECOS, 'utf8');
+      if (montarPrecos(atual) !== atual) erro(`${PAGINA_PRECOS}: as perguntas de preço não batem com o scripts/faq.json; rode node scripts/faq_montar.mjs, nunca edite à mão`); }
+  } catch (e) { erro('FAQ da página de preços: ' + e.message); }
 }
 console.log(erros ? `${erros} problema(s).` : `Tudo certo (${htmls.length} páginas).`);
 process.exit(erros ? 1 : 0);

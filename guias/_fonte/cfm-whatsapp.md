@@ -7,7 +7,7 @@ tema: regras
 pesquisa-alvo: cfm whatsapp
 publicado-em: 2026-12-05
 revisado-em: 2026-12-05
-rascunho: sim
+rascunho: não
 relacionados: ia-whatsapp-clinica-cfm, whatsapp-pessoal-e-da-clinica, lgpd-whatsapp-recepcao, mensagens-prontas-recepcao
 perguntas:
   - pergunta: O CFM proíbe o médico de usar o WhatsApp com o paciente?

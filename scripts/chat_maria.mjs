@@ -16,7 +16,7 @@ import { contextoCsp, conferidor } from './csp_teste.mjs';
 
 const { ok, semBloqueio, falhas } = conferidor();
 const site = await servirSite(); const browser = await abrirNavegador();
-const PAGINAS = ['/', '/contratar.html?plano=gestao&ciclo=mensal', '/onboarding.html?t=tok-inventado', '/conectar.html?t=tok-inventado', '/assistente-whatsapp-clinica/', '/painel-da-clinica/'];
+const PAGINAS = ['/', '/contratar.html?plano=gestao&ciclo=mensal', '/onboarding.html?t=tok-inventado', '/conectar.html?t=tok-inventado', '/assistente-whatsapp-clinica/', '/painel-da-clinica/', '/precos/'];
 const LARGURAS = [360, 390, 820, 1024];
 const DUVIDA = 'Funciona com o Reservio que uso hoje na clínica?';
 

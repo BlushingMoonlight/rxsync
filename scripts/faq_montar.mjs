@@ -2,7 +2,9 @@
 // a partir do scripts/faq.json (gerado do conhecimento da Maria, maria/conhecimento.md do rxsync-sistema, pelo
 // node scripts/maria_conhecimento.mjs --faq de lá; DEC-258 do rxsync-sistema) e do scripts/faq_abas.json (as abas e a
 // ordem). O texto do FAQ muda lá, por PR; aqui só se copia o faq.json e se monta de novo. Nunca edite o FAQ à mão.
-// Uso: node scripts/faq_montar.mjs (grava o index.html) · node scripts/faq_montar.mjs --conferir (só confere; o
+// As perguntas de preço da página /precos/ (precos/index.html) saem do mesmo arquivo, pela lista "pagina_precos" do
+// faq_abas.json, entre as marcas "perguntas de preço" (montarPrecos).
+// Uso: node scripts/faq_montar.mjs (grava o index.html e o precos/index.html) · node scripts/faq_montar.mjs --conferir (só confere; o
 // verificar_site.mjs chama o mesmo e acusa o FAQ diferente do arquivo).
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -31,8 +33,28 @@ export function montar(html = fs.readFileSync('index.html', 'utf8')) {
   return novo;
 }
 
+// A página de preços (/precos/): as perguntas de preço, abertas e fechadas com <details> (sem script), na ordem da lista
+// "pagina_precos" do faq_abas.json, com o mesmo texto do FAQ da página inicial.
+export const PAGINA_PRECOS = 'precos/index.html';
+export function montarPrecos(html = fs.readFileSync(PAGINA_PRECOS, 'utf8')) {
+  const faq = JSON.parse(fs.readFileSync('scripts/faq.json', 'utf8')).respostas, ids = (JSON.parse(fs.readFileSync('scripts/faq_abas.json', 'utf8')).pagina_precos || {}).ids || [];
+  const por = Object.fromEntries(faq.map(r => [r.id, r])), sobram = ids.filter(id => !por[id]);
+  if (!ids.length || sobram.length) throw new Error(`scripts/faq_abas.json: a lista pagina_precos ${ids.length ? 'tem id que não existe no faq.json: ' + sobram.join(', ') : 'está vazia'}`);
+  const ini = '<!-- perguntas de preço: montadas pelo scripts/faq_montar.mjs a partir do scripts/faq.json (não edite à mão) -->', fim = '<!-- /perguntas de preço -->';
+  const a = html.indexOf(ini), b = html.indexOf(fim);
+  if (a < 0 || b < a) throw new Error(`${PAGINA_PRECOS}: faltam as marcas das perguntas de preço`);
+  const itens = ids.map(id => `    <details class="pergunta">\n      <summary>${esc(por[id].pergunta)}${SETA}</summary>\n      <p>${esc(por[id].resposta)}</p>\n    </details>`).join('\n');
+  return html.slice(0, a + ini.length) + '\n' + itens + '\n    ' + html.slice(b);
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const atual = fs.readFileSync('index.html', 'utf8'), novo = montar(atual);
-  if (process.argv[2] === '--conferir') { if (novo !== atual) { console.log('❌ index.html: o FAQ não bate com o scripts/faq.json; rode node scripts/faq_montar.mjs'); process.exit(1); } console.log('FAQ: igual ao scripts/faq.json.'); }
-  else { fs.writeFileSync('index.html', novo); console.log(novo === atual ? 'FAQ: nada mudou.' : 'FAQ montado no index.html a partir do scripts/faq.json.'); }
+  const conferir = process.argv[2] === '--conferir';
+  const paginas = [['index.html', montar]].concat(fs.existsSync(PAGINA_PRECOS) ? [[PAGINA_PRECOS, montarPrecos]] : []);
+  let diferentes = 0;
+  for (const [arq, fn] of paginas) {
+    const atual = fs.readFileSync(arq, 'utf8'), novo = fn(atual);
+    if (conferir) { if (novo !== atual) { console.log(`❌ ${arq}: o FAQ não bate com o scripts/faq.json; rode node scripts/faq_montar.mjs`); diferentes++; } }
+    else { fs.writeFileSync(arq, novo); console.log(novo === atual ? `${arq}: nada mudou.` : `${arq}: FAQ montado a partir do scripts/faq.json.`); }
+  }
+  if (conferir) { if (diferentes) process.exit(1); console.log('FAQ: igual ao scripts/faq.json.'); }
 }

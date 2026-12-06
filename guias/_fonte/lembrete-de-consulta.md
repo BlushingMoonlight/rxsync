@@ -7,8 +7,8 @@ tema: agenda
 pesquisa-alvo: lembrete de consulta
 publicado-em: 2026-12-05
 revisado-em: 2026-12-05
-rascunho: sim
-relacionados: reduzir-faltas-consultorio, mensagens-prontas-recepcao, lista-de-espera-e-encaixe, calculadora-faltas
+rascunho: não
+relacionados: confirmacao-de-consulta, reduzir-faltas-consultorio, mensagens-prontas-recepcao, calculadora-faltas
 perguntas:
   - pergunta: Com quanto tempo de antecedência mandar o lembrete da consulta?
     resposta: Nenhuma pesquisa fecha um horário certo. Uma revisão de estudos não achou diferença entre mandar de um a sete dias antes. Um jeito prático é mandar na véspera e mandar mais um perto da hora, com tempo para o paciente avisar se não puder vir.
