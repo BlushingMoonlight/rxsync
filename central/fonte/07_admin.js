@@ -82,7 +82,7 @@ const NOME_CHAVE = { tela_inicio: 'Hoje', tela_clientes: 'Clientes', tela_dinhei
   editar_limites: 'Limites e franquia', editar_onboarding: 'Reenviar o onboarding', editar_chaves_api: 'Chaves da API', editar_avisos_eventos: 'Avisos de eventos', editar_empresa: 'Dados da empresa',
   editar_assistente: 'Assistente', editar_configuracoes: 'Configurações', editar_recursos: 'O que ela faz', liberar_recursos: 'Liberar recursos', editar_plano: 'Plano', editar_preco: 'Preço especial',
   editar_cobranca: 'Cobrança', editar_teste: 'Estender o teste', editar_situacao: 'Situação (suspender, pausar, cancelar)', editar_links: 'Links da clínica', cobranca_teste_cliente: 'Clínica de teste da cobrança', asaas_ambiente: 'Ambiente do Asaas',
-  termos_v7: 'Termos v7 para quem já é cliente', tela_assistente: 'Assistente (IA da Central)', tela_metricas: 'Métricas', assistente_politica: 'Política v18 publicada (IA da Central)' };
+  tela_assistente: 'Assistente (IA da Central)', tela_metricas: 'Métricas', assistente_politica: 'Política v18 publicada (IA da Central)' };
 // O nome da chave como em Ajustes, para as notas e a tela desligada (AF-16: nunca o nome técnico na tela).
 const nomeChave = k => NOME_CHAVE[k] || 'a chave desta tela';
 const GRUPOS_CHAVE = [
@@ -92,15 +92,13 @@ const GRUPOS_CHAVE = [
   ['Edições de baixo risco', k => ['editar_assistente', 'editar_configuracoes', 'editar_recursos', 'editar_limites', 'editar_onboarding', 'editar_links', 'liberar_recursos'].includes(k.chave)],
   ['Dinheiro, situação e empresa', k => ['editar_plano', 'editar_preco', 'editar_cobranca', 'editar_teste', 'editar_situacao', 'editar_empresa'].includes(k.chave)],
   ['Enterprise', k => ['editar_chaves_api', 'editar_avisos_eventos'].includes(k.chave)]];
-// Ligar algumas chaves pede nível (NIVEL_CHAVE: assistente, 2; Termos v7, 3, com o nome);
+// Ligar algumas chaves pede nível (NIVEL_CHAVE: assistente, 2; as chaves dos Termos saíram, rxsync-sistema DEC-290);
 // desligar continua num toque (DEC-078). Se o servidor pedir um nível maior (ou outro nome no nível 3) do que a página
 // sabia, a janela abre de novo, uma vez, no nível dele, em vez de só mostrar "Toque em Confirmar para seguir".
 // A senha (nível 3 com a última há mais de 12 horas) é pedida pelo chamar e repetida uma vez.
 const TEXTO_CHAVE = {
-  tela_assistente: 'As perguntas e o que as telas da Central mostram vão à OpenAI, sem o "nunca" (CPF, CNPJ, senhas, chaves, dados de pacientes e o texto das conversas; e-mails e telefones mascarados). Nada muda sem o seu Confirmar.',
-  termos_v7: 'Os Termos v7 passam a valer para quem já é cliente, com os 30 dias do aviso contados de hoje. Desligar depois não volta a v6 nem muda a data.' };
-const ROTULO_CHAVE = { tela_assistente: 'dados de clientes vão à OpenAI', termos_v7: 'não tem volta' };
-const SEM_DESFAZER = ['termos_v7', 'termos_v8', 'termos_v9', 'termos_v10', 'termos_v11', 'termos_v12'];   // desligar não desfaz a troca dos Termos (rxsync-sistema DEC-286)
+  tela_assistente: 'As perguntas e o que as telas da Central mostram vão à OpenAI, sem o "nunca" (CPF, CNPJ, senhas, chaves, dados de pacientes e o texto das conversas; e-mails e telefones mascarados). Nada muda sem o seu Confirmar.' };
+const ROTULO_CHAVE = { tela_assistente: 'dados de clientes vão à OpenAI' };
 async function mudarChave(chave, valor, desfazendo, pedido) {
   const nome = NOME_CHAVE[chave] || chave;
   let d = { chave, valor };
@@ -117,7 +115,7 @@ async function mudarChave(chave, valor, desfazendo, pedido) {
   }
   if (!r.ok) { rapida(r.mensagem || 'Não consegui.'); await rotear(); return; }
   est.chaves[chave] = r.depois; montarNav();
-  rapida(nome + (r.depois === 'SIM' ? ' ligada.' : ' desligada.') + ' Aviso em Avisos.', desfazendo || SEM_DESFAZER.includes(chave) ? null : () => mudarChave(chave, r.antes, true).then(() => rotear()));
+  rapida(nome + (r.depois === 'SIM' ? ' ligada.' : ' desligada.') + ' Aviso em Avisos.', desfazendo ? null : () => mudarChave(chave, r.antes, true).then(() => rotear()));
 }
 // AF-16: "#ajustes/<chave>" (o "Abrir Ajustes" das notas e da tela desligada) rola até a linha da chave.
 TELAS.ajustes = async (c, [alvo]) => {

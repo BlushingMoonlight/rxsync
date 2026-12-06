@@ -24,7 +24,7 @@ function responder(url, h, b) {
     if (b.acao === 'retomar') return d.lembranca === LEMBRANCA ? { ok: true, sessao: SESSAO, lembranca: LEMBRANCA2 } : { ok: false, esquecer: true, mensagem: 'Entre com o e-mail e a senha.' };
     if (b.acao === 'senha_pedir') return { ok: true, desafio: 'f'.repeat(48), primeira: true, mensagem: 'Se o e-mail for de uma clínica com painel, o código chega em instantes. Ele vale 10 minutos.' };
     if (b.acao === 'senha_nova') return d.aceite_termos === true && d.versao_termos === '2026-12-v12' ? { ok: true, sessao: SESSAO, primeira: true, lembranca: null } : { ok: false, termos: true, mensagem: 'Marque os Termos.' };
-    if (b.acao === 'termos_estado') return estado.termosPendente ? { ok: true, pendente: true, versao: '2026-12-v12', clientes_desde_texto: '23 de novembro de 2026' } : { ok: true, pendente: false, versao: '2026-12-v12' };
+    if (b.acao === 'termos_estado') return estado.termosPendente ? { ok: true, pendente: true, versao: '2026-12-v12', clientes_desde_texto: estado.termosSemData ? null : '23 de novembro de 2026' } : { ok: true, pendente: false, versao: '2026-12-v12' };
     if (b.acao === 'termos_aceitar') { estado.termosPendente = false; return d.aceite_termos === true && d.versao_termos === '2026-12-v12' ? { ok: true, pendente: false } : { ok: false, mensagem: 'Marque.' }; }
     return { ok: true, sair: b.acao === 'sair' };
   }
@@ -132,6 +132,13 @@ estado.termosPendente = true;
 await page.reload();
 await page.locator('#faixaTermos').waitFor({ state: 'visible' });
 ok(chamadas.some(c => c.acao === 'termos_estado' && c.sessao === SESSAO), 'Termos atualizados: o painel pergunta com a sessão e mostra a faixa');
+ok(await page.locator('#faixaTermos').getByText('Valem para a sua clínica depois de').count() === 1 && await page.locator('#termosData').textContent() === '23 de novembro de 2026',
+  'Termos atualizados: com o aviso por e-mail, a faixa diz a data dele (a versão vale depois dela, rxsync-sistema DEC-290)');
+estado.termosSemData = true; await page.reload();
+await page.locator('#faixaTermos').waitFor({ state: 'visible' });
+ok(await page.locator('#faixaTermos').getByText('A versão nova está disponível para aceite.').count() === 1 && await page.locator('#termosData').count() === 0,
+  'Termos atualizados: sem aviso por e-mail ainda, a faixa não promete data');
+estado.termosSemData = false;
 await page.click('#btnTermosAceitar');
 await page.getByText('Marque que leu e aceita os Termos').waitFor();
 ok(!chamadas.some(c => c.acao === 'termos_aceitar'), 'sem marcar a caixa, não manda o aceite');
