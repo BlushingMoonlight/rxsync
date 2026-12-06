@@ -1,13 +1,14 @@
 ---
 titulo: Paciente sem resposta no WhatsApp da clínica: por que acontece e como organizar
+titulo-busca: Paciente sem resposta no WhatsApp da clínica
 descricao: Por que as mensagens dos pacientes ficam sem resposta no WhatsApp da clínica e como organizar a recepção para nenhuma ficar para trás.
 endereco: paciente-sem-resposta-whatsapp
 tema: atendimento
 pesquisa-alvo: paciente não respondido no WhatsApp da clínica
 publicado-em: 2026-10-28
-revisado-em: 2026-10-28
+revisado-em: 2026-12-05
 rascunho: não
-relacionados: reduzir-faltas-consultorio, whatsapp-pessoal-e-da-clinica, mensagens-prontas-recepcao
+relacionados: paciente-manda-audio, calculadora-faltas, whatsapp-pessoal-e-da-clinica, mensagens-prontas-recepcao
 perguntas:
   - pergunta: Quanto tempo a clínica pode demorar para responder no WhatsApp?
     resposta: Não existe um prazo oficial. O que funciona é combinar um tempo que a equipe consegue cumprir no horário de atendimento e, fora dele, avisar quando a clínica volta a responder.

@@ -1,13 +1,14 @@
 ---
 titulo: Como reduzir faltas no consultório: o que tem prova e o que não funciona
+titulo-busca: Como reduzir faltas no consultório
 descricao: Lembrete na véspera, jeito fácil de desmarcar e lista de espera: o que as pesquisas mostram para reduzir as faltas dos pacientes, e como medir a sua.
 endereco: reduzir-faltas-consultorio
 tema: agenda
 pesquisa-alvo: como reduzir faltas no consultório
 publicado-em: 2026-10-28
-revisado-em: 2026-10-28
+revisado-em: 2026-12-05
 rascunho: não
-relacionados: paciente-sem-resposta-whatsapp, agendamento-pelo-whatsapp, mensagens-prontas-recepcao
+relacionados: calculadora-faltas, lista-de-espera-e-encaixe, paciente-sem-resposta-whatsapp, mensagens-prontas-recepcao
 perguntas:
   - pergunta: Quando mandar o lembrete da consulta?
     resposta: O que tem mais prova é o lembrete na véspera, cerca de um dia antes, com a opção de confirmar ou desmarcar ali mesmo. Um segundo lembrete alguns dias antes ajuda o paciente a desmarcar a tempo.

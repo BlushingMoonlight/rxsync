@@ -1,6 +1,7 @@
 ---
 titulo: Como escolher um sistema de atendimento pelo WhatsApp para a clínica
-descricao: Uma lista de conferência para escolher o sistema que atende os pacientes no WhatsApp: o que ele faz, o que não pode fazer pelo CFM, onde ficam os dados e o que pedir antes de assinar.
+titulo-busca: Sistema de atendimento no WhatsApp: como escolher
+descricao: Lista de conferência para escolher o sistema que atende no WhatsApp da clínica: o que ele faz, o que o CFM não permite e onde ficam os dados.
 endereco: escolher-sistema-whatsapp
 tema: atendimento
 pesquisa-alvo: sistema de atendimento pelo WhatsApp para clínica

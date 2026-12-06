@@ -56,6 +56,10 @@ export function lerCabecalho(txt, arq) {
     else cab[chave] = valor.trim();
   }
   for (const c of CAMPOS) if (!cab[c]) throw new Error(`${arq}: falta "${c}" no cabeçalho`);
+  // Busca (SEO, 05/12/2026): a <title> é o titulo-busca (ou o titulo) + " | RXSync", até 60 letras; a descrição, até 155.
+  // O Google corta o que passa disso e costuma reescrever. O título inteiro continua no H1 e no headline do Article.
+  if ((cab['titulo-busca'] || cab.titulo).length + 9 > 60) throw new Error(`${arq}: o título da busca passa de 60 letras com " | RXSync" (use titulo-busca: até 51 letras)`);
+  if (cab.descricao.length > 155) throw new Error(`${arq}: a descrição passa de 155 letras (${cab.descricao.length})`);
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(cab.endereco) || cab.endereco.length > 60) throw new Error(`${arq}: endereço "${cab.endereco}": só letras minúsculas, números e "-", até 60`);
   if (path.basename(arq) !== cab.endereco + '.md') throw new Error(`${arq}: o arquivo precisa se chamar ${cab.endereco}.md (o endereço)`);
   if (!TEMAS[cab.tema]) throw new Error(`${arq}: tema "${cab.tema}" não existe (${Object.keys(TEMAS).join(', ')})`);
@@ -188,7 +192,7 @@ function paginaGuia(g, ctx) {
     CAMINHO_GUIAS: ctx.temPublicado ? '<a href="/guias/">Guias</a>' : 'Guias', TITULO: esc(cab.titulo), FAIXA_RASCUNHO: cab.rascunho ? pecas['faixa-rascunho'] : '',
     INDICE: indice, PUBLICADO_ISO: cab['publicado-em'], PUBLICADO: data(cab['publicado-em']), REVISADO_ISO: cab['revisado-em'], REVISADO: data(cab['revisado-em']),
     CORPO: partes.join('\n'), RELACIONADOS: rel.length ? preencher(pecas.relacionados, { CARTOES: rel.map(cartao).join('') }) : '', LINK_TESTE: link, ORIGEM: origem });
-  return pagina(ctx, { TITULO_PAGINA: esc(textoPuro(cab.titulo)) + ' | Guias RXSync', TITULO: esc(textoPuro(cab.titulo)), DESCRICAO: esc(textoPuro(cab.descricao)), ROBOTS: cab.rascunho ? 'noindex, nofollow' : 'index, follow',
+  return pagina(ctx, { TITULO_PAGINA: esc(textoPuro(cab['titulo-busca'] || cab.titulo)) + ' | RXSync', TITULO: esc(textoPuro(cab.titulo)), DESCRICAO: esc(textoPuro(cab.descricao)), ROBOTS: cab.rascunho ? 'noindex, nofollow' : 'index, follow',
     URL: url, OG_TIPO: 'article', DADOS: dados, CONTEUDO: conteudo });
 }
 const linksSite = ctx => ({ MENU_GUIAS: ctx.temPublicado ? '<a href="/guias/">Guias</a>' : '', RODAPE_GUIAS: ctx.temPublicado ? '<li><a href="/guias/">Guias</a></li>' : '' });
@@ -209,7 +213,7 @@ function paginaGuias(ctx) {
   const dados = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'CollectionPage', name: 'Guias', url, inLanguage: 'pt-BR', description: 'Guias da RXSync sobre o atendimento da clínica pelo WhatsApp, a agenda e as regras.' },
     { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Guias', item: url }] }] };
-  return pagina(ctx, { TITULO_PAGINA: 'Guias | RXSync', TITULO: 'Guias da RXSync', DESCRICAO: 'Como organizar o atendimento da clínica pelo WhatsApp, a agenda e as regras, em textos curtos e com fonte.',
+  return pagina(ctx, { TITULO_PAGINA: 'Guias para a recepção da clínica no WhatsApp | RXSync', TITULO: 'Guias da RXSync', DESCRICAO: 'Textos curtos e com fonte para a recepção da clínica: WhatsApp, agenda, faltas, lembretes, LGPD e as regras do CFM sobre IA no atendimento.',
     ROBOTS: 'index, follow', URL: url, OG_TIPO: 'website', DADOS: dados, CONTEUDO: conteudo });
 }
 

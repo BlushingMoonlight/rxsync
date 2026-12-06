@@ -1,13 +1,14 @@
 ---
 titulo: IA no WhatsApp da clínica: o que diz a resolução do CFM
+titulo-busca: IA no WhatsApp da clínica: a resolução do CFM
 descricao: O que a Resolução CFM nº 2.454/2026 pede de quem usa inteligência artificial no atendimento da clínica, desde quando vale e o que a IA não pode fazer.
 endereco: ia-whatsapp-clinica-cfm
 tema: regras
 pesquisa-alvo: inteligência artificial no WhatsApp da clínica CFM
 publicado-em: 2026-10-28
-revisado-em: 2026-10-28
+revisado-em: 2026-12-05
 rascunho: não
-relacionados: paciente-sem-resposta-whatsapp, whatsapp-pessoal-e-da-clinica, agendamento-pelo-whatsapp
+relacionados: lgpd-whatsapp-recepcao, escolher-sistema-whatsapp, whatsapp-pessoal-e-da-clinica, secretaria-virtual
 perguntas:
   - pergunta: O CFM permite usar inteligência artificial no WhatsApp da clínica?
     resposta: Sim. A resolução do CFM sobre IA não proíbe o uso no atendimento; ela pede que o paciente seja informado, que a IA não comunique diagnóstico nem decisão de tratamento e que o médico continue responsável.

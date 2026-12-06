@@ -1,13 +1,14 @@
 ---
 titulo: Mensagens prontas para a recepção da clínica: modelos para copiar
+titulo-busca: Mensagens prontas para a recepção da clínica
 descricao: Modelos de mensagem para o WhatsApp da recepção, de boas-vindas a lembrete, valor da consulta e urgência, dentro das regras do CFM.
 endereco: mensagens-prontas-recepcao
 tema: atendimento
 pesquisa-alvo: mensagens prontas para recepção de clínica
 publicado-em: 2026-10-28
-revisado-em: 2026-11-10
+revisado-em: 2026-12-05
 rascunho: não
-relacionados: paciente-sem-resposta-whatsapp, reduzir-faltas-consultorio, agendamento-pelo-whatsapp
+relacionados: paciente-manda-audio, lista-de-espera-e-encaixe, agendamento-pelo-whatsapp, reduzir-faltas-consultorio
 perguntas:
   - pergunta: A recepção pode mandar o valor da consulta pelo WhatsApp?
     resposta: Pode. A resolução do CFM sobre publicidade permite informar o valor das consultas e as formas de pagamento, além dos horários e de como marcar.

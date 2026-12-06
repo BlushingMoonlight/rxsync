@@ -1,6 +1,7 @@
 ---
 titulo: Lista de espera e encaixe de consultas: como organizar
-descricao: A diferença entre lista de espera e encaixe, como montar a lista, como oferecer a vaga que abriu sem confusão e o que se sabe sobre marcar a mais contando com a falta.
+titulo-busca: Lista de espera e encaixe de consultas
+descricao: Lista de espera e encaixe de consultas: a diferença, como montar a lista, como oferecer a vaga que abriu e o que se sabe sobre marcar a mais.
 endereco: lista-de-espera-e-encaixe
 tema: agenda
 pesquisa-alvo: lista de espera de consultas e encaixe

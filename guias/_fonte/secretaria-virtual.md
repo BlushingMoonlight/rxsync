@@ -1,5 +1,6 @@
 ---
 titulo: Secretária virtual para consultório: IA ou pessoa remota?
+titulo-busca: Secretária virtual para consultório: IA ou pessoa?
 descricao: O que muda entre uma pessoa que atende de longe e um atendimento automático no WhatsApp da clínica, no horário, no sigilo, na LGPD e nas regras do CFM.
 endereco: secretaria-virtual
 tema: atendimento
