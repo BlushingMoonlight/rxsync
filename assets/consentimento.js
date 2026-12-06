@@ -2,12 +2,11 @@
 // - Google Analytics: só carrega depois de "Aceitar". Sem escolha, ou com "Só os necessários", o gtag() da página não faz
 //   nada (os eventos são descartados) e nenhum cookie do Google é gravado. A escolha fica no aparelho (localStorage
 //   'rx_cookies': 'sim' ou 'nao'); window.rxCookies.reabrir() mostra o aviso de novo ("Preferências de cookies").
-// - O chat da Maria (rxsync-sistema DEC-266): o botão do canto abre a janela da Maria na própria página
-//   (assets/chat-maria.js, do próprio site, sem script de terceiro); window.rxChat.abrir() faz o mesmo ("Pergunte no
-//   chat."). A conversa segue no WhatsApp; nada fica no navegador.
-// - O chat da equipe (Chatwoot), só até o passo 16 do plano da Maria: não carrega sozinho nem tem botão próprio (um botão
-//   só); abre pelo "Abrir o chat da equipe" da janela da Maria (window.rxChat.equipe()) ou quando a página inicial abre
-//   com ?suporte=1 (link de suporte).
+// - O chat do site (rxsync-sistema DEC-266 e DEC-291): o botão do canto abre a janela na própria página
+//   (assets/chat-maria.js, do próprio site, sem script de terceiro), sem nome nem "assistente virtual";
+//   window.rxChat.abrir() faz o mesmo ("Pergunte no chat."). A conversa segue no WhatsApp; nada fica no navegador.
+// - O chat da equipe (Chatwoot), só até a faxina dele: não carrega sozinho nem tem botão próprio, e a janela do chat não
+//   leva mais a ele (DEC-291); abre só quando a página inicial abre com ?suporte=1 (link de suporte, window.rxChat.equipe()).
 // Na tag <script>: data-ga-sem-query manda ao Google o endereço sem a query (o onboarding tem o token no ?t=);
 // data-sem-ga é para página sem Google Analytics (só o chat); data-chat-fora abre o chat da equipe numa aba nova, na
 // página inicial (as páginas com a regra de segurança estrita não deixam os estilos que o Chatwoot põe na página; a
@@ -186,7 +185,7 @@
     botao = document.createElement('button');
     botao.type = 'button';
     botao.className = 'rxc-chat';
-    botao.setAttribute('aria-label', 'Tirar uma dúvida com a Maria, assistente virtual da RXSync');
+    botao.setAttribute('aria-label', 'Tirar uma dúvida com a RXSync');
     botao.setAttribute('aria-haspopup', 'dialog');
     botao.setAttribute('aria-expanded', 'false');
     botao.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.48 3 2 6.94 2 11.8c0 2.6 1.29 4.93 3.33 6.54L4.5 21.5l3.73-1.86c1.17.38 2.44.58 3.77.58 5.52 0 10-3.94 10-8.8S17.52 3 12 3Z"/></svg><i class="rxc-ponto" aria-hidden="true"></i>';
@@ -197,7 +196,7 @@
     var jaViu = false; try { jaViu = sessionStorage.getItem('rx_chat_dica') === '1'; } catch (e) { /* aba privada */ }
     if (!jaViu) setTimeout(function () {
       if (!botao || document.querySelector('.rxc-aviso') || (window.rxChatMaria && window.rxChatMaria.aberta())) return;
-      dica = document.createElement('button'); dica.type = 'button'; dica.className = 'rxc-dica'; dica.textContent = 'Dúvidas? Pergunte à Maria';
+      dica = document.createElement('button'); dica.type = 'button'; dica.className = 'rxc-dica'; dica.textContent = 'Dúvidas? Fale com a gente';
       dica.addEventListener('click', function () { fecharDica(); carregarMaria(true, botao); });
       document.body.appendChild(dica);
       try { sessionStorage.setItem('rx_chat_dica', '1'); } catch (e) { /* aba privada */ }

@@ -1,10 +1,14 @@
 // O chat da Maria no site (rxsync-sistema DEC-266; o desenho em docs/front/chat-maria.md, lá). Carregado pelo
 // assets/consentimento.js quando a pessoa toca no botão do canto (ou no "Pergunte no chat."), nunca sozinho.
-// - A Maria é a assistente virtual da RXSync, uma IA, e a janela diz isso no começo. A conversa é no WhatsApp: a janela
-//   só pede a dúvida, o nome, o WhatsApp e a caixa de autorização (aqui obrigatória, sem ela não há resposta) e manda ao
-//   servidor da RXSync (o workflow 45), que entrega à Maria. O navegador nunca chama a Maria.
-// - Ao abrir, pergunta ao servidor se a Maria está atendendo (até 3 segundos); sem resposta ou com "não", a reserva: a
-//   dúvida vai à equipe da RXSync. O envio espera até 10 segundos; sem resposta, "Não consegui enviar" e "Tentar de novo".
+// - Quem responde é a Maria (a IA da RXSync), mas a janela não mostra nome nem "assistente virtual" (DEC-291): o título é
+//   "RXSync" e a linha discreta "Atendimento automatizado" é o aviso de IA. A conversa é no WhatsApp: a janela só pede a
+//   dúvida, o nome e o WhatsApp, sem caixa (quem pede contato pede para ser respondido, LGPD art. 7º, V; no lugar da caixa,
+//   a frase "Vamos continuar pelo WhatsApp."), e manda ao servidor da RXSync (o workflow 45), que entrega à Maria. O
+//   navegador nunca chama a Maria.
+// - Ao abrir, pergunta ao servidor se o atendimento automatizado está no ar (até 5 segundos); sem resposta ou com "não",
+//   a janela mostra o formulário de contato do site ("Abrir o formulário de contato", o #contato da página inicial, que vai
+//   ao workflow 41). O envio espera até 10 segundos; sem resposta, "Não consegui enviar" e "Tentar de novo". Se o servidor
+//   decidir no meio do caminho que o pedido vai à equipe, ele grava assim mesmo e a janela diz que a equipe responde.
 // - Nada fica no navegador: nem a dúvida, nem o nome, nem o WhatsApp (só na memória da página, até fechá-la).
 // - Google Analytics (só depois do "Aceitar", pelo gtag do consentimento.js): "enviar_chat", sem dado nenhum.
 (function () {
@@ -12,7 +16,10 @@
   var URL_CHAT = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/chat-maria';
   // O cabeçalho só filtra robôs simples (ele está neste código público); a proteção são os limites no servidor.
   var ORIGEM = 'rxsync-site-2026';
-  var CAIXA = 'Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pela assistente virtual dela.';
+  // No lugar da caixa (DEC-291): a mesma frase que o servidor grava como o texto que a pessoa viu (sql/143).
+  var FRASE = 'Vamos continuar pelo WhatsApp.';
+  // O tempo da pergunta "está no ar?": 5 segundos, para uma rede lenta não cair à toa no formulário (DEC-291).
+  var ESPERA_ESTADO = 5000;
   var SUGESTOES = ['Preciso trocar de sistema?', 'Como é o teste grátis?', 'Quanto custa?'];
   var PESSOA = 'Quero falar com uma pessoa';
   var ICONE = {
@@ -24,7 +31,7 @@
   };
 
   // ---------- o estado (só na memória da página) ----------
-  var s = { maria: null, passo: 'duvida', pessoa: false, duvida: '', nome: '', tel: '', caixa: false, enviando: false, resultado: null };
+  var s = { maria: null, passo: 'duvida', pessoa: false, duvida: '', nome: '', tel: '', enviando: false, resultado: null };
   var janela = null, log = null, pe = null, gatilho = null, aberta = false, perguntou = false;
   var celular = window.matchMedia ? window.matchMedia('(max-width: 599px)') : { matches: false };
 
@@ -62,22 +69,22 @@
   function perguntarEstado() {
     if (perguntou) return;
     perguntou = true;
-    var corrida = new Promise(function (ok) { setTimeout(function () { ok({ maria: false }); }, 3000); });
-    Promise.race([pedir({ acao: 'estado' }, 3000).catch(function () { return { maria: false }; }), corrida])
+    var corrida = new Promise(function (ok) { setTimeout(function () { ok({ maria: false }); }, ESPERA_ESTADO); });
+    Promise.race([pedir({ acao: 'estado' }, ESPERA_ESTADO).catch(function () { return { maria: false }; }), corrida])
       .then(function (r) { if (s.maria === null) { s.maria = r && r.maria === true; desenhar(); } });
   }
   function enviar() {
     if (s.enviando) return;
     s.enviando = true; desenhar();
     var o = typeof window.rxOrigem === 'function' ? window.rxOrigem() : {};
-    var corpo = { acao: 'enviar', nome: s.nome, telefone: s.tel, duvida: s.duvida, aceite_whatsapp: true, pagina: location.pathname,
+    var corpo = { acao: 'enviar', nome: s.nome, telefone: s.tel, duvida: s.duvida, pagina: location.pathname,
       website: (janela.querySelector('[name="website"]') || {}).value || '' };
     ['utm_source', 'utm_medium', 'utm_campaign'].forEach(function (k) { if (o[k]) corpo[k] = o[k]; });
     pedir(corpo, 10000).then(function (r) {
       s.enviando = false;
       if (r && r.ok === true) { s.resultado = { rota: r.rota === 'maria' ? 'maria' : 'equipe', final: r.final || final4(s.tel) }; s.passo = 'enviado'; evento('enviar_chat'); }
       else if (r && r.motivo === 'limite') s.passo = 'limite';
-      else if (r && (r.motivo === 'campos' || r.motivo === 'caixa')) { s.passo = 'contato'; s.erroCampos = true; }
+      else if (r && r.motivo === 'campos') { s.passo = 'contato'; s.erroCampos = true; }
       else { s.passo = 'falhou'; s.ocupado = !!(r && r.motivo === 'ocupado'); }
       desenhar();
     }, function () { s.enviando = false; s.passo = 'falhou'; s.ocupado = false; desenhar(); });
@@ -87,13 +94,13 @@
   function montar() {
     if (janela) return;
     janela = el('div', { class: 'rxm-janela', role: 'dialog', 'aria-labelledby': 'rxm-titulo', hidden: '' });
-    var titulo = el('h2', { id: 'rxm-titulo' }, [document.createTextNode('Maria '), el('span', { class: 'rxm-selo', texto: 'IA' })]);
+    // DEC-291: sem nome, sem avatar e sem selo; o aviso de IA é a linha discreta embaixo do título.
+    var titulo = el('h2', { id: 'rxm-titulo', texto: 'RXSync' });
     var topo = el('div', { class: 'rxm-topo' }, [
-      el('span', { class: 'rxm-avatar', 'aria-hidden': 'true', texto: 'M' }),
-      el('div', { class: 'rxm-quem' }, [titulo, el('p', { class: 'rxm-papel', texto: 'Assistente virtual da RXSync · responde no WhatsApp' })]),
+      el('div', { class: 'rxm-quem' }, [titulo, el('p', { class: 'rxm-papel', texto: 'Atendimento automatizado' })]),
       el('button', { class: 'rxm-ic', type: 'button', 'aria-label': 'Fechar o chat', html: ICONE.fechar, aoClicar: fechar })
     ]);
-    log = el('div', { class: 'rxm-log', role: 'log', 'aria-live': 'polite', 'aria-label': 'Conversa com a Maria' });
+    log = el('div', { class: 'rxm-log', role: 'log', 'aria-live': 'polite', 'aria-label': 'Conversa com a RXSync' });
     pe = el('div', { class: 'rxm-pe' });
     janela.appendChild(topo); janela.appendChild(log); janela.appendChild(pe);
     janela.addEventListener('keydown', function (e) { if (e.key === 'Tab' && celular.matches) prender(e); });
@@ -126,16 +133,26 @@
     input.addEventListener('input', function () { aoMudar(input.value); });
     return { caixa: el('div', {}, [el('label', { class: 'rxm-rotulo', for: id, texto: rotulo }), input]), input: input };
   }
-  function linkEquipe() {
-    return el('button', { class: 'rxm-link', type: 'button', texto: 'Prefere agora? Abrir o chat da equipe', aoClicar: function () {
-      if (window.rxChat && typeof window.rxChat.equipe === 'function') window.rxChat.equipe(); else window.open('/?suporte=1', '_blank', 'noopener');
-    } });
+  // Fora do ar (DEC-291): o chat não recebe a dúvida; leva ao formulário de contato do site (o #contato da página
+  // inicial, que vai ao workflow 41). Na página inicial, rola até ele e põe o foco no primeiro campo; nas outras, navega.
+  function foraDoAr() { return s.maria === false && (s.passo === 'duvida' || s.passo === 'contato'); }
+  function irFormulario() {
+    var secao = document.getElementById('contato'), form = document.getElementById('formDemo');
+    var naInicial = (location.pathname === '/' || location.pathname === '/index.html') && secao && form;
+    fechar();
+    if (!naInicial) { location.href = '/#contato'; return; }
+    var calmo = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    secao.scrollIntoView({ behavior: calmo ? 'auto' : 'smooth', block: 'start' });
+    try { history.replaceState(null, '', '#contato'); } catch (e) { /* sem histórico */ }
+    // O primeiro campo; se o formulário já foi enviado (só a confirmação no lugar), o próprio formulário.
+    var primeiro = form.querySelector('input:not([tabindex="-1"]):not([type="hidden"])');
+    if (!primeiro) { form.setAttribute('tabindex', '-1'); primeiro = form; }
+    primeiro.focus({ preventScroll: true });
   }
   function abertura() {
     if (s.maria === null) return [el('p', { class: 'rxm-espera', role: 'status', texto: 'Abrindo o chat…' })];
-    if (reserva()) return [estado('atencao', 'A Maria não está respondendo agora.', 'Deixe sua dúvida e o seu WhatsApp: uma pessoa da RXSync responde, em horário comercial.')];
-    return [msg('dela', ['Oi, eu sou a Maria, a assistente virtual da RXSync. Sou uma inteligência artificial, e uma pessoa da equipe acompanha as conversas.',
-      'Escreva sua dúvida aqui. A resposta chega no seu WhatsApp, em poucos minutos.'])];
+    if (reserva()) return [];
+    return [msg('dela', ['Escreva sua dúvida aqui. A resposta chega no seu WhatsApp, em poucos minutos.'])];
   }
   function irContato(duvida, pessoa) {
     s.duvida = String(duvida || '').trim().slice(0, 1000);
@@ -150,10 +167,17 @@
     // Quem estava com o foco dentro da janela continua com ele depois de redesenhar (o estado chega depois de abrir).
     var comFoco = janela.contains(document.activeElement) && document.activeElement.id ? document.activeElement.id : '';
     janela.classList.toggle('rxm-reserva', reserva() && s.maria !== null);
-    log.setAttribute('aria-label', reserva() && s.maria !== null ? 'Conversa com a equipe' : 'Conversa com a Maria');
     log.textContent = ''; pe.textContent = '';
     abertura().forEach(function (n) { log.appendChild(n); });
     var alvo = null;
+
+    if (foraDoAr()) {
+      log.appendChild(estado('atencao', 'Para falar com a RXSync agora,', 'use o formulário de contato.'));
+      var irForm = el('button', { class: 'rxm-btn rxm-pri rxm-cheio rxm-ir-form', type: 'button', texto: 'Abrir o formulário de contato', aoClicar: irFormulario });
+      pe.appendChild(irForm);
+      if (aberta && (focar || !janela.contains(document.activeElement))) irForm.focus({ preventScroll: true });
+      return;
+    }
 
     if (s.passo === 'duvida') {
       if (s.maria !== null) {
@@ -187,24 +211,17 @@
         var form2 = el('form', { class: 'rxm-form', novalidate: '' });
         var nome = campo('rxm-nome', 'Seu nome', { props: { autocomplete: 'name', maxlength: '80' } }, s.nome, function (v) { s.nome = v; });
         var zap = campo('rxm-zap', 'Seu WhatsApp, com DDD', { props: { type: 'tel', inputmode: 'tel', autocomplete: 'tel', maxlength: '20' } }, s.tel, function (v) { s.tel = v; });
-        var cx = el('input', { type: 'checkbox', id: 'rxm-caixa' });
-        cx.checked = s.caixa;
-        cx.addEventListener('change', function () { s.caixa = cx.checked; });
-        var rotCaixa = el('label', { class: 'rxm-caixa', for: 'rxm-caixa' }, [cx, el('span', { texto: CAIXA })]);
+        // DEC-291: sem caixa para marcar; a frase diz o que acontece depois.
+        var frase = el('p', { class: 'rxm-frase', texto: FRASE });
         // O campo-isca (rxsync-sistema Q-CM-5): fora da tela e do leitor de tela; só robô preenche.
         var isca = el('div', { class: 'rxm-isca', 'aria-hidden': 'true' }, [el('label', { for: 'rxm-website', texto: 'Deixe em branco' }),
           el('input', { id: 'rxm-website', name: 'website', type: 'text', tabindex: '-1', autocomplete: 'off' })]);
-        form2.appendChild(nome.caixa); form2.appendChild(zap.caixa); form2.appendChild(rotCaixa); form2.appendChild(isca);
+        form2.appendChild(nome.caixa); form2.appendChild(zap.caixa); form2.appendChild(frase); form2.appendChild(isca);
         if (s.erro) {
           var idErro = 'rxm-erro';
           var p = el('p', { class: 'rxm-erro', id: idErro, role: 'alert', html: ICONE.perigo });
           var sp = el('span', {});
-          if (s.erro === 'caixa') {
-            rotCaixa.classList.add('rxm-com-erro'); cx.setAttribute('aria-invalid', 'true'); cx.setAttribute('aria-describedby', idErro);
-            sp.appendChild(document.createTextNode('A resposta só chega pelo WhatsApp. Marque a caixa para receber, ou veja as '));
-            sp.appendChild(el('a', { href: '/#faq', texto: 'perguntas frequentes' }));
-            sp.appendChild(document.createTextNode('. Nada foi enviado.'));
-          } else if (s.erro === 'zap') {
+          if (s.erro === 'zap') {
             zap.input.classList.add('rxm-com-erro'); zap.input.setAttribute('aria-invalid', 'true'); zap.input.setAttribute('aria-describedby', idErro);
             sp.textContent = 'Confira o WhatsApp: o DDD e o número, só com números.';
           } else if (s.erro === 'nome') {
@@ -213,20 +230,19 @@
           } else sp.textContent = 'Confira o nome, o WhatsApp e a dúvida. Nada foi enviado.';
           p.appendChild(sp); form2.appendChild(p);
         }
-        var rotulo = reserva() ? 'Enviar para a equipe' : s.pessoa ? 'Pedir o contato no WhatsApp' : 'Receber a resposta no WhatsApp';
+        var rotulo = s.pessoa ? 'Pedir o contato no WhatsApp' : 'Receber a resposta no WhatsApp';
         var btn = el('button', { class: 'rxm-btn rxm-pri rxm-cheio', type: 'submit', texto: s.enviando ? 'Enviando…' : rotulo });
         if (s.enviando) { btn.disabled = true; btn.setAttribute('aria-busy', 'true'); }
         form2.appendChild(btn);
         var miuda = el('p', { class: 'rxm-miuda' }, [document.createTextNode('Para não receber mais, é só responder "pare" no WhatsApp. '),
           el('a', { href: '/privacidade.html#assistente-rxsync', target: '_blank', rel: 'noopener', texto: 'Política de Privacidade' })]);
         form2.appendChild(miuda);
-        if (reserva() || s.pessoa) form2.appendChild(linkEquipe());
         form2.addEventListener('submit', function (e) {
           e.preventDefault();
           if (s.enviando) return;
-          s.nome = nome.input.value.replace(/\s+/g, ' ').trim(); s.tel = zap.input.value.trim(); s.caixa = cx.checked; s.erroCampos = false;
+          s.nome = nome.input.value.replace(/\s+/g, ' ').trim(); s.tel = zap.input.value.trim(); s.erroCampos = false;
           var d = telefone(s.tel);
-          s.erro = !s.nome ? 'nome' : (d.length !== 10 && d.length !== 11) ? 'zap' : !s.caixa ? 'caixa' : '';
+          s.erro = !s.nome ? 'nome' : (d.length !== 10 && d.length !== 11) ? 'zap' : '';
           if (s.erro) { desenhar(); var inv = janela.querySelector('[aria-invalid="true"]'); if (inv) inv.focus(); return; }
           enviar();
         });

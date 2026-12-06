@@ -31,11 +31,11 @@ await semBloqueio(page, 'QR');
 await page.click('#btnTestar'); await page.click('#btnConfirmarTestar');
 await page.getByRole('link', { name: 'Abrir meu ambiente de teste' }).waitFor();
 await semBloqueio(page, '"Prefiro testar antes" com o link do teste');
-// O chat (rxsync-sistema DEC-266): o botão abre a janela da Maria na própria página; o chat da equipe (Chatwoot) abre a
+// O chat (rxsync-sistema DEC-266 e DEC-291): o botão abre a janela na própria página; o chat da equipe (Chatwoot) abre a
 // página inicial com ?suporte=1 numa aba nova.
 await page.click('.rxc-chat');
 await page.locator('.rxm-janela').waitFor();
-ok(await page.locator('#rxm-duvida').count() === 1, 'o botão do chat abre a janela da Maria na própria página');
+ok(await page.locator('.rxm-janela').isVisible() && await page.locator('#rxm-titulo').innerText() === 'RXSync', 'o botão do chat abre a janela na própria página');
 await page.keyboard.press('Escape');
 ok(await page.locator('.rxm-janela').isHidden(), '"Esc" fecha a janela');
 const [nova] = await Promise.all([ctx.waitForEvent('page'), page.evaluate(() => window.rxChat.equipe())]);
