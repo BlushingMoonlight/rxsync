@@ -460,7 +460,7 @@ function menuAcoes(x) {
     item('Reenviar o endereço do painel', 'Vai para o e-mail do cadastro, com o endereço e como entrar.', () => fazer('link_painel_reenviar', { cliente_id: x.cliente_id }, { titulo: 'Reenviar o endereço do painel', texto: 'Vai para o e-mail do cadastro de ' + x.nome + ', com o endereço do painel e como entrar. Nada muda no acesso.' }));
     // O "Reenviar o link de conexão" saiu (rxsync-sistema DEC-301, o CP-5): o conectar.html só leva ao painel, e a clínica conecta no painel.
   }
-  if (ligada('editar_onboarding') && x.pode_reenviar_onboarding) item('Reenviar o onboarding', 'O e-mail "Entrar no painel" vai ao e-mail do cadastro em até 10 minutos.', () => fazer('reenviar_onboarding', { cliente_id: x.cliente_id }, { titulo: 'Reenviar o onboarding de ' + x.nome, linhas: [['Link atual', 'vale', 'deixa de valer']], texto: 'O workflow 21 manda o link novo por e-mail em até 10 minutos.' }));
+  if (ligada('editar_onboarding') && x.pode_reenviar_onboarding) item('Reenviar o onboarding', 'O e-mail "Entrar no painel" vai ao e-mail do cadastro em até 10 minutos.', () => fazer('reenviar_onboarding', { cliente_id: x.cliente_id }, { titulo: 'Reenviar o onboarding de ' + x.nome, linhas: [['E-mail "Entrar no painel"', 'já mandado', 'mandado de novo']], texto: 'O workflow 21 manda de novo o e-mail "Entrar no painel" em até 10 minutos. A clínica entra pelo código no e-mail e continua de onde parou.' }));
   // Histórico das conversas a pedido da clínica (sql/059, DEC-131, #67; cláusula 19.2): o 31 monta o CSV e manda direto
   // ao e-mail do cadastro. O arquivo não passa pela Central. Nível 2.
   // rxsync-sistema DEC-206 (sql/093): junto com as conversas, a agenda e os pacientes (cláusula 19.2); vale também congelada.
