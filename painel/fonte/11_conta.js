@@ -4,7 +4,9 @@ const VOLTA_CONTA = ['conta', 'Conta'];
 tela('conta', {
   montar: () => [cabTela('Conta'), el('div', { id: 'listaConta' },
     el('div', { class: 'bloco' }, el('h2', { text: 'Assinatura e WhatsApp' }), el('div', { class: 'lista' }, ehDono() ? linhaLink('Plano e pagamento', 'Sua assinatura RXSync', 'conta/assinatura', 'cartao', RO.plano || null) : null,
-      linhaLink('WhatsApp da clínica', 'O número que a assistente atende', 'conta/whatsapp', 'zap', foneBonito(RO.numero_whatsapp) || null))),
+      linhaLink('WhatsApp da clínica', 'O número que a assistente atende', 'conta/whatsapp', 'zap', foneBonito(RO.numero_whatsapp) || null),
+      // rxsync-sistema DEC-299: o programa de indicação, só o dono e só com o programa aberto (o servidor manda conta.indicacao).
+      ehDono() && CONTA.indicacao ? linhaLink('Indicar uma clínica', '15% para ela, 1 mês grátis para você', 'conta/indicar', 'clinica', CONTA.indicacao.a_usar ? pl(CONTA.indicacao.a_usar, 'mês a usar', 'meses a usar') : null) : null)),
     el('div', { class: 'bloco' }, el('h2', { text: 'Pessoas' }), el('div', { class: 'lista' }, ehDono() ? linhaLink('Equipe', 'Quem mais entra no painel', 'conta/equipe', 'equipe') : null,
       ehDono() ? linhaLink('Acessos recentes', 'Quem entrou no painel e o que fez', 'conta/acessos', 'relogio') : null,
       linhaLink('Assistente de gestão', 'Seu assistente pessoal e o resumo do dia', 'conta/gestao', 'brilho', sem('assistente_dono') ? 'Plano Gestão' : ligado('assistente_dono_ativa') ? 'Ligado' : 'Desligado'))),
@@ -20,6 +22,57 @@ tela('conta', {
       el('p', { class: 'legenda pilha', text: 'Sair encerra a sessão e esquece este aparelho: na próxima vez, o painel pede o e-mail, a senha e o código.' })),
     ehDono() ? el('div', { class: 'perigo-zona' }, btn('Cancelar e excluir a conta', () => ir('conta/assinatura'), 'perigo-sec plena')) : null]
 });
+// ---------------------------------------------------------------- Indicar uma clínica (rxsync-sistema DEC-299, sql/149)
+// Molde D, uma página de um assunto só: o link (a ação principal é "Compartilhar o link"), os meses grátis, as indicações e
+// as regras. Só o dono; o servidor manda tudo pronto (rx_indicacao_painel): o nome da indicada só depois do pagamento
+// dela e o motivo do "Não valeu" nunca (Q-IND-7).
+const IND_ESTADO = { em_teste: ['Em teste', ''], aguardando: ['Aguardando', 'atencao'], mes_ganho: ['Mês ganho', 'ok'], nao_valeu: ['Não valeu', ''] };
+const IND_REGRAS = ['A clínica entra pelo seu link e faz os 7 dias grátis, como qualquer clínica.', 'Se continuar, a primeira mensalidade dela sai com 15% de desconto.',
+  'Quando ela pagar e passarem os 7 dias para desistir, você ganha 1 mês grátis: a sua próxima cobrança não sai.', 'Os meses grátis se somam, sem limite. Não valem para a própria clínica nem viram dinheiro.'];
+tela('conta/indicar', {
+  montar: () => [cabTela('Indicar uma clínica', { voltar: VOLTA_CONTA, sub: 'A clínica que você indicar ganha 15% de desconto na primeira mensalidade. Você ganha 1 mês grátis quando ela pagar.' }),
+    el('div', { id: 'indConteudo' }, el('div', { class: 'cartao' }, esqueleto()))],
+  entrar: () => indCarregar()
+});
+function indCarregar() {
+  const box = $('indConteudo');
+  if (!ehDono()) { trocar(box, aviso('', 'A indicação fica só com o dono da conta.')); return; }
+  c24('assinatura_indicacao', {}).then(r => { if (!r || !r.ok || !r.indicacao) throw new Error(r && r.mensagem ? r.mensagem : ''); indRender(r.indicacao); })
+    .catch(e => trocar(box, el('div', { class: 'cartao' }, vazio('Não deu para carregar', (e && e.message) || 'A página não carregou agora.', btn('Tentar de novo', indCarregar, 'sec')))));
+}
+async function indCopiar(link) {
+  try { await navigator.clipboard.writeText(link); rapida('Link copiado.'); } catch (e) { rapida('Não deu para copiar. Toque no link e copie.'); }
+}
+function indCompartilhar(link) {
+  if (navigator.share) navigator.share({ title: 'RXSync', text: 'Conheça a RXSync: pelo meu link, a primeira mensalidade sai com 15% de desconto.', url: link }).catch(() => {});
+  else indCopiar(link);
+}
+const indDiaBr = v => { const m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[3] + '/' + m[2] : String(v || ''); };
+function indRender(d) {
+  const regras = [el('h2', { class: 'tit-bloco', text: 'Como funciona' }), el('div', { class: 'cartao pad bloco' }, el('ul', { class: 'mudo' }, IND_REGRAS.map(t => el('li', { text: t }))),
+    el('p', { class: 'dica' }, 'As regras completas estão nos ', el('a', { href: '/termos/' + VERSAO_TERMOS + '.html#anexo-v-programa-de-indicação', target: '_blank', rel: 'noopener', text: 'Termos de Uso' }), '.'))];
+  if (!d.pode) {
+    trocar($('indConteudo'), [aviso('', 'A indicação abre depois do primeiro pagamento.'),
+      el('p', { class: 'dica bloco', text: (d.trial_fim ? 'Seu teste grátis vai até ' + indDiaBr(d.trial_fim) + '. ' : '') + 'Quando a sua primeira mensalidade for paga, o seu link aparece aqui.' }), ...regras]);
+    return;
+  }
+  const m = d.meses || {}, gratis = comoLista(d.gratis), lista = comoLista(d.lista);
+  const blocos = [el('h2', { class: 'tit-bloco', text: 'Seu link de indicação' }), el('div', { class: 'cartao pad bloco' },
+    el('dl', { class: 'dados' }, el('dt', { text: 'Link' }), el('dd', { text: String(d.link || '').replace(/^https:\/\//, '') }), el('dt', { text: 'Código' }), el('dd', { text: d.codigo || '' })),
+    el('div', { class: 'pilha' }, btn('Compartilhar o link', () => indCompartilhar(d.link), 'pri plena', 'link'), btn('Copiar o link', () => indCopiar(d.link), 'sec plena')))];
+  if (m.ganhos) blocos.push(el('h2', { class: 'tit-bloco', text: 'Seus meses grátis' }), el('div', { class: 'cartao pad bloco' }, el('dl', { class: 'dados' },
+    el('dt', { text: 'Ganhos' }), el('dd', { text: fmtNum(m.ganhos) }), el('dt', { text: 'Já usados' }), el('dd', { text: fmtNum(m.usados) }),
+    el('dt', { text: 'A usar' }), el('dd', { text: fmtNum(m.a_usar) + (gratis.length ? ': ' + gratis.map(v => 'a cobrança de ' + v + ' não vai sair').join('; ') : '') }))));
+  blocos.push(el('h2', { class: 'tit-bloco', text: 'Suas indicações' }), lista.length ? el('div', { class: 'lista bloco' }, lista.map(i => {
+    const e = IND_ESTADO[i.estado] || IND_ESTADO.em_teste;
+    const t1 = i.nome || (i.estado === 'em_teste' ? 'Uma clínica em teste' : 'Uma clínica');
+    const t2 = i.estado === 'em_teste' ? 'O nome aparece quando ela pagar.' : i.estado === 'nao_valeu' ? 'Esta indicação não valeu.'
+      : i.estado === 'mes_ganho' ? 'Pagou em ' + i.pago_em + '. O mês grátis entrou em ' + (i.ganho_em || i.libera_em) + '.'
+      : 'Pagou em ' + i.pago_em + '. O mês grátis entra em ' + i.libera_em + ', depois dos 7 dias para desistir.';
+    return el('div', { class: 'linha' }, el('span', { class: 'tx' }, el('span', { class: 't1', text: t1 }), el('span', { class: 't2', text: t2 })), el('span', { class: 'valor' }, etq(e[0], e[1])));
+  })) : el('div', { class: 'cartao bloco' }, vazio('Nenhuma indicação ainda', 'Quando uma clínica criar a conta pelo seu link, ela aparece aqui, com o estado.')), ...regras);
+  trocar($('indConteudo'), blocos);
+}
 const foneBonito = n => { const d = String(n || '').replace(/\D/g, ''); return d.length === 13 || d.length === 12 ? '+' + d.slice(0, 2) + ' (' + d.slice(2, 4) + ') ' + d.slice(4, -4) + '-' + d.slice(-4) : n; };
 
 // ---------------------------------------------------------------- Plano e pagamento (o servidor cita "Conta › Plano e pagamento")
@@ -80,7 +133,11 @@ function assinRender(a) {
     a.cancelar_em ? aviso('atencao', 'Cancelamento agendado para ' + a.cancelar_em + '. Até lá tudo funciona normalmente.') : null,
     a.situacao === 'teste' ? el('p', { class: 'dica', text: a.trial_fim ? 'O teste grátis vai até ' + a.trial_fim + '. Nada é cobrado sem você confirmar.' : 'Os 7 dias grátis começam quando a assistente entrar no ar, depois que você conectar o WhatsApp.' }) : null,
     a.situacao === 'teste_encerrado' ? el('p', { class: 'dica', text: 'O teste terminou e a assistente está parada. Pague abaixo para ela voltar ao ar.' }) : null,
-    a.situacao === 'pix_combinado' ? el('p', { class: 'dica', text: 'As mensalidades são pagas por Pix, como combinado com a RXSync. Não há nada para pagar por aqui.' }) : null)];
+    a.situacao === 'pix_combinado' ? el('p', { class: 'dica', text: 'As mensalidades são pagas por Pix, como combinado com a RXSync. Não há nada para pagar por aqui.' }) : null,
+    // rxsync-sistema DEC-299: o mês grátis por indicação (as cobranças que não vão sair).
+    a.indicacao && comoLista(a.indicacao.gratis).length ? el('p', { class: 'dica', text: pl(comoLista(a.indicacao.gratis).length, 'mês grátis', 'meses grátis') + ' por indicação. '
+      + comoLista(a.indicacao.gratis).map(v => 'A cobrança de ' + v + ' não vai sair.').join(' ') }) : null)];
+  if (a.indicacao) blocos.push(el('div', { class: 'lista bloco' }, linhaLink('Indicar uma clínica', 'Ganhe mais meses grátis', 'conta/indicar', 'clinica')));
   abertas.forEach(p => blocos.push(el('div', { class: 'cartao pad bloco' }, el('p', { class: 'legenda', text: p.vencida ? 'Cobrança vencida' : 'Cobrança em aberto' }),
     el('p', { class: 'tit-bloco', text: 'R$\u00a0' + p.valor + ' · ' + (p.vencida ? 'venceu em ' : 'vence em ') + p.vencimento }), p.descricao ? el('p', { class: 'mudo peq', text: p.descricao }) : null,
     p.link ? el('div', { class: 'pilha' }, el('a', { class: 'btn pri plena', href: p.link, target: '_blank', rel: 'noopener', text: 'Pagar agora' }), el('p', { class: 'dica', text: 'Pix, boleto ou cartão, na página segura do Asaas.' })) : null)));

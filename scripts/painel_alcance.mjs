@@ -60,11 +60,11 @@ function responderPainel(caminho, b) {
     if (b.acao === 'assistente_estado') return { ok: true, ativo: true, status: 'Ativo', pode_pausar: true };
     if (b.acao === 'equipe_listar') return { ok: true, limite: 3, pessoas: [{ id: 1, email: 'dono@clinica.test', papel: 'dono', situacao: 'ativa' }] };
     if (b.acao === 'acessos_recentes') return { ok: true, acessos: [{ quando: h(-2), o_que: 'Entrou', quem: 'dono · d•••@clinica.test', aparelho: 'iPad · Safari' }] };
-    return { ok: true, pendente: false, versao: '2026-12-v12' };
+    return { ok: true, pendente: false, versao: '2026-12-v13' };
   }
   if (caminho === 'autoedicao') {
     if (b.acao === 'abrir') return { ok: true, papel: 'dono', editaveis: { nome_exibicao: 'Clínica Sorriso', fuso_horario: 'America/Sao_Paulo', lembrete_ativo: 'SIM', assistente_dono_ativa: 'SIM', func_pagamento_link: 'SIM', func_reservio: 'SIM' },
-      somenteLeitura: { plano: 'Gestão Inteligente', numero_whatsapp: '5548999990000', razao_social: 'Sorriso Ltda' }, recursos: Object.fromEntries(RECURSOS.map(k => [k, true])), limite_catalogo: 2000, conta: { situacao: 'ativo', no_ar: true } };
+      somenteLeitura: { plano: 'Gestão Inteligente', numero_whatsapp: '5548999990000', razao_social: 'Sorriso Ltda' }, recursos: Object.fromEntries(RECURSOS.map(k => [k, true])), limite_catalogo: 2000, conta: { situacao: 'ativo', no_ar: true, indicacao: { pode: true, a_usar: 1 } } };
     if (b.acao === 'agenda_listar') return { ok: true, data: AGENDA };
     if (b.acao === 'agenda_grade_listar') return { ok: true, data: [1, 2, 3, 4, 5].map(d => ({ dia: d, inicio: '08:00', fim: '18:00' })) };
     if (b.acao === 'agenda_medicos_listar') return { ok: true, data: { modo_medicos: false, funcoes_padrao: { agendamento: true }, medicos: [{ id: 1, nome: 'Dra. Ana', ativo: true, funcoes: {}, tipos: [], grade: [] }] } };
@@ -74,7 +74,9 @@ function responderPainel(caminho, b) {
     if (b.acao === 'paciente_duplicados') return { ok: true, data: { ok: true, grupos: [] } };
     if (b.acao === 'paciente_importacoes') return { ok: true, data: { ok: true, importacoes: [] } };
     if (b.acao === 'assinatura_ver' && SEM_PLANO) return { ok: true, assinatura: ASSIN_SEM_PLANO };
-    if (b.acao === 'assinatura_ver') return { ok: true, assinatura: { situacao: 'em_dia', plano_chave: 'gestao', plano: 'Gestão Inteligente', forma: 'mensal', valor: '599', abertas: [], pagas: [] } };
+    if (b.acao === 'assinatura_ver') return { ok: true, assinatura: { situacao: 'em_dia', plano_chave: 'gestao', plano: 'Gestão Inteligente', forma: 'mensal', valor: '599', abertas: [], pagas: [], indicacao: { gratis: ['15/01/2027'], a_usar: 1 } } };
+    // rxsync-sistema DEC-299: Conta › Indicar uma clínica.
+    if (b.acao === 'assinatura_indicacao') return { ok: true, indicacao: { pode: true, codigo: 'K7M4PX', link: 'https://rxsync.com.br/contratar.html?indicacao=K7M4PX', meses: { ganhos: 1, usados: 0, a_usar: 1 }, gratis: ['15/01/2027'], lista: [] } };
     if (b.acao === 'faq_listar') return { ok: true, data: { ok: true, itens: [] } };
     if (b.acao === 'agenda_chamados') return { ok: true, data: { ok: true, chamados: [] } };
     return { ok: true, data: [] };
