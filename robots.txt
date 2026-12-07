@@ -24,6 +24,7 @@ Disallow: /onboarding.html
 Disallow: /conectar.html
 Disallow: /contratar.html
 Disallow: /conta-excluir.html
+Disallow: /parar-de-receber.html
 Disallow: /teste.html
 Allow: /
 

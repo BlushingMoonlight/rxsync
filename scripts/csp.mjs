@@ -38,6 +38,8 @@ export const PAGINAS = {
   'painel/index.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: `'self' ${N8N} ${BRASILAPI}`, manifest: "'self'", montada: true },
   // - exclusão da conta: só o próprio código, as fontes do site e o n8n.
   'conta-excluir.html': { estilo: "'self'", img: "'self'", connect: N8N },
+  // - o "não quero receber" da retomada do cadastro (rxsync-sistema DEC-303): o mesmo da exclusão da conta.
+  'parar-de-receber.html': { estilo: "'self'", img: "'self'", connect: N8N },
   // - contratar (criar a conta, rxsync-sistema DEC-285): os ícones e o aviso de cookies (arquivos do site), o Google
   //   Analytics e o n8n (o código no e-mail). Sem a BrasilAPI e sem os Termos dentro da página: o CNPJ e o CEP saíram para o
   //   painel (Conta › Plano e pagamento › "Escolher o plano"). O chat da Maria na página (o n8n); o chat da equipe abre numa aba nova.
