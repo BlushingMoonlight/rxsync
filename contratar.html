@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2TRNPy34b7qMkf5K2xUYy8Ahc4/h5O7YK5TP9o+bUQ8=' 'self' https://*.googletagmanager.com; style-src 'sha256-gF6NxZm3Sg7jctjD9ViEwidK8X8mNxdimoh3cnYLw4c=' 'self'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nQNJERAngBr4xln9wfM4FWpweXqu8zEEUx7/3pvDYbk=' 'self' https://*.googletagmanager.com; style-src 'sha256-gF6NxZm3Sg7jctjD9ViEwidK8X8mNxdimoh3cnYLw4c=' 'self'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icones/rxsync-32.png">
@@ -157,7 +157,10 @@ const VERSAO_POLITICA = '2026-12-v32';
 const $ = id => document.getElementById(id);
 // rxsync-sistema DEC-299: o código de indicação do link (6 letras e números, sem 0, O, 1 e I); o servidor confere.
 const INDICACAO = (s => /^[A-HJ-NP-Z2-9]{6}$/.test(s) ? s : '')(String(new URLSearchParams(location.search).get('indicacao') || '').toUpperCase().replace(/[^A-Z0-9]/g, ''));
-if (INDICACAO) $('indicacaoLinha').hidden = false;
+// A linha dos 15% só aparece com o programa ligado (a parte 4 liga, junto com a indicacao_ligada do banco, DEC-299).
+// Até lá, o código vai no pedido, sem prometer o desconto na tela.
+const INDICACAO_LIGADA = false;
+if (INDICACAO && INDICACAO_LIGADA) $('indicacaoLinha').hidden = false;
 const dig = v => String(v || '').replace(/\D/g, '');
 const ESTADO = { email: '', timer: null, inicio: Date.now(), checkout: false };
 
