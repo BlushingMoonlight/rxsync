@@ -260,7 +260,7 @@ async function telaLead(c, id) {
 // Uma lista com filtros (as quatro visões do mesmo conteúdo) e a indicação, com "Vale" e "Não vale" (nível 1, com o motivo).
 const IND_VISOES = [['', 'Para conferir', 'conferir'], ['andamento', 'Em andamento', 'andamento'], ['ganhos', 'Meses ganhos', 'ganhos'], ['nao_valeram', 'Não valeram', 'nao_valeram']];
 const IND_MOTIVO = { mesmo_documento: 'o mesmo CNPJ ou CPF da clínica que indicou', mesmo_whatsapp: 'o mesmo WhatsApp da clínica que indicou', mesmo_email: 'o mesmo e-mail da clínica que indicou',
-  mesmo_asaas: 'o mesmo cliente no Asaas da clínica que indicou', desconto_recusado: 'o Asaas recusou o desconto', asaas_sem_resposta: 'o Asaas não respondeu por 3 dias',
+  mesmo_asaas: 'o mesmo cliente no Asaas da clínica que indicou', desconto_recusado: 'o Asaas recusou o desconto', pago_sem_desconto: 'pagou antes de os 15% entrarem (devolva os 15%)', asaas_sem_resposta: 'o Asaas não respondeu por 3 dias',
   pagamento_nao_confirmado: 'o pagamento não se confirmou', remover_recusado: 'o Asaas recusou tirar a cobrança do mês grátis', pix_combinado: 'a clínica que indicou paga por Pix combinado', anual_a_vista: 'a clínica que indicou paga o anual à vista (adie a próxima anuidade em 1 mês)',
   teste_sem_pagamento: 'o teste acabou sem pagamento', desistiu: 'a clínica indicada cancelou', estorno: 'a primeira mensalidade foi estornada', jean: 'você disse que não vale' };
 const indMotivo = m => IND_MOTIVO[m] || m || '';
