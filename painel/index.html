@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ct6MlNdmQjJ40E3j8HFZt/9E3rcAUalClMRKH6dd99Y=' 'self'; style-src 'sha256-5uUqmhCKe3u+MUjWWyNiNwEvXzjZsrk0dy+mG+z1QYo=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://brasilapi.com.br; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DVNwy4GqkKiXez6licq86M/BQHybfzCwJcKiFL1LeCU=' 'self'; style-src 'sha256-5uUqmhCKe3u+MUjWWyNiNwEvXzjZsrk0dy+mG+z1QYo=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://brasilapi.com.br; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -931,9 +931,11 @@ function entradaMostrar(msg, erro) {
 }
 function entradaAbrir() {
   const avisoH = location.hash === '#venceu' ? 'Sua entrada venceu. Entre de novo.' : '';
+  const soCodigo = location.hash === '#codigo';
   if (location.hash) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
   const lem = lembrancaLer();
-  if (!/^[0-9a-f]{64}$/.test(lem)) { if (lem) lembrancaGuardar(''); entradaMostrar(avisoH, !!avisoH); return; }
+  const mostrar = (m, e) => { entradaMostrar(m, e); if (soCodigo && !m) { const b = document.querySelector('[data-ent="email"]'); if (b) b.click(); } };
+  if (!/^[0-9a-f]{64}$/.test(lem)) { if (lem) lembrancaGuardar(''); mostrar(avisoH, !!avisoH); return; }
   c29('retomar', { lembranca: lem }).then(r => {
     if (r && r.ok && r.sessao) { entEntrou(r); return; }
     if (r && r.esquecer) lembrancaGuardar('');
@@ -1537,12 +1539,16 @@ function hojeRender() {
     ['Mande "oi" do seu celular para o WhatsApp da clínica e veja a assistente responder', !!(HOJE.ind && HOJE.ind.atual && HOJE.ind.atual.conversas > 0), null],
     ['Horários de atendimento conferidos', (GRADE.dados || []).length > 0 || MED.modo, 'agenda/horarios/grade'],
     ['Lembretes de consulta ligados', lembretesLigados(), 'assistente/automaticas']].filter(Boolean);
-  const comPassos = passos.some(p => !p[1]) && (CONTA.situacao === 'em_teste' || CONTA.situacao === 'teste_aguardando' || CONTA.no_ar === false || (HOJE.ind && HOJE.ind.atual && !HOJE.ind.atual.conversas));
+  const inicio = CONTA.situacao === 'em_teste' || CONTA.situacao === 'teste_aguardando' || CONTA.no_ar === false;
+  const prox = inicio ? proximoAssunto() : null;
+  const comPassos = (passos.some(p => !p[1]) && (inicio || (HOJE.ind && HOJE.ind.atual && !HOJE.ind.atual.conversas))) || !!prox;
   if (comPassos)
     blocos.push(el('div', { class: 'bloco passos-ini', id: 'hojePassos' }, el('h2', { text: 'Primeiros passos' }), el('div', { class: 'lista' }, passos.map(([t, feito, rota]) =>
       el(rota && !feito ? 'button' : 'div', { class: 'linha', type: rota && !feito ? 'button' : null, 'data-ir': rota && !feito ? rota : null },
         el('span', { class: 'ic' + (feito ? ' feito' : '') }, icone(feito ? 'ok' : 'relogio')), el('span', { class: 'tx' }, el('span', { class: 't1', text: t }), el('span', { class: 't2', text: feito ? 'Feito' : 'A fazer' })),
-        rota && !feito ? el('span', { class: 'seta' }, icone('seta')) : null))), appBox));
+        rota && !feito ? el('span', { class: 'seta' }, icone('seta')) : null)),
+      prox ? el('button', { class: 'linha', type: 'button', id: 'hojeProximo', 'data-ir': prox[2] }, el('span', { class: 'ic' }, icone('relogio')),
+        el('span', { class: 'tx' }, el('span', { class: 't1', text: prox[0] }), el('span', { class: 't2', text: 'Próximo passo: ' + prox[3] })), el('span', { class: 'seta' }, icone('seta'))) : null), appBox));
   const novos = agGrupos().novos.length, np = (HOJE.naoPagas || []).length;
   const precisa = (HOJE.chamados || []).map(chamadoLinha);
   if (novos) precisa.push(el('button', { class: 'linha', type: 'button', onclick: () => { AG.filtro = 'novos'; AG.visao = 'lista'; ir('agenda'); } }, el('span', { class: 'ic' }, icone('agenda')),
@@ -1569,6 +1575,19 @@ function hojeRender() {
   trocar(box, blocos, el('div', { class: 'ini-colunas' }, el('div', {}, colPrincipal), el('div', {}, colLado)));
   if (window.rxApp) window.rxApp.hoje(appBox);   // instalar e notificações (painel/app.js, DEC-178)
   faixasAtualizar();   // rxsync-sistema DEC-317: com a pausa no cartão de Hoje, a faixa da pausa some
+}
+const ASSUNTOS = [
+  ['Atendimentos e valores', () => VAL.politica_precos, 'assistente/valores', 'para a assistente responder quanto custa'],
+  ['Convênios', () => VAL.convenios_parcerias, 'assistente/valores', 'para ela dizer se a clínica aceita o convênio do paciente'],
+  ['Quem atende', () => VAL.profissionais, 'assistente/clinica', 'para ela dizer com quem o paciente vai consultar'],
+  ['Regras de agendamento', () => VAL.politica_agendamento, 'assistente/valores', 'para ela explicar o prazo para desmarcar e o que levar'],
+  ['Perguntas frequentes', () => FAQ.n == null || FAQ.n > 0, 'assistente/faq', 'para ela responder o que os pacientes mais perguntam'],
+  ['Jeito de falar', () => VAL.tom_de_voz, 'assistente/conversa', 'para ela falar como a clínica fala'],
+  ['Contatos de urgência', () => VAL.whatsapp_alerta || VAL.telefone_urgencia, 'assistente/urgencia', 'para ela avisar a equipe quando o caso não pode esperar'],
+  ['Sistema que vocês usam', () => VAL.sistema_gestao, 'conta/contato', 'para a RXSync ver se dá para ligar a agenda dele']];
+function proximoAssunto() {
+  const falta = feito => { const v = feito(); return v !== true && !String(v || '').trim(); };
+  return ASSUNTOS.find(([, feito, rota]) => falta(feito) && (ehDono() || rota.indexOf('conta/') !== 0)) || null;
 }
 function chamadoLinha(ch) {
   let d = String(ch.telefone || '').replace(/\D/g, ''); if (d.length >= 12 && d.startsWith('55')) d = d.slice(2);
@@ -3830,7 +3849,7 @@ function abrirPainel(termos) {
       importar: Object.freeze({ $, el, anexar, trocar, icone, btn, aviso, vazio, pl, largura, baixarArquivo, d24, p24, c12, rapida, confirmar, sem, ligado, ir,
         contar, indicador, MED, agCarregar, PAC, PAC_ERROS, pacErro, pacTel, passosF, impDesfazer }) });
     const passo = PAPEL === 'dono' && termos && ['clinica', 'whatsapp'].includes(termos.primeiro_acesso) ? termos.primeiro_acesso : '';
-    if (passo) { primeiroAbrir(passo); return; }
+    if (passo) { primeiroAbrir(passo, termos); return; }
     montarNav();
     $('app').hidden = false;
     if (sessao) termosConferir(termos);
@@ -3841,12 +3860,12 @@ function abrirPainel(termos) {
     if (novo) ['/painel/app.js', '/painel/tour.js'].forEach(src => { const s = el('script', { src, defer: true }); document.head.append(s); });
   }).catch(() => { $('carregando').hidden = true; mostrarErro('Sem conexão. Confira a internet e abra o painel de novo.'); });
 }
-function primeiroAbrir(passo) {
+function primeiroAbrir(passo, termos) {
   $('app').hidden = true; $('primeiro').hidden = false;
   $('btnPrimSair').addEventListener('click', e => sairPainel(e.currentTarget));
   const falha = () => trocar($('primTela'), vazio('A página não abriu', 'Confira a internet e abra o painel de novo.', btn('Tentar de novo', () => location.reload(), 'sec')));
   const s = el('script', { src: '/painel/primeiro.js' });
-  s.onload = () => { if (window.rxPrimeiro) window.rxPrimeiro.abrir(passo); else falha(); }; s.onerror = falha; document.head.append(s);
+  s.onload = () => { if (window.rxPrimeiro) window.rxPrimeiro.abrir(passo, termos); else falha(); }; s.onerror = falha; document.head.append(s);
 }
 if (!sessao) entradaAbrir();
 else c29('termos_estado').then(r => { if (r && r.so_baixar === true) fimContratoMostrar(r.papel); else abrirPainel(r); });

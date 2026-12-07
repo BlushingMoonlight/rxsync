@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------- Hoje (molde A): está tudo bem e o que eu faço agora?
-// Ordem: estado da conta (e a pausa, DEC-317) · primeiros passos (só no começo) · precisa de você · consultas de hoje · amanhã · os 3 números do mês.
+// Ordem: estado da conta (e a pausa, DEC-317) · primeiros passos (só no começo, com o próximo assunto em contexto) · precisa de você · consultas de hoje · amanhã · os 3 números do mês.
 // Usa só o que o servidor já manda: agenda_listar, agenda_documentos, agenda_chamados (S3), assistente_estado, termos_estado, indicadores, abrir
 // e, com o Reservio, o status do workflow 12 (as tarefas para fazer no Reservio, DEC-248).
 const HOJE = { docs7: null, naoPagas: null, ind: null, chamados: null, semGestaoFechado: false };
@@ -41,12 +41,17 @@ function hojeRender() {
     ['Mande "oi" do seu celular para o WhatsApp da clínica e veja a assistente responder', !!(HOJE.ind && HOJE.ind.atual && HOJE.ind.atual.conversas > 0), null],
     ['Horários de atendimento conferidos', (GRADE.dados || []).length > 0 || MED.modo, 'agenda/horarios/grade'],
     ['Lembretes de consulta ligados', lembretesLigados(), 'assistente/automaticas']].filter(Boolean);
-  const comPassos = passos.some(p => !p[1]) && (CONTA.situacao === 'em_teste' || CONTA.situacao === 'teste_aguardando' || CONTA.no_ar === false || (HOJE.ind && HOJE.ind.atual && !HOJE.ind.atual.conversas));
+  // O resto em contexto (rxsync-sistema DEC-301, o CP-5): no teste, um assunto por vez, o primeiro que falta, com o porquê.
+  const inicio = CONTA.situacao === 'em_teste' || CONTA.situacao === 'teste_aguardando' || CONTA.no_ar === false;
+  const prox = inicio ? proximoAssunto() : null;
+  const comPassos = (passos.some(p => !p[1]) && (inicio || (HOJE.ind && HOJE.ind.atual && !HOJE.ind.atual.conversas))) || !!prox;
   if (comPassos)
     blocos.push(el('div', { class: 'bloco passos-ini', id: 'hojePassos' }, el('h2', { text: 'Primeiros passos' }), el('div', { class: 'lista' }, passos.map(([t, feito, rota]) =>
       el(rota && !feito ? 'button' : 'div', { class: 'linha', type: rota && !feito ? 'button' : null, 'data-ir': rota && !feito ? rota : null },
         el('span', { class: 'ic' + (feito ? ' feito' : '') }, icone(feito ? 'ok' : 'relogio')), el('span', { class: 'tx' }, el('span', { class: 't1', text: t }), el('span', { class: 't2', text: feito ? 'Feito' : 'A fazer' })),
-        rota && !feito ? el('span', { class: 'seta' }, icone('seta')) : null))), appBox));
+        rota && !feito ? el('span', { class: 'seta' }, icone('seta')) : null)),
+      prox ? el('button', { class: 'linha', type: 'button', id: 'hojeProximo', 'data-ir': prox[2] }, el('span', { class: 'ic' }, icone('relogio')),
+        el('span', { class: 'tx' }, el('span', { class: 't1', text: prox[0] }), el('span', { class: 't2', text: 'Próximo passo: ' + prox[3] })), el('span', { class: 'seta' }, icone('seta'))) : null), appBox));
   // precisa de você: as não vistas, as não pagas e os documentos
   const novos = agGrupos().novos.length, np = (HOJE.naoPagas || []).length;
   const precisa = (HOJE.chamados || []).map(chamadoLinha);
@@ -74,6 +79,22 @@ function hojeRender() {
   trocar(box, blocos, el('div', { class: 'ini-colunas' }, el('div', {}, colPrincipal), el('div', {}, colLado)));
   if (window.rxApp) window.rxApp.hoje(appBox);   // instalar e notificações (painel/app.js, DEC-178)
   faixasAtualizar();   // rxsync-sistema DEC-317: com a pausa no cartão de Hoje, a faixa da pausa some
+}
+// O resto em contexto (rxsync-sistema DEC-301; a ordem da seção 3 do plano do cadastro progressivo): o que a assistente
+// precisa depois de "Sobre a clínica", um assunto por vez, onde ele já mora no painel. Feito = o campo preenchido (as
+// perguntas frequentes, só quando o painel já contou e não há nenhuma). Conta › Contato e responsável técnico é só do dono.
+const ASSUNTOS = [
+  ['Atendimentos e valores', () => VAL.politica_precos, 'assistente/valores', 'para a assistente responder quanto custa'],
+  ['Convênios', () => VAL.convenios_parcerias, 'assistente/valores', 'para ela dizer se a clínica aceita o convênio do paciente'],
+  ['Quem atende', () => VAL.profissionais, 'assistente/clinica', 'para ela dizer com quem o paciente vai consultar'],
+  ['Regras de agendamento', () => VAL.politica_agendamento, 'assistente/valores', 'para ela explicar o prazo para desmarcar e o que levar'],
+  ['Perguntas frequentes', () => FAQ.n == null || FAQ.n > 0, 'assistente/faq', 'para ela responder o que os pacientes mais perguntam'],
+  ['Jeito de falar', () => VAL.tom_de_voz, 'assistente/conversa', 'para ela falar como a clínica fala'],
+  ['Contatos de urgência', () => VAL.whatsapp_alerta || VAL.telefone_urgencia, 'assistente/urgencia', 'para ela avisar a equipe quando o caso não pode esperar'],
+  ['Sistema que vocês usam', () => VAL.sistema_gestao, 'conta/contato', 'para a RXSync ver se dá para ligar a agenda dele']];
+function proximoAssunto() {
+  const falta = feito => { const v = feito(); return v !== true && !String(v || '').trim(); };
+  return ASSUNTOS.find(([, feito, rota]) => falta(feito) && (ehDono() || rota.indexOf('conta/') !== 0)) || null;
 }
 // Um chamado de "Precisa de você" (S3): urgência ou pediu uma pessoa, o motivo, há quanto tempo, quando a assistente volta, "Abrir no WhatsApp" e "Resolvido".
 function chamadoLinha(ch) {

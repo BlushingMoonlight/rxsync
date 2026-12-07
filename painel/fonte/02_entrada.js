@@ -48,9 +48,13 @@ function entradaMostrar(msg, erro) {
 }
 function entradaAbrir() {
   const avisoH = location.hash === '#venceu' ? 'Sua entrada venceu. Entre de novo.' : '';
+  // #codigo (o e-mail do 21 e as páginas que saíram, o onboarding.html e o conectar.html; rxsync-sistema DEC-301): abre
+  // direto o "Entrar só com um código no e-mail".
+  const soCodigo = location.hash === '#codigo';
   if (location.hash) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
   const lem = lembrancaLer();
-  if (!/^[0-9a-f]{64}$/.test(lem)) { if (lem) lembrancaGuardar(''); entradaMostrar(avisoH, !!avisoH); return; }
+  const mostrar = (m, e) => { entradaMostrar(m, e); if (soCodigo && !m) { const b = document.querySelector('[data-ent="email"]'); if (b) b.click(); } };
+  if (!/^[0-9a-f]{64}$/.test(lem)) { if (lem) lembrancaGuardar(''); mostrar(avisoH, !!avisoH); return; }
   c29('retomar', { lembranca: lem }).then(r => {
     if (r && r.ok && r.sessao) { entEntrou(r); return; }
     if (r && r.esquecer) lembrancaGuardar('');

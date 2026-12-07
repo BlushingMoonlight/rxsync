@@ -1,5 +1,8 @@
-// Painel: o primeiro acesso da conta nova, o D3 "Sobre a clínica" e o D4 "Conectar o WhatsApp" do cadastro progressivo
-// (rxsync-sistema DEC-285, docs/front/cadastro-progressivo.md).
+// Painel: o primeiro acesso, o D3 "Sobre a clínica" e o D4 "Conectar o WhatsApp" do cadastro progressivo
+// (rxsync-sistema DEC-285, docs/front/cadastro-progressivo.md). Desde a DEC-301 (o CP-5), também de quem estava no meio do
+// cadastro antigo (o onboarding.html e o conectar.html saíram): cada um entra no passo em que parou, e o D3 pede a
+// aprovação do responsável técnico (cláusula 9.2 dos Termos: sem ela, não há go-live) e, só ao cadastro antigo sem ele, o
+// WhatsApp da clínica.
 // Arquivo à parte (como o plano.js: o painel fica abaixo de 400 KB), carregado só quando o termos_estado do 29 diz que a
 // conta nova ainda não tem a assistente no ar (primeiro_acesso "clinica" ou "whatsapp", sql/138). Usa só o que o painel
 // expõe em window.rxPainel. Molde F, uma coisa por tela, os passos Conta, Clínica e WhatsApp no alto.
@@ -17,6 +20,10 @@
   const HORAS = []; for (let m = 6 * 60; m <= 22 * 60; m += 30) HORAS.push(String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'));
   const AJUDA = 'mailto:contato@rxsync.com.br?subject=' + encodeURIComponent('Ajuda para conectar o WhatsApp');
   let DADOS = Q.ler();
+  // O que o servidor diz além do passo (termos_estado, sql/151): voltar (o D4 mostra "‹ Sobre a clínica" só quando o D3
+  // pode gravar de novo) e numero (o D3 pede o WhatsApp da clínica).
+  let EXTRA = { voltar: true, numero: false };
+  const teste = () => (DADOS.conta || {}).situacao === 'teste_aguardando';
   // A grade já salva (agenda_grade_listar do 24: { dia 0 = domingo … 6 = sábado, inicio, fim }); undefined = ainda não lida.
   let GRADE;
   const DIA_NUM = { dom: 0, seg: 1, ter: 2, qua: 3, qui: 4, sex: 5, sab: 6 };
@@ -37,7 +44,7 @@
   // ---------------------------------------------------------------- D3. Sobre a clínica: 3 perguntas
   function clinica() {
     pararZap();
-    estado('alerta', 'Teste grátis');
+    estado('alerta', teste() ? 'Teste grátis' : 'Falta configurar');
     // Ao voltar a "Sobre a clínica", os dias e os horários vêm do que já foi salvo; o padrão (seg a sex, 08:00 às 18:00) é só
     // para a primeira vez, sem grade nenhuma. Sem resposta do servidor, fica o padrão.
     if (GRADE === undefined) {
@@ -56,6 +63,12 @@
     const soOnline = el('input', { type: 'checkbox', id: 'primOnline', checked: online });
     end.disabled = online;
     soOnline.addEventListener('change', () => { end.disabled = soOnline.checked; if (soOnline.checked) marcar(end, ''); });
+    // O WhatsApp da clínica: só o cadastro antigo que não tem (o contratar antigo pedia o celular pessoal).
+    const zap = EXTRA.numero ? el('input', { class: 'entrada', id: 'primZap', type: 'tel', inputmode: 'tel', maxlength: '20', autocomplete: 'tel', placeholder: '(00) 00000-0000' }) : null;
+    // A aprovação do responsável técnico (cláusula 9.2 dos Termos): o nome, o registro no conselho e a declaração.
+    const rt = el('input', { class: 'entrada', id: 'primRt', type: 'text', maxlength: '120', autocomplete: 'name', value: v.resp_tecnico_nome || '' });
+    const rtc = el('input', { class: 'entrada', id: 'primRtc', type: 'text', maxlength: '60', placeholder: 'CRM/UF 00000', value: v.resp_tecnico_conselho || '' });
+    const decl = el('input', { type: 'checkbox', id: 'primDecl' });
     const esc = { seg: true, ter: true, qua: true, qui: true, sex: true, sab: false, dom: false };
     let ini = '08:00', fim = '18:00';
     if (salva.length) {
@@ -81,40 +94,52 @@
     function enviar() {
       const falta = [];
       const hor = {}; DIAS.forEach(([k]) => { if (esc[k]) hor[k] = [{ abre: das.value, fecha: ate.value }]; });
+      if (zap) { const d = zap.value.replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, ''); if (!/^\d{10,11}$/.test(d)) { falta.push('o WhatsApp da clínica'); marcar(zap, 'Escreva o WhatsApp da clínica com o DDD.'); } else marcar(zap, ''); }
       if (nome.value.trim().length < 2) { falta.push('o nome da clínica'); marcar(nome, 'Escreva o nome da clínica, como a assistente vai apresentá-la.'); } else marcar(nome, '');
       if (oque.value.trim().length < 3) { falta.push('o que a clínica atende'); marcar(oque, 'Escreva pelo menos uma especialidade ou serviço. Sem isso, a assistente não sabe o que oferecer.'); } else marcar(oque, '');
       if (!soOnline.checked && end.value.trim().length < 3) { falta.push('o endereço'); marcar(end, 'Escreva o endereço ou marque "Atendo só online".'); } else marcar(end, '');
       const semHora = !Object.keys(hor).length || das.value >= ate.value;
       const he = $('primDiasErro');
       if (semHora) { falta.push('os horários'); he.textContent = !Object.keys(hor).length ? 'Marque pelo menos um dia de atendimento.' : 'O horário de fim vem depois do de início.'; he.hidden = false; } else he.hidden = true;
+      if (rt.value.trim().length < 3) { falta.push('o responsável técnico'); marcar(rt, 'Escreva o nome do responsável técnico.'); } else marcar(rt, '');
+      if (rtc.value.trim().length < 3) { falta.push('o registro no conselho'); marcar(rtc, 'Escreva o conselho, a UF e o número de inscrição.'); } else marcar(rtc, '');
+      const de = $('primDeclErro');
+      if (!decl.checked) { falta.push('a aprovação do responsável técnico'); de.textContent = 'Para continuar, o responsável técnico precisa aprovar o conteúdo.'; de.hidden = false; } else de.hidden = true;
       if (falta.length) {
         avisar((falta.length === 1 ? 'Falta 1 resposta: ' : 'Faltam ' + falta.length + ' respostas: ') + juntar(falta) + '.');
         const prim = document.querySelector('#primTela .com-erro'); if (prim) try { prim.focus(); } catch (e) {}
         return;
       }
       avisar(''); continuar.disabled = true; continuar.textContent = 'Salvando…';
-      c29('conta_minimo', { nome: nome.value.trim(), o_que_atende: oque.value.trim(), endereco: soOnline.checked ? ONLINE : end.value.trim(), horarios: hor }).then(r => {
+      c29('conta_minimo', { nome: nome.value.trim(), o_que_atende: oque.value.trim(), endereco: soOnline.checked ? ONLINE : end.value.trim(), horarios: hor,
+        resp_tecnico_nome: rt.value.trim(), resp_tecnico_conselho: rtc.value.trim(), declaracao_rt: decl.checked, whatsapp: zap ? zap.value.trim() : undefined }).then(r => {
         if (sair(r)) return;
         continuar.disabled = false; continuar.textContent = 'Continuar';
         if (!r || !r.ok) {
-          const campo = { nome, o_que_atende: oque }[r && r.campo];
+          const campo = { nome, o_que_atende: oque, resp_tecnico_nome: rt, resp_tecnico_conselho: rtc, whatsapp: zap }[r && r.campo];
           if (campo) marcar(campo, r.mensagem);
           avisar((r && r.mensagem) || 'Não deu para salvar agora. Confira a internet e toque em Continuar de novo.');
           return;
         }
+        EXTRA.numero = false;
         GRADE = []; DIAS.forEach(([k]) => { if (hor[k]) GRADE.push({ dia: DIA_NUM[k], inicio: hor[k][0].abre, fim: hor[k][0].fecha }); });
         return c24('abrir').then(a => { if (a && a.ok) DADOS = { val: a.editaveis || {}, ro: a.somenteLeitura || {}, conta: a.conta || {} }; }).catch(() => {}).then(() => whatsapp());
       }).catch(() => { continuar.disabled = false; continuar.textContent = 'Continuar'; avisar('Sem conexão. Confira a internet e toque em Continuar de novo.'); });
     }
     mostrar(Q.passosF('primPassos', NOMES, 2), cab('Sobre a clínica'),
-      el('p', { class: 'subtitulo', text: 'Conta criada. Agora, o que a assistente precisa para responder o primeiro paciente. O resto você ajusta depois, aos poucos.' }),
+      el('p', { class: 'subtitulo', text: 'O que a assistente precisa para responder o primeiro paciente. O resto você ajusta depois, aos poucos.' }),
       el('form', { class: 'form', novalidate: true, onsubmit: e => { e.preventDefault(); enviar(); } },
+        zap ? el('div', { class: 'campo' }, el('label', { for: 'primZap', text: 'WhatsApp da clínica' }), zap, erroDe('primZap'), el('p', { class: 'dica', text: 'O número que a assistente vai atender. Os pacientes continuam escrevendo para ele.' })) : null,
         el('div', { class: 'campo' }, el('label', { for: 'primNome', text: 'Nome da clínica' }), nome, erroDe('primNome'), el('p', { class: 'dica', text: 'É como a assistente apresenta a clínica.' })),
         el('div', { class: 'campo' }, el('label', { for: 'primOque', text: 'O que a clínica atende' }), oque, erroDe('primOque'), el('p', { class: 'dica', text: 'As especialidades ou os serviços, do jeito que você diria ao paciente.' })),
         el('div', { class: 'campo' }, el('label', { for: 'primEnd', text: 'Endereço' }), end, erroDe('primEnd'), el('label', { class: 'marcar' }, soOnline, el('span', { text: 'Atendo só online' }))),
         el('div', { class: 'campo' }, el('span', { class: 'rot', id: 'primDiasRot', text: 'Horários de atendimento' }), dias,
           el('div', { class: 'horas' }, das, el('span', { class: 'mudo', text: 'às' }), ate), erroDe('primDias'),
           el('p', { class: 'dica', text: 'Horário diferente em algum dia? Ajuste depois em Agenda › Ajustes da agenda.' })),
+        el('div', { class: 'campo' }, el('label', { for: 'primRt', text: 'Responsável técnico' }), rt, erroDe('primRt'), el('p', { class: 'dica', text: 'O profissional de saúde que aprova o que a assistente diz.' })),
+        el('div', { class: 'campo' }, el('label', { for: 'primRtc', text: 'Registro no conselho' }), rtc, erroDe('primRtc'), el('p', { class: 'dica', text: 'O conselho, a UF e o número de inscrição.' })),
+        el('div', { class: 'campo' }, el('label', { class: 'marcar' }, decl, el('span', { text: 'Declaro, como responsável técnico (ou em nome dele, com a autorização dele), que revisei e aprovo o conteúdo acima para uso pela assistente virtual, conforme a cláusula 9 dos Termos de Uso. A aprovação fica registrada com o nome, o registro no conselho, a data e a hora.' })),
+          el('p', { class: 'erro-txt', id: 'primDeclErro', hidden: true })),
         msg, continuar,
         el('p', { class: 'legenda', text: 'Já vem ligado: a assistente não dá orientação de saúde, indica o atendimento de emergência em urgência e diz que é uma assistente virtual quando perguntam.' })));
   }
@@ -136,7 +161,7 @@
   }
   function topoZap() {
     const n = numeroTxt();
-    return [Q.passosF('primPassos', NOMES, 3), voltar('Sobre a clínica', clinica), cab('Conectar o WhatsApp'),
+    return [Q.passosF('primPassos', NOMES, 3), EXTRA.voltar ? voltar('Sobre a clínica', clinica) : null, cab('Conectar o WhatsApp'),
       el('p', { class: 'subtitulo', text: (n ? 'O número ' + n + '. ' : '') + 'Os pacientes continuam escrevendo para o mesmo número; a assistente passa a responder.' })];
   }
   function telaZap(qual) {
@@ -192,7 +217,7 @@
     estado('alerta', 'Falta conectar o WhatsApp');
     const n = numeroTxt();
     Z.tela = 'erro';
-    mostrar(Q.passosF('primPassos', NOMES, 3), voltar('Sobre a clínica', clinica), cab('Conectar o WhatsApp'),
+    mostrar(Q.passosF('primPassos', NOMES, 3), EXTRA.voltar ? voltar('Sobre a clínica', clinica) : null, cab('Conectar o WhatsApp'),
       el('div', { class: 'aviso perigo', role: 'alert', id: 'primErro' }, icone('alerta'), el('div', { class: 'tx' }, el('strong', { text: 'Não conectou.' }), ' ' + motivo)),
       el('div', { class: 'cartao pad bloco' }, el('p', { class: 'mudo', text: 'O que costuma resolver:' }),
         el('ul', { class: 'passos-lista' }, el('li', { text: n ? 'Use o WhatsApp do número ' + n + ', não outro.' : 'Use o WhatsApp do número da clínica, não outro.' }),
@@ -211,7 +236,8 @@
     estado('on', 'Atendendo');
     Z.tela = 'ok';
     const pronto = conta => {
-      const ate = conta && conta.trial_fim_br ? ' Os 7 dias grátis começam hoje e vão até ' + conta.trial_fim_br + '.' : ' Os 7 dias grátis começam hoje.';
+      // O contratado do cadastro antigo não tem teste: sem a frase dos 7 dias.
+      const ate = conta && conta.trial_fim_br ? ' Os 7 dias grátis começam hoje e vão até ' + conta.trial_fim_br + '.' : teste() ? ' Os 7 dias grátis começam hoje.' : '';
       mostrar(Q.passosF('primPassos', NOMES, 4), cab('A assistente está no ar'),
         el('div', { class: 'aviso ok', role: 'status', id: 'primNoAr' }, icone('ok'), el('div', { class: 'tx' }, el('strong', { text: 'WhatsApp conectado.' }), ate)),
         el('p', { class: 'bloco', text: 'Mande "oi" de outro celular para o WhatsApp da clínica e veja a assistente responder. Daqui para frente, ela pede no painel o que faltar, um assunto por vez.' }),
@@ -346,5 +372,8 @@
   const pe0 = () => el('div', { class: 'pe-f' }, el('a', { class: 'link', href: AJUDA, id: 'primAjuda', text: 'Preciso de ajuda' }));
   function whatsapp() { escolher(); }
 
-  window.rxPrimeiro = Object.freeze({ abrir: passo => { if (passo === 'whatsapp') whatsapp(); else clinica(); } });
+  window.rxPrimeiro = Object.freeze({ abrir: (passo, extra) => {
+    if (extra) EXTRA = { voltar: extra.primeiro_voltar !== false, numero: extra.primeiro_numero === true };
+    if (passo === 'whatsapp') whatsapp(); else clinica();
+  } });
 })();

@@ -9,9 +9,14 @@
 //      "Sobre a clínica", com os dias e os horários já salvos (do servidor ou do que acabou de ser salvo); o padrão de
 //      segunda a sexta, das 08:00 às 18:00, só na primeira vez;
 //   4. o que não conectou: "Não conectou.", o motivo e "Pedir um código novo", que pede de novo;
+//   4b. no Hoje, o "Próximo passo": o primeiro assunto que falta, um por vez (DEC-301);
 //   5. o painel de sempre não muda: o passo vazio e a equipe abrem o painel com o menu;
 //   6. a entrada só com o código no e-mail (a conta nova não tem senha): "Entrar só com um código no e-mail" chama o
-//      entrar_email e depois o entrar_codigo com o desafio.
+//      entrar_email e depois o entrar_codigo com o desafio; o /painel/#codigo (o e-mail do 21 e as páginas antigas) abre
+//      direto nela;
+//   7. o cadastro antigo (rxsync-sistema DEC-301, o CP-5): "Sobre a clínica" pede o responsável técnico (o nome, o
+//      registro e a declaração; em todas as contas) e, sem o número (primeiro_numero), o WhatsApp da clínica; quem mandou
+//      o formulário do onboarding (primeiro_voltar falso) vê "Conectar o WhatsApp" sem o "‹ Sobre a clínica".
 // Com FOTOS=pasta, grava as fotos em 390, 820 e 1024 px para o PR.
 // Roda no Chrome e, com NAVEGADOR=webkit, no motor do Safari. Uso (precisa do Playwright): node scripts/painel_primeiro_acesso.mjs
 import fs from 'node:fs'; import path from 'node:path';
@@ -25,7 +30,7 @@ const QR = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAA
 function responder(caminho, b, op) {
   if (caminho === 'painel-entrada') {
     op.c29.push(b);
-    if (b.acao === 'termos_estado') return { ok: true, pendente: false, versao: '2026-12-v12', papel: op.papel || 'dono', primeiro_acesso: op.passo };
+    if (b.acao === 'termos_estado') return Object.assign({ ok: true, pendente: false, versao: '2026-12-v12', papel: op.papel || 'dono', primeiro_acesso: op.passo }, op.extra || {});
     if (b.acao === 'conta_minimo') { op.passo = 'whatsapp'; return { ok: true, proximo: 'conectar', faixas: 6 }; }
     if (b.acao === 'entrar_email') return { ok: true, desafio: 'd'.repeat(48), mensagem: 'Se o e-mail for de uma clínica com painel, o código chega em instantes. Ele vale 10 minutos.' };
     if (b.acao === 'entrar_codigo') return { ok: false, mensagem: 'O código não conferiu.' };
@@ -65,7 +70,7 @@ async function abrir(op) {
   });
   const page = await ctx.newPage(); page.setDefaultTimeout(15000);
   const erros = []; page.on('pageerror', e => erros.push(e.message));
-  await page.goto(site.base + '/painel/');
+  await page.goto(site.base + (op.url || '/painel/'));
   return { ctx, page, erros };
 }
 const foto = async (page, nome, largura) => { if (FOTOS) { await page.waitForTimeout(150); await page.screenshot({ path: path.join(FOTOS, `painel-${nome}-${largura}.png`), fullPage: true }); } };
@@ -86,22 +91,27 @@ for (const largura of [390, 820, 1024]) {
   ok(await page.locator('#primDias button[aria-pressed="true"]').count() === 5, 'de segunda a sexta já vêm marcados' + L);
   await foto(page, 'd3', largura);
   await page.click('#primContinuar');
-  ok((await page.locator('#primMsg').textContent()).includes('Faltam 2 respostas: o que a clínica atende e o endereço.') && await page.locator('#primOque[aria-invalid="true"]').count() === 1
-    && await page.locator('#primEnd[aria-invalid="true"]').count() === 1, 'o que falta: um aviso só e cada campo marcado' + L);
+  ok((await page.locator('#primMsg').textContent()).includes('Faltam 5 respostas: o que a clínica atende, o endereço, o responsável técnico, o registro no conselho e a aprovação do responsável técnico.')
+    && await page.locator('#primOque[aria-invalid="true"]').count() === 1 && await page.locator('#primEnd[aria-invalid="true"]').count() === 1
+    && await page.locator('#primRt[aria-invalid="true"]').count() === 1 && await page.locator('#primRtc[aria-invalid="true"]').count() === 1 && await page.locator('#primDeclErro').isVisible(),
+    'o que falta: um aviso só e cada campo marcado, com o responsável técnico e a aprovação' + L);
+  ok(await page.locator('#primZap').count() === 0, 'a conta nova não pede o WhatsApp de novo' + L);
   ok(!op.c29.some(x => x.acao === 'conta_minimo'), 'com o que falta, nada vai ao servidor' + L);
   await foto(page, 'd3-erro', largura);
   await page.fill('#primOque', 'Clínica geral e pediatria');
   await page.check('#primOnline');
   await page.click('#primDias button[data-dia="sab"]');
   await page.selectOption('#primDas', '09:00'); await page.selectOption('#primAte', '17:00');
+  await page.fill('#primRt', 'Dra. Inventada da Silva'); await page.fill('#primRtc', 'CRM/PR 00000'); await page.check('#primDecl');
   ok(await semRolarDoLado(page), '"Sobre a clínica": nada passa da largura' + L);
   await page.click('#primContinuar');
   await page.locator('#primTela h1', { hasText: 'Conectar o WhatsApp' }).waitFor();
   const min = op.c29.find(x => x.acao === 'conta_minimo');
   const h = min && min.dados.horarios || {};
   ok(min && min.dados.nome === 'Clínica Inventada' && min.dados.o_que_atende === 'Clínica geral e pediatria' && min.dados.endereco === 'Atendimento só online'
-    && ['seg', 'ter', 'qua', 'qui', 'sex', 'sab'].every(k => h[k] && h[k][0].abre === '09:00' && h[k][0].fecha === '17:00') && !h.dom,
-    'o conta_minimo vai com o nome, o que atende, "Atendimento só online" e os horários dos dias marcados' + L);
+    && ['seg', 'ter', 'qua', 'qui', 'sex', 'sab'].every(k => h[k] && h[k][0].abre === '09:00' && h[k][0].fecha === '17:00') && !h.dom
+    && min.dados.resp_tecnico_nome === 'Dra. Inventada da Silva' && min.dados.resp_tecnico_conselho === 'CRM/PR 00000' && min.dados.declaracao_rt === true && !('whatsapp' in min.dados),
+    'o conta_minimo vai com o nome, o que atende, "Atendimento só online", os horários dos dias marcados e o responsável técnico' + L);
   // 2. Conectar o WhatsApp
   // Antes do código, a pergunta do número (rxsync-sistema DEC-310): aqui, a sugestão; o resto no painel_whatsapp_numero.mjs.
   await page.click('#primPedir');
@@ -146,6 +156,14 @@ for (const largura of [390, 820, 1024]) {
   await page.click('#primPainel');
   await page.locator('#app').waitFor({ state: 'visible' });
   ok(await page.locator('#primeiro').isHidden() && /#hoje$/.test(page.url()), '"Ir para o painel" abre o painel de sempre, em Hoje' + L);
+  // O resto em contexto (DEC-301): nos "Primeiros passos", o próximo assunto que falta, um por vez, e um toque leva até ele.
+  await page.locator('#hojeProximo').waitFor();
+  ok(await page.locator('#hojeProximo .t1').textContent() === 'Atendimentos e valores' && (await page.locator('#hojeProximo .t2').textContent()).startsWith('Próximo passo: ')
+    && await page.locator('#hojeProximo').count() === 1, 'Hoje: um "Próximo passo" só, o primeiro assunto que falta (Atendimentos e valores)' + L);
+  await foto(page, 'd5', largura);
+  await page.click('#hojeProximo');
+  await page.waitForFunction(() => /#assistente\/valores$/.test(location.hash));
+  ok(true, 'o "Próximo passo" leva a Assistente, onde o assunto já mora' + L);
   ok(!erros.length, 'sem erro de script' + L + (erros.length ? ': ' + erros.join(' | ') : ''));
   await ctx.close();
 }
@@ -192,6 +210,7 @@ for (const largura of [390, 820, 1024]) {
   ok(op.grades === 1 && await page.locator('#primDias button[aria-pressed="true"]').count() === 5 && await page.inputValue('#primDas') === '08:00' && await page.inputValue('#primAte') === '18:00',
     'a primeira vez, sem grade salva: segunda a sexta, das 08:00 às 18:00');
   await page.fill('#primOque', 'Psicologia'); await page.fill('#primEnd', 'Rua Inventada, 100');
+  await page.fill('#primRt', 'Dr. Inventado'); await page.fill('#primRtc', 'CRP/PR 00000'); await page.check('#primDecl');
   await page.click('#primDias button[data-dia="seg"]'); await page.click('#primDias button[data-dia="dom"]');
   await page.selectOption('#primDas', '10:00'); await page.selectOption('#primAte', '20:00');
   await page.click('#primContinuar');
@@ -226,6 +245,44 @@ for (const [op, nome] of [[{ passo: '' }, 'o passo vazio'], [{ passo: 'clinica',
   await page.fill('#entCod', '123456'); await page.click('#entCodigo button[type=submit]');
   await page.waitForTimeout(300);
   ok(op.c29.some(x => x.acao === 'entrar_codigo' && x.dados.desafio === 'd'.repeat(48) && x.dados.codigo === '123456'), 'e o código vai ao entrar_codigo com o desafio');
+  await ctx.close();
+}
+// 6b. O link /painel/#codigo (o e-mail do 21 e as páginas antigas) abre direto a entrada só com o código.
+{
+  const op = { semSessao: true, url: '/painel/#codigo' };
+  const { ctx, page } = await abrir(op);
+  await page.locator('#entEmailPedir').waitFor({ state: 'visible' });
+  ok(await page.locator('#entTitulo').textContent() === 'Entrar com um código', '/painel/#codigo abre "Entrar só com um código no e-mail"');
+  await ctx.close();
+}
+
+// 7. O cadastro antigo (DEC-301): sem o número, "Sobre a clínica" pede o WhatsApp da clínica; quem mandou o onboarding
+// vê "Conectar o WhatsApp" sem voltar.
+{
+  const op = { passo: 'clinica', largura: 390, extra: { primeiro_voltar: true, primeiro_numero: true } };
+  const { ctx, page, erros } = await abrir(op);
+  await page.locator('#primZap').waitFor();
+  await page.fill('#primOque', 'Odontologia'); await page.fill('#primEnd', 'Rua Inventada, 200');
+  await page.fill('#primRt', 'Dra. Inventada'); await page.fill('#primRtc', 'CRO/PR 00000'); await page.check('#primDecl');
+  await page.fill('#primZap', '41 9999');
+  await page.click('#primContinuar');
+  ok((await page.locator('#primMsg').textContent()).includes('Falta 1 resposta: o WhatsApp da clínica.') && await page.locator('#primZap[aria-invalid="true"]').count() === 1,
+    'o cadastro antigo sem o número: o WhatsApp da clínica é pedido e conferido');
+  await foto(page, 'd3-antigo', 390);
+  await page.fill('#primZap', '(41) 99999-0202');
+  await page.click('#primContinuar');
+  await page.locator('#primTela h1', { hasText: 'Conectar o WhatsApp' }).waitFor();
+  const min = op.c29.find(x => x.acao === 'conta_minimo');
+  ok(min && min.dados.whatsapp === '(41) 99999-0202', 'o conta_minimo leva o WhatsApp da clínica');
+  ok(!erros.length, 'sem erro de script' + (erros.length ? ': ' + erros.join(' | ') : ''));
+  await ctx.close();
+}
+for (const largura of [390, 1024]) {
+  const op = { passo: 'whatsapp', largura, extra: { primeiro_voltar: false, primeiro_numero: false } };
+  const { ctx, page } = await abrir(op);
+  await page.locator('#primTela h1', { hasText: 'Conectar o WhatsApp' }).waitFor();
+  await page.locator(largura < 700 ? '#primCodigo' : '#primQr').waitFor();
+  ok(await page.locator('#primTela .voltar').count() === 0, `quem mandou o formulário do onboarding: "Conectar o WhatsApp" sem "‹ Sobre a clínica" (${largura} px)`);
   await ctx.close();
 }
 await browser.close(); site.fechar();
