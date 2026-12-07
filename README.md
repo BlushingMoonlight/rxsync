@@ -12,8 +12,7 @@ Os workflows do n8n e o banco ficam no repositório privado `rxsync-sistema`.
 | `painel-da-clinica/` | página que apresenta o painel da clínica |
 | `precos/` | página de preços (os planos e a tabela de preços) |
 | `contratar.html` | criar a conta (teste grátis, código no e-mail) |
-| `onboarding.html` | formulário de implantação do cliente |
-| `conectar.html` | conexão do WhatsApp da clínica |
+| `onboarding.html`, `conectar.html` | endereços antigos: levam ao painel |
 | `painel/` | painel da clínica (montado de `painel/fonte/`) |
 | `conta-excluir.html` | confirmação do pedido de exclusão da conta |
 | `teste.html` | conversa de teste com a assistente |
