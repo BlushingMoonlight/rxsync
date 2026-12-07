@@ -7,8 +7,10 @@
 //   2. com o atendimento no ar: uma sugestão, a frase "Vamos continuar pelo WhatsApp." no lugar da caixa, o WhatsApp
 //      errado, o envio (sem a caixa, a página sem a query, a campanha, o campo-isca vazio) e o "Enviado";
 //   3. fora do ar (o estado sem resposta em 5 segundos, ou "não"): o formulário de contato, sem campo de dúvida e sem o chat
-//      da equipe; na página inicial rola até o #contato com o foco no nome; nas outras, leva a /#contato; e o pedido que o
-//      servidor manda à equipe no meio do caminho mostra que a equipe responde;
+//      da equipe; na página inicial rola até o #contato com o foco no nome; nas outras (com data-chat-fora), abre /#contato
+//      numa aba nova, sem perder o que foi preenchido; o estado perguntado de novo a cada abertura até o "sim"; nada para
+//      escrever enquanto o estado não chega; e o pedido que o servidor manda à equipe no meio do caminho mostra que a
+//      equipe responde;
 //   4. sem internet: "Não consegui enviar" e "Tentar de novo", com a dúvida e o contato guardados na janela;
 //   5. o limite (3 por WhatsApp por hora) e o "Quero falar com uma pessoa"; o teto geral (30 por hora, rxsync-sistema
 //      DEC-268): "Chegaram muitos pedidos agora", sem pedir para conferir a internet;
@@ -139,14 +141,49 @@ for (const caminho of PAGINAS) for (const w of LARGURAS) {
   await semBloqueio(page, 'o chat fora do ar na página inicial');
   await ctx.close();
 }
-// 3b. Fora do ar dito pelo servidor ({maria: false}), noutra página: o botão leva a /#contato.
-{
+// 3b. Fora do ar dito pelo servidor ({maria: false}), nas páginas com data-chat-fora (todas menos a inicial): o botão
+// abre /#contato numa aba nova, sem a página de trás (noopener), e a pessoa não perde o que preencheu (DEC-291, DEC-152).
+for (const pg of ['/precos/', '/contratar.html']) {
   modo = { maria: false, envio: 'ok' };
-  const { ctx, page } = await abrirPagina('/precos/', 390);
+  const { ctx, page } = await abrirPagina(pg, 390);
+  if (pg === '/contratar.html') await page.fill('#nome', 'Pessoa Inventada');
   await page.click('.rxc-chat');
-  await page.getByRole('button', { name: 'Abrir o formulário de contato' }).click();
-  await page.waitForURL(u => u.pathname === '/' && u.hash === '#contato');
-  ok(true, 'noutra página: "Abrir o formulário de contato" leva a /#contato');
+  const [aba] = await Promise.all([ctx.waitForEvent('page'), page.getByRole('button', { name: 'Abrir o formulário de contato' }).click()]);
+  await aba.waitForURL(u => u.pathname === '/' && u.hash === '#contato').catch(() => {});
+  const u = new URL(aba.url());
+  const semOpener = await aba.evaluate(() => window.opener === null).catch(() => false);
+  const ficou = new URL(page.url()).pathname === new URL(pg, 'http://x').pathname;
+  const guardou = pg !== '/contratar.html' || await page.locator('#nome').inputValue() === 'Pessoa Inventada';
+  ok(u.pathname === '/' && u.hash === '#contato' && semOpener && ficou && guardou && await page.locator('.rxm-janela').isHidden(),
+    `${pg}: "Abrir o formulário de contato" abre /#contato numa aba nova (noopener); a página fica, com o que foi preenchido`);
+  await ctx.close();
+}
+// 3d. O estado perguntado de novo a cada abertura até o "sim" (DEC-291), e nada para escrever enquanto ele não chega.
+{
+  modo = { maria: true, envio: 'ok' };
+  const { ctx, page } = await abrirPagina('/', 390);
+  let estados = 0, resposta = false;
+  await page.route('**/webhook/chat-maria', async r => {
+    let b = {}; try { b = JSON.parse(r.request().postData() || '{}'); } catch {}
+    if (r.request().method() !== 'POST' || b.acao !== 'estado') return r.fallback();
+    estados++; const m = resposta;
+    await new Promise(ok => setTimeout(ok, 800));
+    return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ maria: m }) }).catch(() => {});
+  });
+  await page.click('.rxc-chat');
+  await page.getByText('Abrindo o chat…').waitFor();
+  ok(await page.locator('#rxm-duvida').count() === 0 && await page.locator('.rxm-chip').count() === 0, 'enquanto o estado não chega: só "Abrindo o chat…", sem campo para escrever');
+  await page.getByText('Para falar com a RXSync agora,').waitFor();
+  await page.keyboard.press('Escape');
+  resposta = true;
+  await page.click('.rxc-chat');
+  await page.locator('#rxm-duvida').waitFor();
+  ok(estados === 2 && await page.evaluate(() => document.activeElement && document.activeElement.id === 'rxm-duvida'),
+    `com "não", a próxima abertura pergunta de novo e, com "sim", abre com o foco na dúvida (${estados} perguntas)`);
+  await page.keyboard.press('Escape');
+  await page.click('.rxc-chat');
+  await page.locator('#rxm-duvida').waitFor();
+  ok(estados === 2, 'depois do "sim", abrir de novo não pergunta mais');
   await ctx.close();
 }
 // 3c. No ar ao abrir, mas o servidor manda o pedido à equipe no meio do caminho: gravado, e a equipe responde.

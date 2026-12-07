@@ -7,7 +7,8 @@
 //   navegador nunca chama a Maria.
 // - Ao abrir, pergunta ao servidor se o atendimento automatizado está no ar (até 5 segundos); sem resposta ou com "não",
 //   a janela mostra o formulário de contato do site ("Abrir o formulário de contato", o #contato da página inicial, que vai
-//   ao workflow 41). O envio espera até 10 segundos; sem resposta, "Não consegui enviar" e "Tentar de novo". Se o servidor
+//   ao workflow 41; nas páginas com data-chat-fora, numa aba nova, para não perder o cadastro). Enquanto pergunta, só
+//   "Abrindo o chat…", sem campo para escrever (nada digitado se perde). Sem o "sim", pergunta de novo a cada abertura. O envio espera até 10 segundos; sem resposta, "Não consegui enviar" e "Tentar de novo". Se o servidor
 //   decidir no meio do caminho que o pedido vai à equipe, ele grava assim mesmo e a janela diz que a equipe responde.
 // - Nada fica no navegador: nem a dúvida, nem o nome, nem o WhatsApp (só na memória da página, até fechá-la).
 // - Google Analytics (só depois do "Aceitar", pelo gtag do consentimento.js): "enviar_chat", sem dado nenhum.
@@ -32,7 +33,7 @@
 
   // ---------- o estado (só na memória da página) ----------
   var s = { maria: null, passo: 'duvida', pessoa: false, duvida: '', nome: '', tel: '', enviando: false, resultado: null };
-  var janela = null, log = null, pe = null, gatilho = null, aberta = false, perguntou = false;
+  var janela = null, log = null, pe = null, gatilho = null, aberta = false, perguntando = false;
   var celular = window.matchMedia ? window.matchMedia('(max-width: 599px)') : { matches: false };
 
   function el(tag, attrs, filhos) {
@@ -66,12 +67,19 @@
       .then(function (r) { clearTimeout(t); return r.json().catch(function () { return {}; }).then(function (j) { j._codigo = r.status; return j; }); })
       .catch(function (e) { clearTimeout(t); throw e; });
   }
+  // Pergunta a cada abertura até ouvir "sim" (DEC-291): uma rede lenta ou o atendimento fora por um tempo não deixam o
+  // chat fora até recarregar a página. Depois do "sim", não pergunta mais; com a conversa andando, também não.
   function perguntarEstado() {
-    if (perguntou) return;
-    perguntou = true;
+    if (perguntando || s.maria === true || s.passo !== 'duvida') return;
+    perguntando = true; s.maria = null;
     var corrida = new Promise(function (ok) { setTimeout(function () { ok({ maria: false }); }, ESPERA_ESTADO); });
     Promise.race([pedir({ acao: 'estado' }, ESPERA_ESTADO).catch(function () { return { maria: false }; }), corrida])
-      .then(function (r) { if (s.maria === null) { s.maria = r && r.maria === true; desenhar(); } });
+      .then(function (r) {
+        perguntando = false; s.maria = r && r.maria === true;
+        // O foco vai ao campo da dúvida (ou ao botão do formulário), menos se a pessoa já estiver noutro lugar da janela.
+        var a = document.activeElement;
+        desenhar(aberta && (!janela.contains(a) || a === janela.querySelector('.rxm-ic')));
+      });
   }
   function enviar() {
     if (s.enviando) return;
@@ -134,12 +142,16 @@
     return { caixa: el('div', {}, [el('label', { class: 'rxm-rotulo', for: id, texto: rotulo }), input]), input: input };
   }
   // Fora do ar (DEC-291): o chat não recebe a dúvida; leva ao formulário de contato do site (o #contato da página
-  // inicial, que vai ao workflow 41). Na página inicial, rola até ele e põe o foco no primeiro campo; nas outras, navega.
+  // inicial, que vai ao workflow 41). Na página inicial, rola até ele e põe o foco no primeiro campo; nas páginas com
+  // data-chat-fora (criar a conta, conectar, o começo do painel...), abre numa aba nova, como o suporte (DEC-152), para a
+  // pessoa não perder o que preencheu; nas outras, navega.
+  var paginaFora = !!document.querySelector('script[data-chat-fora]');
   function foraDoAr() { return s.maria === false && (s.passo === 'duvida' || s.passo === 'contato'); }
   function irFormulario() {
     var secao = document.getElementById('contato'), form = document.getElementById('formDemo');
     var naInicial = (location.pathname === '/' || location.pathname === '/index.html') && secao && form;
     fechar();
+    if (!naInicial && paginaFora) { window.open('/#contato', '_blank', 'noopener'); return; }
     if (!naInicial) { location.href = '/#contato'; return; }
     var calmo = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     secao.scrollIntoView({ behavior: calmo ? 'auto' : 'smooth', block: 'start' });
@@ -179,13 +191,14 @@
       return;
     }
 
+    // Enquanto o estado não chega, só o "Abrindo o chat…" e o fechar: nada para escrever que possa sumir depois.
+    if (s.maria === null) { if (focar && aberta) janela.querySelector('.rxm-ic').focus({ preventScroll: true }); return; }
+
     if (s.passo === 'duvida') {
-      if (s.maria !== null) {
-        var sug = el('div', { class: 'rxm-sugestoes', role: 'group', 'aria-label': 'Sugestões' });
-        SUGESTOES.forEach(function (t) { sug.appendChild(el('button', { class: 'rxm-chip', type: 'button', texto: t, aoClicar: function () { irContato(t, false); } })); });
-        sug.appendChild(el('button', { class: 'rxm-chip', type: 'button', texto: PESSOA, aoClicar: function () { irContato(PESSOA, true); } }));
-        log.appendChild(sug);
-      }
+      var sug = el('div', { class: 'rxm-sugestoes', role: 'group', 'aria-label': 'Sugestões' });
+      SUGESTOES.forEach(function (t) { sug.appendChild(el('button', { class: 'rxm-chip', type: 'button', texto: t, aoClicar: function () { irContato(t, false); } })); });
+      sug.appendChild(el('button', { class: 'rxm-chip', type: 'button', texto: PESSOA, aoClicar: function () { irContato(PESSOA, true); } }));
+      log.appendChild(sug);
       var c = campo('rxm-duvida', 'Sua dúvida', { tag: 'textarea', props: { maxlength: '1000', rows: '3' } }, s.duvida, function (v) { s.duvida = v; });
       var form = el('form', { class: 'rxm-linha', novalidate: '' }, [el('div', { class: 'rxm-campo' }, [c.caixa]),
         el('button', { class: 'rxm-btn rxm-pri rxm-btn-envio', type: 'submit', 'aria-label': 'Continuar', html: ICONE.seguir })]);

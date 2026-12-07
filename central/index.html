@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jRmCW6x7t0TdHl6l/0VNeyougoz8vX21JG99wO6qbow='; style-src 'sha256-Spx4Q3kwQ/No91213CBXXjXcTRF19pxq9zjzU+9ohsw='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dcKTieXiXo1aTbd/FzhC/nZNykkrEZUKXZtj6/1OLZI='; style-src 'sha256-Spx4Q3kwQ/No91213CBXXjXcTRF19pxq9zjzU+9ohsw='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -1891,7 +1891,10 @@ async function telaLead(c, id) {
   const conversa = tst && Array.isArray((tst.detalhe || {}).conversa) ? tst.detalhe.conversa : [];
   trocar(c, cabecalho(leadNome(l), leadTipo(l), ...acoes),
     el('div', { class: 'pilha' },
-      el('div', { class: 'etqs' }, leadEstado(l), l.aceite_whatsapp ? etq('Aceitou o WhatsApp', 'ok') : null),
+      // A caixa marcada (no cadastro, no teste ou num pedido do chat de antes) é "Aceitou o WhatsApp"; o pedido do chat sem a
+      // caixa (rxsync-sistema DEC-291, sql/143) é "Pediu resposta": a base é o pedido da pessoa, não uma autorização.
+      el('div', { class: 'etqs' }, leadEstado(l), l.aceite_whatsapp ? etq('Aceitou o WhatsApp', 'ok')
+        : f.some(x => x.fonte === 'chat' && (x.detalhe || {}).base_legal === 'pedido_do_titular') ? etq('Pediu resposta', 'ok') : null),
       el('div', { class: 'grade-2 iguais' },
         cartao('Quem', null, corpo(dados([['Nome', l.nome], ['Clínica', l.clinica], ['WhatsApp', leadTel(l.telefone)], ['E-mail', l.email],
           ['Origem', l.origem || 'direto'], ['Chegou', fmtHora(l.primeiro)]]))),
