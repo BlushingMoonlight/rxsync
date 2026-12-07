@@ -124,7 +124,7 @@
       el('ul', { class: 'peq' },
         ponto('Prazo e cancelamento', prazoTxt, ' Em qualquer plano, a RXSync devolve o que você pagou se desistir em até 7 dias depois do primeiro pagamento.'),
         ponto('Implantação completa', 'opcional' + (a.implantacao_valor ? ', R$\u00a0' + a.implantacao_valor : '') + ', cobrada uma vez só, com a primeira mensalidade, se você marcar acima.'),
-        ponto('Limite de mensagens', (Number(a.franquia) > 0 ? 'até ' + num(a.franquia) + ' por mês' : 'a franquia do mês do Anexo I dos Termos') + ', contando as que a assistente envia e recebe. Avisamos perto do limite; o que passar só é cobrado com o seu aceite por escrito.'),
+        ponto('Limite de mensagens', (Number(a.franquia) > 0 ? 'até ' + num(a.franquia) + ' por mês' : 'a franquia do mês do Anexo I dos Termos') + ', contando as que a assistente envia e recebe. Podemos avisar perto do limite; o que passar só é cobrado com o seu aceite por escrito.'),
         ponto('O que a assistente não faz', 'não dá diagnóstico, não interpreta exame nem indica tratamento ou remédio. Ela cuida do atendimento e da agenda e passa à equipe o que é de saúde ou urgente.')),
       el('p', { class: 'dica' }, 'O contrato completo está nos ', el('a', { href: '/termos/', target: '_blank', rel: 'noopener', text: 'Termos de Uso' }), '.'));
   }
