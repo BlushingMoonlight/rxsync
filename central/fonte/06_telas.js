@@ -95,7 +95,32 @@ TELAS.crescimento = async (c, [periodo]) => {
       kpi('Tempo até a resposta', ld.mediana_min == null ? '—' : ld.mediana_min < 60 ? ld.mediana_min + ' min' : Math.floor(ld.mediana_min / 60) + ' h ' + (ld.mediana_min % 60) + ' min', 'mediana'),
       kpi('Viraram cliente', fmtNum(ld.clientes))) : null,
     ld && (ld.por_origem || []).length ? cartao('Leads por origem', btn('Ver os leads', () => ir('leads'), 'fant'), el('ul', { class: 'lista' }, ld.por_origem.map(x => el('li', {}, el('div', { class: 'linha' },
-      el('div', { class: 'cresce t1', text: x.origem }), el('div', { class: 'direita' }, el('span', { class: 'mudo num', text: fmtNum(x.leads) }))))))) : null));
+      el('div', { class: 'cresce t1', text: x.origem }), el('div', { class: 'direita' }, el('span', { class: 'mudo num', text: fmtNum(x.leads) }))))))) : null,
+    ...medicaoCadastro(d.cadastro)));
+};
+
+// A medição do cadastro progressivo (rxsync-sistema DEC-304, sql/155), por semana do primeiro código pedido: o resumo das
+// 4 últimas semanas fechadas com as metas do plano (cada indicador com a palavra "na meta" ou "abaixo da meta") e uma
+// linha por semana. Sem semana nenhuma, só o aviso.
+const medicaoCadastro = cad => {
+  if (!cad) return [];
+  const pct = (p, t) => t ? Math.round(100 * p / t) + '%' : '—';
+  const r = cad.resumo || {}, semanas = cad.semanas || [];
+  const meta = (ok, t) => t ? etq(ok ? 'na meta' : 'abaixo da meta', ok ? 'ok' : 'atencao') : null;
+  const horas = h => h == null ? '—' : Number(h) < 48 ? String(h).replace('.', ',') + ' h' : String(Math.round(Number(h) / 24)) + ' dias';
+  const resumo = r.semanas ? el('div', { class: 'kpis' }, ...(r.indicadores || []).map(i => kpi(i.nome, pct(i.parte, i.total), `${fmtNum(i.parte)} de ${fmtNum(i.total)} · meta ${i.meta}%`,
+      meta(i.total && 100 * i.parte / i.total >= i.meta, i.total))),
+    kpi('Da conta à primeira resposta', horas(r.mediana_resposta_h), 'mediana · meta menos de 24 h', meta(r.mediana_resposta_h != null && Number(r.mediana_resposta_h) < r.meta_resposta_h, r.mediana_resposta_h != null))) : null;
+  const linha = x => el('li', {}, el('div', { class: 'linha' }, el('div', { class: 'cresce' },
+      el('div', { class: 't1', text: 'Semana de ' + diaCurto(x.semana) }),
+      el('div', { class: 't2 num', text: [pl(x.comecaram, 'começou', 'começaram'), pl(x.contas, 'conta', 'contas'), `${fmtNum(x.whatsapp_24h)} com WhatsApp em 24 h`,
+        `${fmtNum(x.resposta_7d)} com resposta em 7 dias`, pl(x.pagaram, 'pagou', 'pagaram')].join(' · ') }),
+      el('div', { class: 't2 num mudo', text: [`códigos: ${fmtNum(x.codigos_usados)} de ${fmtNum(x.codigos_pedidos)} usados`, x.retomados ? `retomada: ${fmtNum(x.retomados_voltaram)} de ${fmtNum(x.retomados)} voltaram` : null,
+        x.mediana_pago_dias != null ? `pagou em ${String(x.mediana_pago_dias).replace('.', ',')} dias (mediana)` : null].filter(Boolean).join(' · ') })),
+    x.fechada ? null : el('div', { class: 'direita' }, etq('em andamento', 'info'))));
+  return [resumo, cartao('Cadastro por semana', null, semanas.length ? el('ul', { class: 'lista' }, semanas.map(linha))
+    : vazio('Nenhum cadastro novo nas últimas 12 semanas.', 'crescimento'),
+    el('p', { class: 'mudo peq corpo', text: 'A semana é a do primeiro código pedido no e-mail. O resumo acima soma as 4 últimas semanas fechadas (a primeira resposta tem 7 dias para acontecer).' }))];
 };
 
 TELAS.uso = async c => {
