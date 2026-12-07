@@ -210,7 +210,7 @@
 
     if (s.passo !== 'duvida') {
       log.appendChild(msg('minha', [s.duvida]));
-      if (!reserva()) log.appendChild(msg('dela', [s.pessoa ? 'Claro. Eu combino com você pelo WhatsApp um horário para conversar com o Jean, da RXSync. Para onde eu mando?' : 'Recebi. Para onde eu mando a resposta?']));
+      if (!reserva()) log.appendChild(msg('dela', [s.pessoa ? 'Eu combino com você pelo WhatsApp um horário para conversar com o Jean, da RXSync. Para onde eu mando?' : 'Recebi. Para onde eu mando a resposta?']));
     }
 
     if (s.passo === 'contato' || s.passo === 'falhou') {

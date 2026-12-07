@@ -225,7 +225,7 @@ for (const pg of ['/precos/', '/contratar.html']) {
   const { ctx, page } = await abrirPagina('/assistente-whatsapp-clinica/', 820);
   await page.click('.rxc-chat');
   await page.getByRole('button', { name: 'Quero falar com uma pessoa' }).click();
-  await page.getByText('Claro. Eu combino com você pelo WhatsApp um horário para conversar com o Jean, da RXSync.').waitFor();
+  await page.getByText('Eu combino com você pelo WhatsApp um horário para conversar com o Jean, da RXSync.').waitFor();
   ok(await page.getByRole('button', { name: 'Pedir o contato no WhatsApp' }).count() === 1 && await page.getByText('Abrir o chat da equipe', { exact: false }).count() === 0,
     '"Quero falar com uma pessoa": "Pedir o contato no WhatsApp", sem o atalho para o chat da equipe (DEC-291)');
   await page.fill('#rxm-nome', 'Pessoa Inventada'); await page.fill('#rxm-zap', '48900000704')
