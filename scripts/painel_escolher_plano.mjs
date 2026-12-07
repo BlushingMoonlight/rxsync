@@ -8,6 +8,8 @@
 //   3. o CPF ou CNPJ errado não sai da página; o CNPJ que a consulta não acha pede a razão social; o campo que o servidor
 //      recusa fica marcado;
 //   4. antes de a assistente ir ao ar, a página não mostra o botão;
+//   6. o resumo do contrato antes de pagar (DEC-302): os 4 pontos, com a Implantação completa e a franquia que o servidor
+//      manda, o prazo que segue o ciclo, os 7 dias para desistir e o link para os Termos;
 //   5. o caminho de hoje não muda: a conta com plano (em dia e em teste) não vê "Escolher o plano" e continua com o
 //      "Mudar de plano" e o "Quero continuar: gerar pagamento".
 // Com FOTOS=pasta, grava as fotos da página em 390, 820 e 1024 px, claro e escuro, para o PR.
@@ -18,7 +20,7 @@ let falhas = 0; const ok = (c, m) => { if (!c) { console.log('✗ ' + m); falhas
 const N8N = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/';
 const BRASILAPI = 'https://brasilapi.com.br/api/';
 const SEM_PLANO = { situacao: 'teste', sem_plano: true, plano_chave: '', plano: '', forma: 'mensal', valor: '', trial_fim: '12/12/2026', primeira_cobranca: '12/12/2026',
-  implantacao_valor: '999', email_cobranca: 'dono@clinica.test', abertas: [], historico: [] };
+  implantacao_valor: '999', email_cobranca: 'dono@clinica.test', franquia: 5000, abertas: [], historico: [] };
 
 function responder(caminho, b, op) {
   if (caminho === 'painel-entrada') {
@@ -79,6 +81,22 @@ const tela = (page, t) => page.locator(`section[data-tela="${t}"]`);
   ok((await p.innerText()).includes('dono@clinica.test'), 'a página diz o e-mail que recebe o link');
   ok((await p.locator('#plnPlano button[aria-pressed="true"]').innerText()) === 'Gestão Inteligente' && (await p.locator('#plnForma button[aria-pressed="true"]').innerText()) === 'Mensal', 'começa no Gestão Inteligente, mensal (como a prancheta)');
   if (process.env.FOTOS) fs.mkdirSync(process.env.FOTOS, { recursive: true });
+  // 6. O resumo do contrato, antes do botão.
+  const r = p.locator('#plnResumo'), rt = await r.innerText();
+  ok(['Prazo e cancelamento', 'Implantação completa', 'Limite de mensagens', 'O que a assistente não faz'].every(x => rt.includes(x + ':')), 'o resumo do contrato tem os 4 pontos');
+  ok(rt.includes('no mensal, sem fidelidade') && rt.includes('30 dias de aviso') && rt.includes('desistir em até 7 dias depois do primeiro pagamento'), 'no mensal: sem fidelidade, 30 dias de aviso e os 7 dias para desistir');
+  ok(/R\$\s999/.test(rt) && rt.includes('uma vez só') && rt.includes('até 5.000 por mês'), 'a Implantação completa e a franquia vêm do servidor (999 e 5.000)');
+  ok(rt.includes('não dá diagnóstico') && !/garant|100\s*%|melhor/i.test(rt), 'o que a assistente não faz, sem promessa (linguagem do CFM)');
+  ok(await r.locator('a[href="/termos/"][target="_blank"]').count() === 1, 'o resumo leva aos Termos de Uso (em outra aba)');
+  ok(await page.evaluate(() => { const a = document.getElementById('plnResumo'), b = document.getElementById('plnIr'); return !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING); }), 'o resumo vem antes do "Ir para o pagamento"');
+  await p.locator('#plnForma button', { hasText: 'Anual à vista' }).click();
+  ok((await r.innerText()).includes('contrato é de 12 meses'), 'no anual: o resumo diz o contrato de 12 meses');
+  await p.locator('#plnForma button', { hasText: 'Mensal' }).click();
+  if (process.env.FOTOS) for (const [w, escuro] of [[390, false], [820, false], [1024, false], [390, true]]) {
+    await page.setViewportSize({ width: w, height: 844 }); await page.emulateMedia({ colorScheme: escuro ? 'dark' : 'light' }); await page.waitForTimeout(150);
+    await r.screenshot({ path: path.join(process.env.FOTOS, `cp5-resumo-contrato-${w}${escuro ? '-escuro' : ''}.png`) });
+  }
+  await page.setViewportSize({ width: 390, height: 844 }); await page.emulateMedia({ colorScheme: 'light' });
   // 3. O documento errado não sai da página.
   await p.locator('#plnDoc').fill('111.111.111-11'); await p.locator('#plnIr').click();
   ok(await p.locator('#plnDoc.com-erro').count() === 1 && (await p.locator('#plnDocErro').innerText()).includes('Este CPF não existe'), 'CPF inválido: o campo fica marcado, com a mensagem');
@@ -122,6 +140,14 @@ const tela = (page, t) => page.locator(`section[data-tela="${t}"]`);
   ok((await p.locator('#plnNumeroErro').innerText()).includes('número do endereço') && await page.evaluate(() => location.hash) === '#conta/assinatura/plano', 'a recusa do servidor marca o campo e fica na página');
   ok(op.pedidos[0] && op.pedidos[0].documento === '52998224725' && op.pedidos[0].plano === 'gestao' && op.pedidos[0].forma === 'mensal' && op.pedidos[0].implantacao === false, 'com o CPF: o documento só com dígitos, o plano e o ciclo de começo, sem a Implantação');
   ok(!erros.length, 'sem erro de JavaScript (a recusa)' + (erros.length ? ': ' + erros.join(' | ') : ''));
+  await ctx.close();
+}
+// 6b. O servidor sem a franquia (o site publicado antes do 24): o resumo cita o Anexo I, sem número escrito à mão.
+{
+  const op = { assin: { ...SEM_PLANO, franquia: '' } }; const { ctx, page, erros } = await abrir(op);
+  await ir(page, 'conta/assinatura/plano'); const rt = await page.locator('#plnResumo').innerText();
+  ok(rt.includes('a franquia do mês do Anexo I dos Termos') && !rt.includes('5.000'), 'sem a franquia do servidor: o resumo cita o Anexo I dos Termos');
+  ok(!erros.length, 'sem erro de JavaScript (sem a franquia)' + (erros.length ? ': ' + erros.join(' | ') : ''));
   await ctx.close();
 }
 // 4. Antes de ir ao ar: sem o botão.
