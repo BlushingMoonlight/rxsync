@@ -236,7 +236,10 @@ async function telaLead(c, id) {
   const conversa = tst && Array.isArray((tst.detalhe || {}).conversa) ? tst.detalhe.conversa : [];
   trocar(c, cabecalho(leadNome(l), leadTipo(l), ...acoes),
     el('div', { class: 'pilha' },
-      el('div', { class: 'etqs' }, leadEstado(l), l.aceite_whatsapp ? etq('Aceitou o WhatsApp', 'ok') : null),
+      // A caixa marcada (no cadastro, no teste ou num pedido do chat de antes) é "Aceitou o WhatsApp"; o pedido do chat sem a
+      // caixa (rxsync-sistema DEC-291, sql/143) é "Pediu resposta": a base é o pedido da pessoa, não uma autorização.
+      el('div', { class: 'etqs' }, leadEstado(l), l.aceite_whatsapp ? etq('Aceitou o WhatsApp', 'ok')
+        : f.some(x => x.fonte === 'chat' && (x.detalhe || {}).base_legal === 'pedido_do_titular') ? etq('Pediu resposta', 'ok') : null),
       el('div', { class: 'grade-2 iguais' },
         cartao('Quem', null, corpo(dados([['Nome', l.nome], ['Clínica', l.clinica], ['WhatsApp', leadTel(l.telefone)], ['E-mail', l.email],
           ['Origem', l.origem || 'direto'], ['Chegou', fmtHora(l.primeiro)]]))),

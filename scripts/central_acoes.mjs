@@ -284,6 +284,16 @@ await page.fill('input.codigo', '123456'); await page.click('button[type=submit]
   ok(chamadas.some(x => x.acao === 'lead_marcar' && x.dados.id === 'a'.repeat(32)) && chamadas.some(x => x.acao === 'desfazer' && x.dados.registro_id === 91), 'leads: "Já respondi" num toque, sem janela, e o "Desfazer"');
   await abrir('leads/' + 'a'.repeat(32));
   ok(/Linha do tempo/.test(await page.locator('#conteudo').innerText()) && /\(48\) 9••••-0010/.test(await page.locator('#conteudo').innerText()) && await botao('Abrir a ficha').count() === 1, 'lead: quem, a linha do tempo e "Abrir a ficha"');
+  ok(await page.locator('#conteudo .etqs').getByText('Aceitou o WhatsApp', { exact: true }).count() === 1 && await page.locator('#conteudo').getByText('Pediu resposta').count() === 0, 'lead com a caixa marcada: "Aceitou o WhatsApp"');
+  // O pedido do chat sem a caixa (rxsync-sistema DEC-291, sql/143): "Pediu resposta", nunca "Aceitou o WhatsApp".
+  respostas.lead = { ok: true, dados: { id: 'c'.repeat(32), nome: 'Marta Inventada', telefone: '48999990012', origem: 'direto', fontes: ['chat'], horas: 1,
+    primeiro: '2026-12-07T10:00:00Z', ultimo: '2026-12-07T10:00:00Z', estado: 'sem_resposta', aceite_whatsapp: false,
+    fontes_detalhe: [{ fonte: 'chat', ref: 'CHT-1', criado_em: '2026-12-07T10:00:00Z', detalhe: { duvida: 'Quanto custa?', rota: 'maria', base_legal: 'pedido_do_titular' } }],
+    linha: [{ quando: '2026-12-07T10:00:00Z', tipo: 'chat' }] } };
+  await abrir('leads/' + 'c'.repeat(32));
+  ok(await page.locator('#conteudo .etqs').getByText('Pediu resposta', { exact: true }).count() === 1 && await page.locator('#conteudo').getByText('Aceitou o WhatsApp').count() === 0, 'lead do chat sem a caixa: "Pediu resposta"');
+  delete respostas.lead;
+  await abrir('leads/' + 'a'.repeat(32));
   respostas.lead_encerrar = { ok: true, registro_id: 92, pode_desfazer: true, mensagem: 'Lead encerrado.' };
   await botao('Encerrar o lead').click();
   await page.selectOption('#c-motivo', 'nao_quis');
