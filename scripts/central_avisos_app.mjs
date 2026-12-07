@@ -10,7 +10,7 @@ import { abrirNavegador, servirSite, CHAVES_LIGADAS, servidor, N8N, DADOS } from
 // Os tipos que o workflow 02 grava e que a Central não sabia nomear (auditoria de 01/11/2026, FD-25): cada um tem rótulo.
 const TIPOS_02 = ['deploy_recusado', 'github_recusado', 'deploy_sem_prova', 'limpeza_falhou', 'coleta_recusada', 'lembrete_nao_saiu', 'link_conexao_nao_saiu', 'reenvio_sem_ip', 'encerramento_adiado',
   'contrato_sem_pagamento', 'contrato_parado', 'valor_nao_atualizado', 'recancelado', 'recancelamento_falhou', 'pedido_asaas_falhou', 'conversas_falhou', 'conversas_enviadas', 'pago_em_dobro',
-  'contatos_chatwoot_ficaram', 'contatos_antigos', 'taxa_recebida', 'chat_teto'];
+  'contatos_chatwoot_ficaram', 'contatos_antigos', 'taxa_recebida', 'chat_teto', 'chat_fora'];
 const MAIS = Array.from({ length: 60 }, (_, i) => ({ id: 1000 + i, recebido_em: new Date(Date.now() - (3 + i) * 86400000).toISOString(), categoria: 'sistema', tipo: TIPOS_02[i % TIPOS_02.length], cliente_id: '', texto: 'Aviso antigo ' + (i + 1), lido: true }));
 let falhas = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) falhas++; return c; };
 const site = await servirSite(); const browser = await abrirNavegador();
