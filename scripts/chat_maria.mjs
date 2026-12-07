@@ -87,7 +87,7 @@ for (const caminho of PAGINAS) for (const w of LARGURAS) {
   const { ctx, page, chamadas } = await abrirPagina('/contratar.html?utm_source=google&utm_campaign=verao&gclid=XYZ', 390);
   await page.click('.rxc-chat');
   await page.getByRole('button', { name: 'Quanto custa?' }).click();
-  await page.getByText('Boa pergunta. Para onde eu mando a resposta?').waitFor();
+  await page.getByText('Recebi. Para onde eu mando a resposta?').waitFor();
   ok(await page.evaluate(() => document.activeElement && document.activeElement.id === 'rxm-nome'), 'a sugestão leva ao contato, com o foco no nome');
   ok(await page.locator('.rxm-janela').getByText('Vamos continuar pelo WhatsApp.', { exact: true }).count() === 1
     && await page.locator('.rxm-janela input[type="checkbox"]').count() === 0, 'no lugar da caixa, a frase "Vamos continuar pelo WhatsApp.", sem nada para marcar (DEC-291)');
@@ -225,13 +225,13 @@ for (const pg of ['/precos/', '/contratar.html']) {
   const { ctx, page } = await abrirPagina('/assistente-whatsapp-clinica/', 820);
   await page.click('.rxc-chat');
   await page.getByRole('button', { name: 'Quero falar com uma pessoa' }).click();
-  await page.getByText('Claro. Eu combino com você pelo WhatsApp um horário para conversar com o Jean, da RXSync.').waitFor();
+  await page.getByText('Eu combino com você pelo WhatsApp um horário para conversar com o Jean, da RXSync.').waitFor();
   ok(await page.getByRole('button', { name: 'Pedir o contato no WhatsApp' }).count() === 1 && await page.getByText('Abrir o chat da equipe', { exact: false }).count() === 0,
     '"Quero falar com uma pessoa": "Pedir o contato no WhatsApp", sem o atalho para o chat da equipe (DEC-291)');
   await page.fill('#rxm-nome', 'Pessoa Inventada'); await page.fill('#rxm-zap', '48900000704')
   await page.getByRole('button', { name: 'Pedir o contato no WhatsApp' }).click();
-  await page.getByText('Recebemos várias dúvidas deste WhatsApp agora há pouco.').waitFor();
-  ok(true, 'o limite: "Recebemos várias dúvidas deste WhatsApp agora há pouco."');
+  await page.getByText('Recebemos várias mensagens deste WhatsApp agora há pouco.').waitFor();
+  ok(true, 'o limite: "Recebemos várias mensagens deste WhatsApp agora há pouco."');
   await ctx.close();
 }
 

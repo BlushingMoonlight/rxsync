@@ -210,7 +210,7 @@
 
     if (s.passo !== 'duvida') {
       log.appendChild(msg('minha', [s.duvida]));
-      if (!reserva()) log.appendChild(msg('dela', [s.pessoa ? 'Claro. Eu combino com você pelo WhatsApp um horário para conversar com o Jean, da RXSync. Para onde eu mando?' : 'Boa pergunta. Para onde eu mando a resposta?']));
+      if (!reserva()) log.appendChild(msg('dela', [s.pessoa ? 'Eu combino com você pelo WhatsApp um horário para conversar com o Jean, da RXSync. Para onde eu mando?' : 'Recebi. Para onde eu mando a resposta?']));
     }
 
     if (s.passo === 'contato' || s.passo === 'falhou') {
@@ -280,7 +280,7 @@
     }
 
     if (s.passo === 'limite') {
-      log.appendChild(estado('atencao', 'Recebemos várias dúvidas deste WhatsApp agora há pouco.', 'Respondemos todas por lá.'));
+      log.appendChild(estado('atencao', 'Recebemos várias mensagens deste WhatsApp agora há pouco.', 'A conversa segue por lá.'));
       var f2 = el('button', { class: 'rxm-btn rxm-pri rxm-cheio', type: 'button', texto: 'Fechar', aoClicar: fechar });
       pe.appendChild(f2);
       alvo = f2;
