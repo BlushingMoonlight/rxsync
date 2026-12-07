@@ -168,6 +168,7 @@ for (const k of CASOS) {
 }
 // Toda ação com nível no servidor foi testada pela tela.
 const testadas = new Set(CASOS.map(k => k.acao));
+testadas.add('indicacao_marcar');   // testada no bloco das indicações, mais abaixo (o "Vale" e o "Não vale" com o motivo)
 for (const a of Object.keys(NIVEIS)) ok(testadas.has(a), `${a}: ação sem teste pela tela`);
 
 // Entra de novo para os testes que sobram.
@@ -328,6 +329,45 @@ await page.fill('input.codigo', '123456'); await page.click('button[type=submit]
   ok(await page.locator('#rapida').getByText('Toque em Confirmar').count() === 0, 'chave com nível só do servidor: sem "Toque em Confirmar para seguir"');
   delete respostas.ligar_chave; chaves.tela_avisos = 'SIM';
   feitos += 2;
+}
+// O programa de indicação (rxsync-sistema sql/147, DEC-297): o Hoje leva à indicação, o bloco do Financeiro leva à lista,
+// o "Não vale" e o "Vale" pedem o motivo (nível 1, sem CONFIRMAR) e o "Desfazer" volta para conferir.
+{
+  await abrir('hoje');
+  const linha = page.locator('#conteudo ul.lista li', { hasText: '1 indicação para conferir' });
+  ok(/Clínica Aurora indicou Aurora Centro · o mesmo CNPJ ou CPF/.test(await linha.innerText()), 'hoje: a indicação para conferir, com quem e o que bate');
+  await linha.getByRole('button').click(); await page.waitForFunction(() => document.title.startsWith('Clínica Aurora → Aurora Centro'));
+  ok(true, 'hoje: a linha abre a indicação');
+  await abrir('financeiro');
+  await page.locator('#conteudo').getByRole('button', { name: 'Ver as indicações' }).click(); await page.waitForFunction(() => document.title.startsWith('Indicações'));
+  ok(/Para conferir\s*1/.test(await page.locator('#conteudo .filtros').innerText()) && chamadas.some(x => x.acao === 'indicacoes' && x.dados.visao === 'conferir'), 'financeiro: "Ver as indicações" abre a lista em Para conferir');
+  await page.locator('#conteudo .filtros').getByRole('button', { name: /Meses ganhos/ }).click(); await page.waitForTimeout(300);
+  ok(chamadas.some(x => x.acao === 'indicacoes' && x.dados.visao === 'ganhos'), 'indicações: o filtro Meses ganhos');
+  respostas.indicacao_marcar = d => ({ ok: true, registro_id: 93, pode_desfazer: true, mensagem: d.valor === 'vale' ? 'A indicação vale.' : 'A indicação não vale.' });
+  respostas.desfazer = { ok: true, mensagem: 'Desfeito.' };
+  await abrir('financeiro/indicacoes/31');
+  ok(await page.locator('#conteudo button.pri', { hasText: 'Não vale' }).count() === 1 && await botao('Vale').count() === 1, 'indicação: "Não vale" é a principal (a regra diz que não vale) e "Vale" ao lado');
+  await botao('Não vale').click(); await page.waitForSelector(janela);
+  ok(await page.locator(janela).getByText('CONFIRMAR').count() === 0, 'indicação: "Não vale" é nível 1 (sem CONFIRMAR)');
+  await page.locator(janela).getByRole('button', { name: 'Não vale', exact: true }).click(); await page.waitForTimeout(200);
+  ok(!chamadas.some(x => x.acao === 'indicacao_marcar'), 'indicação: sem o motivo, nada sai');
+  await page.fill('#c-motivo', 'Mesmo dono, mesma clínica.'); await page.locator(janela).getByRole('button', { name: 'Não vale', exact: true }).click();
+  await page.locator('#rapida button', { hasText: 'Desfazer' }).click(); await page.waitForTimeout(300);
+  ok(chamadas.some(x => x.acao === 'indicacao_marcar' && x.dados.id === 31 && x.dados.valor === 'nao_vale' && x.dados.motivo === 'Mesmo dono, mesma clínica.')
+    && chamadas.some(x => x.acao === 'desfazer' && x.dados.registro_id === 93), 'indicação: "Não vale" com o motivo e o "Desfazer"');
+  await abrir('financeiro/indicacoes/31');
+  await botao('Vale').click(); await page.waitForSelector(janela);
+  ok(/15% na primeira mensalidade/.test(await page.locator(janela).innerText()), 'indicação: a janela do "Vale" diz o que acontece');
+  await page.fill('#c-motivo', 'Clínicas diferentes do mesmo dono.'); await page.locator(janela).getByRole('button', { name: 'Vale', exact: true }).click(); await page.waitForTimeout(300);
+  ok(chamadas.some(x => x.acao === 'indicacao_marcar' && x.dados.valor === 'vale'), 'indicação: "Vale" com o motivo');
+  delete respostas.indicacao_marcar; delete respostas.desfazer;
+  await abrir('clientes/CLI-001/cobranca');
+  const bloco = page.locator('#conteudo section, #conteudo .cartao', { hasText: 'Foi indicada por' }).first();
+  ok(/K7M4PX/.test(await bloco.innerText()) && /4 clínicas: 2 pagaram, 1 em teste, 1 não valeu/.test(await bloco.innerText()), 'ficha › Cobrança: o bloco Indicação');
+  ok(/Mês grátis por indicação/.test(await page.locator('#conteudo').innerText()), 'ficha › Cobrança: a cobrança do mês grátis marcada');
+  await bloco.getByRole('button', { name: 'Ver as indicações' }).click(); await page.waitForTimeout(400);
+  ok(chamadas.some(x => x.acao === 'indicacoes' && x.dados.cliente_id === 'CLI-001' && x.dados.visao === 'todas'), 'ficha › Cobrança: "Ver as indicações" filtrado pela clínica');
+  feitos += 12;
 }
 // Nenhuma chamada saiu sem a origem certa: o simulado só responde ao n8n da Central (o resto é bloqueado).
 ok(!erros.length, 'erro no console: ' + erros.join(' | '));

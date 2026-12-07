@@ -106,7 +106,8 @@ function conferirP12(nome, css, pagina) {
     // ligar_chave: um toque (DEC-066); algumas chaves sobem para 2 ou 3 ao ligar (NIVEL_CHAVE).
     // Sem nível na rx_central_niveis, mas conferida no servidor pela rx_central_extra (sql/082): avisos_apagar_lidos é nível 2.
     // Os leads (sql/124, DEC-264): lead_marcar e lead_encerrar são nível 1, conferidos pela rx_central_leads (fora da rx_central_niveis, como a IA não os usa).
-    const NIVEIS = { 1: ['lead_marcar', 'lead_encerrar', 'cliente_editar_assistente', 'cliente_editar_configuracoes', 'cliente_editar_recursos', 'editar_limites', 'franquia_aviso_registrar', 'chave_api_limites', 'asaas_foto_atualizar', 'ligar_chave',
+    // As indicações (rxsync-sistema sql/147, DEC-297): indicacao_marcar é nível 1, com o motivo, conferido pela rx_central_indicacoes (como os leads).
+    const NIVEIS = { 1: ['indicacao_marcar', 'lead_marcar', 'lead_encerrar', 'cliente_editar_assistente', 'cliente_editar_configuracoes', 'cliente_editar_recursos', 'editar_limites', 'franquia_aviso_registrar', 'chave_api_limites', 'asaas_foto_atualizar', 'ligar_chave',
         'custo_ia_preco_salvar'],
       2: ['avisos_apagar_lidos', 'situacao_pausar', 'situacao_retomar', 'situacao_reativar', 'cancelamento_desfazer', 'link_painel_reenviar', 'link_conectar_reenviar', 'reenviar_onboarding', 'recurso_liberar', 'recurso_revogar',
         'chave_api_criar', 'aviso_destino_definir', 'aviso_destino_desligar', 'desfazer', 'sair_todos', 'aparelho_esquecer',
