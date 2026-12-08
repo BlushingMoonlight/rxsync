@@ -426,7 +426,9 @@ function intStatus() { return c12('status').then(r => { INT.status = r || {}; re
 const rsvConectado = () => ligado('func_reservio') && !!(INT.status && INT.status.conectado);
 const rsvTarefas = () => rsvConectado() ? (INT.status.pendencias || []) : [];
 const RSV_QUEM = { paciente: 'pelo paciente', equipe: 'pela equipe', assistente_gestao: 'pelo assistente de gestão', api: 'pelo sistema da clínica', sistema: 'pela RXSync' };
-const RSV_TIPO = { cancelar: 'Cancele', cancelar_antiga: 'Cancele a reserva antiga (remarcada)', lancar: 'Lance', bloquear: 'Bloqueie' };
+// conferir (rxsync-sistema DEC-311): o lembrete da consulta não saiu porque o Reservio não respondeu à conferência; sai
+// sozinha quando o Reservio responder.
+const RSV_TIPO = { cancelar: 'Cancele', cancelar_antiga: 'Cancele a reserva antiga (remarcada)', lancar: 'Lance', bloquear: 'Bloqueie', conferir: 'Confira no Reservio (o lembrete não saiu)' };
 const rsvRedesenhar = () => { if ($('agLista')) agRender(); if ($('hojeCorpo')) hojeRender(); if ($('intBox') && INT.status && !(document.activeElement && $('intBox').contains(document.activeElement) && /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName))) intRender(INT.status); };
 // "Já fiz" sem confirmação, como o "Resolvido" dos chamados; o "Desfazer" da mensagem rápida reabre por até 10 minutos (sql/118).
 function rsvTarefaLinha(p) {
