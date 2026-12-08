@@ -268,7 +268,7 @@
     // A sugestão é o número do cadastro de quando a pergunta abriu (não o escolhido depois, que vai para "Outro número").
     if (Z.sugestao == null) Z.sugestao = dig((DADOS.ro && DADOS.ro.numero_whatsapp) || (DADOS.val && DADOS.val.telefone));
     const sug = Z.sugestao;
-    const tem = /^\d{10,11}$/.test(sug);
+    const tem = /^[1-9][1-9](9\d{8}|\d{8})$/.test(sug);
     const atual = dig(Z.numero);
     const outroJa = !tem || (atual && atual !== sug);
     const radio = (valor, marcado) => el('input', { type: 'radio', name: 'primNum', value: valor, id: valor === 'sug' ? 'primNumSug' : 'primNumOutro', checked: marcado });
