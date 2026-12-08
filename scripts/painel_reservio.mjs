@@ -12,13 +12,15 @@
 //      "Permitir encaixe"; o horário escolhido vai com o serviço e o profissional; a recusa do Reservio aparece com os
 //      horários livres; o aviso "Lançada também no Reservio" aparece;
 //   5. consulta que veio do Reservio: Remarcar e Cancelar aparecem (R-04, R-05) e o aviso "Cancele também no Reservio"
-//      aparece depois de cancelar.
+//      aparece depois de cancelar;
+//   6. a tarefa "conferir" (rxsync-sistema DEC-311): o lembrete que não saiu porque o Reservio não respondeu aparece com o
+//      texto próprio, nunca com o nome interno do tipo.
 // Uso (precisa do Playwright): node scripts/painel_reservio.mjs   (NAVEGADOR=webkit roda no motor do Safari)
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
 let falhas = 0; const ok = (c, m) => { if (!c) { console.log('✗ ' + m); falhas++; } else console.log('✓ ' + m); return c; };
 const N8N = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/';
 const SESSAO = 'b'.repeat(64);
-const chamadas = []; const E = { token_recusado: false, interna: false, recusar: false, resolvida: false, conectar_ok: false, reabrir_falha: false };
+const chamadas = []; const E = { token_recusado: false, interna: false, recusar: false, resolvida: false, conectar_ok: false, reabrir_falha: false, conferir: false };
 const dia = (n, h, m = 0) => { const d = new Date(Date.now() + n * 86400000); d.setHours(h, m, 0, 0); return d.toISOString(); };
 const local = iso => { const d = new Date(iso), p = x => String(x).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00-03:00`; };
 const SERVICOS = [{ id: 's30', nome: 'Consulta online', duracao_min: 30 }, { id: 's40', nome: 'Primeira consulta presencial', duracao_min: 40 }, { id: 's55', nome: 'Consulta Convênio Exemplo', duracao_min: 55 }];
@@ -26,7 +28,8 @@ const status = () => ({ ok: true, conectado: !E.interna, plataforma: 'reservio',
   servicos: SERVICOS, recursos: [{ id: 'r1', nome: 'Dra. Ana Lima' }, { id: 'r2', nome: 'Dr. Bruno Melo' }], recurso_id: '',
   servicos_ia: [{ id: 's30', quando_usar: 'consulta online, particular', convenio: false }], importar_horarios: false, status: E.token_recusado ? 'token_recusado' : 'ok',
   token_recusado: E.token_recusado, pedir_confirmacao_teste: E.interna, ultima_sync: new Date().toISOString(),
-  pendencias: E.resolvida ? [] : [{ id: 77, tipo: 'cancelar', nome: 'Carla Souza', inicio: dia(2, 9), quem: 'equipe', profissional: 'Dra. Ana Lima' }] });
+  pendencias: E.conferir ? [{ id: 78, tipo: 'conferir', nome: 'Davi Prado', inicio: dia(1, 15), quem: 'sistema', profissional: 'Dra. Ana Lima' }]
+    : E.resolvida ? [] : [{ id: 77, tipo: 'cancelar', nome: 'Carla Souza', inicio: dia(2, 9), quem: 'equipe', profissional: 'Dra. Ana Lima' }] });
 const CONSULTAS = () => [
   { id: 31, nome_paciente: 'Rita Reservio', telefone_paciente: '41966664444', servico: 'Consulta online', inicio: dia(3, 9), fim: dia(3, 9, 30), status: 'confirmado', criado_por: 'manual', visto: true,
     origem_externa: 'reservio', externo_plataforma: 'reservio', externo_servico_id: 's30' }];
@@ -202,6 +205,15 @@ await page.locator('#agLista .linha', { hasText: 'Rita Reservio' }).first().loca
 await page.getByRole('button', { name: 'Cancelar consulta' }).click(); await page.click('#confOk');
 await page.locator('#toast', { hasText: 'Cancele também no Reservio' }).waitFor();
 ok(true, 'depois de cancelar, aparece "Cancele também no Reservio"');
+
+// 6. a tarefa "conferir" (DEC-311): o lembrete não saiu porque o Reservio não respondeu
+E.conferir = true; E.token_recusado = false;
+await page.goto(site.base + '/painel/#hoje'); await page.reload();
+await page.locator('#hojeReservio').waitFor();
+await page.locator('#hojeReservio').click();
+await page.locator('#agReservio').getByText('Confira no Reservio (o lembrete não saiu): Davi Prado').waitFor();
+ok(await page.locator('#agReservio').getByText('conferir:').count() === 0 && await page.locator('#agReservio').getByText('feito pela RXSync').count() === 1,
+  'a tarefa "conferir" aparece com o texto próprio, sem o nome interno do tipo');
 
 ok(!erros.length, 'nenhum erro de JavaScript na página' + (erros.length ? ': ' + erros.join(' | ') : ''));
 await browser.close(); site.fechar();
