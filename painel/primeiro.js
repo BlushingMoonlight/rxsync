@@ -122,15 +122,17 @@
   // ---------------------------------------------------------------- D4. Conectar o WhatsApp (a mesma conversa com o 23 de Conta › WhatsApp da clínica)
   // No celular da clínica, o código de 8 letras e números (o WhatsApp do próprio celular não lê o QR da tela dele); no
   // computador e no iPad, o QR. A página pergunta a situação a cada 4 segundos, por até 3 minutos (rxsync-sistema DEC-251).
-  const Z = { espera: null, vez: 0, modo: null, tela: '', codigo: '', qr: '', final: '', semNumero: false, copiou: false, conectando: 0 };
+  // numero: o número que vai atender, escolhido antes do código (rxsync-sistema DEC-310); vai ao 23 no pedido do código,
+  // que confere e grava como o WhatsApp da clínica (sql/157). O WhatsApp do cadastro fica como o contato de quem criou a conta.
+  const Z = { espera: null, vez: 0, modo: null, tela: '', codigo: '', qr: '', final: '', semNumero: false, copiou: false, conectando: 0, numero: '', sugestao: null };
   function pararZap() { clearInterval(Z.espera); Z.espera = null; Z.vez++; }
-  const pedirZap = acao => Q.c23(acao, Z.modo === 'numeros' ? { numeros: true } : null);
-  const numeroTxt = () => fone(DADOS.ro && DADOS.ro.numero_whatsapp);
+  const pedirZap = acao => Q.c23(acao, Object.assign(Z.modo === 'numeros' ? { numeros: true } : {}, acao === 'qr' && Z.numero ? { numero: Z.numero } : {}));
+  const numeroTxt = () => fone(Z.numero || (DADOS.ro && DADOS.ro.numero_whatsapp));   // o número pedido (DEC-310) ou o da clínica
   function pe() {
-    const link = (texto, fn) => el('button', { class: 'link', type: 'button', id: 'primModo', onclick: fn, text: texto });
+    const link = (texto, fn, id) => el('button', { class: 'link', type: 'button', id: id || 'primModo', onclick: fn, text: texto });
     const trocaModo = Z.modo === 'numeros' ? link('Mostrar o código QR', () => { Z.modo = 'qr'; conectar(); })
       : Z.semNumero ? null : link('Conectar com o código de números', () => { Z.modo = 'numeros'; conectar(); });
-    return el('div', { class: 'pe-f' }, trocaModo, el('a', { class: 'link', href: AJUDA, id: 'primAjuda', text: 'Preciso de ajuda' }));
+    return el('div', { class: 'pe-f' }, trocaModo, link('Trocar o número', () => escolher(), 'primTrocarNum'), el('a', { class: 'link', href: AJUDA, id: 'primAjuda', text: 'Preciso de ajuda' }));
   }
   function topoZap() {
     const n = numeroTxt();
@@ -237,9 +239,12 @@
         const q = r.qr.indexOf('data:image') === 0 ? r.qr : 'data:image/png;base64,' + r.qr; if (q !== Z.qr) { Z.qr = q; codigoNovo(); } return;
       }
       if (r && r.ok && r.status === 'gerando') return;   // a Evolution leva alguns segundos para gerar
+      if (r && r.campo === 'numero') { escolher(r.mensagem); return; }   // o número recusado (DEC-310): de volta à pergunta
       erroZap((r && r.mensagem) || 'O código não veio. Peça um código novo ou toque em Preciso de ajuda.');
     };
     pedirZap('qr').then(r => {
+      // O servidor aceitou o número escolhido (gravou como o WhatsApp da clínica): só então ele vale aqui também.
+      if (vez === Z.vez && r && r.ok && Z.numero) DADOS.ro = Object.assign({}, DADOS.ro, { numero_whatsapp: '55' + Z.numero });
       tratar(r);
       if (vez !== Z.vez || !(r && r.ok && (r.qr || r.codigo_numeros || r.status === 'gerando'))) return;
       Z.espera = setInterval(() => {
@@ -253,7 +258,59 @@
       }, 4000);
     }).catch(() => { if (vez === Z.vez) erroZap('Este aparelho está sem internet agora. Confira a conexão e peça um código novo.'); });
   }
-  function whatsapp() { conectar(); }
+  // Antes do código, a pergunta (rxsync-sistema DEC-310): o WhatsApp do cadastro pode ser o celular pessoal de quem criou a
+  // conta, não o da clínica. Ele vem como sugestão, com o campo para outro número; o código sai para o número escolhido.
+  function escolher(erro) {
+    pararZap();
+    estado('alerta', 'Falta conectar o WhatsApp');
+    Z.tela = 'numero';
+    const dig = v => { let d = String(v || '').replace(/\D/g, ''); if ((d.length === 12 || d.length === 13) && d.slice(0, 2) === '55') d = d.slice(2); return d; };
+    // A sugestão é o número do cadastro de quando a pergunta abriu (não o escolhido depois, que vai para "Outro número").
+    if (Z.sugestao == null) Z.sugestao = dig((DADOS.ro && DADOS.ro.numero_whatsapp) || (DADOS.val && DADOS.val.telefone));
+    const sug = Z.sugestao;
+    const tem = /^\d{10,11}$/.test(sug);
+    const atual = dig(Z.numero);
+    const outroJa = !tem || (atual && atual !== sug);
+    const radio = (valor, marcado) => el('input', { type: 'radio', name: 'primNum', value: valor, id: valor === 'sug' ? 'primNumSug' : 'primNumOutro', checked: marcado });
+    const rSug = tem ? radio('sug', !outroJa) : null, rOutro = tem ? radio('outro', outroJa) : null;
+    const outro = el('input', { class: 'entrada', id: 'primNumero', type: 'tel', inputmode: 'tel', maxlength: '20', autocomplete: 'tel', placeholder: '(00) 00000-0000',
+      'aria-label': 'Outro número', value: outroJa && atual ? fone(atual) : '' });
+    const erroTxt = el('p', { class: 'erro-txt', id: 'primNumeroErro', hidden: true });
+    const msg = el('div', { id: 'primNumMsg' });
+    const usarOutro = () => !rSug || rOutro.checked;
+    const mostrarOutro = () => { outro.hidden = !usarOutro(); };
+    if (rSug) { rSug.addEventListener('change', mostrarOutro); rOutro.addEventListener('change', () => { mostrarOutro(); try { outro.focus(); } catch (e) {} }); }
+    outro.addEventListener('focus', () => { if (rOutro && !rOutro.checked) { rOutro.checked = true; mostrarOutro(); } });
+    function marcar(texto) {
+      erroTxt.textContent = texto || ''; erroTxt.hidden = !texto; outro.classList.toggle('com-erro', !!texto);
+      if (texto) { outro.setAttribute('aria-invalid', 'true'); outro.setAttribute('aria-describedby', 'primNumeroErro'); }
+      else { outro.removeAttribute('aria-invalid'); outro.removeAttribute('aria-describedby'); }
+    }
+    function pedir() {
+      const d = usarOutro() ? dig(outro.value) : sug;
+      if (!/^[1-9][1-9](9\d{8}|\d{8})$/.test(d)) { marcar('Escreva o WhatsApp da clínica com o DDD, como (41) 99999-0000.'); trocar(msg, null); try { outro.focus(); } catch (e) {} return; }
+      marcar('');
+      Z.numero = d;   // o pedido; o WhatsApp da clínica (DADOS.ro) só muda quando o servidor aceita, no conectar
+      conectar();
+    }
+    mostrar(Q.passosF('primPassos', NOMES, 3), voltar('Sobre a clínica', clinica), cab('Conectar o WhatsApp'),
+      el('p', { class: 'subtitulo', text: 'Os pacientes continuam escrevendo para o mesmo número; a assistente passa a responder nele.' }),
+      el('form', { class: 'form', novalidate: true, onsubmit: e => { e.preventDefault(); pedir(); } },
+        el('div', { class: 'campo', role: tem ? 'radiogroup' : null, 'aria-labelledby': 'primNumRot' },
+          el(tem ? 'span' : 'label', tem ? { class: 'rot', id: 'primNumRot', text: 'Qual número vai atender os pacientes?' } : { class: 'rot', id: 'primNumRot', for: 'primNumero', text: 'Qual número vai atender os pacientes?' }),
+          tem ? el('label', { class: 'marcar' }, rSug, el('span', null, el('strong', { class: 'num', text: fone(sug) }), el('br'), el('span', { class: 'mudo peq', text: 'O WhatsApp do cadastro' }))) : null,
+          tem ? el('label', { class: 'marcar' }, rOutro, el('span', { text: 'Outro número' })) : null,
+          outro, erroTxt,
+          el('p', { class: 'dica', text: 'O WhatsApp que os pacientes já usam para falar com a clínica. O código para conectar sai para este número.' })),
+        msg, btn('Pedir o código', pedir, 'pri plena', null, { id: 'primPedir' }),
+        el('p', { class: 'legenda', text: 'O WhatsApp do cadastro continua guardado como o seu contato, em Conta › Contato e responsável técnico.' })),
+      pe0());
+    mostrarOutro();
+    if (erro) { if (usarOutro()) marcar(erro); else trocar(msg, aviso('perigo', erro)); }
+  }
+  // O pé da pergunta: só a ajuda (a troca de modo e a do número são do código).
+  const pe0 = () => el('div', { class: 'pe-f' }, el('a', { class: 'link', href: AJUDA, id: 'primAjuda', text: 'Preciso de ajuda' }));
+  function whatsapp() { escolher(); }
 
   window.rxPrimeiro = Object.freeze({ abrir: passo => { if (passo === 'whatsapp') whatsapp(); else clinica(); } });
 })();

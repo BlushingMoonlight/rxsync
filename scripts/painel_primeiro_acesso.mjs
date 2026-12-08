@@ -102,6 +102,9 @@ for (const largura of [390, 820, 1024]) {
     && ['seg', 'ter', 'qua', 'qui', 'sex', 'sab'].every(k => h[k] && h[k][0].abre === '09:00' && h[k][0].fecha === '17:00') && !h.dom,
     'o conta_minimo vai com o nome, o que atende, "Atendimento só online" e os horários dos dias marcados' + L);
   // 2. Conectar o WhatsApp
+  // Antes do código, a pergunta do número (rxsync-sistema DEC-310): aqui, a sugestão; o resto no painel_whatsapp_numero.mjs.
+  await page.click('#primPedir');
+  await page.locator('#primPedir').waitFor({ state: 'detached' });
   ok(await page.locator('#primPassos li.agora').textContent() === 'WhatsApp' && (await page.locator('#primTela .subtitulo').textContent()).includes('(41) 99999-0101'),
     'Conectar o WhatsApp: no passo WhatsApp, com o número da clínica' + L);
   if (largura === 390) {
@@ -142,6 +145,7 @@ for (const largura of [390, 820, 1024]) {
 {
   const op = { passo: 'whatsapp', largura: 1024 };
   const { ctx, page, erros } = await abrir(op);
+  await page.click('#primPedir');
   await page.locator('#primQr').waitFor();
   ok(await page.locator('#primAjuda').getAttribute('href') === 'mailto:contato@rxsync.com.br?subject=Ajuda%20para%20conectar%20o%20WhatsApp', '"Preciso de ajuda" abre um e-mail para a RXSync');
   await page.click('#primModo');
