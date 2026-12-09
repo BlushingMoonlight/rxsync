@@ -19,14 +19,13 @@ tela('assistente', {
 });
 function assistenteEstadoRender() {
   const txt = $('pausaTxt'), acoes = $('iaAcoes'); if (!txt) return;
-  const e = estadoAssistente(), desde = pausaQuando(PAUSA && PAUSA.pausada_em);
+  const e = estadoAssistente();
   document.querySelectorAll('#cardPausa [data-ponto]').forEach(p => { p.className = 'ponto ' + e.ponto; });
   document.querySelectorAll('#cardPausa [data-estado-curto]').forEach(p => { p.textContent = e.curto; });
   let t = e.t2;
   if (!PAUSA) t = 'Não consegui ver a situação da assistente agora. Abra o painel de novo em instantes.';
   else if (PAUSA.pode_pausar) t = 'A assistente está atendendo. Pausar faz ela parar de responder os pacientes no WhatsApp: as mensagens continuam chegando para a equipe responder, e os lembretes e avisos automáticos também param. Dá para retomar aqui a qualquer momento.';
-  else if (PAUSA.pode_retomar) t = 'Pausada pelo painel' + (desde ? ' desde ' + desde : '') + '. As mensagens chegam para a equipe responder.';
-  else if (pausada()) t = 'Pausada pela RXSync. Para ela voltar, fale com a RXSync respondendo um e-mail nosso.';
+  else if (pausada()) t = pausaTexto();   // rxsync-sistema DEC-317: quem pausou, quando e o que fazer
   else if (CONTA.situacao === 'em_teste' || CONTA.situacao === 'teste_aguardando' || CONTA.situacao === 'teste_encerrado' || CONTA.no_ar === false) t = e.t2 + ' A pausa pelo painel vale quando a assistente está no ar com o plano contratado.';
   txt.textContent = t;
   const l = [];
@@ -53,6 +52,15 @@ AO_SALVAR.push(() => { if (TELAS.assistente && TELAS.assistente.sec) assistenteR
 // Pausar e retomar (DEC-136): dono e equipe, pelo 29, com a sessão. Pausar é o mesmo que a pausa da Central (cláusula 8.4).
 function pausaCarregar() {
   c29('assistente_estado').then(r => { if (r && r.sair) { location.reload(); return; } PAUSA = r && r.ok ? r : null; estadoMostrar(); });
+}
+// rxsync-sistema DEC-317: ao reconectar o WhatsApp com a assistente pausada, a pergunta (nível 2): reconectar não religa.
+async function pausaPerguntarAoConectar() {
+  const r = await c29('assistente_estado').catch(() => null);
+  if (r && r.ok) { PAUSA = r; estadoMostrar(); }
+  if (!(sessao && PAUSA && PAUSA.pode_retomar)) return;
+  const desde = pausaQuando(PAUSA.pausada_em);
+  if (await confirmar({ titulo: 'Retomar a assistente?', texto: ['O WhatsApp da clínica está conectado, mas a assistente está pausada' + (desde ? ' desde ' + desde : '') + (PAUSA.pausa_motivo === 'pedido' ? ', a pedido da clínica' : '') + ': ela não responde os pacientes até ser retomada.',
+    'Retomar faz ela voltar a responder no WhatsApp da clínica agora. Se preferir, deixe pausada e retome depois em Hoje.'], botao: 'Retomar a assistente', nao: 'Deixar pausada' })) pausaAgir('assistente_retomar');
 }
 async function pausaAgir(acao) {
   if (acao === 'assistente_pausar' && !(await confirmar({ titulo: 'Pausar a assistente?', texto: ['Ela para de responder os pacientes até alguém tocar em "Retomar". As mensagens chegam para a equipe; lembretes e avisos automáticos param.', 'A mensalidade continua (cláusula 8.4 dos Termos).'], botao: 'Pausar' }))) return;

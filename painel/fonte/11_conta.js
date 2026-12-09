@@ -142,14 +142,25 @@ async function contaExcluirPedir(b) {
 tela('conta/whatsapp', {
   montar: () => [cabTela('WhatsApp da clínica', { voltar: VOLTA_CONTA, sub: 'É o número em que a assistente atende os pacientes.' }),
     el('div', { class: 'cartao bloco' }, el('dl', { class: 'dados' }, el('dt', { text: 'Número' }), el('dd', { class: 'num', id: 'zapNumero', text: foneBonito(RO.numero_whatsapp) || 'Ainda não conectado' }))),
+    // rxsync-sistema DEC-317: com a assistente pausada, a pausa em palavra e o "Retomar a assistente" (dono e equipe).
+    el('div', { class: 'cartao pad bloco', id: 'zapPausa', hidden: true }),
     ehDono() ? el('div', { class: 'molde-f', id: 'reconectarWrap' }, el('button', { class: 'btn sec plena', type: 'button', id: 'btnReconectar', onclick: reconectar }, icone('qr', 'p'), 'Reconectar ou trocar o número'),
       el('p', { class: 'dica', text: 'Use se a assistente parou de responder ou se a clínica trocou de número. O código aparece aqui mesmo, só com o WhatsApp desconectado. No celular da clínica, abra o WhatsApp › Aparelhos conectados › Conectar um aparelho e aponte a câmera para o código. Com o painel aberto no próprio celular da clínica, aparece um código de 8 letras e números para digitar.' }),
       el('div', { class: 'cartao pad pilha', id: 'zapQrBox', hidden: true }, el('img', { class: 'qr', id: 'zapQrImg', alt: 'Código para conectar o WhatsApp', hidden: true }),
         el('p', { class: 'codigo-numeros num', id: 'zapNumeros', hidden: true }), el('p', { class: 'mudo', id: 'zapQrMsg', role: 'status', 'aria-live': 'polite' }),
         btn('Mostrar o código QR', () => { ZAP_MODO = 'qr'; zapParar(); reconectar(); }, 'sec', null, { id: 'zapTrocarQr', hidden: true }))) : null],
   // rxsync-sistema DEC-251: o "Reconectar" da faixa abre esta tela já pedindo o código (1 toque).
-  entrar: () => { if (!ZAP_COMECAR) return; ZAP_COMECAR = false; const b = $('btnReconectar'); if (ehDono() && b && !b.disabled && !zapEspera) reconectar(); }
+  entrar: () => { zapPausaRender(); if (!ZAP_COMECAR) return; ZAP_COMECAR = false; const b = $('btnReconectar'); if (ehDono() && b && !b.disabled && !zapEspera) reconectar(); }
 });
+// rxsync-sistema DEC-317: o mesmo cartão da pausa de Hoje, aqui, onde a clínica vem quando "a assistente parou de responder".
+function zapPausaRender() {
+  const box = $('zapPausa'); if (!box) return;
+  box.hidden = !pausada();
+  if (box.hidden) { trocar(box); return; }
+  const e = estadoAssistente();
+  trocar(box, el('p', { class: 'tit-bloco' }, el('span', { class: 'ponto ' + e.ponto }), e.t1), el('p', { class: 'mudo', text: e.t2 }),
+    e.retomar ? el('div', { class: 'pilha' }, btn('Retomar a assistente', () => pausaAgir('assistente_retomar'), 'pri', 'play', { id: 'zapRetomar' })) : null);
+}
 let zapEspera = null;
 // rxsync-sistema DEC-251: no celular da clínica (tela estreita), o código de números, porque o WhatsApp do próprio celular
 // não lê o QR da tela dele; "Mostrar o código QR" troca para o QR (para ler de outro aparelho). Vale só para o número do
@@ -165,7 +176,9 @@ function zapParar() { clearInterval(zapEspera); zapEspera = null; const b = $('b
 function zapQr(r) {
   const img = $('zapQrImg'), msg = $('zapQrMsg'), nums = $('zapNumeros'), trocar = $('zapTrocarQr');
   if (!img || !msg) { zapParar(); return; }   // a clínica saiu da tela: a espera para
-  if (r && r.ok && r.status === 'conectado') { zapParar(); if (CONTA && CONTA.whatsapp_desconectado) { CONTA.whatsapp_desconectado = false; CONTA.whatsapp_precisa_ler = false; faixasAtualizar(); } img.hidden = true; img.removeAttribute('src'); if (nums) nums.hidden = true; if (trocar) trocar.hidden = true; msg.textContent = r.no_ar === false ? 'WhatsApp conectado. A assistente ainda não está no ar: a RXSync termina de ligá-la em alguns minutos e avisa pelo e-mail da clínica.' : 'WhatsApp conectado. A assistente volta a responder em instantes.'; return; }
+  if (r && r.ok && r.status === 'conectado') { zapParar(); if (CONTA && CONTA.whatsapp_desconectado) { CONTA.whatsapp_desconectado = false; CONTA.whatsapp_precisa_ler = false; faixasAtualizar(); } img.hidden = true; img.removeAttribute('src'); if (nums) nums.hidden = true; if (trocar) trocar.hidden = true; msg.textContent = r.no_ar === false ? 'WhatsApp conectado. A assistente ainda não está no ar: a RXSync termina de ligá-la em alguns minutos e avisa pelo e-mail da clínica.' : pausada() ? 'WhatsApp conectado. A assistente continua pausada: ela só volta a responder quando alguém tocar em “Retomar a assistente”.' : 'WhatsApp conectado. A assistente volta a responder em instantes.';
+    if (r.no_ar !== false) pausaPerguntarAoConectar();   // rxsync-sistema DEC-317: reconectar não religa; com a pausa, a pergunta
+    return; }
   if (r && r.ok && r.codigo_numeros && nums) {
     nums.textContent = zapCodigoBonito(r.codigo_numeros); nums.hidden = false; img.hidden = true; if (trocar) trocar.hidden = false;
     msg.textContent = 'No WhatsApp da clínica, toque em Aparelhos conectados, depois em Conectar um aparelho e em Conectar com número de telefone, e digite este código.' + (r.final_numero ? ' Vale para o número terminado em ' + r.final_numero + '.' : '') + ' O código muda a cada poucos segundos: se o WhatsApp recusar, volte aqui e digite o novo.';
