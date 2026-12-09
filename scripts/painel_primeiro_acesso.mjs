@@ -4,7 +4,7 @@
 //      falta aparece num aviso só ("Faltam 2 respostas") e em cada campo; o conta_minimo vai ao 29 com o nome, o que
 //      atende, o endereço (ou "Atendimento só online") e os horários dos dias marcados;
 //   2. logo depois, "Conectar o WhatsApp": no celular, o código de 8 letras e números com "Copiar o código"; de volta do
-//      WhatsApp, "Conectando…"; conectado, "A assistente está no ar" com a data do fim do teste e "Ir para o painel";
+//      WhatsApp, "Conectando…"; conectado antes do go-live, "A assistente ainda não está no ar" (DEC-315); no ar, "A assistente está no ar" com a data do fim do teste e "Ir para o painel";
 //   3. no computador (primeiro_acesso "whatsapp"), o QR, a troca para o código de números, "Preciso de ajuda" e o voltar a
 //      "Sobre a clínica", com os dias e os horários já salvos (do servidor ou do que acabou de ser salvo); o padrão de
 //      segunda a sexta, das 08:00 às 18:00, só na primeira vez;
@@ -41,7 +41,8 @@ function responder(caminho, b, op) {
   }
   if (caminho === 'conectar') {
     op.c23.push(b);
-    if (op.conectado) return { ok: true, status: 'conectado' };
+    if (op.conectado) return { ok: true, status: 'conectado', no_ar: true };
+    if (op.ligando) return { ok: true, status: 'conectado', no_ar: false };   // rxsync-sistema DEC-315: conectado, antes do go-live
     if (op.falha) return { ok: false, mensagem: 'O WhatsApp não respondeu agora.' };
     if (b.numeros) return { ok: true, status: 'pendente', codigo_numeros: 'K7QD2M9X', final_numero: '0101' };
     return { ok: true, status: 'pendente', qr: QR };
@@ -127,8 +128,16 @@ for (const largura of [390, 820, 1024]) {
     ok(await semRolarDoLado(page), '"Conectar o WhatsApp": nada passa da largura' + L);
     await foto(page, 'd4-qr', largura);
   }
+  // rxsync-sistema DEC-315: conectado ainda não é no ar; a tela espera o go-live do 23 sem dizer "no ar" antes da hora.
+  op.ligando = true;
+  await page.locator('#primTela h1', { hasText: 'A assistente ainda não está no ar' }).waitFor({ timeout: 12000 });
+  ok((await page.locator('#primLigando').textContent()).includes('Pondo a assistente no ar') && await page.locator('#primEstado').textContent() === 'Ainda não está no ar'
+    && !(await page.locator('#primNoAr').count()), 'conectado antes do go-live: "A assistente ainda não está no ar", "Pondo a assistente no ar…"' + L);
+  ok(await semRolarDoLado(page), '"Pondo a assistente no ar": nada passa da largura' + L);
+  await foto(page, 'd4-ligando', largura);
   op.conectado = true;
-  await page.locator('#primTela h1', { hasText: 'A assistente está no ar' }).waitFor({ timeout: 12000 });
+  await page.locator('#primTela h1', { hasText: 'A assistente está no ar' }).waitFor({ timeout: 25000 });
+  op.ligando = false;
   ok((await page.locator('#primNoAr').textContent()).includes('Os 7 dias grátis começam hoje e vão até dom. 13/12.') && await page.locator('#primEstado').textContent() === 'Atendendo'
     && await page.locator('#primPainel').textContent() === 'Ir para o painel', 'conectado: "A assistente está no ar", o fim do teste e "Ir para o painel"' + L);
   ok(await page.locator('#primPassos li.feito').count() === 3, 'os 3 passos feitos' + L);
