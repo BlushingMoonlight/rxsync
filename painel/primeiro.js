@@ -232,18 +232,24 @@
       mostrar(Q.passosF('primPassos', NOMES, 4), cab('A assistente ainda não está no ar'),
         parado
           ? el('div', { class: 'aviso atencao', role: 'status', id: 'primLigando' }, icone('alerta'), el('div', { class: 'tx' }, el('strong', { text: 'WhatsApp conectado.' }),
-              ' Falta a RXSync terminar de ligar a assistente ao WhatsApp da clínica. A RXSync recebe um aviso e fala com você pelo e-mail da clínica. Até lá, a assistente não responde os pacientes.'))
+              ' Falta a RXSync terminar de ligar a assistente ao WhatsApp da clínica. A RXSync é avisada e fala com você pelo e-mail da clínica. Até lá, a assistente não responde os pacientes. Esta página avisa quando ela começar a responder.'))
           : el('div', { class: 'espera bloco', role: 'status', id: 'primLigando' }, icone('relogio', 'g'), el('div', null, el('strong', { text: 'WhatsApp conectado. Pondo a assistente no ar…' }),
               el('p', { class: 'mudo', text: 'Leva até 5 minutos. Pode deixar esta página aberta: ela avisa quando a assistente começar a responder.' }))),
-        parado ? btn('Ir para o painel', () => { location.hash = 'hoje'; location.reload(); }, 'pri plena', null, { id: 'primPainel' }) : null);
+        // Sem "Ir para o painel": antes do go-live, o painel da conta nova abre de novo neste passo (rx_painel_primeiro).
+        // A página continua perguntando, de minuto em minuto, e passa sozinha a "no ar" com o go-live.
+        null);
     };
     tela(false);
-    Z.espera = setInterval(() => {
-      if (++voltas > 40) { clearInterval(Z.espera); Z.espera = null; tela(true); return; }
+    const perguntar = () => {
       if (perguntando) return;
       perguntando = true;
       pedirZap('status').then(r => { if (vez === Z.vez && r && r.ok && r.status === 'conectado' && r.no_ar === true) noAr(); })
         .catch(() => {}).finally(() => { perguntando = false; });
+    };
+    Z.espera = setInterval(() => {
+      // Passados 10 minutos, diz o que falta e continua perguntando, de minuto em minuto.
+      if (++voltas > 40) { clearInterval(Z.espera); tela(true); Z.espera = setInterval(perguntar, 60000); return; }
+      perguntar();
     }, 15000);
   }
   function conectar() {
