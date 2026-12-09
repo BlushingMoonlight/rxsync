@@ -469,7 +469,7 @@ function menuAcoes(x) {
     texto: 'Em até 15 minutos, três planilhas (CSV) vão para o e-mail do cadastro' + (x.email ? ' (' + x.email + ')' : '') + ': o histórico das conversas (uma linha por mensagem, sem as notas internas), a agenda e os pacientes. Os arquivos não passam pela Central nem pelo banco; a Central avisa em Avisos quando sair ou se falhar.' }));
   // 2) A situação leve.
   if (pode('editar_situacao')) {
-    if (x.ativo && !parada) item('Pausar a pedido da clínica', 'Cláusula 8.4: a assistente para; a mensalidade continua.', () => fazer('situacao_pausar', { cliente_id: x.cliente_id }, { titulo: 'Pausar a assistente de ' + x.nome, linhas: [['Assistente', 'atendendo', 'pausada']], ok: 'Pausada.' }));
+    if (x.ativo && !parada) item('Pausar a pedido da clínica', 'Cláusula 8.4: a assistente para; a mensalidade continua. A clínica pode retomar pelo painel.', () => fazer('situacao_pausar', { cliente_id: x.cliente_id }, { titulo: 'Pausar a assistente de ' + x.nome, linhas: [['Assistente', 'atendendo', 'pausada']], ok: 'Pausada.' }));
     if (!x.ativo && !parada) item('Retomar o atendimento', 'A assistente volta a atender.', () => fazer('situacao_retomar', { cliente_id: x.cliente_id }, { titulo: 'Retomar a assistente de ' + x.nome, linhas: [['Assistente', 'pausada', 'atendendo']], ok: 'Retomada.' }));
     if (st === 'Suspenso') item('Reativar', 'A assistente volta a atender na hora.', () => fazer('situacao_reativar', { cliente_id: x.cliente_id }, { titulo: 'Reativar ' + x.nome, linhas: [['Situação', 'Suspenso', 'Ativo']], ok: 'Reativada.' }));
     if (st === 'Congelado') {

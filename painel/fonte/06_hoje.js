@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------- Hoje (molde A): está tudo bem e o que eu faço agora?
-// Ordem: estado da conta · primeiros passos (só no começo) · precisa de você · consultas de hoje · amanhã · os 3 números do mês.
+// Ordem: estado da conta (e a pausa, DEC-317) · primeiros passos (só no começo) · precisa de você · consultas de hoje · amanhã · os 3 números do mês.
 // Usa só o que o servidor já manda: agenda_listar, agenda_documentos, agenda_chamados (S3), assistente_estado, termos_estado, indicadores, abrir
 // e, com o Reservio, o status do workflow 12 (as tarefas para fazer no Reservio, DEC-248).
 const HOJE = { docs7: null, naoPagas: null, ind: null, chamados: null, semGestaoFechado: false };
@@ -27,7 +27,9 @@ function hojeRender() {
   const e = estadoAssistente();
   const blocos = [];
   // estado da conta (teste grátis, falta conectar, teste encerrado, suspensa) e o cancelamento agendado
-  if (e.cartao) blocos.push(el('div', { class: 'cartao pad bloco', id: 'hojeEstado' }, el('p', { class: 'tit-bloco' }, el('span', { class: 'ponto ' + e.ponto }), e.t1), el('p', { class: 'mudo', text: e.t2 }),
+  if (e.cartao) blocos.push(el('div', { class: 'cartao pad bloco', id: pausada() ? 'hojePausa' : 'hojeEstado' }, el('p', { class: 'tit-bloco' }, el('span', { class: 'ponto ' + e.ponto }), e.t1), el('p', { class: 'mudo', text: e.t2 }),
+    // rxsync-sistema DEC-317: a pausa com o "Retomar a assistente" ao lado (dono e equipe).
+    e.retomar ? el('div', { class: 'pilha' }, btn('Retomar a assistente', () => pausaAgir('assistente_retomar'), 'pri', 'play', { id: 'hojeRetomar' })) :
     e.acao && (ehDono() || e.acao[1] !== 'conta/assinatura') ? el('div', { class: 'pilha' }, btn(e.acao[0], () => ir(e.acao[1]), 'pri'),
       e.acao[1] === 'conta/whatsapp' ? btn(TESTE.aberto ? 'Testar de novo' : 'Testar a assistente', () => testar(false), 'sec') : null) : null));
   if (CONTA.cancelar_em) blocos.push(aviso('atencao', 'Cancelamento agendado para ' + CONTA.cancelar_em + '. Até lá tudo funciona normalmente. ', ehDono() ? el('button', { class: 'link', type: 'button', 'data-ir': 'conta/assinatura', text: 'Desistir do cancelamento' }) : null));
@@ -71,6 +73,7 @@ function hojeRender() {
     comPassos ? null : el('div', { class: 'bloco', id: 'appBloco', hidden: true }, el('h2', { text: 'Neste aparelho' }), appBox)];
   trocar(box, blocos, el('div', { class: 'ini-colunas' }, el('div', {}, colPrincipal), el('div', {}, colLado)));
   if (window.rxApp) window.rxApp.hoje(appBox);   // instalar e notificações (painel/app.js, DEC-178)
+  faixasAtualizar();   // rxsync-sistema DEC-317: com a pausa no cartão de Hoje, a faixa da pausa some
 }
 // Um chamado de "Precisa de você" (S3): urgência ou pediu uma pessoa, o motivo, há quanto tempo, quando a assistente volta, "Abrir no WhatsApp" e "Resolvido".
 function chamadoLinha(ch) {
