@@ -144,6 +144,22 @@ await p.click('#btnReconectar');
 await p.locator('#zapQrMsg').getByText('volta a responder').waitFor();
 ok(await p.locator('#confJanela').count() === 0 && await p.locator('#zapPausa').isHidden(), 'atendendo: reconectar não pergunta e não mostra a pausa');
 await ctx.close();
+// parada pela RXSync (de saída, ou só na releitura do estado ao conectar): sem a janela e sem citar o botão
+for (const [inicio, antesDoToque] of [['rxsync', 'rxsync'], ['painel', 'rxsync']]) {
+  op = { papel: 'dono', motivo: inicio, desconectado: true };
+  ({ ctx, p, dialogos } = await abrir('conta/whatsapp', op, 1024));
+  await p.locator('#btnReconectar').waitFor();
+  op.motivo = antesDoToque;
+  await p.click('#btnReconectar');
+  await p.locator('#zapQrMsg').getByText('continua pausada pela RXSync').waitFor();
+  await p.waitForTimeout(300);
+  const tMsg = await p.locator('#zapQrMsg').textContent();
+  const L = inicio === antesDoToque ? '' : ' (a parada mudou depois de abrir a tela)';
+  ok(/fale com a RXSync/.test(tMsg) && !/Retomar a assistente/.test(tMsg), 'reconectar parada pela RXSync: diz que a volta é com a RXSync, sem prometer o botão' + L);
+  ok(await p.locator('#confJanela').count() === 0 && await p.locator('#zapRetomar').count() === 0, 'reconectar parada pela RXSync: sem a janela e sem "Retomar a assistente"' + L);
+  ok(!op.chamadas.some(c => c.acao === 'assistente_retomar') && !dialogos.length, 'reconectar parada pela RXSync: nada vai ao retomar, nenhum confirm()' + L);
+  await ctx.close();
+}
 
 // 5. a equipe vê e retoma
 op = { papel: 'equipe', motivo: 'painel' };

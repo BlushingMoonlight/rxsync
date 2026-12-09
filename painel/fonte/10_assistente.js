@@ -57,14 +57,22 @@ function pausaCarregar() {
 async function pausaPerguntarAoConectar() {
   const r = await c29('assistente_estado').catch(() => null);
   if (r && r.ok) { PAUSA = r; estadoMostrar(); }
+  const msg = document.getElementById('zapQrMsg');   // o texto do conectado com o estado relido (quem pausou pode ter mudado)
+  if (msg && /^WhatsApp conectado\. A assistente (continua pausada|volta a responder)/.test(msg.textContent)) msg.textContent = zapConectadoTexto();
   if (!(sessao && PAUSA && PAUSA.pode_retomar)) return;
   const desde = pausaQuando(PAUSA.pausada_em);
   if (await confirmar({ titulo: 'Retomar a assistente?', texto: ['O WhatsApp da clínica está conectado, mas a assistente está pausada' + (desde ? ' desde ' + desde : '') + (PAUSA.pausa_motivo === 'pedido' ? ', a pedido da clínica' : '') + ': ela não responde os pacientes até ser retomada.',
     'Retomar faz ela voltar a responder no WhatsApp da clínica agora. Se preferir, deixe pausada e retome depois em Hoje.'], botao: 'Retomar a assistente', nao: 'Deixar pausada' })) pausaAgir('assistente_retomar');
 }
+let pausaOcupada = false;   // um toque por vez: os botões de retomar ficam desligados durante a chamada
 async function pausaAgir(acao) {
+  if (pausaOcupada) return;
   if (acao === 'assistente_pausar' && !(await confirmar({ titulo: 'Pausar a assistente?', texto: ['Ela para de responder os pacientes até alguém tocar em "Retomar". As mensagens chegam para a equipe; lembretes e avisos automáticos param.', 'A mensalidade continua (cláusula 8.4 dos Termos).'], botao: 'Pausar' }))) return;
-  const r = await c29(acao);
+  pausaOcupada = true;
+  const botoes = [...document.querySelectorAll('#hojeRetomar, #zapRetomar')].filter(b => !b.disabled);
+  botoes.forEach(b => { b.disabled = true; });
+  let r;
+  try { r = await c29(acao); } catch (e) { r = null; } finally { pausaOcupada = false; botoes.forEach(b => { b.disabled = false; }); }
   if (r && (r.sair || r.so_baixar)) { location.reload(); return; }
   if (r && (r.ok || r.status !== undefined)) PAUSA = Object.assign({}, PAUSA || {}, r);
   rapida((r && r.mensagem) || 'Não consegui agora. Tente de novo.', { ms: 6000 });

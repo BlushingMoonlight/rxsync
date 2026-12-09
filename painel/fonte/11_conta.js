@@ -173,10 +173,17 @@ const zapPedir = acao => c23(acao, ZAP_MODO === 'numeros' ? { numeros: true } : 
 // O que a página diz quando o código não vem (rxsync-sistema DEC-243): nunca só "tente de novo"; diz o que fazer.
 const ZAP_ENQUANTO = ' Enquanto isso, as mensagens dos pacientes continuam chegando no WhatsApp da clínica: responda por lá.';
 function zapParar() { clearInterval(zapEspera); zapEspera = null; const b = $('btnReconectar'); if (b) b.disabled = false; }
+// O texto do "WhatsApp conectado" (rxsync-sistema DEC-317): com a pausa, nunca "volta a responder"; o botão só é citado
+// quando o painel pode retomar; parada pela RXSync, a volta é falando com a RXSync.
+function zapConectadoTexto() {
+  if (!pausada()) return 'WhatsApp conectado. A assistente volta a responder em instantes.';
+  return PAUSA && PAUSA.pode_retomar ? 'WhatsApp conectado. A assistente continua pausada: ela só volta a responder quando alguém tocar em “Retomar a assistente”.'
+    : 'WhatsApp conectado. A assistente continua pausada pela RXSync: para ela voltar, fale com a RXSync respondendo um e-mail nosso.';
+}
 function zapQr(r) {
   const img = $('zapQrImg'), msg = $('zapQrMsg'), nums = $('zapNumeros'), trocar = $('zapTrocarQr');
   if (!img || !msg) { zapParar(); return; }   // a clínica saiu da tela: a espera para
-  if (r && r.ok && r.status === 'conectado') { zapParar(); if (CONTA && CONTA.whatsapp_desconectado) { CONTA.whatsapp_desconectado = false; CONTA.whatsapp_precisa_ler = false; faixasAtualizar(); } img.hidden = true; img.removeAttribute('src'); if (nums) nums.hidden = true; if (trocar) trocar.hidden = true; msg.textContent = r.no_ar === false ? 'WhatsApp conectado. A assistente ainda não está no ar: a RXSync termina de ligá-la em alguns minutos e avisa pelo e-mail da clínica.' : pausada() ? 'WhatsApp conectado. A assistente continua pausada: ela só volta a responder quando alguém tocar em “Retomar a assistente”.' : 'WhatsApp conectado. A assistente volta a responder em instantes.';
+  if (r && r.ok && r.status === 'conectado') { zapParar(); if (CONTA && CONTA.whatsapp_desconectado) { CONTA.whatsapp_desconectado = false; CONTA.whatsapp_precisa_ler = false; faixasAtualizar(); } img.hidden = true; img.removeAttribute('src'); if (nums) nums.hidden = true; if (trocar) trocar.hidden = true; msg.textContent = r.no_ar === false ? 'WhatsApp conectado. A assistente ainda não está no ar: a RXSync termina de ligá-la em alguns minutos e avisa pelo e-mail da clínica.' : zapConectadoTexto();
     if (r.no_ar !== false) pausaPerguntarAoConectar();   // rxsync-sistema DEC-317: reconectar não religa; com a pausa, a pergunta
     return; }
   if (r && r.ok && r.codigo_numeros && nums) {

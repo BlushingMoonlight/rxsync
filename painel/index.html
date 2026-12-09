@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ziKKjOoRpStPY53INbSpm6OoUvEHC+zTsjaNbgrSnD8=' 'self'; style-src 'sha256-5uUqmhCKe3u+MUjWWyNiNwEvXzjZsrk0dy+mG+z1QYo=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://brasilapi.com.br; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ct6MlNdmQjJ40E3j8HFZt/9E3rcAUalClMRKH6dd99Y=' 'self'; style-src 'sha256-5uUqmhCKe3u+MUjWWyNiNwEvXzjZsrk0dy+mG+z1QYo=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://brasilapi.com.br; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -3269,14 +3269,22 @@ function pausaCarregar() {
 async function pausaPerguntarAoConectar() {
   const r = await c29('assistente_estado').catch(() => null);
   if (r && r.ok) { PAUSA = r; estadoMostrar(); }
+  const msg = document.getElementById('zapQrMsg');   // o texto do conectado com o estado relido (quem pausou pode ter mudado)
+  if (msg && /^WhatsApp conectado\. A assistente (continua pausada|volta a responder)/.test(msg.textContent)) msg.textContent = zapConectadoTexto();
   if (!(sessao && PAUSA && PAUSA.pode_retomar)) return;
   const desde = pausaQuando(PAUSA.pausada_em);
   if (await confirmar({ titulo: 'Retomar a assistente?', texto: ['O WhatsApp da clínica está conectado, mas a assistente está pausada' + (desde ? ' desde ' + desde : '') + (PAUSA.pausa_motivo === 'pedido' ? ', a pedido da clínica' : '') + ': ela não responde os pacientes até ser retomada.',
     'Retomar faz ela voltar a responder no WhatsApp da clínica agora. Se preferir, deixe pausada e retome depois em Hoje.'], botao: 'Retomar a assistente', nao: 'Deixar pausada' })) pausaAgir('assistente_retomar');
 }
+let pausaOcupada = false;   // um toque por vez: os botões de retomar ficam desligados durante a chamada
 async function pausaAgir(acao) {
+  if (pausaOcupada) return;
   if (acao === 'assistente_pausar' && !(await confirmar({ titulo: 'Pausar a assistente?', texto: ['Ela para de responder os pacientes até alguém tocar em "Retomar". As mensagens chegam para a equipe; lembretes e avisos automáticos param.', 'A mensalidade continua (cláusula 8.4 dos Termos).'], botao: 'Pausar' }))) return;
-  const r = await c29(acao);
+  pausaOcupada = true;
+  const botoes = [...document.querySelectorAll('#hojeRetomar, #zapRetomar')].filter(b => !b.disabled);
+  botoes.forEach(b => { b.disabled = true; });
+  let r;
+  try { r = await c29(acao); } catch (e) { r = null; } finally { pausaOcupada = false; botoes.forEach(b => { b.disabled = false; }); }
   if (r && (r.sair || r.so_baixar)) { location.reload(); return; }
   if (r && (r.ok || r.status !== undefined)) PAUSA = Object.assign({}, PAUSA || {}, r);
   rapida((r && r.mensagem) || 'Não consegui agora. Tente de novo.', { ms: 6000 });
@@ -3504,10 +3512,15 @@ const zapCodigoBonito = v => { const c = String(v || '').replace(/[^0-9A-Za-z]/g
 const zapPedir = acao => c23(acao, ZAP_MODO === 'numeros' ? { numeros: true } : null);
 const ZAP_ENQUANTO = ' Enquanto isso, as mensagens dos pacientes continuam chegando no WhatsApp da clínica: responda por lá.';
 function zapParar() { clearInterval(zapEspera); zapEspera = null; const b = $('btnReconectar'); if (b) b.disabled = false; }
+function zapConectadoTexto() {
+  if (!pausada()) return 'WhatsApp conectado. A assistente volta a responder em instantes.';
+  return PAUSA && PAUSA.pode_retomar ? 'WhatsApp conectado. A assistente continua pausada: ela só volta a responder quando alguém tocar em “Retomar a assistente”.'
+    : 'WhatsApp conectado. A assistente continua pausada pela RXSync: para ela voltar, fale com a RXSync respondendo um e-mail nosso.';
+}
 function zapQr(r) {
   const img = $('zapQrImg'), msg = $('zapQrMsg'), nums = $('zapNumeros'), trocar = $('zapTrocarQr');
   if (!img || !msg) { zapParar(); return; }   // a clínica saiu da tela: a espera para
-  if (r && r.ok && r.status === 'conectado') { zapParar(); if (CONTA && CONTA.whatsapp_desconectado) { CONTA.whatsapp_desconectado = false; CONTA.whatsapp_precisa_ler = false; faixasAtualizar(); } img.hidden = true; img.removeAttribute('src'); if (nums) nums.hidden = true; if (trocar) trocar.hidden = true; msg.textContent = r.no_ar === false ? 'WhatsApp conectado. A assistente ainda não está no ar: a RXSync termina de ligá-la em alguns minutos e avisa pelo e-mail da clínica.' : pausada() ? 'WhatsApp conectado. A assistente continua pausada: ela só volta a responder quando alguém tocar em “Retomar a assistente”.' : 'WhatsApp conectado. A assistente volta a responder em instantes.';
+  if (r && r.ok && r.status === 'conectado') { zapParar(); if (CONTA && CONTA.whatsapp_desconectado) { CONTA.whatsapp_desconectado = false; CONTA.whatsapp_precisa_ler = false; faixasAtualizar(); } img.hidden = true; img.removeAttribute('src'); if (nums) nums.hidden = true; if (trocar) trocar.hidden = true; msg.textContent = r.no_ar === false ? 'WhatsApp conectado. A assistente ainda não está no ar: a RXSync termina de ligá-la em alguns minutos e avisa pelo e-mail da clínica.' : zapConectadoTexto();
     if (r.no_ar !== false) pausaPerguntarAoConectar();   // rxsync-sistema DEC-317: reconectar não religa; com a pausa, a pergunta
     return; }
   if (r && r.ok && r.codigo_numeros && nums) {

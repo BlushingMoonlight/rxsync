@@ -54,9 +54,9 @@
     const t = tela();
     if (!estado || estado['*'] === 'pulado' || !PASSOS[t] || estado[t] === 'visto') return;
     if (estado[t] === 'depois') { estado = Object.assign({}, estado); delete estado[t]; return; }   // "Ver depois": nesta abertura, não
-    // Hoje com o cartão de estado (falta conectar, teste, pagar): a primeira vista é dele; o tour de Hoje fica para a próxima
+    // Hoje com o cartão de estado (falta conectar, teste, pagar; a pausa, rxsync-sistema DEC-317): a primeira vista é dele; o tour de Hoje fica para a próxima
     // vez que Hoje abrir (FD-01).
-    if (t === 'hoje' && !hojeAdiado && document.getElementById('hojeEstado')) { hojeAdiado = true; return; }
+    if (t === 'hoje' && !hojeAdiado && (document.getElementById('hojeEstado') || document.getElementById('hojePausa'))) { hojeAdiado = true; return; }
     setTimeout(() => { if (tela() === t) mostrar(t, 0); }, 600);   // espera a tela montar
   }
   window.rxTour = Object.freeze({ rever: () => { c29('tour_marcar', { tela: '*', estado: 'rever' }).catch(() => {}); estado = {}; location.hash = 'hoje'; setTimeout(talvez, 50); } });
