@@ -219,6 +219,33 @@
     };
     c24('abrir').then(a => pronto(a && a.ok ? a.conta : null)).catch(() => pronto(null));
   }
+  // rxsync-sistema DEC-315: o WhatsApp conectou, mas a assistente só vai ao ar no go-live do 23 (de 5 em 5 minutos). Até
+  // lá, "Pondo a assistente no ar", perguntando de 15 em 15 segundos; passados 10 minutos sem o go-live, diz em palavras
+  // que ela ainda não está no ar e o que falta (a RXSync recebe um aviso). Nunca diz "no ar" antes da hora.
+  function ligando() {
+    pararZap();
+    const vez = Z.vez;
+    let voltas = 0, perguntando = false;
+    const tela = parado => {
+      estado('alerta', 'Ainda não está no ar');
+      Z.tela = parado ? 'parado' : 'ligando';
+      mostrar(Q.passosF('primPassos', NOMES, 4), cab('A assistente ainda não está no ar'),
+        parado
+          ? el('div', { class: 'aviso atencao', role: 'status', id: 'primLigando' }, icone('alerta'), el('div', { class: 'tx' }, el('strong', { text: 'WhatsApp conectado.' }),
+              ' Falta a RXSync terminar de ligar a assistente ao WhatsApp da clínica. A RXSync recebe um aviso e fala com você pelo e-mail da clínica. Até lá, a assistente não responde os pacientes.'))
+          : el('div', { class: 'espera bloco', role: 'status', id: 'primLigando' }, icone('relogio', 'g'), el('div', null, el('strong', { text: 'WhatsApp conectado. Pondo a assistente no ar…' }),
+              el('p', { class: 'mudo', text: 'Leva até 5 minutos. Pode deixar esta página aberta: ela avisa quando a assistente começar a responder.' }))),
+        parado ? btn('Ir para o painel', () => { location.hash = 'hoje'; location.reload(); }, 'pri plena', null, { id: 'primPainel' }) : null);
+    };
+    tela(false);
+    Z.espera = setInterval(() => {
+      if (++voltas > 40) { clearInterval(Z.espera); Z.espera = null; tela(true); return; }
+      if (perguntando) return;
+      perguntando = true;
+      pedirZap('status').then(r => { if (vez === Z.vez && r && r.ok && r.status === 'conectado' && r.no_ar === true) noAr(); })
+        .catch(() => {}).finally(() => { perguntando = false; });
+    }, 15000);
+  }
   function conectar() {
     pararZap();
     const vez = Z.vez;
@@ -228,7 +255,8 @@
     telaZap('gerando');
     const tratar = r => {
       if (vez !== Z.vez) return;   // uma resposta de antes de trocar o modo ou de sair da tela
-      if (r && r.ok && r.status === 'conectado') { noAr(); return; }
+      // rxsync-sistema DEC-315: conectado ainda não é no ar (o 23 põe no ar no ciclo dele); no_ar ausente = resposta antiga.
+      if (r && r.ok && r.status === 'conectado') { if (r.no_ar === false) ligando(); else noAr(); return; }
       if (r && r.ok && r.codigo_numeros && Z.modo === 'numeros') {
         viu = true; Z.final = r.final_numero || ''; const c = Q.zapCodigoBonito(r.codigo_numeros); if (c !== Z.codigo) { Z.codigo = c; codigoNovo(); } return;
       }

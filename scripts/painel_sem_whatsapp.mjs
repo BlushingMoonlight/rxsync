@@ -3,6 +3,7 @@
 //   1. a clínica que nunca conectou o WhatsApp vê em Hoje "Falta conectar o WhatsApp" com "Conectar" e "Testar a
 //      assistente"; testar abre o teste sem a faixa "Atendendo só no teste" e sem "Voltar"; o cartão passa a dizer
 //      "Testar de novo"; o 23 responde sem_whatsapp ao "Voltar" e nada quebra;
+//   1b. o WhatsApp conectado e o go-live parado (rxsync-sistema DEC-315): "A assistente ainda não está no ar" e o que falta;
 //   2. o chat do assistente de gestão mostra *x* e **x** como negrito, lista com "• " e nenhum asterisco solto.
 // Uso (precisa do Playwright): node scripts/painel_sem_whatsapp.mjs
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
@@ -10,11 +11,12 @@ let falhas = 0; const ok = (c, m) => { if (!c) { console.log('✗ ' + m); falhas
 const N8N = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/';
 const SESSAO = 'a'.repeat(64);
 const chamadas = [];
+let PARADO = false;   // rxsync-sistema DEC-315: o WhatsApp conectado e o go-live parado
 function responder(url, h, b) {
   const caminho = url.slice(N8N.length);
   chamadas.push({ caminho, acao: b.acao });
   if (caminho === 'autoedicao' && b.acao === 'abrir') return { ok: true, editaveis: { nome_exibicao: 'Clínica Nova', fuso_horario: 'America/Sao_Paulo', assistente_dono_ativa: 'SIM' }, papel: 'dono',
-    recursos: { pacientes: true, assistente_dono: true }, conta: { no_ar: false, situacao: 'teste_aguardando', atendendo_teste: false } };
+    recursos: { pacientes: true, assistente_dono: true }, conta: { no_ar: false, situacao: 'teste_aguardando', atendendo_teste: false, golive_parado: PARADO } };
   if (caminho === 'conectar' && b.acao === 'testar') return { ok: true, link: 'https://rxsync.com.br/teste.html?token=abc', mensagem: 'Pronto! Também enviamos por e-mail.' };
   if (caminho === 'conectar' && b.acao === 'whatsapp') return { ok: true, sem_whatsapp: true, mensagem: 'Teste encerrado. A assistente começa a atender quando você conectar o WhatsApp.' };
   if (caminho === 'assistente-dono') return { ok: true, resposta: '## Hoje\n**Amanhã:** 3 consultas\n* 9h – Ana\nObservação *solta', confirmar: false, mudou: [], areas: [] };
@@ -38,7 +40,7 @@ await page.goto(site.base + '/painel/#hoje'); await page.locator('#hojeCorpo').w
 // 1. nunca conectou
 const cartao = page.locator('#hojeEstado');
 await cartao.waitFor();
-ok((await cartao.textContent()).includes('Falta conectar o WhatsApp'), 'Hoje: "Falta conectar o WhatsApp"');
+ok((await cartao.textContent()).includes('A assistente ainda não está no ar') && (await cartao.textContent()).includes('Falta conectar o WhatsApp'), 'Hoje: "A assistente ainda não está no ar" e o que falta, "Falta conectar o WhatsApp"');
 ok(await cartao.getByRole('button', { name: 'Conectar' }).count() === 1 && await cartao.getByRole('button', { name: 'Testar a assistente' }).count() === 1, 'Hoje: "Conectar" (principal) e "Testar a assistente"');
 // Auditoria de 01/11/2026, FD-01 e FD-02: nada empilhado no alto de Hoje. O WhatsApp não se repete nos primeiros passos, o
 // instalar é uma linha dos primeiros passos (abre a folha com o passo a passo) e "Agora não" vale 30 dias neste aparelho.
@@ -62,6 +64,18 @@ await page.waitForTimeout(300);
 ok(!(await page.locator('#faixaTeste').isVisible()), 'sem a faixa "Atendendo só no teste"');
 ok(await page.locator('#hojeEstado').getByRole('button', { name: 'Testar de novo' }).count() === 1, 'o cartão passa a dizer "Testar de novo"');
 ok(!/Atendendo só no teste/.test(await page.locator('[data-estado-curto]').first().textContent()), 'o estado do alto não diz "Atendendo só no teste"');
+
+// 1b. rxsync-sistema DEC-315: o WhatsApp conectado e o go-live parado (o 23 não achou a caixa): o que falta é da RXSync.
+PARADO = true;
+await page.reload(); await cartao.waitFor();
+const tParado = await cartao.textContent();
+ok(tParado.includes('A assistente ainda não está no ar') && tParado.includes('falta a RXSync terminar de ligar a assistente') && !tParado.includes('Falta conectar o WhatsApp'),
+  'go-live parado: "A assistente ainda não está no ar" e o que falta (a RXSync), sem "Falta conectar o WhatsApp"');
+ok(await cartao.getByRole('button', { name: 'Conectar' }).count() === 0, 'go-live parado: sem "Conectar" (o WhatsApp já está conectado)');
+ok((await page.locator('[data-estado-curto]').first().textContent()).includes('Ainda não está no ar'), 'go-live parado: o estado do alto diz "Ainda não está no ar"');
+ok(!(await page.locator('#hojePassos').count()) || !/WhatsApp conectado\s*A fazer/.test(await page.locator('#hojePassos').textContent()), 'go-live parado: "WhatsApp conectado" não fica "A fazer"');
+PARADO = false;
+await page.reload(); await cartao.waitFor();
 
 // 2. o chat sem asteriscos
 await page.click('#btnChat'); await page.locator('#chatTexto').waitFor();
