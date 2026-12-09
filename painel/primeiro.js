@@ -353,7 +353,7 @@
       Z.numero = d;   // o pedido; o WhatsApp da clínica (DADOS.ro) só muda quando o servidor aceita, no conectar
       conectar();
     }
-    mostrar(Q.passosF('primPassos', NOMES, 3), voltar('Sobre a clínica', clinica), cab('Conectar o WhatsApp'),
+    mostrar(Q.passosF('primPassos', NOMES, 3), EXTRA.voltar ? voltar('Sobre a clínica', clinica) : null, cab('Conectar o WhatsApp'),
       el('p', { class: 'subtitulo', text: 'Os pacientes continuam escrevendo para o mesmo número; a assistente passa a responder nele.' }),
       el('form', { class: 'form', novalidate: true, onsubmit: e => { e.preventDefault(); pedir(); } },
         el('div', { class: 'campo', role: tem ? 'radiogroup' : null, 'aria-labelledby': 'primNumRot' },

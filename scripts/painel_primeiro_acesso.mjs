@@ -281,6 +281,10 @@ for (const largura of [390, 1024]) {
   const op = { passo: 'whatsapp', largura, extra: { primeiro_voltar: false, primeiro_numero: false } };
   const { ctx, page } = await abrir(op);
   await page.locator('#primTela h1', { hasText: 'Conectar o WhatsApp' }).waitFor();
+  // a pergunta do número (rxsync-sistema DEC-310) vem antes do código, também sem voltar
+  await page.locator('#primPedir').waitFor();
+  ok(await page.locator('#primTela .voltar').count() === 0, `quem mandou o formulário do onboarding: a pergunta do número sem "‹ Sobre a clínica" (${largura} px)`);
+  await page.click('#primPedir');
   await page.locator(largura < 700 ? '#primCodigo' : '#primQr').waitFor();
   ok(await page.locator('#primTela .voltar').count() === 0, `quem mandou o formulário do onboarding: "Conectar o WhatsApp" sem "‹ Sobre a clínica" (${largura} px)`);
   await ctx.close();
