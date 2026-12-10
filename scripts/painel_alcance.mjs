@@ -356,11 +356,13 @@ if (!SO || SO === 'central') for (const largura of LARGURAS_CENTRAL) {
   ok(!faltam.length, `Central, ${largura} px: ${esperadas.length - faltam.length} de ${esperadas.length} telas alcançadas só tocando a partir do início` + lista(faltam));
   ok(!r.quebrados.length, `Central, ${largura} px: nenhum botão leva a uma tela que não existe` + lista(r.quebrados));
   avisarDisposicao('Central', largura, r.disposicao);
+  // Um aviso de "Precisa da sua atenção" que leva a uma seção do Mais ("Atenção: 1 indicação para conferir") não muda o pai
+  // dela: o caminho continua "Mais › Financeiro" no celular.
   // A Central não tem diagrama de navegação próprio: cada seção sai do menu (lateral no computador, barra e "Mais" no
   // celular) e as abas e a ficha saem da própria seção.
   const paiCentral = x => x.includes('/') ? x.split('/')[0] : 'hoje';
   const raizesC = Object.fromEntries([['hoje', []]]);
-  const { cam } = caminhosPeloDiagrama([...r.alcancadas].filter(x => x !== 'hoje'), r.arestas, x => (x.includes('/') ? x.split('/')[0] : (r.arestas.some(a => a.de === 'mais' && a.para === x) && !r.arestas.some(a => a.de === 'hoje' && a.para === x) ? 'mais' : 'hoje')), raizesC, true);
+  const { cam } = caminhosPeloDiagrama([...r.alcancadas].filter(x => x !== 'hoje'), r.arestas, x => (x.includes('/') ? x.split('/')[0] : (r.arestas.some(a => a.de === 'mais' && a.para === x) && !r.arestas.some(a => a.de === 'hoje' && a.para === x && !/^[^›]*: \d/.test(a.rotulo)) ? 'mais' : 'hoje')), raizesC, true);
   for (const c of comGrupos(cam, r.arestas, paiCentral, r, todosBotoes.central)) todosCaminhos.central.add(c);
   if (largura >= 1024 || LARGURAS_CENTRAL.length === 1) for (const c of cam.values()) if (c && c.length && semExemplo(c.join(' › '))) todasTelas.central.add(c.join(' › '));
   if (process.env.ALCANCE_MOSTRAR) console.log([...cam].map(([k, v]) => '  ' + k + ' ← ' + (v ? v.join(' › ') : '(sem ligação)')).join('\n'));

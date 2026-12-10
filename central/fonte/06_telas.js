@@ -3,7 +3,8 @@ const linhaCli = (x, direita, aba) => el('li', {}, el('button', { class: 'linha'
   el('div', { class: 'cresce t1', text: nomeCli(x) }), el('div', { class: 'direita' }, el('span', { class: 'mudo num', text: direita })), icone('seta')));
 const listaCli = (arr, fn, aba, txtVazio) => arr && arr.length ? el('ul', { class: 'lista' }, arr.map(x => linhaCli(x, fn(x), aba))) : vazio(txtVazio || 'Nada por aqui.', 'clientes');
 
-TELAS.financeiro = async c => {
+TELAS.financeiro = async (c, [sub, ...resto]) => {
+  if (sub === 'indicacoes') return telasIndicacoes(c, resto);
   topo('Financeiro', [['Operação'], ['Financeiro']]);
   const r = await chamar('dinheiro'); if (falhou(c, r, 'Financeiro')) return;
   const d = r.dados;
@@ -11,6 +12,7 @@ TELAS.financeiro = async c => {
     el('div', { class: 'pilha' },
       d.asaas_ambiente === 'sandbox' ? el('div', { class: 'aviso atencao' }, icone('alerta'), el('div', { text: 'O Asaas está no ambiente de testes: os valores não são dinheiro real.' })) : null,
       el('div', { class: 'kpis' }, kpi('Receita do mês', fmtReal(d.receita_mensal), 'anual à vista conta 1/12'), kpi('Pagantes no ar', fmtNum(d.pagantes_no_ar)), kpi('Em teste', fmtNum(d.em_teste)), kpi('Em implantação', fmtNum(d.em_implantacao))),
+      d.indicacoes ? cartaoIndicacoes(d.indicacoes) : null,
       d.receita_12_meses && d.receita_12_meses.length ? cartao('Receita no fim de cada mês', null, corpo(grafBarras(d.receita_12_meses.map(x => ({ r: fmtData(x.dia).slice(3), v: Number(x.receita_mensal) || 0 })), 'Receita mensal'))) : null,
       el('div', { class: 'grade-2 iguais' },
         cartao('Pagantes', null, listaCli(d.pagantes, x => `${fmtReal(x.valor_no_mes)} · ${x.plano}`, 'cobranca')),
@@ -252,4 +254,96 @@ async function telaLead(c, id) {
         texto: 'O lead sai de Sem resposta e de Em conversa. Se a pessoa voltar pelo site, ele volta a Sem resposta (menos quando pediu para parar).',
         campos: [{ k: 'motivo', rot: 'Motivo', opcoes: [['nao_quis', 'Não quis'], ['parou', 'Pediu para parar'], ['sem_retorno', 'Sem retorno']], valor: 'sem_retorno' }],
         silencioso: true, depois: () => ir('leads') }).then(r => { if (r) rapida('Lead encerrado.', leadDesfazer(r)); }), 'perigo-sec')) : null));
+}
+
+// ---------------------------------------------------------------- Indicações, no Financeiro (rxsync-sistema sql/147, DEC-297)
+// Uma lista com filtros (as quatro visões do mesmo conteúdo) e a indicação, com "Vale" e "Não vale" (nível 1, com o motivo).
+const IND_VISOES = [['', 'Para conferir', 'conferir'], ['andamento', 'Em andamento', 'andamento'], ['ganhos', 'Meses ganhos', 'ganhos'], ['nao_valeram', 'Não valeram', 'nao_valeram']];
+const IND_MOTIVO = { mesmo_documento: 'o mesmo CNPJ ou CPF da clínica que indicou', mesmo_whatsapp: 'o mesmo WhatsApp da clínica que indicou', mesmo_email: 'o mesmo e-mail da clínica que indicou',
+  mesmo_asaas: 'o mesmo cliente no Asaas da clínica que indicou', desconto_recusado: 'o Asaas recusou o desconto', pago_sem_desconto: 'pagou antes de os 15% entrarem (devolva os 15%)', asaas_sem_resposta: 'o Asaas não respondeu por 3 dias',
+  pagamento_nao_confirmado: 'o pagamento não se confirmou', remover_recusado: 'o Asaas recusou tirar a cobrança do mês grátis', pix_combinado: 'a clínica que indicou paga por Pix combinado', anual_a_vista: 'a clínica que indicou paga o anual à vista (adie a próxima anuidade em 1 mês)',
+  teste_sem_pagamento: 'o teste acabou sem pagamento', desistiu: 'a clínica indicada cancelou', estorno: 'a primeira mensalidade foi estornada', jean: 'você disse que não vale' };
+const indMotivo = m => IND_MOTIVO[m] || m || '';
+const indPar = i => ((i.quem || {}).nome || '—') + ' → ' + ((i.indicado || {}).nome || '—');
+const indResumo = i => i.estado === 'em_teste' ? 'em teste' + ((i.indicado || {}).fim_teste ? ' até ' + fmtData(i.indicado.fim_teste) : '')
+  : i.estado === 'conferir' ? 'conta criada em ' + fmtData(i.criada_em)
+  : i.estado === 'pagou' ? 'pagou ' + fmtReal(i.valor_primeira) + (i.desconto_valor ? ' (15% a menos)' : '') + ' em ' + fmtData(i.pago_em)
+  : ['mes_ganho', 'usando'].includes(i.estado) ? 'mês grátis ganho em ' + fmtData(i.mes_ganho_em)
+  : i.estado === 'mes_usado' ? 'mês grátis usado' + (i.vencimento_removido ? ' (' + fmtData(i.vencimento_removido) + ')' : '')
+  : 'não valeu' + (i.motivo ? ': ' + indMotivo(i.motivo) : '');
+function indEstado(i) {
+  if (i.estado === 'conferir') return etq('Para conferir', 'atencao');
+  if (i.estado === 'em_teste') return etq('Em teste', 'info');
+  if (i.estado === 'pagou') return etq(i.libera_em ? 'Mês grátis em ' + fmtData(i.libera_em) : 'Pagou', 'info');
+  if (i.estado === 'mes_ganho') return etq('Mês grátis a usar', 'ok');
+  if (i.estado === 'usando') return etq('Mês grátis na fila', 'ok');
+  if (i.estado === 'mes_usado') return etq('Mês grátis usado', 'ok');
+  return etq('Não valeu', '');
+}
+
+// O bloco Indicações do Financeiro (sql/147): para conferir, esperando os 7 dias, meses a usar e os descontos do mês.
+const cartaoIndicacoes = ind => cartao('Indicações', btn('Ver as indicações', () => ir('financeiro/indicacoes'), 'fant'), corpo(dados([
+  ['Para conferir', fmtNum(ind.conferir)], ['Esperando os 7 dias', fmtNum(ind.esperando)],
+  ['Meses grátis a usar', fmtNum(ind.meses_a_usar) + (Number(ind.meses_a_usar) ? ' (em ' + pl(ind.clinicas_a_usar, 'clínica', 'clínicas') + ')' : '')],
+  ['Descontos de 15% no mês', fmtReal(ind.descontos_mes) + (Number(ind.descontos_mes_n) ? ' (' + pl(ind.descontos_mes_n, 'primeira mensalidade', 'primeiras mensalidades') + ')' : '')]]),
+  ind.ligada ? null : el('p', { class: 'mudo peq mt', text: 'O programa está desligado (só liga por um PR, depois do aviso dos Termos).' })));
+
+async function telasIndicacoes(c, [visao, cli]) {
+  if (visao && !IND_VISOES.some(v => v[0] === visao) && visao !== 'clinica') return telaIndicacao(c, visao);
+  const porCli = visao === 'clinica' && cli ? cli : null;
+  const v = porCli ? IND_VISOES[0] : IND_VISOES.find(x => x[0] === (visao || '')) || IND_VISOES[0];
+  topo('Indicações', [['Operação'], ['Financeiro', 'financeiro'], ['Indicações']], 'financeiro');
+  const r = await chamar('indicacoes', porCli ? { visao: 'todas', cliente_id: porCli } : { visao: v[2] }); if (falhou(c, r, 'Indicações')) return;
+  const d = r.dados, n = d.contagem || {};
+  const filtros = porCli ? null : el('div', { class: 'filtros', role: 'toolbar', 'aria-label': 'Filtrar indicações' }, IND_VISOES.map(([rota, nome, k]) =>
+    el('button', { type: 'button', 'aria-pressed': String(k === v[2]), onclick: () => ir('financeiro/indicacoes' + (rota ? '/' + rota : '')) }, nome, el('span', { class: 'n', text: fmtNum(n[k] || 0) }))));
+  const item = i => el('li', {}, el('button', { class: 'linha', type: 'button', onclick: () => ir('financeiro/indicacoes/' + i.id) },
+    el('div', { class: 'cresce' }, el('div', { class: 't1', text: indPar(i) }), el('div', { class: 't2', text: indResumo(i) }),
+      i.estado === 'conferir' && i.motivo ? el('div', { class: 't2', text: indMotivo(i.motivo).replace(/^./, x => x.toUpperCase()) }) : null),
+    el('div', { class: 'direita' }, indEstado(i)), icone('seta')));
+  const vazios = { conferir: 'Nenhuma indicação para conferir.', andamento: 'Nenhuma indicação em andamento.', ganhos: 'Nenhum mês grátis ganho ainda.', nao_valeram: 'Nenhuma indicação deixou de valer.' };
+  trocar(c, cabecalho(porCli ? 'Indicações de ' + (d.cliente_nome || porCli) : 'Indicações', 'quem indicou quem e os meses grátis', d.ligada ? null : etq('Programa desligado', '')),
+    el('div', { class: 'pilha' },
+      d.ligada ? null : el('div', { class: 'aviso info', role: 'status' }, icone('info'), el('div', { text: 'O programa está desligado: o painel não mostra o link e o contratar não aceita o código. A lista mostra o que já existe.' })),
+      filtros,
+      cartao(null, null, (d.indicacoes || []).length ? el('ul', { class: 'lista' }, d.indicacoes.map(item)) : vazio(porCli ? 'Esta clínica não indicou nem foi indicada.' : vazios[v[2]], v[2] === 'conferir' ? 'ok' : 'financeiro')),
+      v[2] === 'conferir' && !porCli ? el('p', { class: 'mudo peq', text: 'Uma indicação para conferir não dá o desconto nem o mês grátis até você decidir.' }) : null));
+}
+
+async function telaIndicacao(c, id) {
+  topo('Indicação', [['Operação'], ['Financeiro', 'financeiro'], ['Indicações', 'financeiro/indicacoes'], ['Indicação']], 'financeiro/indicacoes');
+  const r = await chamar('indicacao', { id }); if (falhou(c, r, 'Indicação')) return;
+  const i = r.dados, q = i.quem || {}, x = i.indicado || {}, b = i.bate || {};
+  topo(indPar(i), [['Operação'], ['Financeiro', 'financeiro'], ['Indicações', 'financeiro/indicacoes'], [indPar(i)]], 'financeiro/indicacoes');
+  const conferir = i.estado === 'conferir';
+  // "Não vale" é a principal quando a regra diz que não vale (o que bate); "Vale" pede o motivo (nível 1).
+  const marcar = valor => fazer('indicacao_marcar', { id: i.id, valor }, { nivel: 1, silencioso: true,
+    titulo: valor === 'vale' ? 'Dizer que a indicação vale?' : 'Dizer que a indicação não vale?', botao: valor === 'vale' ? 'Vale' : 'Não vale', perigo: valor !== 'vale',
+    texto: valor === 'vale' ? `A ${x.nome || 'clínica indicada'} ganha 15% na primeira mensalidade e a ${q.nome || 'clínica que indicou'}, 1 mês grátis quando ela pagar e passarem os 7 dias.`
+      : `Nem o desconto nem o mês grátis. A ${q.nome || 'clínica que indicou'} vê a indicação como "não valeu".`,
+    campos: [{ k: 'motivo', rot: valor === 'vale' ? 'Por que vale' : 'Por que não vale', longo: true, obrig: true, minimo: 5, max: 300, erro: 'Escreva o motivo (fica no registro).' }],
+    depois: () => rotear() }).then(rr => { if (rr) rapida(rr.mensagem || 'Pronto.', rr.pode_desfazer && rr.registro_id ? () => fazer('desfazer', { registro_id: rr.registro_id }, { nivel: 1, ok: 'Desfeito.' }) : null); });
+  const regra = conferir && ['mesmo_documento', 'mesmo_whatsapp', 'mesmo_email', 'mesmo_asaas'].includes(i.motivo);
+  const acoes = conferir ? [btn('Vale', () => marcar('vale'), regra ? 'sec' : 'pri'), btn('Não vale', () => marcar('nao_vale'), regra ? 'pri' : 'sec')] : [];
+  const bateTxt = [['documento', 'CNPJ ou CPF'], ['whatsapp', 'WhatsApp'], ['email', 'e-mail'], ['asaas', 'cliente no Asaas']];
+  const ejunta = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1] : a.join('');
+  const iguais = bateTxt.filter(([k]) => b[k]).map(([, t]) => t), dif = bateTxt.filter(([k]) => !b[k]).map(([, t]) => t);
+  const ROT = { conta: 'Conta criada pelo link', pagou: 'Pagou a primeira mensalidade', mes_ganho: 'Mês grátis ganho', mes_usado: 'Mês grátis usado',
+    decisao_vale: 'Você disse: vale', decisao_nao_vale: 'Você disse: não vale', asaas_desconto_primeira: 'Pedido ao Asaas: o desconto de 15%', asaas_indicacao_mes: 'Pedido ao Asaas: tirar a cobrança do mês grátis' };
+  const linhaTxt = l => (ROT[l.tipo] || l.tipo) + (l.valor ? ' · ' + fmtReal(l.valor) : '') + (l.vencimento ? ' · ' + fmtData(l.vencimento) : '') + (l.status ? ' · ' + l.status : '') + (l.motivo ? ' · ' + l.motivo : '');
+  trocar(c, cabecalho(indPar(i), 'indicação · ' + (conferir ? 'para conferir' : indResumo(i)), ...acoes),
+    el('div', { class: 'pilha' },
+      el('div', { class: 'etqs' }, indEstado(i)),
+      conferir && i.motivo ? el('div', { class: 'aviso atencao', role: 'status' }, icone('alerta'), el('div', {}, el('b', { text: indMotivo(i.motivo).replace(/^./, s => s.toUpperCase()) + '. ' }),
+        regra ? 'Pela regra, autoindicação não vale. Se forem clínicas diferentes do mesmo dono, você pode dizer que vale.' : 'Decida se a indicação vale.')) : null,
+      i.decisao ? el('div', { class: 'aviso info' }, icone('info'), el('div', { text: (i.decisao === 'vale' ? 'Você disse que vale: ' : 'Você disse que não vale: ') + (i.decisao_motivo || '') })) : null,
+      el('div', { class: 'grade-2 iguais' },
+        cartao('Quem', null, corpo(dados([['Indicou', (q.nome || '—') + (q.cliente_id ? ' (' + q.cliente_id + ')' : '') + (q.go_live ? ' · no ar desde ' + fmtData(q.go_live) : '')],
+          ['Indicada', (x.nome || '—') + (x.cliente_id ? ' (' + x.cliente_id + ')' : '') + (x.status ? ' · ' + x.status : '')], ['Código usado', i.codigo],
+          ['O que bate', iguais.length ? ejunta(iguais).replace(/^./, s => s.toUpperCase()) + ' (o mesmo)' + (dif.length ? '. ' + ejunta(dif).replace(/^./, s => s.toUpperCase()) + ', diferentes.' : '.') : 'Nada.'],
+          ['Primeira mensalidade', i.valor_primeira != null ? fmtReal(i.valor_primeira) + (i.desconto_valor ? ' (15% a menos: ' + fmtReal(i.desconto_valor) + ')' : '') : '—']]),
+          el('div', { class: 'acoes mt' }, x.cliente_id ? btn('Abrir a ficha da ' + (x.nome || 'indicada'), () => irCliente(x.cliente_id, 'cobranca'), 'sec') : null))),
+        cartao('Linha do tempo', null, (i.linha || []).length ? el('ul', { class: 'lista' }, i.linha.map(l => el('li', {}, el('div', { class: 'linha' },
+          el('div', { class: 'cresce t1', text: linhaTxt(l) }), el('div', { class: 'direita' }, el('span', { class: 'mudo num', text: fmtHora(l.quando) })))))) : vazio())),
+      i.pode_desfazer ? el('div', { class: 'acoes-fim' }, el('span'), btn('Voltar para conferir', () => fazer('desfazer', { registro_id: i.registro_id }, { nivel: 1, ok: 'Desfeito.' }), 'sec')) : null));
 }

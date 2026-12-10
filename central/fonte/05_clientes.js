@@ -220,6 +220,20 @@ function abaCobranca(c, x, pode) {
   anexar(c, cartao('Plano e preço', null, corpo(dados([['Plano', x.plano], ['Valor mensal', fmtReal(x.valor_mensal)], ['Implantação', fmtReal(x.valor_setup)], ['Ciclo', x.ciclo], ['Forma', x.forma_pagamento],
       ['Pagamento', x.pagamento_fora_asaas ? 'Pix combinado fora do Asaas' : 'Pelo Asaas']]),
     acoesPlano.length ? el('div', { class: 'acoes mt' }, acoesPlano) : null)));
+  // O bloco Indicação (rxsync-sistema sql/147, DEC-297): quem a indicou, o código dela, quem ela indicou e os meses grátis.
+  const ind = x.indicacao;
+  if (ind) {
+    const ip = ind.indicada_por, ic = ind.indicou || {}, im = ind.meses || {};
+    const partes = [Number(ic.pagaram) ? pl(ic.pagaram, 'pagou', 'pagaram') : null, Number(ic.em_teste) ? fmtNum(ic.em_teste) + ' em teste' : null,
+      Number(ic.conferir) ? fmtNum(ic.conferir) + ' para conferir' : null, Number(ic.nao_valeram) ? pl(ic.nao_valeram, 'não valeu', 'não valeram') : null].filter(Boolean);
+    const usados = (im.usados || []).filter(u => u && u.vencimento);
+    anexar(c, cartao('Indicação', btn('Ver as indicações', () => ir('financeiro/indicacoes/clinica/' + encodeURIComponent(x.cliente_id)), 'fant'), corpo(dados([
+      ['Foi indicada por', ip ? (ip.nome || ip.cliente_id) + ' · ' + (ip.estado === 'conferir' ? 'para conferir' : ip.estado === 'nao_valeu' ? 'não valeu' : ip.desconto_valor ? '15% na primeira mensalidade' : 'sem desconto ainda') : 'ninguém'],
+      ['Código dela', ind.codigo || (ind.pode_indicar ? '—' : 'ainda não pode indicar (só depois da primeira mensalidade paga)')],
+      ['Indicou', Number(ic.total) ? pl(ic.total, 'clínica', 'clínicas') + (partes.length ? ': ' + partes.join(', ') : '') : 'ninguém'],
+      ['Meses grátis', Number(im.ganhos) ? [pl(im.ganhos, 'ganho', 'ganhos'), usados.length ? pl(usados.length, 'usado', 'usados') + ' (' + usados.map(u => fmtData(u.vencimento)).join(', ') + ')' : null,
+        Number(im.a_usar) ? fmtNum(im.a_usar) + ' a usar' : null].filter(Boolean).join(' · ') : 'nenhum']]))));
+  }
   // Cobranças (foto diária do Asaas; a Central só mexe em cobrança que está na foto).
   const verAsaas = pode('tela_cliente_asaas'), editar = pode('editar_cobranca');
   if (!comp) anexar(c, nota('Para ver as cobranças do Asaas, ligue "' + nomeChave('tela_cliente_completa') + '" em Ajustes (só leitura).', 'tela_cliente_completa'));
@@ -227,7 +241,8 @@ function abaCobranca(c, x, pode) {
     const foto = comp.asaas, cobs = (foto && foto.cobrancas) || [];
     const lista = cobs.length ? el('ul', { class: 'lista' }, cobs.map(cb => el('li', {}, el('div', { class: 'linha' },
       el('div', { class: 'cresce' }, el('div', { class: 't1', text: (cb.taxa ? 'Taxa de implantação' : (cb.descricao || 'Cobrança')) + ' · ' + fmtReal(cb.valor) }),
-        el('div', { class: 't2', text: 'vence ' + fmtData(cb.vencimento) + (cb.pago_em ? ' · paga ' + fmtData(cb.pago_em) : '') + (cb.forma ? ' · ' + cb.forma : '') + ' · ' + cb.id })),
+        el('div', { class: 't2', text: 'vence ' + fmtData(cb.vencimento) + (cb.pago_em ? ' · paga ' + fmtData(cb.pago_em) : '') + (cb.forma ? ' · ' + cb.forma : '') + ' · ' + cb.id }),
+        ind && ((ind.meses || {}).na_fila || []).includes(cb.id) ? el('div', { class: 't2', text: 'Mês grátis por indicação: esta cobrança sai pela fila.' }) : null),
       el('div', { class: 'direita' }, etqCob(cb.status)),
       editar && ['PENDING', 'OVERDUE'].includes(cb.status) ? el('div', { class: 'acoes' },
         btn('Mudar vencimento', () => fazer('cobranca_vencimento', { cliente_id: x.cliente_id, cobranca_id: cb.id }, { titulo: 'Mudar o vencimento', nome: x.nome, linhas: [['Vencimento', fmtData(cb.vencimento), '(a escolher)']],
