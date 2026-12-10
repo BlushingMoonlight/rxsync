@@ -114,12 +114,17 @@ document.addEventListener('focusout', () => setTimeout(() => { if (!document.act
 // ---------------------------------------------------------------- estado da assistente (no alto de todas as telas, tocável)
 // Nunca conectou o WhatsApp (#225, item 22): o teste não tira nada do ar e não há para onde "voltar".
 const semWhats = () => { const c = CONTA || {}; return c.no_ar === false || c.situacao === 'teste_aguardando'; };
-function pausada() { return !!(PAUSA && PAUSA.ativo === false && PAUSA.status === 'Ativo'); }
+function pausada() { return !!(PAUSA && PAUSA.ativo === false && PAUSA.status === 'Ativo' && PAUSA.pausa_motivo !== 'desconectado'); }
+// rxsync-sistema DEC-331: conectou, responde. A parada pela desconexão do WhatsApp volta sozinha ao reconectar, sem botão.
+function desconectada() { return !!((PAUSA && PAUSA.ativo === false && PAUSA.pausa_motivo === 'desconectado') || (CONTA && CONTA.whatsapp_desconectado)); }
+// O "Retomar a assistente" fica só para desfazer a pausa que o próprio painel fez (o "Pausar a assistente"; DEC-331).
+const pausaRetomavel = () => !!(PAUSA && PAUSA.pode_retomar && PAUSA.pausa_motivo !== 'pedido');
 function pausaQuando(t) { const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(t || ''); return m ? m[3] + '/' + m[2] + ' às ' + m[4] : ''; }
 // rxsync-sistema DEC-317: quem pausou (o servidor diz em pausa_motivo: "painel", "pedido" ou "rxsync"), quando e o que fazer.
 function pausaTexto() {
   const desde = pausaQuando(PAUSA && PAUSA.pausada_em), m = PAUSA && PAUSA.pausa_motivo, efeito = ' Ela não responde os pacientes no WhatsApp: as mensagens chegam para a equipe responder, e os lembretes e avisos automáticos também param.';
-  if (PAUSA && PAUSA.pode_retomar) return (m === 'pedido' ? 'Pausada pela RXSync a pedido da clínica' : 'Pausada pelo painel') + (desde ? ' em ' + desde : '') + '.' + efeito + ' Ela só volta quando alguém tocar em “Retomar a assistente”; reconectar o WhatsApp não religa.';
+  if (pausaRetomavel()) return 'Pausada pelo painel' + (desde ? ' em ' + desde : '') + '.' + efeito + ' Esta pausa foi feita aqui: reconectar o WhatsApp não religa; para ela voltar, toque em “Retomar a assistente”.';
+  if (m === 'pedido') return 'Pausada pela RXSync a pedido da clínica' + (desde ? ' em ' + desde : '') + '.' + efeito + ' Para ela voltar, fale com a RXSync respondendo um e-mail nosso.';
   return 'Pausada pela RXSync.' + efeito + ' Para ela voltar, fale com a RXSync respondendo um e-mail nosso.';
 }
 function estadoAssistente() {
@@ -127,7 +132,9 @@ function estadoAssistente() {
   // DEC-166 (rxsync-sistema sql/068): o teste novo libera tudo do Gestão; o servidor diz em recursos.teste_gestao.
   const gestaoNoTeste = REC && REC.teste_gestao === true ? ' Durante o teste, tudo do plano Gestão está liberado.' : '';
   // rxsync-sistema DEC-317: a pausa em palavra, com quem pausou e quando, e o "Retomar a assistente" junto (Hoje e Conta › WhatsApp da clínica).
-  if (pausada()) return { ponto: 'off', curto: 'Assistente pausada', t1: 'A assistente está pausada', t2: pausaTexto(), cartao: true, retomar: !!(sessao && PAUSA.pode_retomar) };
+  if (pausada()) return { ponto: 'off', curto: 'Assistente pausada', t1: 'A assistente está pausada', t2: pausaTexto(), cartao: true, retomar: !!(sessao && pausaRetomavel()) };
+  // rxsync-sistema DEC-331: desconectou, parou; conectou de novo, volta sozinha.
+  if (desconectada() && !semWhats()) return { ponto: 'off', curto: 'Desconectado', t1: 'Desconectado, a assistente parou', t2: 'Ela volta a responder sozinha quando o WhatsApp da clínica conectar de novo.', cartao: true, acao: ['Reconectar', 'conta/whatsapp'] };
   if (TESTE.aberto && !semWhats()) return { ponto: 'alerta', curto: 'Atendendo só no teste', t1: 'Atendendo só no teste', t2: 'A assistente não está respondendo no WhatsApp da clínica enquanto o teste estiver aberto.' };
   if (s === 'em_teste') { const d = c.dias_restantes; return { ponto: 'on', curto: 'Em teste grátis', t1: 'Teste grátis: ' + (d === 0 ? 'termina hoje' : d === 1 ? 'termina amanhã' : d == null ? 'em andamento' : 'faltam ' + d + ' dias'), t2: 'A assistente está atendendo no WhatsApp da clínica.' + gestaoNoTeste, cartao: true, acao: ['Pagar', 'conta/assinatura'] }; }
   // rxsync-sistema DEC-315: o WhatsApp conectou, mas o go-live não aconteceu (o 23 não achou a caixa); a RXSync foi avisada.
@@ -136,7 +143,7 @@ function estadoAssistente() {
   if (s === 'teste_encerrado') return { ponto: 'off', curto: 'Assistente parada', t1: 'O teste terminou e a assistente está parada', t2: 'As mensagens chegam para a sua equipe. Seus dados ficam guardados por 15 dias.', cartao: true, acao: ['Pagar o teste agora', 'conta/assinatura'] };
   if (s === 'suspenso') return { ponto: 'off', curto: 'Assistente suspensa', t1: 'Assistente suspensa por falta de pagamento', t2: 'As mensagens chegam para a sua equipe. Ela volta sozinha assim que o pagamento cair.', acao: ['Pagar', 'conta/assinatura'] };
   if (c.no_ar === false) return { ponto: 'alerta', curto: 'Falta conectar o WhatsApp', t1: 'A assistente ainda não está no ar', t2: 'Falta conectar o WhatsApp da clínica. A assistente começa a atender assim que o número for conectado.', cartao: true, acao: ['Conectar', 'conta/whatsapp'] };
-  return { ponto: 'on', curto: 'Atendendo', t1: 'A assistente está atendendo', t2: 'Respondendo pacientes no WhatsApp da clínica, 24 horas por dia.' };
+  return { ponto: 'on', curto: 'Conectado', t1: 'Conectado, a assistente está respondendo', t2: 'Respondendo pacientes no WhatsApp da clínica, 24 horas por dia.' };
 }
 function estadoMostrar() {
   const e = estadoAssistente();
@@ -157,7 +164,7 @@ $('btnEstadoIa').addEventListener('click', () => {
 function assistenteAcoes(depois) {
   const l = [];
   if (sessao && PAUSA && PAUSA.pode_pausar) l.push(btn('Pausar a assistente', () => { if (depois) depois(); pausaAgir('assistente_pausar'); }, 'sec plena', 'pausa'));
-  if (sessao && PAUSA && PAUSA.pode_retomar) l.push(btn('Retomar a assistente', () => { if (depois) depois(); pausaAgir('assistente_retomar'); }, 'pri plena', 'play'));
+  if (sessao && pausaRetomavel()) l.push(btn('Retomar a assistente', () => { if (depois) depois(); pausaAgir('assistente_retomar'); }, 'pri plena', 'play'));
   if (TESTE.aberto && !semWhats()) l.push(btn('Voltar a atender no WhatsApp', () => { if (depois) depois(); voltarWhats(); }, 'pri plena', 'zap'));
   else l.push(btn(TESTE.aberto ? 'Testar de novo' : 'Testar a assistente', () => { if (depois) depois(); testar(false); }, 'sec plena', 'frasco'));
   if (location.hash.indexOf('#assistente') !== 0) l.push(btn('Abrir Assistente', () => { if (depois) depois(); ir('assistente'); }, 'fant plena'));
@@ -194,16 +201,16 @@ function faixaMontar(id, f) {
   if (id === 'faixaConexao') trocar(f, icone('alerta'), el('div', { class: 'txt' }, el('strong', { text: 'Sem conexão. ' }), 'O que você mudar agora não é salvo até a internet voltar.'),
     el('div', { class: 'acoes' }, btn('Tentar de novo', () => location.reload(), 'sec')));
   // Só o dono reconecta (o código aparece em Conta › Assinatura e WhatsApp › WhatsApp da clínica); a equipe avisa o dono.
-  if (id === 'faixaWhatsapp') trocar(f, icone('alerta'), el('div', { class: 'txt' }, ...((CONTA || {}).whatsapp_precisa_ler ? [el('strong', { text: 'WhatsApp desconectado pelo WhatsApp: ' }), 'precisa reconectar para a assistente voltar a responder.'] : [el('strong', { text: 'WhatsApp desconectado: ' }), 'a assistente não está respondendo.']), (ehDono() ? '' : ' Avise o dono da conta.')),
+  if (id === 'faixaWhatsapp') trocar(f, icone('alerta'), el('div', { class: 'txt' }, ...((CONTA || {}).whatsapp_precisa_ler ? [el('strong', { text: 'Desconectado, a assistente parou. ' }), 'O WhatsApp desfez a conexão: reconecte e ela volta a responder sozinha.'] : [el('strong', { text: 'Desconectado, a assistente parou. ' }), 'Ela volta a responder sozinha quando o WhatsApp conectar de novo.']), (ehDono() ? '' : ' Avise o dono da conta.')),
     ehDono() ? el('div', { class: 'acoes' }, btn('Reconectar', () => { ZAP_COMECAR = true; ir('conta/whatsapp'); }, 'sec')) : null);   // rxsync-sistema DEC-251: 1 toque, a tela já pede o código
   if (id === 'faixaConta') trocar(f, icone('alerta'), el('div', { class: 'txt' }, el('strong', { text: 'Assistente suspensa. ' }), 'As mensagens chegam para a equipe. Ela volta sozinha quando o pagamento cair.'),
     ehDono() ? el('div', { class: 'acoes' }, btn('Pagar', () => ir('conta/assinatura'), 'sec')) : null);
   if (id === 'faixaPausa') {
     const desde = pausaQuando(PAUSA && PAUSA.pausada_em);
-    trocar(f, icone('pausa'), el('div', { class: 'txt', id: 'faixaPausaTxt' }, el('strong', { text: 'Assistente pausada. ' }), PAUSA && PAUSA.pode_retomar
+    trocar(f, icone('pausa'), el('div', { class: 'txt', id: 'faixaPausaTxt' }, el('strong', { text: 'Assistente pausada. ' }), pausaRetomavel()
       ? 'Ela não está respondendo os pacientes no WhatsApp' + (desde ? ' desde ' + desde : '') + '; as mensagens chegam para a equipe.'
       : 'Pausada pela RXSync: as mensagens chegam para a equipe. Para ela voltar, fale com a RXSync respondendo um e-mail nosso.'),
-      el('div', { class: 'acoes' }, el('button', { class: 'btn pri', type: 'button', id: 'btnFaixaRetomar', hidden: !(PAUSA && PAUSA.pode_retomar), text: 'Retomar a assistente', onclick: () => pausaAgir('assistente_retomar') })));
+      el('div', { class: 'acoes' }, el('button', { class: 'btn pri', type: 'button', id: 'btnFaixaRetomar', hidden: !pausaRetomavel(), text: 'Retomar a assistente', onclick: () => pausaAgir('assistente_retomar') })));
   }
   if (id === 'faixaTeste') trocar(f, icone('frasco'), el('div', { class: 'txt' }, el('strong', { text: 'Atendendo só no teste. ' }), 'A assistente não está atendendo no WhatsApp da clínica.'),
     el('div', { class: 'acoes' }, btn('Voltar', () => voltarWhats(), 'pri')));

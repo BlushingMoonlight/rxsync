@@ -82,7 +82,7 @@ await page.evaluate(() => { location.hash = 'conta/whatsapp'; });
 await page.click('#btnReconectar');
 await page.locator('#zapQrImg').waitFor({ state: 'visible' });
 ok(true, 'Reconectar: o código aparece na própria tela');
-await page.getByText('WhatsApp conectado').waitFor();
+await page.getByText('Conectado, a assistente está respondendo.').waitFor();
 ok(await page.locator('#zapQrImg').isHidden() && chamadas.some(c => c.caminho === 'conectar' && c.acao === 'status' && c.sessao === SESSAO), 'Reconectar: confere a situação pela sessão e o código some ao conectar');
 await page.close();
 

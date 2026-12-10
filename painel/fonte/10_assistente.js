@@ -25,12 +25,13 @@ function assistenteEstadoRender() {
   let t = e.t2;
   if (!PAUSA) t = 'Não consegui ver a situação da assistente agora. Abra o painel de novo em instantes.';
   else if (PAUSA.pode_pausar) t = 'A assistente está atendendo. Pausar faz ela parar de responder os pacientes no WhatsApp: as mensagens continuam chegando para a equipe responder, e os lembretes e avisos automáticos também param. Dá para retomar aqui a qualquer momento.';
-  else if (pausada()) t = pausaTexto();   // rxsync-sistema DEC-317: quem pausou, quando e o que fazer
+  else if (pausada()) t = pausaTexto();
+  else if (desconectada()) t = e.t1 + '. ' + e.t2;   // rxsync-sistema DEC-331   // rxsync-sistema DEC-317: quem pausou, quando e o que fazer
   else if (CONTA.situacao === 'em_teste' || CONTA.situacao === 'teste_aguardando' || CONTA.situacao === 'teste_encerrado' || CONTA.no_ar === false) t = e.t2 + ' A pausa pelo painel vale quando a assistente está no ar com o plano contratado.';
   txt.textContent = t;
   const l = [];
   if (sessao && PAUSA && PAUSA.pode_pausar) l.push(el('button', { class: 'btn sec', type: 'button', id: 'btnPausa', text: 'Pausar a assistente', onclick: () => pausaAgir('assistente_pausar') }));
-  else if (sessao && PAUSA && PAUSA.pode_retomar) l.push(el('button', { class: 'btn pri', type: 'button', id: 'btnPausa', text: 'Retomar a assistente', onclick: () => pausaAgir('assistente_retomar') }));
+  else if (sessao && pausaRetomavel()) l.push(el('button', { class: 'btn pri', type: 'button', id: 'btnPausa', text: 'Retomar a assistente', onclick: () => pausaAgir('assistente_retomar') }));
   else l.push(el('button', { class: 'btn sec', type: 'button', id: 'btnPausa', hidden: true, text: 'Pausar a assistente' }));
   if (TESTE.aberto) l.push(el('button', { class: 'btn pri', type: 'button', id: 'btnVoltarWhats', text: 'Voltar a atender no WhatsApp', onclick: () => voltarWhats() }));
   else l.push(el('button', { class: 'btn sec', type: 'button', id: 'btnTeste', onclick: () => testar(false) }, icone('frasco', 'p'), 'Testar a assistente'));
@@ -53,21 +54,17 @@ AO_SALVAR.push(() => { if (TELAS.assistente && TELAS.assistente.sec) assistenteR
 function pausaCarregar() {
   c29('assistente_estado').then(r => { if (r && r.sair) { location.reload(); return; } PAUSA = r && r.ok ? r : null; estadoMostrar(); });
 }
-// rxsync-sistema DEC-317: ao reconectar o WhatsApp com a assistente pausada, a pergunta (nível 2): reconectar não religa.
+// rxsync-sistema DEC-331: ao reconectar, nada a perguntar (conectou, responde); só relê o estado para o alto e Hoje.
 async function pausaPerguntarAoConectar() {
   const r = await c29('assistente_estado').catch(() => null);
   if (r && r.ok) { PAUSA = r; estadoMostrar(); }
-  const msg = document.getElementById('zapQrMsg');   // o texto do conectado com o estado relido (quem pausou pode ter mudado)
-  if (msg && /^WhatsApp conectado\. A assistente (continua pausada|volta a responder)/.test(msg.textContent)) msg.textContent = zapConectadoTexto();
-  if (!(sessao && PAUSA && PAUSA.pode_retomar)) return;
-  const desde = pausaQuando(PAUSA.pausada_em);
-  if (await confirmar({ titulo: 'Retomar a assistente?', texto: ['O WhatsApp da clínica está conectado, mas a assistente está pausada' + (desde ? ' desde ' + desde : '') + (PAUSA.pausa_motivo === 'pedido' ? ', a pedido da clínica' : '') + ': ela não responde os pacientes até ser retomada.',
-    'Retomar faz ela voltar a responder no WhatsApp da clínica agora. Se preferir, deixe pausada e retome depois em Hoje.'], botao: 'Retomar a assistente', nao: 'Deixar pausada' })) pausaAgir('assistente_retomar');
+  const msg = document.getElementById('zapQrMsg');
+  if (msg && /^WhatsApp conectado\./.test(msg.textContent)) msg.textContent = zapConectadoTexto();
 }
 let pausaOcupada = false;   // um toque por vez: os botões de retomar ficam desligados durante a chamada
 async function pausaAgir(acao) {
   if (pausaOcupada) return;
-  if (acao === 'assistente_pausar' && !(await confirmar({ titulo: 'Pausar a assistente?', texto: ['Ela para de responder os pacientes até alguém tocar em "Retomar". As mensagens chegam para a equipe; lembretes e avisos automáticos param.', 'A mensalidade continua (cláusula 8.4 dos Termos).'], botao: 'Pausar' }))) return;
+  if (acao === 'assistente_pausar' && !(await confirmar({ titulo: 'Pausar a assistente?', texto: ['Ela para de responder os pacientes até alguém tocar em "Retomar a assistente"; reconectar o WhatsApp não religa esta pausa. As mensagens chegam para a equipe; lembretes e avisos automáticos param.', 'A mensalidade continua (cláusula 8.4 dos Termos).'], botao: 'Pausar' }))) return;
   pausaOcupada = true;
   const botoes = [...document.querySelectorAll('#hojeRetomar, #zapRetomar')].filter(b => !b.disabled);
   botoes.forEach(b => { b.disabled = true; });

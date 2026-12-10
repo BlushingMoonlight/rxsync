@@ -212,7 +212,7 @@ tela('conta/whatsapp', {
 // rxsync-sistema DEC-317: o mesmo cartão da pausa de Hoje, aqui, onde a clínica vem quando "a assistente parou de responder".
 function zapPausaRender() {
   const box = $('zapPausa'); if (!box) return;
-  box.hidden = !pausada();
+  box.hidden = !pausada() && !desconectada();
   if (box.hidden) { trocar(box); return; }
   const e = estadoAssistente();
   trocar(box, el('p', { class: 'tit-bloco' }, el('span', { class: 'ponto ' + e.ponto }), e.t1), el('p', { class: 'mudo', text: e.t2 }),
@@ -233,9 +233,9 @@ function zapParar() { clearInterval(zapEspera); zapEspera = null; const b = $('b
 // O texto do "WhatsApp conectado" (rxsync-sistema DEC-317): com a pausa, nunca "volta a responder"; o botão só é citado
 // quando o painel pode retomar; parada pela RXSync, a volta é falando com a RXSync.
 function zapConectadoTexto() {
-  if (!pausada()) return 'WhatsApp conectado. A assistente volta a responder em instantes.';
-  return PAUSA && PAUSA.pode_retomar ? 'WhatsApp conectado. A assistente continua pausada: ela só volta a responder quando alguém tocar em “Retomar a assistente”.'
-    : 'WhatsApp conectado. A assistente continua pausada pela RXSync: para ela voltar, fale com a RXSync respondendo um e-mail nosso.';
+  // rxsync-sistema DEC-331: conectou, responde (a vigia religa em até 5 minutos); a pausa de propósito diz o que já dizia.
+  if (!pausada()) return 'Conectado, a assistente está respondendo.';
+  return 'WhatsApp conectado. ' + pausaTexto();
 }
 function zapQr(r) {
   const img = $('zapQrImg'), msg = $('zapQrMsg'), nums = $('zapNumeros'), trocar = $('zapTrocarQr');
