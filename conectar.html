@@ -2,8 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UBd+uwQsJoPK7nFKs+Zx4PoGVKasJNhV0RVs7BdcxuI=' 'self'; style-src 'sha256-ipAToRakh/ezyO1FDKjQ23NkJzIeombYK/5RrcLuauQ=' 'self'; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; base-uri 'none'; form-action 'none'">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-J5DqOGA/cha/WrzoAIVAKJg1GrxQ1l11PJ8Fk+C1jbE=' 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icones/rxsync-32.png">
 <link rel="icon" type="image/png" sizes="512x512" href="/assets/icones/rxsync-512.png">
@@ -12,173 +12,47 @@
 <meta property="og:site_name" content="RXSync">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:url" content="https://rxsync.com.br/conectar.html">
-<meta property="og:title" content="Conectar WhatsApp | RXSync">
-<meta property="og:description" content="Leia o código com o celular da clínica para a assistente começar a atender no WhatsApp.">
+<meta property="og:title" content="Conectar o WhatsApp pelo painel | RXSync">
+<meta property="og:description" content="A conexão do WhatsApp da clínica fica no painel: entre com um código no e-mail do cadastro.">
 <meta property="og:image" content="https://rxsync.com.br/assets/og-rxsync.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Conectar WhatsApp | RXSync">
-<meta name="twitter:description" content="Leia o código com o celular da clínica para a assistente começar a atender no WhatsApp.">
+<meta name="twitter:title" content="Conectar o WhatsApp pelo painel | RXSync">
+<meta name="twitter:description" content="A conexão do WhatsApp da clínica fica no painel: entre com um código no e-mail do cadastro.">
 <meta name="twitter:image" content="https://rxsync.com.br/assets/og-rxsync.png">
 <meta name="robots" content="noindex, nofollow">
-<title>Conectar WhatsApp | RXSync</title>
+<meta name="referrer" content="no-referrer">
+<title>Conectar o WhatsApp pelo painel | RXSync</title>
 <link rel="stylesheet" href="/assets/fontes/fontes.css">
 <link rel="stylesheet" href="/assets/ancora/tokens.css">
-<!-- CSS do Tailwind 3.4.17 gerado uma vez e guardado no site (#93) -->
-<link rel="stylesheet" href="/assets/css/conectar.css">
-<script src="/assets/vendor/lucide-0.468.0.min.js"></script>
-<style>
-  body { font-family: 'Inter', -apple-system, Segoe UI, Roboto, Arial, sans-serif; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
-  #imgQr { background: #fff; }
-</style>
 <link rel="stylesheet" href="/assets/ancora/site.css">
+<style>
+  body { margin: 0; min-height: 100vh; background: var(--superficie-2); display: flex; flex-direction: column; font-family: var(--fonte); color: var(--texto); }
+  main { flex: 1; display: grid; place-items: center; padding: var(--e-10) var(--e-4); }
+  .cartao-f { box-sizing: border-box; width: 100%; max-width: 480px; background: var(--fundo); border: 1px solid var(--borda); border-radius: var(--r-cartao); padding: var(--e-8) var(--e-6); }
+  .cartao-f h1 { margin: 0 0 var(--e-2); font-size: var(--t-titulo); line-height: var(--l-titulo); }
+  .cartao-f p { margin: 0 0 var(--e-4); color: var(--texto-2); }
+  .cartao-f .pri { display: flex; align-items: center; justify-content: center; min-height: var(--alvo-principal); margin-top: var(--e-6); border-radius: var(--r-botao); font-weight: 600; text-decoration: none; background: var(--primaria); color: var(--botao-texto); }
+  .ajuda-f { margin: var(--e-6) 0 0; font-size: var(--t-2); color: var(--texto-2); }
+</style>
 </head>
-<body class="bg-slate-50 min-h-screen">
-
-  <!-- Cabeçalho da contratação: o mesmo do contratar e do onboarding (estilo no assets/ancora/site.css; rxsync-sistema #225, item 20). -->
+<body>
+<!-- O endereço antigo da conexão do WhatsApp (rxsync-sistema DEC-301, o CP-5 do cadastro progressivo): a conexão fica no painel (o primeiro acesso e Conta › WhatsApp da clínica). Os links dos e-mails antigos chegam aqui. Nada roda. -->
   <header class="topo-f">
     <div class="topo-f-in">
       <a href="/" class="topo-f-marca"><img src="/assets/icones/rxsync-32.png" width="28" height="28" alt="">RXSync</a>
-      <span class="topo-f-passo">Último passo: conectar o WhatsApp</span>
     </div>
   </header>
-
-  <div class="max-w-xl mx-auto px-4 py-10">
-    <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-10 text-center">
-
-      <div id="carregando" class="text-slate-500 text-sm py-10">Carregando...</div>
-      <div id="erro" class="hidden text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-4 text-sm"></div>
-
-      <div id="conectado" class="hidden">
-        <div class="w-14 h-14 rounded-2xl bg-emerald-50 flex items-center justify-center mx-auto mb-5">
-          <i data-lucide="check-circle-2" class="w-7 h-7 text-emerald-600"></i>
-        </div>
-        <h1 id="conectadoTitulo" class="text-xl font-extrabold text-primary-900 mb-1 tracking-tight">Conectado!</h1>
-        <p id="conectadoTexto" class="text-sm text-slate-500">Sua assistente já está recebendo as mensagens do seu WhatsApp. Pode fechar esta página.</p>
-      </div>
-
-      <div id="telaQr" class="hidden">
-        <h1 class="text-xl font-extrabold text-primary-900 mb-1 tracking-tight">Conecte seu WhatsApp</h1>
-        <p class="text-sm text-slate-500 mb-6">Abra o WhatsApp no celular do número da clínica → Mais opções → Aparelhos conectados → Conectar um aparelho, e aponte a câmera para o código abaixo.</p>
-
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 inline-block mb-2">
-          <img id="imgQr" src="" alt="QR Code" class="w-56 h-56 mx-auto">
-        </div>
-        <p class="text-xs text-slate-400 mb-8">Atualiza sozinho. Se expirar, é só esperar o próximo.</p>
-
-        <div class="border-t border-slate-200 pt-6">
-          <button id="btnTestar" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-primary-900 transition">
-            <i data-lucide="flask-conical" class="w-4 h-4"></i>
-            Prefiro testar antes de usar no WhatsApp direto
-          </button>
-          <div id="blocoTestar" class="hidden mt-4 bg-slate-50 border border-slate-200 rounded-xl p-4 text-left">
-            <p class="text-sm text-slate-600 mb-3">Sem problema — isso é um serviço personalizado da RXSync. <strong class="text-primary-900">Não precisa se preocupar</strong>, o link para conectar este QR Code também foi enviado no seu e-mail, então ele não vai expirar nem sumir enquanto isso.</p>
-            <button id="btnConfirmarTestar" class="w-full bg-primary-900 hover:bg-primary-800 text-white text-sm font-semibold py-2.5 rounded-lg transition">Quero testar antes</button>
-            <div id="msgTestar" class="text-sm mt-3 text-slate-600"></div>
-          </div>
-        </div>
-      </div>
-
-    </div>
+<main>
+  <div class="cartao-f">
+    <h1>Conectar o WhatsApp pelo painel</h1>
+    <p>A conexão do WhatsApp saiu desta página e fica no painel. O que a clínica já mandou está guardado: o painel abre direto no passo “Conectar o WhatsApp”.</p>
+    <p>Entre só com um código no e-mail do cadastro. Não precisa de senha.</p>
+    <a class="pri" href="/painel/#codigo">Entrar no painel</a>
+    <p class="ajuda-f">Precisa de ajuda? Escreva para <a href="mailto:contato@rxsync.com.br">contato@rxsync.com.br</a>.</p>
   </div>
-
-<script>
-(function () {
-  if (window.lucide) lucide.createIcons();
-  var WEBHOOK = "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/conectar";
-  var ORIGEM = "rxsync-site-2026";
-  var params = new URLSearchParams(window.location.search);
-  var token = params.get("t") || "";
-  var el = function (id) { return document.getElementById(id); };
-  var pollTimer = null;
-
-  function chamar(acao) {
-    return fetch(WEBHOOK, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-rxsync-origem": ORIGEM },
-      body: JSON.stringify({ token: token, acao: acao })
-    }).then(function (r) { return r.json(); });
-  }
-
-  function mostrarErro(msg) {
-    el("carregando").classList.add("hidden");
-    el("erro").classList.remove("hidden");
-    el("erro").textContent = msg;
-  }
-
-  function mostrarConectado(resp) {
-    clearTimeout(pollTimer);
-    // rxsync-sistema DEC-315: conectado ainda não é no ar (o go-live do 23 põe no ar, de 5 em 5 minutos).
-    if (resp && resp.no_ar === false) {
-      el("conectadoTitulo").textContent = "WhatsApp conectado";
-      el("conectadoTexto").textContent = "A assistente ainda não está no ar: a RXSync termina de ligá-la ao WhatsApp da clínica em alguns minutos e avisa pelo e-mail da clínica. Pode fechar esta página.";
-    }
-    el("carregando").classList.add("hidden");
-    el("telaQr").classList.add("hidden");
-    el("conectado").classList.remove("hidden");
-    if (window.lucide) lucide.createIcons();
-  }
-
-  function mostrarQr(qrBase64) {
-    el("carregando").classList.add("hidden");
-    el("telaQr").classList.remove("hidden");
-    if (qrBase64) {
-      el("imgQr").src = qrBase64.indexOf("data:image") === 0 ? qrBase64 : "data:image/png;base64," + qrBase64;
-    }
-    if (window.lucide) lucide.createIcons();
-    pollTimer = setTimeout(verificarStatus, 4000);
-  }
-
-  function verificarStatus() {
-    chamar("status").then(function (resp) {
-      if (!resp.ok) { mostrarErro(resp.mensagem || "Não consegui verificar a conexão."); return; }
-      if (resp.status === "conectado") { mostrarConectado(resp); return; }
-      mostrarQr(resp.qr);
-    }).catch(function () { pollTimer = setTimeout(verificarStatus, 5000); });
-  }
-
-  if (!token) {
-    mostrarErro("Link incompleto. Use o link exato que você recebeu por e-mail.");
-    return;
-  }
-
-  chamar("qr").then(function (resp) {
-    if (!resp.ok) { mostrarErro(resp.mensagem || "Não consegui abrir este link."); return; }
-    if (resp.status === "conectado") { mostrarConectado(resp); return; }
-    mostrarQr(resp.qr);
-  }).catch(function () {
-    mostrarErro("Não consegui falar com o servidor. Tenta de novo em instantes.");
-  });
-
-  el("btnTestar").addEventListener("click", function () {
-    el("blocoTestar").classList.remove("hidden");
-  });
-
-  el("btnConfirmarTestar").addEventListener("click", function () {
-    el("btnConfirmarTestar").disabled = true;
-    el("btnConfirmarTestar").textContent = "Preparando...";
-    chamar("testar").then(function (resp) {
-      el("btnConfirmarTestar").disabled = false;
-      el("btnConfirmarTestar").textContent = "Quero testar antes";
-      if (resp.ok && resp.link) {
-        el("msgTestar").innerHTML =
-          (resp.mensagem || "Pronto!") +
-          '<br><a href="' + resp.link + '" target="_blank" class="inline-block mt-3 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold py-2.5 px-5 rounded-lg transition">Abrir meu ambiente de teste</a>';
-      } else {
-        el("msgTestar").textContent = resp.mensagem || "Pedido enviado! Em breve a equipe te manda o link de teste por e-mail.";
-      }
-    }).catch(function () {
-      el("btnConfirmarTestar").disabled = false;
-      el("btnConfirmarTestar").textContent = "Quero testar antes";
-      el("msgTestar").textContent = "Erro ao enviar o pedido. Tenta de novo.";
-    });
-  });
-})();
-</script>
-<!-- Chat de suporte da RXSync, só no toque (rxsync-sistema DEC-112). É aqui que o cliente costuma travar. O chat abre numa
-     aba nova, na página inicial: a regra de segurança desta página não deixa os estilos que o chat põe na página. -->
-<script src="/assets/consentimento.js" data-sem-ga data-chat-fora defer></script>
+</main>
 </body>
 </html>

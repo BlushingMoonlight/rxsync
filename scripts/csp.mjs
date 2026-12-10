@@ -38,16 +38,10 @@ export const PAGINAS = {
   'painel/index.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: `'self' ${N8N} ${BRASILAPI}`, manifest: "'self'", montada: true },
   // - exclusão da conta: só o próprio código, as fontes do site e o n8n.
   'conta-excluir.html': { estilo: "'self'", img: "'self'", connect: N8N },
-  // - conectar o WhatsApp: os ícones e o aviso do chat (arquivos do site), o QR (data:) e o n8n. O chat da Maria na página (o n8n);
-  //   o chat da equipe abre numa aba nova.
-  'conectar.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: N8N },
   // - contratar (criar a conta, rxsync-sistema DEC-285): os ícones e o aviso de cookies (arquivos do site), o Google
   //   Analytics e o n8n (o código no e-mail). Sem a BrasilAPI e sem os Termos dentro da página: o CNPJ e o CEP saíram para o
   //   painel (Conta › Plano e pagamento › "Escolher o plano"). O chat da Maria na página (o n8n); o chat da equipe abre numa aba nova.
   'contratar.html': { script: juntar("'self'", GA.script), estilo: "'self'", img: juntar("'self' data:", GA.img), connect: juntar(N8N, GA.connect) },
-  // - onboarding: os ícones e o aviso de cookies (arquivos do site), o Google Analytics e o n8n. O chat da Maria na página (o n8n);
-  //   o chat da equipe abre numa aba nova.
-  'onboarding.html': { script: juntar("'self'", GA.script), estilo: "'self'", img: juntar("'self'", GA.img), connect: juntar(N8N, GA.connect) },
   // - página inicial: o aviso de cookies (arquivo do site), o Google Analytics, o n8n (o teste ao vivo e o formulário) e
   //   o chat da Maria e o chat da equipe (Chatwoot) dentro da página.
   'index.html': { script: juntar("'self'", GA.script, CHAT_DENTRO.script), estilo: "'self'", estiloLivre: true, img: juntar("'self' data:", GA.img, CHAT_DENTRO.img),
@@ -62,6 +56,9 @@ export const PAGINAS = {
   //   Analytics e o n8n do chat da Maria); o resto é texto.
   'precos/index.html': { script: juntar("'self'", GA.script), estilo: "'self'", img: juntar("'self'", GA.img), connect: juntar(N8N, GA.connect) },
   'assistente-whatsapp-clinica/index.html': { script: juntar("'self'", GA.script), estilo: "'self'", img: juntar("'self'", GA.img), connect: juntar(N8N, GA.connect) },
+  // - os endereços antigos do onboarding e do conectar (rxsync-sistema DEC-301, o CP-5): levam ao painel; nada roda.
+  'onboarding.html': { estilo: "'self'", img: "'self'", connect: "'none'" },
+  'conectar.html': { estilo: "'self'", img: "'self'", connect: "'none'" },
   // - página 404 (DEC-156, entrega 4): só o estilo, as fontes e o ícone do site; nada roda.
   '404.html': { estilo: "'self'", img: "'self'", connect: "'none'" },
   // - Política de Privacidade: só o estilo e as fontes do site; nada roda.
