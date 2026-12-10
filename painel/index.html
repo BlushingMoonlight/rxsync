@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DDDbq/46rODnCrRa03x/1XCjcRg6Sm5TK7Fe5MMebW0=' 'self'; style-src 'sha256-34UCxaHEo93UMFWl55n+YxuUDMDllARlsFN1ZwelBS4=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://brasilapi.com.br; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-92/N3y5hZGeNVMgB2YHXRQwf7Le3dpka8d+TqUS0dJA=' 'self'; style-src 'sha256-34UCxaHEo93UMFWl55n+YxuUDMDllARlsFN1ZwelBS4=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://brasilapi.com.br; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -1599,7 +1599,7 @@ function hojeRender() {
     el('span', { class: 'tx' }, el('span', { class: 't1', text: rsvN + ' para fazer no Reservio' }), el('span', { class: 't2', text: 'Abre na Agenda' })), el('span', { class: 'seta' }, icone('seta'))));
   const semTel = (AG.semTel || []).length;
   if (semTel) precisa.push(el('button', { class: 'linha', type: 'button', id: 'hojeSemTel', onclick: () => { AG.filtro = 'semtel'; AG.visao = 'lista'; ir('agenda'); } }, el('span', { class: 'ic' }, icone('alerta')),
-    el('span', { class: 'tx' }, el('span', { class: 't1', text: semTel === 1 ? '1 consulta sem telefone' : semTel + ' consultas sem telefone' }), el('span', { class: 't2', text: 'Sem lembrete até alguém completar o telefone' })), el('span', { class: 'seta' }, icone('seta'))));
+    el('span', { class: 'tx' }, el('span', { class: 't1', text: semTel === 1 ? '1 consulta sem telefone' : semTel >= 2000 ? '2.000 ou mais consultas sem telefone' : semTel + ' consultas sem telefone' }), el('span', { class: 't2', text: 'Sem lembrete enquanto estiver sem telefone' })), el('span', { class: 'seta' }, icone('seta'))));
   if (HOJE.docs7) precisa.push(linhaLink(HOJE.docs7 === 1 ? '1 documento recebido' : HOJE.docs7 + ' documentos recebidos', 'De pacientes, nos últimos 7 dias', 'agenda/documentos', 'documento'));
   const colPrincipal = [el('div', { class: 'bloco', id: 'hojeAtencao' }, el('h2', { text: 'Precisa de você' }), precisa.length ? el('div', { class: 'lista' }, precisa) : el('div', { class: 'cartao' }, vazio(null, 'Nada pendente agora.'))),
     el('div', { class: 'bloco' }, el('h2', { class: 'tit-bloco' }, 'Consultas de hoje', el('span', { class: 'extra num', id: 'hojeTotal', text: lista.filter(a => a.servico !== 'BLOQUEIO').length ? pl(lista.filter(a => a.servico !== 'BLOQUEIO').length, 'consulta', 'consultas') : '' })),

@@ -100,7 +100,7 @@ for (const w of [1024, 820, 390]) {
   const { ctx, page, erros } = await abrir(w, '#hoje');
   await page.locator('#hojeSemTel').waitFor();
   const t = await page.locator('#hojeSemTel').textContent();
-  ok(/2 consultas sem telefone/.test(t) && /Sem lembrete até alguém completar o telefone/.test(t), `${w} px: Hoje mostra quantas consultas futuras estão sem telefone (a com telefone não conta)`);
+  ok(/2 consultas sem telefone/.test(t) && /Sem lembrete enquanto estiver sem telefone/.test(t), `${w} px: Hoje mostra quantas consultas futuras estão sem telefone (a com telefone não conta)`);
   await foto(page, `hoje-sem-telefone-${w}.png`);
   await page.locator('#hojeSemTel').click();
   await page.locator('#agSemTelDica').waitFor();
