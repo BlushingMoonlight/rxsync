@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-A3/b4+yTcMi1YAiOjSmol9nWlA5Sh92unWE6VD8XQbc='; style-src 'sha256-Spx4Q3kwQ/No91213CBXXjXcTRF19pxq9zjzU+9ohsw='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9OCXEOrQ32VunzkTkxLCRLFeqNP00vwx8Z4jJBAI0nE='; style-src 'sha256-tzi9DlnR8p/c9nkZoWaolSSNotJfqVLR50epPo1cWuE='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -423,6 +423,20 @@ table.ad td.depois { font-weight: 600; color: var(--texto); }
 .linha.cli.sel { cursor: pointer; }
 .linha.cli.sel input { width: 22px; height: 22px; flex: none; accent-color: var(--primaria); }
 /* ---------- IA da Central (DEC-145): o assistente ao lado (1180 px ou mais) ou em tela cheia (iPad em pé e celular) ---------- */
+/* O balão do canto de baixo (rxsync-sistema DEC-326): no celular, só o desenho, acima da barra de baixo; do iPad em diante,
+   com o nome. Some com a conversa aberta e com o teclado. */
+.balao-ia { position: fixed; z-index: 41; right: calc(var(--e-4) + env(safe-area-inset-right, 0px)); bottom: calc(var(--barra-h) + var(--e-3) + env(safe-area-inset-bottom, 0px));
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--e-2); width: calc(var(--alvo-principal) + var(--e-2)); height: calc(var(--alvo-principal) + var(--e-2));
+  padding: 0; border: 0; border-radius: var(--r-capsula); background: var(--primaria); color: var(--botao-texto); box-shadow: var(--sombra-menu); cursor: pointer; font: inherit; font-weight: 600; }
+.balao-ia:active { background: var(--primaria-forte); }
+.balao-ia:focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; }
+.balao-ia .balao-rotulo { display: none; }
+.casca.com-assistente .balao-ia, body.teclado .balao-ia { display: none; }
+@media (min-width: 768px) {
+  .balao-ia { bottom: calc(var(--e-6) + env(safe-area-inset-bottom, 0px)); right: calc(var(--e-6) + env(safe-area-inset-right, 0px)); width: auto; padding: 0 var(--e-5) 0 var(--e-4); }
+  .balao-ia .balao-rotulo { display: inline; }
+  .casca .conteudo { padding-bottom: calc(var(--e-12) + var(--e-10) + var(--e-4)); }
+}
 .painel-ia { display: none; }
 .casca.com-assistente .painel-ia { display: flex; flex-direction: column; position: fixed; inset: 0; z-index: 60; background: var(--superficie); min-width: 0;
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
@@ -448,9 +462,6 @@ table.ad td.depois { font-weight: 600; color: var(--texto); }
 .ia-aviso { display: flex; gap: var(--e-2); align-items: flex-start; margin: 0; padding: var(--e-2) var(--e-4); font-size: var(--t-12); line-height: 1.45; color: var(--info-texto); background: var(--info-fundo); }
 .ia-aviso .icone { flex: none; margin-top: 2px; }
 .ia-falas { flex: 1; min-height: 0; overflow-y: auto; padding: var(--e-4); display: flex; flex-direction: column; gap: var(--e-4); }
-.ia-vazio ul { list-style: none; margin: var(--e-2) 0 0; padding: 0; display: grid; gap: var(--e-2); }
-.ia-exemplo { width: 100%; min-height: var(--alvo); text-align: left; padding: var(--e-2) var(--e-3); border-radius: var(--r-2); border: 1px solid var(--borda-forte); background: var(--superficie-2); color: var(--texto); font: inherit; font-size: var(--t-14); cursor: pointer; }
-.ia-exemplo:hover { border-color: var(--primaria); }
 .ia-fala { display: flex; flex-direction: column; gap: var(--e-2); max-width: 100%; min-width: 0; }
 .ia-fala.jean { align-self: flex-end; max-width: 88%; }
 .ia-fala.jean .ia-texto { background: var(--primaria-suave); color: var(--texto); border-radius: var(--r-3) var(--r-3) var(--r-1) var(--r-3); padding: var(--e-2) var(--e-3); }
@@ -920,6 +931,12 @@ est.contadores = {};
 function ir(rota) { if (location.hash === '#' + rota) rotear(); else location.hash = rota; }
 function secaoAtiva() { const a = (location.hash || '#hoje').slice(1).split('/')[0]; return a === 'mais' ? 'mais' : (SECOES.find(s => s.id === a) || { id: 'hoje' }).id; }
 function montarNav() {
+  // IA da Central (DEC-145): o balão do canto de baixo (rxsync-sistema DEC-326, no lugar do ícone do alto), só com a chave
+  // tela_assistente ligada; some com a conversa aberta.
+  const bal = $('btn-assistente');
+  if (!ligada('tela_assistente')) { if (bal) bal.remove(); }
+  else if (!bal) $('app').append(el('button', { class: 'balao-ia', id: 'btn-assistente', type: 'button', 'aria-label': 'Assistente', 'aria-expanded': String(ia.aberto), 'aria-controls': 'assistente', onclick: alternarAssistente },
+    icone('assistente'), el('span', { class: 'balao-rotulo', text: 'Assistente' })));
   const ativa = secaoAtiva(); const trilho = naLista(TRILHO), barra = naLista(BARRA);
   // AF-24 (DEC-275): o "Mais" soma o número das seções que ficam nele (hoje, a Saúde do sistema), como o menu do computador.
   const contMais = fora => { const n = SECOES.filter(s => visivel(s) && !fora.some(f => f.id === s.id)).reduce((t, s) => t + (Number(est.contadores[s.id]) || 0), 0);
@@ -957,8 +974,6 @@ function topo(titulo, caminho, voltar) {
       rota ? el('a', { href: '#' + rota, text: nome }) : el('span', { 'aria-current': 'page', text: nome }))))),
     el('button', { class: 'busca-campo', type: 'button', onclick: abrirBusca }, icone('busca', 'p'), 'Buscar clínica, código ou tela', el('kbd', { text: '⌘K' })),
     el('button', { class: 'btn-ic btn-busca', type: 'button', 'aria-label': 'Buscar clínica ou tela', onclick: abrirBusca }, icone('busca')),
-    // IA da Central (DEC-145): o assistente ao lado, só com a chave tela_assistente ligada.
-    ligada('tela_assistente') ? el('button', { class: 'btn-ic', id: 'btn-assistente', type: 'button', 'aria-label': 'Assistente', title: 'Assistente', 'aria-expanded': String(ia.aberto), 'aria-controls': 'assistente', onclick: alternarAssistente }, icone('assistente')) : null,
     el('button', { class: 'btn-ic', type: 'button', 'aria-label': 'Atualizar', title: 'Atualizar', onclick: () => { est.clientes = null; rotear(); } }, icone('atualizar')));
 }
 async function rotear() {
@@ -2298,9 +2313,8 @@ function desenharAssistente() {
 }
 function desenharFalas() {
   const lista = $('ia-falas'); if (!lista) return;
-  trocar(lista, ia.falas.length ? ia.falas.map(fala) : el('div', { class: 'ia-vazio' }, el('p', { class: 'mudo', text: 'Exemplos:' }),
-    el('ul', {}, ['Quantas clínicas estão no ar e quanto entra por mês?', 'Quais testes grátis terminam nesta semana?', 'Quais clínicas estão perto da franquia?'].map(t => el('li', {},
-      el('button', { class: 'ia-exemplo', type: 'button', text: t, onclick: () => { ia.rascunho = t; const x = $('ia-texto'); if (x && !x.disabled) { x.value = t; x.focus(); x.dispatchEvent(new Event('input')); } } }))))));
+  // Sem exemplos na conversa vazia (rxsync-sistema DEC-326): quem usa é só o Jean; os exemplos são só das clínicas.
+  trocar(lista, ia.falas.length ? ia.falas.map(fala) : el('p', { class: 'mudo ia-vazio', text: 'Pergunte sobre as clínicas ou peça uma ação. Nada muda sem você tocar em Confirmar.' }));
   const p = $('ia-pensando');
   trocar(p, ia.esperando ? [el('span', { class: 'ia-ponto', 'aria-hidden': 'true' }), el('span', { text: 'Pensando… pode levar até uns 4 minutos.' }), el('span', { class: 'mudo num', id: 'ia-tempo', 'aria-hidden': 'true', text: '0:00' })] : []);
   const t = $('ia-texto'), b = $('ia-enviar'), n = $('ia-nova');

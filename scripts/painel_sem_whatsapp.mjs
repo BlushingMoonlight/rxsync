@@ -16,7 +16,7 @@ function responder(url, h, b) {
   const caminho = url.slice(N8N.length);
   chamadas.push({ caminho, acao: b.acao });
   if (caminho === 'autoedicao' && b.acao === 'abrir') return { ok: true, editaveis: { nome_exibicao: 'Clínica Nova', fuso_horario: 'America/Sao_Paulo', assistente_dono_ativa: 'SIM' }, papel: 'dono',
-    recursos: { pacientes: true, assistente_dono: true }, conta: { no_ar: false, situacao: 'teste_aguardando', atendendo_teste: false, golive_parado: PARADO } };
+    recursos: { pacientes: true, assistente_dono: true, assistente_painel: true }, conta: { no_ar: false, situacao: 'teste_aguardando', atendendo_teste: false, golive_parado: PARADO } };
   if (caminho === 'conectar' && b.acao === 'testar') return { ok: true, link: 'https://rxsync.com.br/teste.html?token=abc', mensagem: 'Pronto! Também enviamos por e-mail.' };
   if (caminho === 'conectar' && b.acao === 'whatsapp') return { ok: true, sem_whatsapp: true, mensagem: 'Teste encerrado. A assistente começa a atender quando você conectar o WhatsApp.' };
   if (caminho === 'assistente-dono') return { ok: true, resposta: '## Hoje\n**Amanhã:** 3 consultas\n* 9h – Ana\nObservação *solta', confirmar: false, mudou: [], areas: [] };
@@ -78,7 +78,7 @@ PARADO = false;
 await page.reload(); await cartao.waitFor();
 
 // 2. o chat sem asteriscos
-await page.click('#btnChat'); await page.locator('#chatTexto').waitFor();
+await page.click('#btnBalao'); await page.locator('#painelChat').getByRole('button', { name: 'Pular' }).click(); await page.locator('#chatTexto').waitFor();   // a apresentação da primeira vez (DEC-326): Pular
 await page.locator('#chatTexto').fill('Como está amanhã?'); await page.click('#chatEnviar');
 const bal = page.locator('#chatMsgs .balao:not(.eu)').last();
 await bal.getByText('9h – Ana').waitFor();

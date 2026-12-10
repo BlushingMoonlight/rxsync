@@ -3,7 +3,7 @@
 const BASE = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/';
 const EP = { e24: BASE + 'autoedicao', e29: BASE + 'painel-entrada', e13: BASE + 'assistente-dono', e12: BASE + 'integracao-agenda', e23: BASE + 'conectar', e32: BASE + 'pagamento-clinica' };
 const ORIGEM = 'rxsync-site-2026';
-const VERSAO_TERMOS = '2026-12-v14';
+const VERSAO_TERMOS = '2026-12-v15';
 
 // A página não abre dentro de outra.
 if (window.top !== window.self) { document.body.textContent = 'O painel não abre dentro de outra página.'; throw new Error('moldura'); }
@@ -33,7 +33,7 @@ const ICONES = {
   pacientes: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
   assistente: 'M12 8V4H8M4 8h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM2 14h2M20 14h2M15 13v2M9 13v2',
   conta: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21a8 8 0 0 1 16 0',
-  busca: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.3-4.3', chat: 'M7.9 20A9 9 0 1 0 4 16.1L2 22z',
+  busca: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.3-4.3', chat: 'M7.9 20A9 9 0 1 0 4 16.1L2 22z', desfazer: 'M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3',
   seta: 'M9 6l6 6-6 6', voltar: 'M15 6l-6 6 6 6', fechar: 'M18 6 6 18M6 6l12 12', mais: 'M5 12h.01M12 12h.01M19 12h.01', soma: 'M12 5v14M5 12h14',
   ok: 'M20 6 9 17l-5-5', alerta: 'M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0',
   info: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M12 16v-4M12 8h.01', relogio: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M12 6v6l4 2',
@@ -125,7 +125,7 @@ const c29 = (acao, dados) => pedir(EP.e29, { acao, dados: dados || {} }, { 'x-rx
 const c12 = (acao, dados) => pedir(EP.e12, { acao, dados: dados || {} });
 const c32 = (acao, dados) => pedir(EP.e32, { acao, dados: dados || {} });
 const c23 = (acao, extra) => pedir(EP.e23, { acao, ...(extra || {}) });
-const c13 = (mensagem, historico) => pedir(EP.e13, { mensagem, historico });
+const c13 = (mensagem, historico, desfazer) => pedir(EP.e13, desfazer ? { mensagem: '', desfazer } : { mensagem, historico });
 
 // ---------------------------------------------------------------- mensagem rápida (6 s com "Desfazer"; senão 4 s)
 function rapida(texto, op) {

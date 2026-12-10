@@ -18,7 +18,7 @@ function abrirPainel(termos) {
     REC = resp.recursos && typeof resp.recursos === 'object' ? resp.recursos : null;
     if (!REC) { // servidor antigo, sem "recursos": a regra de antes, pelo nome do plano
       const g = !/^essencial/i.test(String(RO.plano || '')) && !!RO.plano;
-      REC = {}; GESTAO.forEach(k => { REC[k] = g; });
+      REC = { assistente_painel: true }; GESTAO.forEach(k => { REC[k] = g; });
     }
     if (resp.limite_catalogo) LIMITE_CATALOGO = resp.limite_catalogo;
     CONTA = resp.conta || {};

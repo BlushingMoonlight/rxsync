@@ -17,7 +17,7 @@ const chamadas = []; let semRede = false, duracao = '30';
 function responder(url, h, b) {
   const caminho = url.slice(N8N.length);
   chamadas.push({ caminho, acao: b.acao, mensagem: b.mensagem });
-  if (caminho === 'autoedicao' && b.acao === 'abrir') return { ok: true, editaveis: { nome_exibicao: 'Clínica Painel A', fuso_horario: 'America/Sao_Paulo', assistente_dono_ativa: 'SIM', dono_pode_editar: 'SIM', duracao_padrao_min: duracao }, papel: 'dono', recursos: { pacientes: true, assistente_dono: true } };
+  if (caminho === 'autoedicao' && b.acao === 'abrir') return { ok: true, editaveis: { nome_exibicao: 'Clínica Painel A', fuso_horario: 'America/Sao_Paulo', assistente_dono_ativa: 'SIM', dono_pode_editar: 'SIM', duracao_padrao_min: duracao }, papel: 'dono', recursos: { pacientes: true, assistente_dono: true, assistente_painel: true } };
   if (caminho === 'assistente-dono') {
     if (/duração/.test(b.mensagem)) return { ok: true, resposta: 'Vai mudar *Duração da consulta*: de 30 para 45. Confirma?', confirmar: true, mudou: [], areas: [] };
     if (/^Sim, confirmo/.test(b.mensagem) && chamadas.some(c => /duração/.test(c.mensagem || ''))) { duracao = '45'; return { ok: true, resposta: 'Pronto, a duração da consulta agora é 45.', confirmar: false, mudou: ['Ajuste do painel alterado'], areas: ['ajustes'] }; }
@@ -46,7 +46,7 @@ await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => {
 const erros = [];
 const page = await ctx.newPage(); page.setDefaultTimeout(8000); page.on('pageerror', e => erros.push(String(e)));
 await page.goto(site.base + '/painel/#hoje'); await page.locator('#hojeCorpo').waitFor();
-await page.click('#btnChat'); await page.locator('#chatTexto').waitFor();
+await page.click('#btnBalao'); await page.locator('#painelChat').getByRole('button', { name: 'Pular' }).click(); await page.locator('#chatTexto').waitFor();   // a apresentação da primeira vez (DEC-326): Pular
 
 // 1. o cartão "Confirmar"
 await page.locator('#chatTexto').fill('Marca a Maria Souza quarta às 14h');

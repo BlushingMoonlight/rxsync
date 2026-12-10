@@ -98,13 +98,14 @@ function montarNav() {
   trocar($('navTrilho'), areasVisiveis().map(a => item(a)), item(['conta', 'Conta', 'conta']));
   trocar($('navLateral'), areasVisiveis().map(a => item(a)));
   trocar($('navLateralPe'), item(['conta', 'Conta', 'conta']));
-  trocar($('btnBusca'), icone('busca')); trocar($('btnChat'), icone('chat')); trocar($('btnConta'), icone('conta'));
+  trocar($('btnBusca'), icone('busca')); trocar($('btnConta'), icone('conta'));
+  trocar($('btnBalao'), icone('chat'), el('span', { class: 'balao-rotulo', text: 'Assistente de gestão' }), el('span', { class: 'selo-cont', id: 'balaoSelo', hidden: true }));
   $('btnConta').setAttribute('data-area', 'conta');
-  $('btnChat').hidden = sem('assistente_dono');
+  $('btnBalao').hidden = sem('assistente_painel');   // rxsync-sistema DEC-326: o balão em todos os planos
 }
 $('btnConta').addEventListener('click', () => ir('conta'));
 $('btnBusca').addEventListener('click', () => buscaAbrir());
-$('btnChat').addEventListener('click', () => chatAbrir());
+$('btnBalao').addEventListener('click', () => chatAbrir());
 document.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && !$('app').hidden) { e.preventDefault(); buscaAbrir(); } });
 // Teclado aberto no celular: esconde a barra de baixo e o botão fixo.
 document.addEventListener('focusin', e => { if (e.target.matches('input, select, textarea')) document.body.classList.add('teclado'); });

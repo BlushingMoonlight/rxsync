@@ -44,7 +44,7 @@ const EDITAVEIS = { nome_exibicao: 'Clínica Exemplo', fuso_horario: 'America/Sa
   formas_pagamento: 'Pix, cartão de crédito em até 3 vezes e débito. O pagamento é feito na recepção ou pelo link enviado depois de marcar.',
   convenios_parcerias: 'Atendemos dois convênios, com guia autorizada antes da consulta. Pergunte o seu convênio pelo WhatsApp.',
   politica_agendamento: 'Desmarque com 24 horas de antecedência. Tolerância de 15 minutos de atraso. Primeira consulta: chegue 10 minutos antes.' };
-const RECURSOS = Object.fromEntries(['documentos', 'fila', 'pesquisa', 'reconhecer', 'tipo_visita', 'empilhamento', 'preconsulta', 'medicos', 'relacionamento', 'assistente_dono', 'pacientes'].map(k => [k, true]));
+const RECURSOS = Object.fromEntries(['documentos', 'fila', 'pesquisa', 'reconhecer', 'tipo_visita', 'empilhamento', 'preconsulta', 'medicos', 'relacionamento', 'assistente_dono', 'assistente_painel', 'pacientes'].map(k => [k, true]));
 
 function responder(caminho, b) {
   const d = b.dados || {};

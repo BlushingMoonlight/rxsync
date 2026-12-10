@@ -82,6 +82,7 @@ export const PAGINAS = {
   // Termos v13 (rxsync-sistema DEC-299): o mesmo da v12.
   'termos/2026-12-v13.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
   'termos/2026-12-v14.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
+  'termos/2026-12-v15.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
   // O endereço fixo (/termos/, DEC-281): a cópia da versão mais nova, com a mesma regra dela.
   'termos/index.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
 };

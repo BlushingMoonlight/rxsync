@@ -25,7 +25,7 @@ const SEM_PLANO = { situacao: 'teste', sem_plano: true, plano_chave: '', plano: 
 function responder(caminho, b, op) {
   if (caminho === 'painel-entrada') {
     if (b.acao === 'assistente_estado') return { ok: true, ativo: true, status: 'Ativo', pode_pausar: true };
-    return { ok: true, pendente: false, versao: '2026-12-v14' };
+    return { ok: true, pendente: false, versao: '2026-12-v15' };
   }
   if (caminho === 'autoedicao') {
     if (b.acao === 'abrir') return { ok: true, papel: 'dono', editaveis: { nome_exibicao: 'Clínica Inventada', fuso_horario: 'America/Sao_Paulo' },

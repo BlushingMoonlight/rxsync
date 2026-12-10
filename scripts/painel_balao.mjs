@@ -1,0 +1,137 @@
+// Painel (painel/, DEC-156): testa pela tela o balão do assistente de gestão (rxsync-sistema DEC-326), com o n8n SIMULADO
+// aqui (nada sai para a internet):
+//   1. o balão fica no canto de baixo (sem o ícone no alto), ao lado da ação fixa no celular, sem cobri-la, e com o nome
+//      do iPad em diante;
+//   2. o primeiro toque mostra a apresentação (3 passos, os exemplos do plano); "Começar" marca como vista no servidor
+//      (tour_marcar, assistente_gestao) e abre a conversa; fechar e abrir de novo não mostra outra vez; "Como funciona" revê;
+//   3. o "Desfazer" do "O que mudou" manda o número da proposta ao workflow 13 e mostra o que foi desfeito;
+//   4. a resposta que chega com a conversa fechada põe o número no balão;
+//   5. no Essencial: o balão também; a conversa sem a linha do WhatsApp nem os documentos; os exemplos do plano; tocar num
+//      exemplo começa a conversa com ele.
+// Uso (precisa do Playwright): node scripts/painel_balao.mjs
+import { abrirNavegador, servirSite } from './central_simulado.mjs';
+let falhas = 0; const ok = (c, m) => { if (!c) { console.log('✗ ' + m); falhas++; } else console.log('✓ ' + m); return c; };
+const N8N = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/';
+const SESSAO = 'a'.repeat(64);
+const site = await servirSite(); const browser = await abrirNavegador();
+const erros = [];
+
+async function abrir(plano, largura, op = {}) {
+  const chamadas = [];
+  const gestao = plano !== 'Essencial';
+  const responder = (caminho, b) => {
+    chamadas.push({ caminho, ...b });
+    if (caminho === 'autoedicao' && b.acao === 'abrir') return { ok: true, papel: 'dono', somenteLeitura: { plano },
+      editaveis: { nome_exibicao: 'Clínica Balão', fuso_horario: 'America/Sao_Paulo', assistente_dono_ativa: 'SIM', dono_pode_editar: 'SIM' },
+      recursos: { pacientes: gestao, assistente_dono: gestao, assistente_painel: true, assistente_limite_dia: gestao ? 60 : 20 } };
+    if (caminho === 'painel-entrada' && b.acao === 'tour_ler') return { ok: true, tour: op.visto ? { assistente_gestao: 'visto', '*': 'pulado' } : { '*': 'pulado' } };
+    if (caminho === 'assistente-dono') {
+      if (b.desfazer) return { ok: true, resposta: 'Desfeito: Preços voltou a ficar como estava (Consulta particular: R$ 350).', desfeito: true, mudou: ['Ajuste desfeito: Preços'], areas: ['ajustes'] };
+      if (/^Sim, confirmo/.test(b.mensagem)) return { ok: true, resposta: 'Pronto. A assistente já usa o valor novo.', confirmar: false, mudou: ['Ajuste do painel alterado'], areas: ['ajustes'],
+        desfazer: [{ proposta: '7', o_que: 'Preços (Assistente › Valores, convênios e regras)' }] };
+      return { ok: true, resposta: 'Vou mudar os *Preços*: de R$ 350 para R$ 280. Confirma?', confirmar: true, mudou: [], areas: [] };
+    }
+    if (caminho === 'integracao-agenda') return { ok: true, conectado: false };
+    return { ok: true, data: [] };
+  };
+  const ctx = await browser.newContext({ viewport: { width: largura, height: largura < 700 ? 844 : 1100 } });
+  await ctx.addInitScript(s => { try { sessionStorage.setItem('painel_sessao', s); } catch (e) {} }, SESSAO);
+  await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, async r => {
+    const q = r.request();
+    if (!q.url().startsWith(N8N)) return r.abort();
+    if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } });
+    let b = {}; try { b = JSON.parse(q.postData() || '{}'); } catch {}
+    if (b.mensagem === 'devagar') await new Promise(f => setTimeout(f, 700));
+    return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(responder(q.url().slice(N8N.length), b)) });
+  });
+  const page = await ctx.newPage(); page.setDefaultTimeout(8000); page.on('pageerror', e => erros.push(String(e)));
+  await page.goto(site.base + '/painel/#' + (op.rota || 'hoje')); await page.locator('#btnBalao').waitFor();
+  return { page, ctx, chamadas };
+}
+const chat = page => page.locator('#painelChat');
+
+// 1. o lugar do balão
+{
+  const { page, ctx } = await abrir('Gestão Inteligente', 390, { rota: 'agenda' });
+  ok(await page.locator('header #btnChat, .topo #btnBalao').count() === 0, 'sem o ícone do assistente no alto');
+  const fixa = page.locator('.acao-fixa:visible').first();
+  if (await fixa.count()) {
+    const a = await fixa.boundingBox(), b = await page.locator('#btnBalao').boundingBox();
+    ok(a.x + a.width <= b.x && Math.abs((a.y + a.height / 2) - (b.y + b.height / 2)) < 12, 'celular: a ação fixa encolhe e o balão fica ao lado dela, na mesma linha');
+  } else ok(false, 'a Agenda do celular tem a ação fixa');
+  ok(!(await page.locator('#btnBalao .balao-rotulo').isVisible()), 'celular: só o desenho do balão (o nome fica para o leitor de tela)');
+  await ctx.close();
+  const p2 = await abrir('Gestão Inteligente', 820, { visto: true });
+  ok(await p2.page.locator('#btnBalao .balao-rotulo').isVisible(), 'iPad: o balão com o nome "Assistente de gestão"');
+  await p2.ctx.close();
+}
+
+// 2 a 4. Gestão: a apresentação, a conversa, o "Desfazer" e o número no balão
+{
+  const { page, ctx, chamadas } = await abrir('Gestão Inteligente', 390);
+  await page.click('#btnBalao');
+  await chat(page).getByText('1 de 3').waitFor();
+  ok(await chat(page).getByText('Peça, em vez de procurar nos ajustes').isVisible(), 'primeira vez: a apresentação, passo 1 de 3');
+  await chat(page).getByRole('button', { name: 'Continuar' }).click();
+  const ex = await chat(page).locator('.apres-exemplo').allTextContents();
+  ok(ex.length === 3 && /R\$\s280/.test(ex[0]) && ex[2].includes('Dra. Clara'), 'passo 2: os 3 exemplos do Gestão, do simples ao mais completo');
+  await chat(page).getByRole('button', { name: 'Continuar' }).click();
+  ok(await chat(page).getByText('Nada muda sem o seu “sim”').isVisible(), 'passo 3: nada muda sem o "sim" e o "Desfazer" por 24 horas');
+  await chat(page).getByRole('button', { name: 'Começar' }).click();
+  await page.locator('#chatTexto').waitFor();
+  ok(chamadas.some(c => c.acao === 'tour_marcar' && c.dados && c.dados.tela === 'assistente_gestao' && c.dados.estado === 'visto'), '"Começar" marca a apresentação como vista no servidor (assistente_gestao)');
+  const corpo = await chat(page).textContent();
+  ok(corpo.includes('Também no seu WhatsApp') && corpo.includes('documentos dos pacientes') && corpo.includes('Convida para voltar'), 'Gestão: a linha do WhatsApp, os documentos e as sugestões do plano');
+  await chat(page).getByRole('button', { name: 'Fechar' }).click();
+  await page.waitForTimeout(150);
+  ok(await page.locator('#btnBalao').isVisible() && await page.evaluate(() => document.activeElement.id === 'btnBalao'), 'fechar: o balão volta, com o foco nele');
+  await page.click('#btnBalao'); await page.locator('#chatTexto').waitFor();
+  ok(await chat(page).locator('.apres').count() === 0, 'abrir de novo: direto na conversa');
+  await chat(page).getByRole('button', { name: 'Como funciona' }).click();
+  ok(await chat(page).getByText('1 de 3').isVisible(), '"Como funciona" revê a apresentação');
+  await chat(page).getByRole('button', { name: 'Pular' }).click(); await page.locator('#chatTexto').waitFor();
+  // 3. o "Desfazer"
+  await page.fill('#chatTexto', 'A consulta particular passou para R$ 280.'); await page.click('#chatEnviar');
+  await chat(page).getByRole('button', { name: 'Confirmar' }).click();
+  const des = chat(page).getByRole('button', { name: 'Desfazer' });
+  await des.waitFor();
+  ok(await chat(page).getByText('Dá para desfazer por 24 horas.').isVisible(), '"O que mudou" com "Desfazer" e o prazo de 24 horas');
+  await des.click();
+  await chat(page).getByText('Ajuste desfeito: Preços').waitFor();
+  const d = chamadas.filter(c => c.caminho === 'assistente-dono').pop();
+  ok(d.desfazer === '7' && d.mensagem === '', '"Desfazer" manda o número da proposta ao workflow 13, sem mensagem');
+  ok(await des.isDisabled(), 'depois de desfeito, o botão se desliga');
+  // 4. a resposta que chega com a conversa fechada
+  await page.fill('#chatTexto', 'devagar'); await page.click('#chatEnviar');
+  await chat(page).getByRole('button', { name: 'Fechar' }).click();
+  await page.locator('#balaoSelo').waitFor({ state: 'visible' });
+  ok((await page.locator('#balaoSelo').textContent()) === '1', 'a resposta com a conversa fechada põe o número no balão');
+  await page.click('#btnBalao');
+  ok(await page.locator('#balaoSelo').isHidden(), 'abrir a conversa tira o número');
+  await ctx.close();
+}
+
+// 5. Essencial
+{
+  const { page, ctx, chamadas } = await abrir('Essencial', 390, { visto: true });
+  ok(await page.locator('#btnBalao').isVisible(), 'Essencial: o balão também');
+  await page.click('#btnBalao'); await page.locator('#chatTexto').waitFor();
+  const corpo = await chat(page).textContent();
+  ok(!corpo.includes('WhatsApp') && !corpo.includes('documentos') && corpo.includes('Sábado agora atendemos'), 'Essencial: sem a linha do WhatsApp nem os documentos; as sugestões do plano');
+  await chat(page).getByRole('button', { name: 'Como funciona' }).click();
+  await chat(page).getByRole('button', { name: 'Continuar' }).click();
+  const ex = chat(page).locator('.apres-exemplo');
+  ok((await ex.allTextContents()).join(' ').includes('Assistente › Urgência e equipe'), 'Essencial: os exemplos do plano dele');
+  await ex.first().click(); await page.locator('#chatTexto').waitFor();
+  ok(await page.inputValue('#chatTexto') === 'Sábado agora atendemos das 8h às 12h.', 'tocar num exemplo começa a conversa com ele');
+  ok(!chamadas.some(c => c.acao === 'tour_marcar'), 'rever a apresentação já vista não marca de novo');
+  await page.evaluate(() => { document.querySelector('#painelChat [aria-label="Fechar"]').click(); location.hash = 'conta/gestao'; });
+  await page.locator('#fld_dono_pode_editar, [data-campo="dono_pode_editar"], #campo_dono_pode_editar').first().waitFor({ state: 'attached' });
+  const tela = await page.locator('#telas').textContent();
+  ok(tela.includes('Até 20 perguntas por dia'), 'Essencial: Conta › Assistente de gestão diz o limite de 20 por dia');
+  await ctx.close();
+}
+ok(!erros.length, 'sem erro de script na página' + (erros.length ? ': ' + erros.join(' | ') : ''));
+await browser.close(); site.fechar();
+console.log(falhas ? `${falhas} falha(s).` : 'Tudo certo: o balão do assistente de gestão.');
+process.exit(falhas ? 1 : 0);
