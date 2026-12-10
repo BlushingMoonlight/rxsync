@@ -160,7 +160,7 @@ const importacoes = () => chamadas.filter(c => c.acao === 'agenda_importar');
   await page.getByRole('button', { name: /^Importar \d+ consultas?$/ }).click();
   await page.click('#confOk');
   await page.getByText(/consultas? importadas?/).waitFor();
-  ok(/sem telefone, sem lembrete/.test(await page.locator('#aiTela').textContent()), 'o fim diz quantas entraram sem telefone, sem lembrete');
+  ok(/sem telefone: complete na Agenda, no filtro "Sem telefone"/.test(await page.locator('#aiTela').textContent()), 'o fim diz quantas entraram sem telefone e onde completar');
   ok(importacoes().some(c => c.dados.gravar === true && c.dados.sistema === 'ics'), 'gravação com o sistema "ics" (' + n.trim() + ')');
   // reimportar o mesmo arquivo: nada duplica
   await page.getByRole('button', { name: 'Importar outro arquivo' }).click();
