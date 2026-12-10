@@ -64,7 +64,7 @@ for (const largura of [390, 820, 1024]) {
   const d = pedido && pedido.corpo.dados || {};
   ok(pedido && pedido.caminho === 'cadastro' && pedido.origem === 'rxsync-site-2026' && pedido.corpo._armadilha === '', 'o conta_pedir vai ao cadastro com a origem do site e a armadilha vazia' + L);
   ok(d.nome === 'Ana Inventada' && d.email === 'ana@clinica-inventada.test' && d.whatsapp === '41999990101' && d.aceite === true && d.aceite_whatsapp === true
-    && d.versao_termos === '2026-12-v13' && d.versao_politica === '2026-12-v33', 'com o nome, o e-mail, o WhatsApp só com dígitos, o aceite único, as versões e a caixa do WhatsApp' + L);
+    && d.versao_termos === '2026-12-v14' && d.versao_politica === '2026-12-v34', 'com o nome, o e-mail, o WhatsApp só com dígitos, o aceite único, as versões e a caixa do WhatsApp' + L);
   ok(d.utm_source === 'google' && d.utm_campaign === 'verao' && /\/contratar\.html$/.test(d.origem) && !JSON.stringify(pedido.corpo).includes('XYZ') && !('plano' in d) && !('ciclo' in d),
     'com a campanha da aba e o endereço sem a query, sem o código do clique e sem o plano' + L);
   ok((await page.locator('#emailMostrado').textContent()) === 'a•••@clinica-inventada.test' && /Reenviar em \d:\d\d/.test(await page.locator('#reenviarEspera').textContent())
