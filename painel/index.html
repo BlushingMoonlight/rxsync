@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wYO0JHeeCM8cwu7HWG+oUtVxk6EMe6/b0BzJYQ0Z7bs=' 'self'; style-src 'sha256-34UCxaHEo93UMFWl55n+YxuUDMDllARlsFN1ZwelBS4=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://brasilapi.com.br; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-c1G65Ac/ZBbSEIuEDxmQrhtewYTXvv52L3r3+ghlD2A=' 'self'; style-src 'sha256-34UCxaHEo93UMFWl55n+YxuUDMDllARlsFN1ZwelBS4=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://brasilapi.com.br; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -1159,7 +1159,7 @@ document.addEventListener('focusout', () => setTimeout(() => { if (!document.act
 
 const semWhats = () => { const c = CONTA || {}; return c.no_ar === false || c.situacao === 'teste_aguardando'; };
 function pausada() { return !!(PAUSA && PAUSA.ativo === false && PAUSA.status === 'Ativo' && PAUSA.pausa_motivo !== 'desconectado'); }
-function desconectada() { return !!((PAUSA && PAUSA.ativo === false && PAUSA.pausa_motivo === 'desconectado') || (CONTA && CONTA.whatsapp_desconectado)); }
+function desconectada() { return !!((PAUSA && PAUSA.ativo === false && PAUSA.pausa_motivo === 'desconectado') || (CONTA && CONTA.whatsapp_desconectado && !['suspenso', 'teste_encerrado'].includes(CONTA.situacao))); }
 const pausaRetomavel = () => !!(PAUSA && PAUSA.pode_retomar && PAUSA.pausa_motivo !== 'pedido');
 function pausaQuando(t) { const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(t || ''); return m ? m[3] + '/' + m[2] + ' às ' + m[4] : ''; }
 function pausaTexto() {
@@ -3307,9 +3307,9 @@ function assistenteEstadoRender() {
   document.querySelectorAll('#cardPausa [data-estado-curto]').forEach(p => { p.textContent = e.curto; });
   let t = e.t2;
   if (!PAUSA) t = 'Não consegui ver a situação da assistente agora. Abra o painel de novo em instantes.';
-  else if (PAUSA.pode_pausar) t = 'A assistente está atendendo. Pausar faz ela parar de responder os pacientes no WhatsApp: as mensagens continuam chegando para a equipe responder, e os lembretes e avisos automáticos também param. Dá para retomar aqui a qualquer momento.';
   else if (pausada()) t = pausaTexto();
   else if (desconectada()) t = e.t1 + '. ' + e.t2;   // rxsync-sistema DEC-331   // rxsync-sistema DEC-317: quem pausou, quando e o que fazer
+  else if (PAUSA.pode_pausar) t = 'A assistente está atendendo. Pausar faz ela parar de responder os pacientes no WhatsApp: as mensagens continuam chegando para a equipe responder, e os lembretes e avisos automáticos também param. Dá para retomar aqui a qualquer momento.';
   else if (CONTA.situacao === 'em_teste' || CONTA.situacao === 'teste_aguardando' || CONTA.situacao === 'teste_encerrado' || CONTA.no_ar === false) t = e.t2 + ' A pausa pelo painel vale quando a assistente está no ar com o plano contratado.';
   txt.textContent = t;
   const l = [];

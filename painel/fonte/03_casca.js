@@ -116,7 +116,8 @@ document.addEventListener('focusout', () => setTimeout(() => { if (!document.act
 const semWhats = () => { const c = CONTA || {}; return c.no_ar === false || c.situacao === 'teste_aguardando'; };
 function pausada() { return !!(PAUSA && PAUSA.ativo === false && PAUSA.status === 'Ativo' && PAUSA.pausa_motivo !== 'desconectado'); }
 // rxsync-sistema DEC-331: conectou, responde. A parada pela desconexão do WhatsApp volta sozinha ao reconectar, sem botão.
-function desconectada() { return !!((PAUSA && PAUSA.ativo === false && PAUSA.pausa_motivo === 'desconectado') || (CONTA && CONTA.whatsapp_desconectado)); }
+// A suspensa e a do teste encerrado não voltam com a reconexão: com elas, o texto é o da situação, nunca "volta sozinha".
+function desconectada() { return !!((PAUSA && PAUSA.ativo === false && PAUSA.pausa_motivo === 'desconectado') || (CONTA && CONTA.whatsapp_desconectado && !['suspenso', 'teste_encerrado'].includes(CONTA.situacao))); }
 // O "Retomar a assistente" fica só para desfazer a pausa que o próprio painel fez (o "Pausar a assistente"; DEC-331).
 const pausaRetomavel = () => !!(PAUSA && PAUSA.pode_retomar && PAUSA.pausa_motivo !== 'pedido');
 function pausaQuando(t) { const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(t || ''); return m ? m[3] + '/' + m[2] + ' às ' + m[4] : ''; }
