@@ -36,7 +36,12 @@
       return el('div', { class: 'campo' }, el('span', { class: 'rot', id: id + 'Rot', text: rotulo }), g);
     };
     const precoTxt = el('p', { class: 'num tit-bloco', 'aria-live': 'polite' }), itens = el('ul', { class: 'peq mudo' });
-    const preco = () => { const Q = P.precos[esc.plano]; precoTxt.textContent = 'R$\u00a0' + Q[esc.forma] + sufixo(esc.forma) + ' · ' + forma(esc.forma); trocar(itens, Q.itens.map(i => el('li', { text: i }))); };
+    // O resumo do contrato (DEC-302, J-77): os 4 pontos antes de pagar, com os números que o servidor manda (a Implantação
+    // completa da tabela precos e a franquia desta clínica) e o link para os Termos. O prazo segue o ciclo escolhido.
+    const prazoTxt = el('span');
+    const preco = () => { const Q = P.precos[esc.plano]; precoTxt.textContent = 'R$\u00a0' + Q[esc.forma] + sufixo(esc.forma) + ' · ' + forma(esc.forma); trocar(itens, Q.itens.map(i => el('li', { text: i })));
+      prazoTxt.textContent = esc.forma === 'mensal' ? 'no mensal, sem fidelidade: cancele pelo painel quando quiser, sem multa, com 30 dias de aviso.'
+        : 'no anual, o contrato é de 12 meses; se sair antes, paga a diferença para o preço do mensal nos meses usados.'; };
     const ent = (id, extra) => el('input', { class: 'entrada', id, type: 'text', maxlength: '160', ...(extra || {}) });
     const F = {
       documento: ent('plnDoc', { class: 'entrada num', inputmode: 'numeric', maxlength: '18', autocomplete: 'off' }),
@@ -107,8 +112,21 @@
         campo('bairro', 'Bairro'),
         el('div', { class: 'duas-col rente' }, campo('cidade', 'Cidade'), campo('uf', 'UF')),
         el('label', { class: 'marcar' }, impl, el('span', {}, 'Quero a Implantação completa', el('span', { class: 'mudo', text: nomeVal }))),
+        resumo(a, prazoTxt),
         irBtn,
         el('p', { class: 'dica', text: 'O pagamento é no Asaas, por Pix, boleto ou cartão. ' + (a.email_cobranca ? 'O link chega em ' + a.email_cobranca + '.' : 'O link chega no e-mail da conta.') })));
+  }
+  // O resumo do contrato: prazo e cancelamento, a Implantação completa, o limite de mensagens e o que a assistente não faz.
+  function resumo(a, prazoTxt) {
+    const num = n => Number(n).toLocaleString('pt-BR');
+    const ponto = (tit, ...txt) => el('li', {}, el('strong', { text: tit + ': ' }), ...txt);
+    return el('div', { class: 'campo', id: 'plnResumo' }, el('h2', { class: 'tit-bloco', text: 'Resumo do contrato' }),
+      el('ul', { class: 'peq' },
+        ponto('Prazo e cancelamento', prazoTxt, ' Em qualquer plano, a RXSync devolve o que você pagou se desistir em até 7 dias depois do primeiro pagamento.'),
+        ponto('Implantação completa', 'opcional' + (a.implantacao_valor ? ', R$\u00a0' + a.implantacao_valor : '') + ', cobrada uma vez só, com a primeira mensalidade, se você marcar acima.'),
+        ponto('Limite de mensagens', (Number(a.franquia) > 0 ? 'até ' + num(a.franquia) + ' por mês' : 'a franquia do mês do Anexo I dos Termos') + ', contando as que a assistente envia e recebe. Podemos avisar perto do limite; o que passar só é cobrado com o seu aceite por escrito.'),
+        ponto('O que a assistente não faz', 'não dá diagnóstico, não interpreta exame nem indica tratamento ou remédio. Ela cuida do atendimento e da agenda e passa à equipe o que é de saúde ou urgente.')),
+      el('p', { class: 'dica' }, 'O contrato completo está nos ', el('a', { href: '/termos/', target: '_blank', rel: 'noopener', text: 'Termos de Uso' }), '.'));
   }
   // Depois do ok: volta a Plano e pagamento com "Gerando…" e só carrega de novo quando o 30 já gerou (como o "pagar o teste").
   function gerando() {
