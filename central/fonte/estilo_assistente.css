@@ -1,4 +1,18 @@
 /* ---------- IA da Central (DEC-145): o assistente ao lado (1180 px ou mais) ou em tela cheia (iPad em pé e celular) ---------- */
+/* O balão do canto de baixo (rxsync-sistema DEC-326): no celular, só o desenho, acima da barra de baixo; do iPad em diante,
+   com o nome. Some com a conversa aberta e com o teclado. */
+.balao-ia { position: fixed; z-index: 41; right: calc(var(--e-4) + env(safe-area-inset-right, 0px)); bottom: calc(var(--barra-h) + var(--e-3) + env(safe-area-inset-bottom, 0px));
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--e-2); width: calc(var(--alvo-principal) + var(--e-2)); height: calc(var(--alvo-principal) + var(--e-2));
+  padding: 0; border: 0; border-radius: var(--r-capsula); background: var(--primaria); color: var(--botao-texto); box-shadow: var(--sombra-menu); cursor: pointer; font: inherit; font-weight: 600; }
+.balao-ia:active { background: var(--primaria-forte); }
+.balao-ia:focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; }
+.balao-ia .balao-rotulo { display: none; }
+.casca.com-assistente .balao-ia, body.teclado .balao-ia { display: none; }
+@media (min-width: 768px) {
+  .balao-ia { bottom: calc(var(--e-6) + env(safe-area-inset-bottom, 0px)); right: calc(var(--e-6) + env(safe-area-inset-right, 0px)); width: auto; padding: 0 var(--e-5) 0 var(--e-4); }
+  .balao-ia .balao-rotulo { display: inline; }
+  .casca .conteudo { padding-bottom: calc(var(--e-12) + var(--e-10) + var(--e-4)); }
+}
 .painel-ia { display: none; }
 .casca.com-assistente .painel-ia { display: flex; flex-direction: column; position: fixed; inset: 0; z-index: 60; background: var(--superficie); min-width: 0;
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
@@ -24,9 +38,6 @@
 .ia-aviso { display: flex; gap: var(--e-2); align-items: flex-start; margin: 0; padding: var(--e-2) var(--e-4); font-size: var(--t-12); line-height: 1.45; color: var(--info-texto); background: var(--info-fundo); }
 .ia-aviso .icone { flex: none; margin-top: 2px; }
 .ia-falas { flex: 1; min-height: 0; overflow-y: auto; padding: var(--e-4); display: flex; flex-direction: column; gap: var(--e-4); }
-.ia-vazio ul { list-style: none; margin: var(--e-2) 0 0; padding: 0; display: grid; gap: var(--e-2); }
-.ia-exemplo { width: 100%; min-height: var(--alvo); text-align: left; padding: var(--e-2) var(--e-3); border-radius: var(--r-2); border: 1px solid var(--borda-forte); background: var(--superficie-2); color: var(--texto); font: inherit; font-size: var(--t-14); cursor: pointer; }
-.ia-exemplo:hover { border-color: var(--primaria); }
 .ia-fala { display: flex; flex-direction: column; gap: var(--e-2); max-width: 100%; min-width: 0; }
 .ia-fala.jean { align-self: flex-end; max-width: 88%; }
 .ia-fala.jean .ia-texto { background: var(--primaria-suave); color: var(--texto); border-radius: var(--r-3) var(--r-3) var(--r-1) var(--r-3); padding: var(--e-2) var(--e-3); }

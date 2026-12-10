@@ -5,7 +5,7 @@ const LIGAR_NIVEL2 = { pesquisa_ativa: 'A assistente passa a mandar a pesquisa d
   func_reativacao: 'A assistente passa a escrever, sem o paciente pedir, para quem não volta há um tempo.' };
 // Qual recurso destrava cada campo do Gestão (o mesmo que o servidor confere ao salvar).
 const CAMPO_RECURSO = { pesquisa_ativa: 'pesquisa', pesquisa_horas: 'pesquisa', link_avaliacao_google: 'pesquisa', func_empilhamento: 'empilhamento',
-  assistente_dono_ativa: 'assistente_dono', dono_whatsapp: 'assistente_dono', dono_pode_editar: 'assistente_dono', briefing_horario: 'assistente_dono', briefing_dias: 'assistente_dono',
+  assistente_dono_ativa: 'assistente_painel', dono_whatsapp: 'assistente_dono', dono_pode_editar: 'assistente_painel', briefing_horario: 'assistente_dono', briefing_dias: 'assistente_dono',
   func_documentos: 'documentos', func_fila: 'fila', func_reconhecer: 'reconhecer', func_tipo_visita: 'tipo_visita', func_preconsulta: 'preconsulta', func_medicos: 'medicos',
   func_retorno: 'relacionamento', retorno_prazo_dias: 'relacionamento', func_reativacao: 'relacionamento', reativacao_dias: 'relacionamento', relac_limite_dia: 'relacionamento' };
 const GESTAO = ['documentos', 'fila', 'pesquisa', 'reconhecer', 'tipo_visita', 'empilhamento', 'preconsulta', 'medicos', 'relacionamento', 'assistente_dono', 'pacientes'];

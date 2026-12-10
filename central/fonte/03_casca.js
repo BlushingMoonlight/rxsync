@@ -27,6 +27,12 @@ est.contadores = {};
 function ir(rota) { if (location.hash === '#' + rota) rotear(); else location.hash = rota; }
 function secaoAtiva() { const a = (location.hash || '#hoje').slice(1).split('/')[0]; return a === 'mais' ? 'mais' : (SECOES.find(s => s.id === a) || { id: 'hoje' }).id; }
 function montarNav() {
+  // IA da Central (DEC-145): o balão do canto de baixo (rxsync-sistema DEC-326, no lugar do ícone do alto), só com a chave
+  // tela_assistente ligada; some com a conversa aberta.
+  const bal = $('btn-assistente');
+  if (!ligada('tela_assistente')) { if (bal) bal.remove(); }
+  else if (!bal) $('app').append(el('button', { class: 'balao-ia', id: 'btn-assistente', type: 'button', 'aria-label': 'Assistente', 'aria-expanded': String(ia.aberto), 'aria-controls': 'assistente', onclick: alternarAssistente },
+    icone('assistente'), el('span', { class: 'balao-rotulo', text: 'Assistente' })));
   const ativa = secaoAtiva(); const trilho = naLista(TRILHO), barra = naLista(BARRA);
   // AF-24 (DEC-275): o "Mais" soma o número das seções que ficam nele (hoje, a Saúde do sistema), como o menu do computador.
   const contMais = fora => { const n = SECOES.filter(s => visivel(s) && !fora.some(f => f.id === s.id)).reduce((t, s) => t + (Number(est.contadores[s.id]) || 0), 0);
@@ -64,8 +70,6 @@ function topo(titulo, caminho, voltar) {
       rota ? el('a', { href: '#' + rota, text: nome }) : el('span', { 'aria-current': 'page', text: nome }))))),
     el('button', { class: 'busca-campo', type: 'button', onclick: abrirBusca }, icone('busca', 'p'), 'Buscar clínica, código ou tela', el('kbd', { text: '⌘K' })),
     el('button', { class: 'btn-ic btn-busca', type: 'button', 'aria-label': 'Buscar clínica ou tela', onclick: abrirBusca }, icone('busca')),
-    // IA da Central (DEC-145): o assistente ao lado, só com a chave tela_assistente ligada.
-    ligada('tela_assistente') ? el('button', { class: 'btn-ic', id: 'btn-assistente', type: 'button', 'aria-label': 'Assistente', title: 'Assistente', 'aria-expanded': String(ia.aberto), 'aria-controls': 'assistente', onclick: alternarAssistente }, icone('assistente')) : null,
     el('button', { class: 'btn-ic', type: 'button', 'aria-label': 'Atualizar', title: 'Atualizar', onclick: () => { est.clientes = null; rotear(); } }, icone('atualizar')));
 }
 async function rotear() {

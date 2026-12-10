@@ -71,9 +71,8 @@ function desenharAssistente() {
 }
 function desenharFalas() {
   const lista = $('ia-falas'); if (!lista) return;
-  trocar(lista, ia.falas.length ? ia.falas.map(fala) : el('div', { class: 'ia-vazio' }, el('p', { class: 'mudo', text: 'Exemplos:' }),
-    el('ul', {}, ['Quantas clínicas estão no ar e quanto entra por mês?', 'Quais testes grátis terminam nesta semana?', 'Quais clínicas estão perto da franquia?'].map(t => el('li', {},
-      el('button', { class: 'ia-exemplo', type: 'button', text: t, onclick: () => { ia.rascunho = t; const x = $('ia-texto'); if (x && !x.disabled) { x.value = t; x.focus(); x.dispatchEvent(new Event('input')); } } }))))));
+  // Sem exemplos na conversa vazia (rxsync-sistema DEC-326): quem usa é só o Jean; os exemplos são só das clínicas.
+  trocar(lista, ia.falas.length ? ia.falas.map(fala) : el('p', { class: 'mudo ia-vazio', text: 'Pergunte sobre as clínicas ou peça uma ação. Nada muda sem você tocar em Confirmar.' }));
   const p = $('ia-pensando');
   trocar(p, ia.esperando ? [el('span', { class: 'ia-ponto', 'aria-hidden': 'true' }), el('span', { text: 'Pensando… pode levar até uns 4 minutos.' }), el('span', { class: 'mudo num', id: 'ia-tempo', 'aria-hidden': 'true', text: '0:00' })] : []);
   const t = $('ia-texto'), b = $('ia-enviar'), n = $('ia-nova');

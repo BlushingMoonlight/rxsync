@@ -415,6 +415,43 @@ select.entrada { background-image: linear-gradient(45deg, transparent 50%, curre
 .painel-chat { position: fixed; z-index: 30; inset: 0; background: var(--superficie); display: flex; flex-direction: column;
   padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }   /* app da Tela de Início: fora da barra de baixo e do entalhe */
 @media (min-width: 1180px) { .painel-chat { left: auto; width: 400px; border-left: 1px solid var(--borda); box-shadow: var(--sombra-janela); } }
+/* O balão do assistente de gestão (rxsync-sistema DEC-326): canto de baixo, à direita. Celular: só o desenho, acima da barra,
+   na linha da ação fixa (que encolhe para ele). iPad e computador: com o nome. Some com o teclado e com a conversa aberta. */
+.balao-ia { position: fixed; z-index: 16; right: calc(var(--e-4) + env(safe-area-inset-right, 0px)); bottom: calc(var(--barra-h) + var(--e-3) + env(safe-area-inset-bottom, 0px));
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--e-2); width: calc(var(--alvo-principal) + var(--e-2)); height: calc(var(--alvo-principal) + var(--e-2));
+  padding: 0; border: 0; border-radius: var(--r-capsula); background: var(--primaria); color: var(--botao-texto); box-shadow: var(--sombra-menu); cursor: pointer; font: inherit; font-weight: 600; }
+.balao-ia:active { background: var(--primaria-forte); }
+.balao-ia:focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; }
+.balao-ia .balao-rotulo { display: none; }
+.balao-ia .selo-cont { top: -4px; right: -4px; border: 2px solid var(--superficie); }
+body.teclado .balao-ia, .painel-chat:not([hidden]) ~ .balao-ia { display: none; }
+.acao-fixa { right: calc(var(--e-4) + var(--alvo-principal) + var(--e-2) + var(--e-3)); }
+@media (min-width: 768px) {
+  .balao-ia { bottom: calc(var(--e-6) + env(safe-area-inset-bottom, 0px)); right: calc(var(--e-6) + env(safe-area-inset-right, 0px)); width: auto; padding: 0 var(--e-5) 0 var(--e-4); }
+  .balao-ia .balao-rotulo { display: inline; }
+  .conteudo { padding-bottom: calc(var(--e-12) + var(--e-10) + var(--e-4)); }
+}
+/* a apresentação (3 passos) e o alto da conversa */
+.cab-acoes { display: flex; align-items: center; gap: var(--e-1); }
+.apres { flex: 1; overflow: auto; padding: var(--e-4) var(--e-4) var(--e-2); display: flex; flex-direction: column; gap: var(--e-3); max-width: 560px; width: 100%; margin: 0 auto; }
+.apres-tit { font-size: var(--t-bloco); line-height: var(--l-bloco); font-weight: 600; }
+.apres-pontos { display: flex; gap: var(--e-1); }
+.apres-pontos span { width: var(--e-6); height: var(--e-1); border-radius: var(--r-capsula); background: var(--borda); }
+.apres-pontos span.atual { background: var(--primaria); }
+.apres-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--e-2); }
+.apres-lista li { display: flex; gap: var(--e-2); align-items: flex-start; }
+.apres-lista li svg { flex: none; margin-top: var(--e-1); color: var(--primaria); }
+.apres-passos { margin: 0; padding-left: var(--e-5); display: flex; flex-direction: column; gap: var(--e-2); }
+.apres-exemplos { display: flex; flex-direction: column; gap: var(--e-2); }
+.apres-exemplo { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; min-height: var(--alvo); padding: var(--e-3); border: 1px solid var(--borda-campo);
+  border-radius: var(--r-cartao); background: var(--superficie); color: var(--texto); font: inherit; cursor: pointer; }
+.apres-exemplo .frase { font-weight: 500; }
+.apres-exemplo .dica { margin: 0; }
+.apres-pe { padding: var(--e-3) var(--e-4) calc(var(--e-3) + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--borda); max-width: 560px; width: 100%; margin: 0 auto; }
+.como { padding: 0; width: var(--alvo); }
+.como .como-txt { display: none; }
+@media (min-width: 768px) { .como { width: auto; padding: 0 var(--e-3); } .como .como-txt { display: inline; } }
+.chat-cartao .desfazer { margin-top: var(--e-2); }
 
 /* QR do WhatsApp */
 .codigo-numeros { font-size: var(--t-numero); line-height: var(--l-numero); font-weight: 600; text-align: center; margin: var(--e-3) 0; user-select: all; }   /* rxsync-sistema DEC-251 */

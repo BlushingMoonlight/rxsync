@@ -72,8 +72,8 @@ function hojeRender() {
     el('div', { class: 'numeros' }, indicador('Conversas', fmtNum(a.conversas), 'pessoas que falaram com a assistente'), indicador('Marcadas pela assistente', fmtNum(a.agendadas_ia), 'consultas sem trabalho da equipe'),
       indicador('Confirmaram presença', a.com_lembrete ? a.presenca_confirmada + ' de ' + a.com_lembrete : '—', 'responderam ao lembrete')),
     el('div', { class: 'pilha' }, btn('Ver resultados', () => ir('resultados'), 'sec', 'grafico')));
-  const colLado = [numeros, sem('assistente_dono') && !HOJE.semGestaoFechado && ehDono() ? el('div', { class: 'cartao pad bloco' }, el('p', { class: 'tit-bloco' }, el('span', { class: 'selo-plano', text: 'Gestão' }), 'Assistente de gestão'),
-    el('p', { class: 'mudo', text: 'Pergunte sobre a agenda e peça mudanças pelo painel ou pelo seu WhatsApp, sem abrir o painel. Faz parte do plano Gestão Inteligente.' }),
+  const colLado = [numeros, sem('assistente_dono') && !HOJE.semGestaoFechado && ehDono() ? el('div', { class: 'cartao pad bloco' }, el('p', { class: 'tit-bloco' }, el('span', { class: 'selo-plano', text: 'Gestão' }), 'Assistente de gestão no WhatsApp'),
+    el('p', { class: 'mudo', text: 'Pergunte sobre a agenda e peça mudanças pelo seu WhatsApp, sem abrir o painel, e receba o resumo do dia. Faz parte do plano Gestão Inteligente. Pelo painel, o assistente já está no seu plano, no balão do canto.' }),
     el('div', { class: 'linha-botoes pilha' }, btn('Conhecer o plano', () => ir('conta/assinatura'), 'sec'), btn('Fechar', () => { HOJE.semGestaoFechado = true; hojeRender(); }, 'fant'))) : null,
     comPassos ? null : el('div', { class: 'bloco', id: 'appBloco', hidden: true }, el('h2', { text: 'Neste aparelho' }), appBox)];
   trocar(box, blocos, el('div', { class: 'ini-colunas' }, el('div', {}, colPrincipal), el('div', {}, colLado)));
@@ -208,7 +208,7 @@ function resUso(u) {
     el('p', {}, el('span', { class: 'num tit-bloco', text: pct + '%' }), el('span', { class: 'mudo', text: ' · ' + fmtNum(u.mes) + ' de ' + fmtNum(fr) + ' da franquia do plano' })),
     el('div', { class: 'uso-barra', role: 'img', 'aria-label': pct + '% da franquia' }, largura(el('i'), pct)),
     el('dl', { class: 'dados pilha' }, [['Hoje', u.hoje], ['Neste ano', u.ano], ['Desde o início', u.total]].map(([k, v]) => [el('dt', { text: k }), el('dd', { class: 'num', text: fmtNum(v) })])),
-    el('p', { class: 'dica', text: nota }), u.dono_hoje ? el('p', { class: 'dica', text: 'Assistente de gestão: ' + fmtNum(u.dono_hoje) + ' de ' + fmtNum(u.dono_limite || 60) + ' perguntas hoje (não entram na franquia).' }) : null,
+    el('p', { class: 'dica', text: nota }), u.dono_hoje ? el('p', { class: 'dica', text: 'Assistente de gestão: ' + fmtNum(u.dono_hoje) + ' de ' + fmtNum(u.dono_limite || 20) + ' perguntas hoje (não entram na franquia).' }) : null,
     u.desde ? el('p', { class: 'legenda', text: 'Contagem desde ' + u.desde.split('-').reverse().join('/') + '. O mês vira no dia 1º.' }) : null));
 }
 function resConquistas(r) {
