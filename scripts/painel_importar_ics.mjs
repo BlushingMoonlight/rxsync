@@ -62,6 +62,13 @@ const RUINS = crlf(['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Google Inc//Goo
   'BEGIN:VEVENT', `DTSTART:${dia(9)}T150000Z`, `DTEND:${dia(9)}T153000Z`, 'UID:iris@exemplo', 'SUMMARY:Iris Exemplo', 'DESCRIPTION:Recepção 31 98000-0007', 'END:VEVENT',
   'BEGIN:VEVENT', 'DTSTART;TZID=America/Sao_Paulo:20270230T100000', 'RRULE:FREQ=YEARLY', 'UID:joana@exemplo', 'SUMMARY:Joana Exemplo', 'END:VEVENT',
   'BEGIN:VEVENT', 'DTSTART;TZID=America/Sao_Paulo:20260131T100000', 'RRULE:FREQ=YEARLY;UNTIL=20280231T000000Z', 'UID:lia@exemplo', 'SUMMARY:Lia Exemplo', 'END:VEVENT',
+  // o telefone do título fica, mesmo repetido em nomes diferentes (a mesma pessoa escrita de outro jeito, a família)
+  'BEGIN:VEVENT', `DTSTART:${dia(10)}T120000Z`, `DTEND:${dia(10)}T123000Z`, 'UID:ana1@exemplo', 'SUMMARY:Ana (11) 98765-0001', 'END:VEVENT',
+  'BEGIN:VEVENT', `DTSTART:${dia(11)}T120000Z`, `DTEND:${dia(11)}T123000Z`, 'UID:ana2@exemplo', 'SUMMARY:Ana Souza retorno (11) 98765-0001', 'END:VEVENT',
+  'BEGIN:VEVENT', `DTSTART:${dia(10)}T130000Z`, `DTEND:${dia(10)}T133000Z`, 'UID:pedrinho@exemplo', 'SUMMARY:Pedrinho 11 98765-0002', 'END:VEVENT',
+  'BEGIN:VEVENT', `DTSTART:${dia(10)}T140000Z`, `DTEND:${dia(10)}T143000Z`, 'UID:clara@exemplo', 'SUMMARY:Clara 11 98765-0002', 'END:VEVENT',
+  // "PIN" em texto comum não corta o celular que vem depois
+  'BEGIN:VEVENT', `DTSTART:${dia(10)}T150000Z`, `DTEND:${dia(10)}T153000Z`, 'UID:otto@exemplo', 'SUMMARY:Otto Exemplo', 'DESCRIPTION:PIN do estacionamento 4455. Cel 11 98888-0003', 'END:VEVENT',
   'END:VCALENDAR']);
 // A ocorrência mudada fica no mesmo arquivo do Google (como o Google exporta).
 const GOOGLE_MUDADA = GOOGLE.replace('END:VCALENDAR', crlf(['BEGIN:VEVENT', `DTSTART;TZID=America/Sao_Paulo:${dia(0)}T150000`, `DTEND;TZID=America/Sao_Paulo:${dia(0)}T155000`,
@@ -198,11 +205,14 @@ const importacoes = () => chamadas.filter(c => c.acao === 'agenda_importar');
   const ls = (importacoes()[antes] || { dados: { linhas: [] } }).dados.linhas, por = n => ls.find(l => l.nome === n) || {};
   ok(por('Fabi Exemplo').telefone === '', 'o fixo da clínica no local não vira o telefone do paciente');
   ok(por('Gabi Exemplo').telefone === '', 'o número da sala do Meet na descrição (depois do link, "(BR)" e "PIN") fica fora');
-  ok(por('Hugo Exemplo').telefone === '' && por('Iris Exemplo').telefone === '', 'o mesmo celular em eventos com nomes diferentes é descartado');
+  ok(por('Hugo Exemplo').telefone === '' && por('Iris Exemplo').telefone === '', 'o mesmo celular só na descrição, em eventos com nomes diferentes, é descartado');
+  ok(por('Ana').telefone === '11987650001' && por('Ana Souza retorno').telefone === '11987650001', 'o telefone do título fica, mesmo em nomes diferentes ("Ana" e "Ana Souza retorno")');
+  ok(por('Pedrinho').telefone === '11987650002' && por('Clara').telefone === '11987650002', 'a família no mesmo celular, no título: cada um fica com o telefone');
+  ok(por('Otto Exemplo').telefone === '11988880003', '"PIN do estacionamento" é texto comum: o celular depois dele entra');
   ok(!ls.some(l => /Joana|Lia/.test(l.nome)), 'as séries com data que não existe ficam fora');
   const texto = await page.locator('#aiTela').textContent();
   ok(/1 telefone descartado/.test(texto), 'a prévia diz quantos telefones foram descartados');
-  ok(/Exemplos de nomes que vão entrar: Fabi Exemplo; Gabi Exemplo; Hugo Exemplo; Iris Exemplo\./.test(texto), 'a prévia lista até 5 nomes de exemplo');
+  ok(/Exemplos de nomes que vão entrar: Fabi Exemplo; Gabi Exemplo; Hugo Exemplo; Iris Exemplo; Ana\. /.test(texto), 'a prévia lista até 5 nomes de exemplo');
   ok(!/ponha o telefone na consulta depois/.test(texto) && /ponha o telefone no título do evento antes de exportar/.test(texto), 'a prévia pede o telefone no título do evento, antes de exportar');
   const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Baixar o relatório/ }).click()]);
   const csv = fs.readFileSync(await dl.path(), 'utf8');

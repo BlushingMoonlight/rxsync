@@ -154,16 +154,18 @@
     const m = String(v || '').trim().match(/^\+?P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/);
     return m ? ((+m[1] || 0) * 7 * 1440 + (+m[2] || 0) * 1440 + (+m[3] || 0) * 60 + (+m[4] || 0) + Math.floor((+m[5] || 0) / 60)) : null;
   }
-  // O telefone brasileiro com DDD dentro do texto (só os dígitos) e o trecho achado. Do título, qualquer telefone; da
-  // descrição e do local, só o celular (11 dígitos, o 3º é 9): o fixo ali costuma ser o da clínica. O que vem depois do
-  // link da videochamada ou da linha de discagem ("PIN", "(BR)") é ignorado: são números da sala, não do paciente.
-  // Sem lookbehind: o Safari antes do 16.4 não carregaria o arquivo.
+  // O telefone com DDD no texto (só os dígitos). Do título, qualquer um; da descrição e do local, só o celular (o fixo ali
+  // é o da clínica). Ignorados: o texto depois do link da videochamada e o número logo depois de "(BR)" ou "PIN" (a sala).
+  // Sem lookbehind (Safari antes do 16.4).
   const ICS_TEL = /(^|[^\d+])((?:\+?55[\s.\-]?)?\(?0?([1-9]\d)\)?[\s.\-]?(9?\d{4})[\s.\-]?(\d{4}))(?!\d)/g;
-  const ICS_CORTE = /meet\.google\.com|teams\.microsoft|zoom\.us|\bPIN\b|\(BR\)/i;
+  const ICS_CORTE = /meet\.google\.com|teams\.microsoft|zoom\.us/i, ICS_SALA = /(?:\(BR\)|\bPIN:?)\s*$/i;
   function icsTelefone(txt, soCelular) {
     let t = String(txt || ''), m; const k = t.search(ICS_CORTE); if (k >= 0) t = t.slice(0, k);
     ICS_TEL.lastIndex = 0;
-    while ((m = ICS_TEL.exec(t))) { const tel = m[3] + m[4] + m[5]; if (!soCelular || (tel.length === 11 && tel[2] === '9')) return { tel, achado: m[2] }; }
+    while ((m = ICS_TEL.exec(t))) {
+      if (ICS_SALA.test(t.slice(Math.max(0, m.index - 12), m.index + m[1].length))) continue;
+      const tel = m[3] + m[4] + m[5]; if (!soCelular || (tel.length === 11 && tel[2] === '9')) return { tel, achado: m[2] };
+    }
     return null;
   }
   function icsNome(titulo, achado) {
@@ -235,13 +237,14 @@
   // O arquivo inteiro → as linhas da importação ({linha, inicio, fim, nome, telefone, codigo, cancelada}), o que fica fora
   // (com o motivo) e as colunas do relatório (geradas aqui: início, fim, título e código; nunca a descrição).
   function icsPreparar(texto, tzClinica, agora) {
-    const { evs, fusos } = icsLer(texto), linhas = [], dados = [], erros = [], vistos = {}; let rep = 0, cortes = 0;
+    const { evs, fusos } = icsLer(texto), linhas = [], dados = [], erros = [], vistos = {}, doTexto = new Set(); let rep = 0, cortes = 0;
     const de = agora - ICS_JANELA * 30.44 * 86400000, ate = agora + ICS_JANELA * 30.44 * 86400000;
     const fora = (ev, motivo, ini) => { dados.push([ini || '', '', icsTexto(ev.SUMMARY && ev.SUMMARY.v), ev.UID ? ev.UID.v : '']); erros.push({ linha: dados.length + 1, motivo }); };
     const porUid = {}; evs.forEach(ev => { const u = ev.UID ? ev.UID.v.trim() : ''; if (u && ev['RECURRENCE-ID']) (porUid[u] = porUid[u] || []).push(ev); });
     const instante = l => { const d = icsData(l, fusos, tzClinica); return d && d.c ? icsParaMs(d.c, d.zona) : null; };
     const um = (ev, ms, durMin, occ) => {
-      const titulo = icsTexto(ev.SUMMARY && ev.SUMMARY.v), achou = icsTelefone(titulo) || icsTelefone(icsTexto(ev.DESCRIPTION && ev.DESCRIPTION.v), true) || icsTelefone(icsTexto(ev.LOCATION && ev.LOCATION.v), true);
+      const titulo = icsTexto(ev.SUMMARY && ev.SUMMARY.v), doTitulo = icsTelefone(titulo);
+      const achou = doTitulo || icsTelefone(icsTexto(ev.DESCRIPTION && ev.DESCRIPTION.v), true) || icsTelefone(icsTexto(ev.LOCATION && ev.LOCATION.v), true);
       const nome = icsNome(titulo, achou && titulo.includes(achou.achado) ? achou.achado : ''), ini = icsLocal(ms, tzClinica), fim = durMin > 0 ? icsLocal(ms + durMin * 60000, tzClinica) : '';
       const codigo = ev.UID ? icsCodigo(ev.UID.v.trim(), occ) : '';
       dados.push([ini, fim, titulo, codigo]); const linha = dados.length + 1;
@@ -250,6 +253,7 @@
       const k = codigo || ini + '|' + nome.toLowerCase(); if (vistos[k]) { rep++; return; } vistos[k] = true;
       linhas.push({ linha: String(linha), inicio: ini, fim, duracao_min: '', nome, telefone: achou ? achou.tel : '', servico: '', medico_id: '', tipo_id: '', codigo,
         cancelada: ev.STATUS ? /^CANCELLED$/i.test(ev.STATUS.v.trim()) : false, paga: false });
+      if (achou && !doTitulo) doTexto.add(linhas[linhas.length - 1]);   // a origem não vai ao servidor
     };
     evs.forEach(ev => {
       if (!ev.DTSTART) return fora(ev, 'evento sem data');
@@ -274,16 +278,17 @@
       const uid = ev.UID ? ev.UID.v.trim() : '', mudadas = new Set((porUid[uid] || []).map(x => instante(x['RECURRENCE-ID'])));
       occs.forEach(ms => { if (!tirar.has(ms) && !mudadas.has(ms)) um(ev, ms, dur, new Date(ms).toISOString()); });
     });
-    // O mesmo número em eventos com nomes diferentes não é do paciente (a clínica, a sala): as consultas entram sem ele.
+    // O número da descrição ou do local em nomes diferentes não é do paciente: sai. O do título fica (a família no
+    // mesmo celular): o servidor separa pelo nome e pelo telefone.
     const nomesDoTel = {}; linhas.forEach(l => { if (l.telefone) (nomesDoTel[l.telefone] = nomesDoTel[l.telefone] || new Set()).add(impSem(l.nome)); });
-    const descartados = Object.keys(nomesDoTel).filter(t => nomesDoTel[t].size > 1), fora2 = new Set(descartados);
-    linhas.forEach(l => { if (fora2.has(l.telefone)) l.telefone = ''; });
-    return { linhas, dados, erros, repetidas: rep, eventos: evs.length, descartados: descartados.length, cortes };
+    const descartados = new Set();
+    linhas.forEach(l => { if (doTexto.has(l) && nomesDoTel[l.telefone].size > 1) { descartados.add(l.telefone); l.telefone = ''; } });
+    return { linhas, dados, erros, repetidas: rep, eventos: evs.length, descartados: descartados.size, cortes };
   }
 
   // ---------------------------------------------------------------- importar a agenda (molde F, DEC-093): só as colunas da lista fechada vão ao servidor, em lotes de 500
   const AI_LOTE = 500, AI_MAX = 20000;
-  let AI = null;
+  let AI = null, AI_VEZ = 0;   // AI_VEZ: o arquivo antigo não sobrescreve o novo
   const AI_CAMPOS = [{ k: 'data', rot: 'Data (ou data e hora)', obrig: true }, { k: 'hora', rot: 'Hora de início (se vier separada)' }, { k: 'fim', rot: 'Hora de término' }, { k: 'duracao', rot: 'Duração em minutos' },
     { k: 'nome', rot: 'Nome', obrig: true }, { k: 'sobrenome', rot: 'Sobrenome (se vier separado)' }, { k: 'telefone', rot: 'Telefone', obrig: true }, { k: 'servico', rot: 'Serviço' },
     { k: 'medico', rot: 'Profissional (médico)', med: true }, { k: 'tipo', rot: 'Tipo de consulta', med: true }, { k: 'codigo', rot: 'Código da reserva no outro sistema' },
@@ -296,7 +301,7 @@
     situacao: ['status', 'situacao', 'estado', 'state'], pago: ['pago', 'paga', 'pagamento', 'paid', 'payment status'] };
   function aiTela(passo) { const t = $('aiTela'); trocar(t, passosF('aiPassos', ['Arquivo', 'Colunas', 'Prévia', 'Pronto'], passo)); return t; }
   function aiInicio() {
-    AI = null; const t = aiTela(1), msg = el('div', { 'aria-live': 'polite' });
+    AI = null; AI_VEZ++; const t = aiTela(1), msg = el('div', { 'aria-live': 'polite' });
     const inp = el('input', { type: 'file', accept: '.csv,.txt,.xlsx,.xls,.numbers,.ics,text/csv,text/plain,text/calendar' });
     inp.addEventListener('change', () => impLerArquivo(inp, msg, AI_MAX, (fl, linhas) => {
       const cab = linhas[0].map(h => String(h).trim());
@@ -311,13 +316,15 @@
   // médico (e o tipo) de todas as consultas do arquivo.
   function aiIcs(fl, texto, msg) {   // "Lendo o arquivo…" aparece antes; o trabalho pesado começa depois que a tela respira
     trocar(msg, el('p', { class: 'mudo', text: 'Lendo o arquivo…' }));
-    setTimeout(() => aiIcsLer(fl, texto, msg), 50);
+    const vez = ++AI_VEZ; setTimeout(() => aiIcsLer(fl, texto, msg, vez), 50);
   }
-  function aiIcsLer(fl, texto, msg) {
+  function aiIcsLer(fl, texto, msg, vez) {
+    if (!$('aiTela') || vez !== AI_VEZ) return;
     let r; try { r = icsPreparar(texto, fuso() || 'America/Sao_Paulo', Date.now()); } catch (e) { r = null; }
     if (!r || !r.eventos) { trocar(msg, aviso('perigo', 'Não encontrei eventos nesse arquivo .ics.')); return; }
     trocar(msg);
     if (r.dados.length > AI_MAX) { trocar(msg, aviso('perigo', 'O arquivo tem mais de ' + AI_MAX.toLocaleString('pt-BR') + ' consultas. Exporte só a agenda das consultas.')); return; }
+    if (vez !== AI_VEZ) return;
     AI = { arquivo: fl.name, ics: r, cab: ['Início', 'Fim', 'Título do evento', 'Código do evento'], dados: r.dados, mapa: { codigo: 0 }, sistema: 'ics', medMapa: {}, tipoMapa: {}, lembretes: false, med: '', tipo: '' };
     if (MED.modo && MED.dados.length) aiIcsColunas(); else aiPrevia();
   }
@@ -434,8 +441,9 @@
   }
   const aiErrosTodos = tot => AI.erros.concat((tot.lista_erros || []).map(e => ({ linha: +e.linha, motivo: e.motivo }))).sort((a, b) => a.linha - b.linha);
   function aiPrevia() {
-    aiPreparar(); const t = aiTela(3), prog = el('p', { class: 'mudo', text: 'Conferindo…', 'aria-live': 'polite' }); anexar(t, prog);
+    aiPreparar(); const vez = ++AI_VEZ, t = aiTela(3), prog = el('p', { class: 'mudo', text: 'Conferindo…', 'aria-live': 'polite' }); anexar(t, prog);
     Promise.all([aiLotes(false, (k, n) => { prog.textContent = 'Conferindo o lote ' + (k + 1) + ' de ' + n + '…'; }), c12('status').catch(() => ({}))]).then(([tot, st]) => {
+      if (vez !== AI_VEZ || !$('aiTela')) return;
       const reservio = !!(st && st.conectado), t2 = aiTela(3); AI.prev = tot;
       const cb = el('input', { type: 'checkbox', checked: AI.lembretes }); cb.addEventListener('change', () => { AI.lembretes = cb.checked; });
       const erros = aiErrosTodos(tot);
