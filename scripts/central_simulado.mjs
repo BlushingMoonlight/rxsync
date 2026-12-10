@@ -99,7 +99,15 @@ export const DADOS = {
   avisos: { dados: { por_categoria_7d: { vendas: 9, financeiro: 14 }, avisos: [{ recebido_em: '2026-10-15T10:00:00Z', categoria: 'vendas', tipo: 'pedido_demonstracao' }, { recebido_em: '2026-10-15T09:00:00Z', categoria: 'financeiro', tipo: 'mensalidade_recebida', cliente_id: 'CLI-001', nome: 'Clínica Sorriso' }] } },
   funil: { dados: { totais: { pedidos_demonstracao: 9, mini_testes: 41, mini_testes_com_consulta: 12, cadastros_teste: 7, cadastros_contratacao: 3, go_lives: 4 }, por_dia: dias(30, (d, i) => ({ dia: d, pedidos: i % 3, mini_testes: i % 5, cadastros: i % 2 })),
     // sql/124 (DEC-264): as listas saíram para Leads; fica a medição dos leads
-    leads: { total: 23, pedidos: 9, testes: 11, cadastros: 3, respondidos_24h: 21, mediana_min: 100, clientes: 4, por_origem: [{ origem: 'campanha frente-a', leads: 12 }, { origem: 'direto', leads: 11 }] } } },
+    leads: { total: 23, pedidos: 9, testes: 11, cadastros: 3, respondidos_24h: 21, mediana_min: 100, clientes: 4, por_origem: [{ origem: 'campanha frente-a', leads: 12 }, { origem: 'direto', leads: 11 }] },
+    // sql/155 (DEC-304): a medição do cadastro progressivo por semana, com o resumo das 4 últimas semanas fechadas
+    cadastro: { desde: '2026-12-06T10:00:00-03:00', semanas: [
+      { semana: '2026-12-28', comecaram: 4, contas: 2, whatsapp_24h: 0, resposta_7d: 0, mediana_resposta_h: null, plano: 0, pagaram: 0, mediana_pago_dias: null, codigos_pedidos: 5, codigos_usados: 2, retomados: 1, retomados_voltaram: 0, fechada: false },
+      { semana: '2026-12-14', comecaram: 10, contas: 7, whatsapp_24h: 3, resposta_7d: 2, mediana_resposta_h: 30.5, plano: 1, pagaram: 1, mediana_pago_dias: 6.5, codigos_pedidos: 12, codigos_usados: 7, retomados: 3, retomados_voltaram: 1, fechada: true }],
+      resumo: { semanas: 1, de: '2026-12-14', ate: '2026-12-14', meta_resposta_h: 24, mediana_resposta_h: 30.5, indicadores: [
+        { id: 'conta', nome: 'Começou → conta criada', parte: 7, total: 10, meta: 60 }, { id: 'whatsapp', nome: 'Conta → WhatsApp em 24 horas', parte: 3, total: 7, meta: 50 },
+        { id: 'resposta', nome: 'Primeira resposta em 7 dias', parte: 2, total: 7, meta: 35 }, { id: 'pago', nome: 'Conta → pagou', parte: 1, total: 7, meta: 6 },
+        { id: 'retomada', nome: 'Parados que voltaram', parte: 1, total: 3, meta: 10 }] } } } },
   // sql/147 (DEC-297): as indicações (clínicas inventadas)
   indicacoes: { dados: { visao: 'conferir', cliente_id: null, ligada: false, contagem: { conferir: 1, andamento: 3, ganhos: 4, nao_valeram: 2 }, indicacoes: [
     { id: 31, estado: 'conferir', motivo: 'mesmo_documento', codigo: 'Q3TR8W', criada_em: '2026-12-03T17:20:00Z', conferir_desde: '2026-12-04T12:02:00Z', bate: { documento: true, whatsapp: false, email: false, asaas: false },

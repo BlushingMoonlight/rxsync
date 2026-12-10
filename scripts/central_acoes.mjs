@@ -273,6 +273,13 @@ await page.fill('input.codigo', '123456'); await page.click('button[type=submit]
   // Os leads (sql/124, DEC-264): o Crescimento fica só com a medição; a lista, o lead, o "Já respondi" com "Desfazer" e o "Encerrar o lead".
   await abrir('crescimento');
   ok(await page.getByRole('heading', { name: 'Mini testes do site' }).count() === 0 && /Respondidos em 24 horas/.test(await page.locator('#conteudo').innerText()), 'crescimento: as listas saíram, fica a medição dos leads');
+  // A medição do cadastro progressivo (DEC-304, sql/155): o resumo com a meta em palavra e uma linha por semana.
+  const cresc = await page.locator('#conteudo').innerText();
+  ok(/Começou → conta criada[\s\S]*70%[\s\S]*7 de 10 · meta 60%[\s\S]*na meta/.test(cresc) && /Conta → WhatsApp em 24 horas[\s\S]*43%[\s\S]*abaixo da meta/.test(cresc)
+    && /Da conta à primeira resposta[\s\S]*30,5 h/.test(cresc), 'crescimento: o resumo do cadastro com a meta em palavra');
+  const semana = page.locator('#conteudo .cartao', { has: page.getByRole('heading', { name: 'Cadastro por semana' }) });
+  ok(await semana.locator('li').count() === 2 && /Semana de 14\/12[\s\S]*10 começaram · 7 contas · 3 com WhatsApp em 24 h · 2 com resposta em 7 dias · 1 pagou/.test(await semana.innerText())
+    && /retomada: 1 de 3 voltaram/.test(await semana.innerText()) && await semana.getByText('em andamento').count() === 1, 'crescimento: uma linha por semana, a aberta "em andamento"');
   await abrir('leads');
   const item = page.locator('#conteudo ul.lista li', { hasText: 'Clínica Mar Azul · Paulo Reis' });
   ok(/Sem resposta há mais de 24 horas/.test(await item.innerText()) && await item.getByRole('link', { name: 'WhatsApp' }).getAttribute('href') === 'https://wa.me/5548999990010', 'leads: o item com o estado e o WhatsApp');
