@@ -36,7 +36,7 @@ function abrirPainel(termos) {
       primeiro: Object.freeze({ c23, foneBonito, passosF, sairPainel, zapNoCelular, zapCodigoBonito, ler: () => ({ val: { ...VAL }, ro: { ...RO }, conta: { ...CONTA } }) }),
       // As importações por planilha (painel/importar.js): o que o código delas usa do painel, sem mudar nada.
       importar: Object.freeze({ $, el, anexar, trocar, icone, btn, aviso, vazio, pl, largura, baixarArquivo, d24, p24, c12, rapida, confirmar, sem, ligado, ir,
-        contar, indicador, MED, agCarregar, PAC, PAC_ERROS, pacErro, pacTel, passosF, impDesfazer }) });
+        contar, indicador, MED, agCarregar, PAC, PAC_ERROS, pacErro, pacTel, passosF, impDesfazer, fuso: () => TZ }) });
     // A conta que ainda não tem a assistente no ar (rxsync-sistema DEC-285, o primeiro_acesso do termos_estado; desde a
     // DEC-301, também quem estava no meio do cadastro antigo): só o dono vê "Sobre a clínica" e "Conectar o WhatsApp", sem
     // o resto do painel; feito o conectar, o painel de sempre.

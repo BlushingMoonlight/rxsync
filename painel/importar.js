@@ -1,4 +1,4 @@
-// Painel: as importações por planilha (CSV), a da agenda (Agenda › Ajustes da agenda › Integração e planilhas › "Importar
+// Painel: as importações por planilha (CSV) e pelo arquivo .ics (só a agenda, rxsync-sistema DEC-328), a da agenda (Agenda › Ajustes da agenda › Integração e planilhas › "Importar
 // a agenda de outro sistema", DEC-093) e a dos pacientes (Pacientes › Organizar › "Importar pacientes"). Arquivo à parte
 // (como o faq.js e o plano.js: o painel fica abaixo de 400 KB), carregado na primeira vez que uma delas abre; o código é
 // o que estava em painel/fonte/08_horarios.js e 09_pacientes.js, sem mudar o que a pessoa vê. O histórico (Importações),
@@ -8,7 +8,7 @@
   'use strict';
   const P = window.rxPainel && window.rxPainel.importar; if (!P) return;
   const { $, el, anexar, trocar, icone, btn, aviso, vazio, pl, largura, baixarArquivo, d24, p24, c12, rapida, confirmar, sem, ligado, ir,
-    contar, indicador, MED, agCarregar, PAC, PAC_ERROS, pacErro, pacTel, passosF, impDesfazer } = P;
+    contar, indicador, MED, agCarregar, PAC, PAC_ERROS, pacErro, pacTel, passosF, impDesfazer, fuso } = P;
   // ---------------------------------------------------------------- planilhas (CSV) lidas no aparelho: as mesmas regras da importação de pacientes
   function impSem(t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[_.]+/g, ' ').replace(/\s+/g, ' ').trim(); }
   function impDecodificar(buf) {
@@ -36,11 +36,12 @@
   }
   const impTel = t => String(t || '').replace(/\D/g, '');
   function impTelOk(d) { const x = d.length >= 12 && d.slice(0, 2) === '55' ? d.slice(2) : d; return d.length <= 13 && x.length >= 10; }
-  function impLerArquivo(inp, msg, max, aoLer) {
+  function impLerArquivo(inp, msg, max, aoLer, aoIcs) {   // aoIcs: o arquivo .ics (só na agenda, DEC-328)
     const f = inp.files && inp.files[0]; trocar(msg); if (!f) return;
     const r = new FileReader();
     r.onload = () => {
       const b = new Uint8Array(r.result), ext = (f.name.split('.').pop() || '').toLowerCase();
+      if (aoIcs) { const tx = impDecodificar(r.result); if (ext === 'ics' || /^\s*BEGIN:VCALENDAR/i.test(tx)) { inp.value = ''; aoIcs(f, tx); return; } }
       if ((b[0] === 0x50 && b[1] === 0x4B) || ['xlsx', 'xls', 'numbers'].includes(ext)) { trocar(msg, aviso('atencao', 'Este arquivo é do Excel ou do Numbers, não um CSV. Abra no app Numbers e use ⋯ › Exportar › CSV.')); inp.value = ''; return; }
       const texto = impDecodificar(r.result), sep = impSeparador(texto), linhas = impCsv(texto, sep).filter((l, i) => i === 0 || l.some(x => String(x).trim()));
       if (linhas.length < 2) { trocar(msg, aviso('perigo', 'Não encontrei linhas nesse arquivo. A primeira linha precisa ter os títulos das colunas.')); inp.value = ''; return; }
@@ -58,6 +59,202 @@
   }
   const numeroGrande = (rot, n) => indicador(rot, Number(n || 0).toLocaleString('pt-BR'));
 
+  // ---------------------------------------------------------------- o arquivo .ics (iCalendar, RFC 5545; rxsync-sistema DEC-328)
+  // O Google Agenda, o Outlook e o Calendário do iPhone exportam a agenda neste formato. Lido AQUI, sem biblioteca e sem
+  // nenhuma chamada de rede: de cada evento saem só o início, o fim, o título (o nome do paciente), o telefone achado no
+  // texto do evento e o código (do UID). A descrição e o local nunca saem do aparelho: só servem para achar o telefone.
+  const ICS_JANELA = 12;   // eventos repetidos: só as ocorrências de 12 meses atrás até 12 meses à frente
+  const ICS_WIN = { 'e. south america standard time': 'America/Sao_Paulo', 'sa eastern standard time': 'America/Fortaleza', 'bahia standard time': 'America/Bahia',
+    'tocantins standard time': 'America/Araguaina', 'central brazilian standard time': 'America/Cuiaba', 'sa western standard time': 'America/Manaus',
+    'sa pacific standard time': 'America/Rio_Branco', 'utc-02': 'America/Noronha', 'mid-atlantic standard time': 'America/Noronha', 'utc': 'UTC', 'coordinated universal time': 'UTC',
+    'gmt standard time': 'Europe/London', 'w. europe standard time': 'Europe/Berlin', 'romance standard time': 'Europe/Paris', 'eastern standard time': 'America/New_York',
+    'central standard time': 'America/Chicago', 'mountain standard time': 'America/Denver', 'pacific standard time': 'America/Los_Angeles', 'argentina standard time': 'America/Buenos_Aires' };
+  const icsEhIana = z => { try { new Intl.DateTimeFormat('en', { timeZone: z }); return true; } catch (e) { return false; } };
+  function icsPartes(ms, z) {
+    const o = {}; new Intl.DateTimeFormat('en-CA', { timeZone: z, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
+      .formatToParts(new Date(ms)).forEach(p => { o[p.type] = p.value; });
+    return [+o.year, +o.month, +o.day, o.hour === '24' ? 0 : +o.hour, +o.minute, +o.second];
+  }
+  const icsUtc = c => Date.UTC(c[0], c[1] - 1, c[2], c[3], c[4], c[5]);
+  const icsDesloc = (ms, z) => Math.round((icsUtc(icsPartes(ms, z)) - Math.floor(ms / 1000) * 1000) / 60000);
+  function icsParaMs(c, zona) {   // hora de parede numa zona → instante
+    const g = icsUtc(c);
+    if (zona.t === 'utc') return g;
+    if (zona.t === 'off') return g - zona.v * 60000;
+    const o1 = icsDesloc(g, zona.v), t1 = g - o1 * 60000, o2 = icsDesloc(t1, zona.v);
+    return o2 === o1 ? t1 : g - o2 * 60000;
+  }
+  function icsLocal(ms, z) { const c = icsPartes(ms, z), p = n => String(n).padStart(2, '0'); return c[0] + '-' + p(c[1]) + '-' + p(c[2]) + ' ' + p(c[3]) + ':' + p(c[4]); }
+  // As linhas: desdobra (a linha que começa com espaço continua a anterior) e separa nome, parâmetros e valor.
+  function icsLinhas(texto) {
+    return texto.replace(/\r\n|\r/g, '\n').replace(/\n[ \t]/g, '').split('\n').map(l => {
+      let i = 0, aspas = false; for (; i < l.length; i++) { const c = l[i]; if (c === '"') aspas = !aspas; else if (c === ':' && !aspas) break; }
+      if (i >= l.length) return null;
+      const cab = l.slice(0, i), par = {}; let nome = '', k = 0, partes = [], at = ''; aspas = false;
+      for (const c of cab) { if (c === '"') aspas = !aspas; else if (c === ';' && !aspas) { partes.push(at); at = ''; } else at += c; }
+      partes.push(at); nome = partes.shift().toUpperCase();
+      for (const p of partes) { k = p.indexOf('='); if (k > 0) par[p.slice(0, k).toUpperCase()] = p.slice(k + 1).replace(/^"|"$/g, ''); }
+      return { nome, par, v: l.slice(i + 1) };
+    }).filter(Boolean);
+  }
+  const icsTexto = v => String(v || '').replace(/\\([nN,;\\])/g, (_, c) => c === 'n' || c === 'N' ? '\n' : c);
+  // Lê os eventos e os fusos que o próprio arquivo descreve (VTIMEZONE: só o deslocamento fixo, quando não muda no ano).
+  function icsLer(texto) {
+    const evs = [], fusos = {}; let pilha = [], ev = null, tz = null;
+    for (const l of icsLinhas(texto)) {
+      if (l.nome === 'BEGIN') {
+        const comp = l.v.trim().toUpperCase(); pilha.push(comp);
+        if (comp === 'VEVENT' && pilha.length === 2) ev = { exdate: [] };
+        else if (comp === 'VTIMEZONE') tz = { offs: [] };
+        continue;
+      }
+      if (l.nome === 'END') {
+        const comp = pilha.pop();
+        if (comp === 'VEVENT' && ev && pilha.length === 1) { evs.push(ev); ev = null; }
+        else if (comp === 'VTIMEZONE' && tz) { if (tz.id) fusos[tz.id] = tz; tz = null; }
+        continue;
+      }
+      const onde = pilha[pilha.length - 1];
+      if (ev && onde === 'VEVENT') {
+        if (l.nome === 'EXDATE') ev.exdate.push(l); else if (['UID', 'SUMMARY', 'DESCRIPTION', 'LOCATION', 'STATUS', 'DTSTART', 'DTEND', 'DURATION', 'RRULE', 'RECURRENCE-ID'].includes(l.nome) && !ev[l.nome]) ev[l.nome] = l;
+      } else if (tz) {
+        if (onde === 'VTIMEZONE' && l.nome === 'TZID') tz.id = l.v.trim();
+        else if (l.nome === 'TZOFFSETTO' && /^[+-]\d{4}/.test(l.v.trim())) { const s = l.v.trim(); tz.offs.push((s[0] === '-' ? -1 : 1) * (+s.slice(1, 3) * 60 + +s.slice(3, 5))); }
+      }
+    }
+    return { evs, fusos };
+  }
+  function icsZona(tzid, fusos, tzClinica) {
+    if (!tzid) return { t: 'iana', v: tzClinica };   // hora "flutuante": a da clínica
+    const id = tzid.trim(), fim = (id.match(/[A-Za-z]+\/[A-Za-z_+\-]+(?:\/[A-Za-z_+\-]+)?$/) || [])[0];
+    if (icsEhIana(id)) return { t: 'iana', v: id };
+    if (fim && icsEhIana(fim)) return { t: 'iana', v: fim };
+    const w = ICS_WIN[id.toLowerCase()]; if (w && icsEhIana(w)) return { t: 'iana', v: w };
+    const f = fusos[id]; if (f && f.offs.length && f.offs.every(o => o === f.offs[0])) return { t: 'off', v: f.offs[0] };
+    return null;
+  }
+  // Uma data do evento: {dia: true} (o dia inteiro, sem hora), {c: campos, zona} ou null (não deu para ler).
+  function icsData(l, fusos, tzClinica) {
+    const v = String(l && l.v || '').trim().split(',')[0]; let m;
+    if ((l.par.VALUE || '').toUpperCase() === 'DATE' || /^\d{8}$/.test(v)) return { dia: true };
+    if (!(m = v.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(Z?)$/))) return null;
+    const c = m.slice(1, 7).map(Number);
+    if (c[1] < 1 || c[1] > 12 || c[2] < 1 || c[2] > 31 || c[3] > 23 || c[4] > 59) return null;
+    const zona = m[7] ? { t: 'utc' } : icsZona(l.par.TZID, fusos, tzClinica);
+    return zona ? { c, zona } : { fuso: true };
+  }
+  function icsDuracao(v) {   // P1DT2H30M, PT45M, P1W: em minutos
+    const m = String(v || '').trim().match(/^\+?P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/);
+    return m ? ((+m[1] || 0) * 7 * 1440 + (+m[2] || 0) * 1440 + (+m[3] || 0) * 60 + (+m[4] || 0) + Math.floor((+m[5] || 0) / 60)) : null;
+  }
+  // O telefone brasileiro com DDD dentro do texto (só os dígitos) e o texto sem ele.
+  const ICS_TEL = /(?<![\d+])(?:\+?55[\s.\-]?)?\(?0?([1-9]\d)\)?[\s.\-]?(9?\d{4})[\s.\-]?(\d{4})(?!\d)/;
+  function icsTelefone(txt) { const m = String(txt || '').match(ICS_TEL); return m ? { tel: m[1] + m[2] + m[3], achado: m[0] } : null; }
+  function icsNome(titulo, achado) {
+    let n = String(titulo || ''); if (achado) n = n.replace(achado, ' ');
+    n = n.replace(/\(\s*\)/g, ' ').replace(/\b(tel|telefone|fone|cel|celular|whats(?:app)?|wpp|zap)\b\.?:?\s*$/i, '').replace(/^[\s\-–—|,;:\/]+|[\s\-–—|,;:\/]+$/g, '');
+    return n.replace(/\s+/g, ' ').trim().slice(0, 120);
+  }
+  function icsHash(s) {   // código curto e estável para o UID longo (o servidor guarda até 80 caracteres)
+    let a = 0xdeadbeef, b = 0x41c6ce57;
+    for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+    a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+    return (b >>> 0).toString(16).padStart(8, '0') + (a >>> 0).toString(16).padStart(8, '0');
+  }
+  const icsCodigo = (uid, occ) => { const s = uid + (occ ? '|' + occ : ''); return s.length <= 80 ? s : 'ics-' + icsHash(s) + icsHash(s + '#'); };
+  const ICS_DIAS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+  // As ocorrências de uma regra de repetição (só as formas simples; o resto devolve null e o evento fica fora).
+  function icsRepetir(rr, c0, zona, de, ate) {
+    const r = {}; String(rr || '').split(';').forEach(p => { const k = p.indexOf('='); if (k > 0) r[p.slice(0, k).toUpperCase()] = p.slice(k + 1).toUpperCase(); });
+    const freq = r.FREQ, iv = Math.max(1, +r.INTERVAL || 1), cnt = r.COUNT ? +r.COUNT : null;
+    let ate2 = ate;
+    if (r.UNTIL) { const u = r.UNTIL.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z?))?$/); if (!u) return null;
+      const cu = [+u[1], +u[2], +u[3], u[4] ? +u[4] : 23, u[4] ? +u[5] : 59, u[4] ? +u[6] : 59]; ate2 = Math.min(ate, u[7] ? icsUtc(cu) : icsParaMs(cu, zona)); }
+    const outras = Object.keys(r).filter(k => !['FREQ', 'INTERVAL', 'COUNT', 'UNTIL', 'WKST', 'BYDAY', 'BYMONTHDAY', 'BYMONTH'].includes(k));
+    if (outras.length || !['DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY'].includes(freq)) return null;
+    const dia0 = new Date(Date.UTC(c0[0], c0[1] - 1, c0[2])), hora = c0.slice(3);
+    const em = d => icsParaMs([d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()].concat(hora), zona);
+    const somaDias = (d, n) => new Date(d.getTime() + n * 86400000);
+    let gerador;
+    if (freq === 'DAILY') { if (r.BYDAY || r.BYMONTHDAY || r.BYMONTH) return null; gerador = function* () { for (let k = 0; ; k++) yield somaDias(dia0, k * iv); }; }
+    else if (freq === 'WEEKLY') {
+      if (r.BYMONTHDAY || r.BYMONTH) return null;
+      const dias = r.BYDAY ? r.BYDAY.split(',') : [ICS_DIAS[dia0.getUTCDay()]]; if (dias.some(d => !ICS_DIAS.includes(d))) return null;
+      const wk = ICS_DIAS.indexOf(r.WKST || 'MO'), ini = somaDias(dia0, -((dia0.getUTCDay() - wk + 7) % 7));
+      const ordem = dias.map(d => (ICS_DIAS.indexOf(d) - wk + 7) % 7).sort((a, b) => a - b);
+      gerador = function* () { for (let k = 0; ; k++) for (const o of ordem) { const d = somaDias(ini, k * 7 * iv + o); if (d >= dia0) yield d; } };
+    } else if (freq === 'MONTHLY') {
+      if (r.BYMONTH || (r.BYMONTHDAY && +r.BYMONTHDAY !== c0[2])) return null;
+      let nth = null;
+      if (r.BYDAY) { const b = r.BYDAY.match(/^([+-]?[1-5])(SU|MO|TU|WE|TH|FR|SA)$/); if (!b || r.BYMONTHDAY) return null; nth = { n: +b[1], d: ICS_DIAS.indexOf(b[2]) }; }
+      gerador = function* () {
+        for (let k = 0; ; k++) {
+          const a = c0[0] + Math.floor((c0[1] - 1 + k * iv) / 12), me = (c0[1] - 1 + k * iv) % 12;
+          let d;
+          if (nth) { const um = new Date(Date.UTC(a, me, 1)), ult = new Date(Date.UTC(a, me + 1, 0));
+            d = nth.n > 0 ? somaDias(um, (nth.d - um.getUTCDay() + 7) % 7 + (nth.n - 1) * 7) : somaDias(ult, -((ult.getUTCDay() - nth.d + 7) % 7) + (nth.n + 1) * 7);
+            if (d.getUTCMonth() !== me) continue; }
+          else { d = new Date(Date.UTC(a, me, c0[2])); if (d.getUTCMonth() !== me) continue; }
+          if (d >= dia0) yield d;
+        }
+      };
+    } else {
+      if (r.BYDAY || (r.BYMONTH && +r.BYMONTH !== c0[1]) || (r.BYMONTHDAY && +r.BYMONTHDAY !== c0[2])) return null;
+      gerador = function* () { for (let k = 0; ; k++) { const d = new Date(Date.UTC(c0[0] + k * iv, c0[1] - 1, c0[2])); if (d.getUTCMonth() === c0[1] - 1) yield d; } };
+    }
+    const out = []; let n = 0, passos = 0;
+    for (const d of gerador()) {
+      if (++passos > 20000) break;
+      const ms = em(d); if (ms > ate2) break;
+      n++; if (cnt && n > cnt) break;
+      if (ms >= de) out.push(ms);
+    }
+    return out;
+  }
+  // O arquivo inteiro → as linhas da importação ({linha, inicio, fim, nome, telefone, codigo, cancelada}), o que fica fora
+  // (com o motivo) e as colunas do relatório (geradas aqui: início, fim, título e código; nunca a descrição).
+  function icsPreparar(texto, tzClinica, agora) {
+    const { evs, fusos } = icsLer(texto), linhas = [], dados = [], erros = [], vistos = {}; let rep = 0;
+    const de = agora - ICS_JANELA * 30.44 * 86400000, ate = agora + ICS_JANELA * 30.44 * 86400000;
+    const fora = (ev, motivo, ini) => { dados.push([ini || '', '', icsTexto(ev.SUMMARY && ev.SUMMARY.v), ev.UID ? ev.UID.v : '']); erros.push({ linha: dados.length + 1, motivo }); };
+    const porUid = {}; evs.forEach(ev => { const u = ev.UID ? ev.UID.v.trim() : ''; if (u && ev['RECURRENCE-ID']) (porUid[u] = porUid[u] || []).push(ev); });
+    const instante = l => { const d = icsData(l, fusos, tzClinica); return d && d.c ? icsParaMs(d.c, d.zona) : null; };
+    const um = (ev, ms, durMin, occ) => {
+      const titulo = icsTexto(ev.SUMMARY && ev.SUMMARY.v), achou = icsTelefone(titulo) || icsTelefone(icsTexto(ev.DESCRIPTION && ev.DESCRIPTION.v)) || icsTelefone(icsTexto(ev.LOCATION && ev.LOCATION.v));
+      const nome = icsNome(titulo, achou && titulo.includes(achou.achado) ? achou.achado : ''), ini = icsLocal(ms, tzClinica), fim = durMin > 0 ? icsLocal(ms + durMin * 60000, tzClinica) : '';
+      const codigo = ev.UID ? icsCodigo(ev.UID.v.trim(), occ) : '';
+      dados.push([ini, fim, titulo, codigo]); const linha = dados.length + 1;
+      if (!nome) { erros.push({ linha, motivo: 'evento sem título (sem nome)' }); return; }
+      if (durMin !== null && durMin > 720) { erros.push({ linha, motivo: 'evento de mais de 12 horas' }); return; }
+      const k = codigo || ini + '|' + nome.toLowerCase(); if (vistos[k]) { rep++; return; } vistos[k] = true;
+      linhas.push({ linha: String(linha), inicio: ini, fim, duracao_min: '', nome, telefone: achou ? achou.tel : '', servico: '', medico_id: '', tipo_id: '', codigo,
+        cancelada: ev.STATUS ? /^CANCELLED$/i.test(ev.STATUS.v.trim()) : false, paga: false });
+    };
+    evs.forEach(ev => {
+      if (!ev.DTSTART) return fora(ev, 'evento sem data');
+      const d0 = icsData(ev.DTSTART, fusos, tzClinica);
+      if (!d0) return fora(ev, 'data do evento inválida');
+      if (d0.dia) return fora(ev, 'evento de dia inteiro (sem horário)', ev.DTSTART.v.trim().slice(0, 8).replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3'));
+      if (d0.fuso) return fora(ev, 'fuso horário que o aparelho não reconhece (' + String(ev.DTSTART.par.TZID || '').slice(0, 40) + ')');
+      const ms0 = icsParaMs(d0.c, d0.zona);
+      let dur = null;
+      if (ev.DTEND) { const f = instante(ev.DTEND); dur = f === null ? null : Math.round((f - ms0) / 60000); }
+      else if (ev.DURATION) dur = icsDuracao(ev.DURATION.v);
+      if (dur !== null && dur <= 0) dur = null;
+      if (ev['RECURRENCE-ID']) {   // a ocorrência mudada de um evento repetido: entra no lugar da original
+        const orig = instante(ev['RECURRENCE-ID']); if (orig === null) return fora(ev, 'data do evento inválida');
+        return um(ev, ms0, dur, new Date(orig).toISOString());
+      }
+      if (!ev.RRULE) return um(ev, ms0, dur, '');
+      const occs = icsRepetir(ev.RRULE.v, d0.c, d0.zona, de, ate);
+      if (!occs) return fora(ev, 'repetição que o aparelho não sabe ler (importe as consultas uma a uma)', icsLocal(ms0, tzClinica));
+      const tirar = new Set(); ev.exdate.forEach(l => l.v.split(',').forEach(v => { const x = instante({ v, par: l.par }); if (x !== null) tirar.add(x); }));
+      const uid = ev.UID ? ev.UID.v.trim() : '', mudadas = new Set((porUid[uid] || []).map(x => instante(x['RECURRENCE-ID'])));
+      occs.forEach(ms => { if (!tirar.has(ms) && !mudadas.has(ms)) um(ev, ms, dur, new Date(ms).toISOString()); });
+    });
+    return { linhas, dados, erros, repetidas: rep, eventos: evs.length };
+  }
+
   // ---------------------------------------------------------------- importar a agenda (molde F, DEC-093): só as colunas da lista fechada vão ao servidor, em lotes de 500
   const AI_LOTE = 500, AI_MAX = 20000;
   let AI = null;
@@ -74,14 +271,32 @@
   function aiTela(passo) { const t = $('aiTela'); trocar(t, passosF('aiPassos', ['Arquivo', 'Colunas', 'Prévia', 'Pronto'], passo)); return t; }
   function aiInicio() {
     AI = null; const t = aiTela(1), msg = el('div', { 'aria-live': 'polite' });
-    const inp = el('input', { type: 'file', accept: '.csv,.txt,.xlsx,.xls,.numbers,text/csv,text/plain' });
+    const inp = el('input', { type: 'file', accept: '.csv,.txt,.xlsx,.xls,.numbers,.ics,text/csv,text/plain,text/calendar' });
     inp.addEventListener('change', () => impLerArquivo(inp, msg, AI_MAX, (fl, linhas) => {
       const cab = linhas[0].map(h => String(h).trim());
       AI = { arquivo: fl.name, cab, dados: linhas.slice(1), mapa: aiMapaAuto(cab), sistema: /reservio/i.test(fl.name) ? 'reservio' : 'outro', medMapa: {}, tipoMapa: {}, lembretes: false };
       aiColunas();
-    }));
-    anexar(t, el('label', { class: 'arquivo cartao' }, icone('importar', 'g'), el('strong', { text: 'Escolher o arquivo da agenda (CSV)' }), el('span', { class: 'mudo peq', text: 'No iPad e no iPhone, abre o app Arquivos.' }), inp, el('span', { class: 'btn pri', text: 'Escolher arquivo' })),
-      el('div', { class: 'pilha' }, aviso('', 'Como exportar: no Reservio (ou no seu sistema), exporte as reservas ou a agenda. Se vier em Excel (.xlsx), abra no app Numbers e use ⋯ › Exportar › CSV.')), msg);
+    }, (fl, texto) => aiIcs(fl, texto, msg)));
+    anexar(t, el('label', { class: 'arquivo cartao' }, icone('importar', 'g'), el('strong', { text: 'Escolher o arquivo da agenda (CSV ou .ics)' }), el('span', { class: 'mudo peq', text: 'No iPad e no iPhone, abre o app Arquivos.' }), inp, el('span', { class: 'btn pri', text: 'Escolher arquivo' })),
+      el('div', { class: 'pilha' }, aviso('', 'Como exportar: no Reservio (ou no seu sistema), exporte as reservas ou a agenda. Se vier em Excel (.xlsx), abra no app Numbers e use ⋯ › Exportar › CSV.'),
+        aviso('', 'Do Google Agenda, do Outlook ou do Calendário do iPhone: exporte a agenda como arquivo .ics (no Google Agenda, em Configurações, "Importar e exportar"). A RXSync não se conecta à sua conta: o arquivo é lido aqui.')), msg);
+  }
+  // O .ics (DEC-328): as colunas já são conhecidas. Sem a agenda por médico, vai direto à prévia; com ela, escolhe antes o
+  // médico (e o tipo) de todas as consultas do arquivo.
+  function aiIcs(fl, texto, msg) {
+    let r; try { r = icsPreparar(texto, fuso() || 'America/Sao_Paulo', Date.now()); } catch (e) { r = null; }
+    if (!r || !r.eventos) { trocar(msg, aviso('perigo', 'Não encontrei eventos nesse arquivo .ics.')); return; }
+    if (r.dados.length > AI_MAX) { trocar(msg, aviso('perigo', 'O arquivo tem mais de ' + AI_MAX.toLocaleString('pt-BR') + ' consultas. Exporte só a agenda das consultas.')); return; }
+    AI = { arquivo: fl.name, ics: r, cab: ['Início', 'Fim', 'Título do evento', 'Código do evento'], dados: r.dados, mapa: { codigo: 0 }, sistema: 'ics', medMapa: {}, tipoMapa: {}, lembretes: false, med: '', tipo: '' };
+    if (MED.modo && MED.dados.length) aiIcsColunas(); else aiPrevia();
+  }
+  function aiIcsColunas() {
+    const t = aiTela(2), sM = el('select', { class: 'entrada', id: 'aiIcsMed' }, el('option', { value: '', text: 'Sem médico' }), MED.dados.filter(m => m.ativo).map(m => el('option', { value: String(m.id), text: m.nome })));
+    const sT = el('select', { class: 'entrada', id: 'aiIcsTipo' }), tipos = () => { trocar(sT, el('option', { value: '', text: 'Sem tipo' }), ((MED.dados.find(m => String(m.id) === sM.value) || {}).tipos || []).map(tp => el('option', { value: String(tp.id), text: tp.nome }))); sT.value = AI.tipo; if (sT.value !== AI.tipo) AI.tipo = ''; };
+    sM.value = AI.med; sM.addEventListener('change', () => { AI.med = sM.value; AI.tipo = ''; tipos(); }); sT.addEventListener('change', () => { AI.tipo = sT.value; }); tipos();
+    anexar(t, el('p', { class: 'mudo bloco', text: 'Arquivo ' + AI.arquivo + ': ' + pl(AI.ics.linhas.length, 'consulta', 'consultas') + '. As colunas do .ics já são conhecidas: o título do evento vira o nome do paciente.' }),
+      el('div', { class: 'cartao pad mapa-colunas' }, el('label', { for: 'aiIcsMed' }, 'Médico destas consultas', sM), el('label', { for: 'aiIcsTipo' }, 'Tipo de consulta', sT)),
+      el('div', { class: 'pilha' }, btn('Ver a prévia', aiPrevia, 'pri plena'), btn('Escolher outro arquivo', aiInicio, 'sec plena')));
   }
   function aiMapaAuto(cab) {
     const mapa = {}, usados = {};
@@ -147,6 +362,7 @@
     aiExtras();
   }
   function aiPreparar() {
+    if (AI.ics) { AI.validas = AI.ics.linhas.map(l => Object.assign({}, l, { medico_id: AI.med, tipo_id: AI.med ? AI.tipo : '' })); AI.erros = AI.ics.erros; AI.repetidas = AI.ics.repetidas; return; }
     const validas = [], erros = [], vistos = {}; let rep = 0;
     const CANC = /cancel|desmarc|recusad|rejeit|declin/, PAGO = /^(sim|s|pago|paga|paid|yes|true|1|quitado)$/;
     AI.dados.forEach((r, i) => {
@@ -169,7 +385,7 @@
   }
   function aiLotes(gravar, aoAvancar) {
     const lotes = []; for (let i = 0; i < AI.validas.length; i += AI_LOTE) lotes.push(AI.validas.slice(i, i + AI_LOTE));
-    let tot = { novas: 0, existentes: 0, repetidas: 0, conflitos: 0, erros: 0, canceladas: 0, futuras: 0, pacientes_lembrete: 0, lista_erros: [], lembretes_clinica: true };
+    let tot = { novas: 0, existentes: 0, repetidas: 0, conflitos: 0, erros: 0, canceladas: 0, futuras: 0, sem_telefone: 0, pacientes_lembrete: 0, lista_erros: [], lembretes_clinica: true };
     let k = gravar ? (AI.proximo || 0) : 0; if (gravar && AI.totGravacao) tot = AI.totGravacao;
     const um = () => {
       if (k >= lotes.length) return Promise.resolve(tot);
@@ -177,7 +393,7 @@
       const d = { gravar, linhas: lotes[k], lembretes: AI.lembretes, sistema: AI.sistema }; if (gravar && AI.importacao_id) d.importacao_id = String(AI.importacao_id);
       return d24('agenda_importar', d).then(r => {
         if (!r || !r.ok) { const e = new Error('servidor'); e.r = r; throw e; }
-        ['novas', 'existentes', 'repetidas', 'conflitos', 'erros', 'canceladas', 'futuras', 'pacientes_lembrete'].forEach(x => { tot[x] += r[x] || 0; });
+        ['novas', 'existentes', 'repetidas', 'conflitos', 'erros', 'canceladas', 'futuras', 'sem_telefone', 'pacientes_lembrete'].forEach(x => { tot[x] += r[x] || 0; });
         tot.lembretes_clinica = r.lembretes_clinica !== false; (r.lista_erros || []).forEach(x => tot.lista_erros.push(x));
         if (gravar) { AI.importacao_id = AI.importacao_id || r.importacao_id; AI.proximo = k + 1; AI.totGravacao = tot; }
         k++; return um();
@@ -193,21 +409,24 @@
       const cb = el('input', { type: 'checkbox', checked: AI.lembretes }); cb.addEventListener('change', () => { AI.lembretes = cb.checked; });
       const erros = aiErrosTodos(tot);
       const gr = btn('Importar ' + pl(tot.novas, 'consulta', 'consultas'), async () => {
-        if (!(await confirmar({ titulo: 'Importar ' + pl(tot.novas, 'consulta', 'consultas') + '?', texto: ['As consultas entram na agenda da RXSync.' + (AI.lembretes ? ' As futuras recebem lembrete.' : ' Sem lembrete das futuras.'), 'Dá para desfazer em até 7 dias, em Importações da agenda.'], botao: 'Importar ' + tot.novas }))) return;
+        if (!(await confirmar({ titulo: 'Importar ' + pl(tot.novas, 'consulta', 'consultas') + '?', texto: ['As consultas entram na agenda da RXSync.' + (AI.lembretes ? ' As futuras recebem lembrete' + (tot.sem_telefone ? ', menos as sem telefone.' : '.') : ' Sem lembrete das futuras.'), 'Dá para desfazer em até 7 dias, em Importações da agenda.'], botao: 'Importar ' + tot.novas }))) return;
         gr.disabled = true; aiGravar();
       }, 'pri plena', null, { disabled: !tot.novas });
-      anexar(t2, el('div', { class: 'numeros bloco' }, [['vão entrar', tot.novas], ['já existiam', tot.existentes], ['repetidas', tot.repetidas + AI.repetidas], ['conflitos', tot.conflitos], ['com erro', tot.erros + AI.erros.length], ['canceladas (histórico)', tot.canceladas], ['futuras', tot.futuras]].map(([a, b]) => numeroGrande(a, b))),
+      const voltar = AI.ics ? (MED.modo && MED.dados.length ? btn('Voltar ao médico', aiIcsColunas, 'sec plena') : btn('Escolher outro arquivo', aiInicio, 'sec plena')) : btn('Voltar às colunas', aiColunas, 'sec plena');
+      anexar(t2, AI.ics ? el('p', { class: 'mudo bloco', text: 'Arquivo ' + AI.arquivo + ' (.ics): o título de cada evento vira o nome do paciente, e o telefone vem do texto do evento quando estiver lá. A descrição e o local ficam só no aparelho.' }) : null,
+        el('div', { class: 'numeros bloco' }, [['vão entrar', tot.novas], ['já existiam', tot.existentes], ['repetidas', tot.repetidas + AI.repetidas], ['conflitos', tot.conflitos], ['com erro', tot.erros + AI.erros.length], ['canceladas (histórico)', tot.canceladas], ['futuras', tot.futuras]].concat(AI.ics ? [['sem telefone', tot.sem_telefone]] : []).map(([a, b]) => numeroGrande(a, b))),
+        tot.sem_telefone ? aviso('atencao', pl(tot.sem_telefone, 'consulta entra', 'consultas entram') + ' sem telefone: não ' + (tot.sem_telefone === 1 ? 'recebe' : 'recebem') + ' lembrete, mesmo marcando a opção abaixo. Para lembrar, ponha o telefone na consulta depois, ou no título do evento antes de exportar.') : null,
         reservio && AI.mapa.codigo < 0 && tot.futuras ? aviso('atencao', 'O Reservio está conectado e o arquivo não tem a coluna do código da reserva. As consultas futuras entram assim mesmo, mas a mesma consulta pode aparecer duas vezes se for alterada lá depois.') : null,
         el('label', { class: 'marcar' }, cb, el('span', { text: 'Mandar lembrete das consultas futuras importadas (' + pl(tot.pacientes_lembrete, 'paciente receberia', 'pacientes receberiam') + ').' })),
         !tot.lembretes_clinica ? el('p', { class: 'dica', text: 'Os lembretes da clínica estão desligados agora: mesmo marcando, nenhum lembrete sai até você ligar em Assistente › Mensagens automáticas.' }) : null,
-        el('div', { class: 'pilha' }, erros.length ? btn('Baixar o relatório de conflitos e erros (CSV)', () => impBaixarCsv(AI.cab, AI.dados, erros, 'agenda-conflitos-e-erros.csv'), 'sec plena') : null, gr, btn('Voltar às colunas', aiColunas, 'sec plena')));
-    }).catch(() => { const t2 = aiTela(3); anexar(t2, aviso('perigo', 'Não consegui conferir o arquivo agora. Tente de novo.'), btn('Voltar às colunas', aiColunas, 'sec plena')); });
+        el('div', { class: 'pilha' }, erros.length ? btn('Baixar o relatório de conflitos e erros (CSV)', () => impBaixarCsv(AI.cab, AI.dados, erros, 'agenda-conflitos-e-erros.csv'), 'sec plena') : null, gr, voltar));
+    }).catch(() => { const t2 = aiTela(3); anexar(t2, aviso('perigo', 'Não consegui conferir o arquivo agora. Tente de novo.'), AI.ics ? btn('Escolher outro arquivo', aiInicio, 'sec plena') : btn('Voltar às colunas', aiColunas, 'sec plena')); });
   }
   function aiGravar() {
     const t = aiTela(3), prog = el('p', { class: 'mudo', text: 'Importando…', 'aria-live': 'polite' }); anexar(t, prog);
     aiLotes(true, (k, n) => { prog.textContent = 'Importando o lote ' + (k + 1) + ' de ' + n + '…'; }).then(tot => {
       const t2 = aiTela(4), erros = aiErrosTodos(tot);
-      anexar(t2, aviso('ok', pl(tot.novas, 'consulta importada', 'consultas importadas') + '. Dá para desfazer em até 7 dias, em Importações da agenda.'), el('div', { class: 'pilha' },
+      anexar(t2, aviso('ok', pl(tot.novas, 'consulta importada', 'consultas importadas') + (tot.sem_telefone ? ' (' + tot.sem_telefone + ' sem telefone, sem lembrete)' : '') + '. Dá para desfazer em até 7 dias, em Importações da agenda.'), el('div', { class: 'pilha' },
         erros.length ? btn('Baixar o relatório de conflitos e erros (CSV)', () => impBaixarCsv(AI.cab, AI.dados, erros, 'agenda-conflitos-e-erros.csv'), 'sec plena') : null,
         btn('Ver as importações', () => ir('agenda/horarios/integracao/importacoes'), 'pri plena'), btn('Importar outro arquivo', aiInicio, 'sec plena')));
       agCarregar();

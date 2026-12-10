@@ -27,7 +27,7 @@ function horIndice() {
     el('div', { class: 'bloco' }, el('h2', { text: 'Integração e planilhas' }), el('div', { class: 'lista' },
       linhaLink('Reservio', st.conectado ? (st.status === 'erro' || st.token_recusado ? 'Com problema' : (st.pendencias || []).length ? (st.pendencias.length + ' para fazer no Reservio') : 'Conectado') + (st.business_nome ? ' · ' + st.business_nome : '') : 'Não conectado', 'agenda/horarios/integracao/reservio', 'link'),
       linhaLink('Link de agendamento do seu sistema', ligado('link_agendamento_ativo') ? 'Ligado: a assistente manda o link em vez de marcar' : 'Desligado', 'agenda/horarios/integracao/link', 'link'),
-      linhaLink('Importar a agenda de outro sistema', 'Planilha CSV, em 4 passos', 'agenda/horarios/integracao/importar', 'importar'),
+      linhaLink('Importar a agenda de outro sistema', 'Planilha CSV ou arquivo .ics, em 4 passos', 'agenda/horarios/integracao/importar', 'importar'),
       linhaLink('Importações da agenda', 'Ver e desfazer em até 7 dias', 'agenda/horarios/integracao/importacoes', 'notas'))));
 }
 function pedirAjuda(b) {
@@ -626,7 +626,7 @@ const importarArquivo = () => IMPORTAR_P || (IMPORTAR_P = window.rxImportar ? Pr
 const importarAbrir = (id, qual) => importarArquivo().then(m => m[qual]()).catch(() => { const t = $(id); if (t) trocar(t, aviso('perigo', 'A página não carregou. Tente de novo.')); });
 const passosF = (id, nomes, atual) => el('ol', { class: 'passos-f', id, 'aria-label': 'Etapas' }, nomes.map((n, i) => el('li', { class: i + 1 < atual ? 'feito' : i + 1 === atual ? 'agora' : '', 'aria-current': i + 1 === atual ? 'step' : null, text: n })));
 tela('agenda/horarios/integracao/importar', {
-  montar: () => [cabTela('Importar a agenda de outro sistema', { voltar: VOLTA_INT, sub: 'Traga as consultas passadas, atuais e futuras de outro sistema (Reservio, iClinic, planilha própria), por um arquivo CSV. O arquivo é lido aqui no seu aparelho: só a data, a hora, o nome, o telefone, o serviço e as colunas que você escolher vão para a RXSync.' }),
+  montar: () => [cabTela('Importar a agenda de outro sistema', { voltar: VOLTA_INT, sub: 'Traga as consultas passadas, atuais e futuras de outro sistema (Reservio, iClinic, planilha própria), por um arquivo CSV, ou do Google Agenda, do Outlook ou do iPhone, pelo arquivo .ics. O arquivo é lido aqui no seu aparelho: só a data, a hora, o nome, o telefone, o serviço e as colunas que você escolher vão para a RXSync.' }),
     el('div', { class: 'molde-f', id: 'aiTela' }, esqueleto())],
   entrar: () => importarAbrir('aiTela', 'agenda')
 });
@@ -640,7 +640,7 @@ function aiListar() {
   d24('agenda_importacoes').then(lista => {
     if (!lista || !lista.length) { trocar(box, el('div', { class: 'cartao' }, vazio('Nenhuma importação ainda', null, btn('Importar a agenda de outro sistema', () => ir('agenda/horarios/integracao/importar'), 'sec')))); return; }
     trocar(box, el('div', { class: 'lista' }, lista.map(i => el('div', { class: 'linha' }, el('span', { class: 'tx' }, el('span', { class: 't1', text: new Date(i.criado_em).toLocaleString('pt-BR') + (i.desfeita_em ? ' · desfeita' : '') }),
-      el('span', { class: 't2', text: i.novas + ' entraram · ' + i.existentes + ' já existiam · ' + i.conflitos + ' conflitos · ' + i.erros + ' com erro' + (i.lembretes ? ' · com lembrete' : ' · sem lembrete') }),
+      el('span', { class: 't2', text: (i.sistema === 'ics' ? 'Arquivo .ics · ' : '') + i.novas + ' entraram · ' + i.existentes + ' já existiam · ' + i.conflitos + ' conflitos · ' + i.erros + ' com erro' + (i.sem_telefone ? ' · ' + i.sem_telefone + ' sem telefone' : '') + (i.lembretes ? ' · com lembrete' : ' · sem lembrete') }),
       i.pode_desfazer ? el('span', { class: 't2', text: 'Desfazer até ' + fmtDia(new Date(new Date(i.criado_em).getTime() + 7 * 86400000).toISOString()) }) : null),
     i.pode_desfazer ? btn('Desfazer', async () => {
       if (!(await confirmar({ titulo: 'Desfazer esta importação?', texto: 'Saem as consultas dela que ninguém mexeu depois, e os pacientes criados por ela que não têm outra consulta.', botao: 'Desfazer importação', perigo: true }))) return;
