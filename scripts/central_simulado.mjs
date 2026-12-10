@@ -39,7 +39,7 @@ export const ficha = () => ({ cliente_id: 'CLI-001', nome: 'Clínica Sorriso Odo
   indicacao: { ligada: false, codigo: 'K7M4PX', pode_indicar: true, indicada_por: null, indicou: { total: 4, pagaram: 2, em_teste: 1, conferir: 0, nao_valeram: 1 },
     meses: { ganhos: 2, usados: [{ vencimento: '2026-12-15', cobranca: 'pay_old1' }], a_usar: 1, na_fila: ['pay_abc123'] } }, pedido_ajuda_agenda: '2026-10-27T13:30:00Z', conversas_envios: [{ pedido_em: '2026-10-22 10:00', situacao: 'enviado', enviado_em: '2026-10-22 10:12', mensagens: 1840, erro: null },
     { pedido_em: '2026-10-20 15:30', situacao: 'falhou', enviado_em: null, mensagens: null, erro: 'O e-mail do cadastro recusou o anexo.' }],
-  completa: { campos: { nome_exibicao: 'Clínica Sorriso', servicos: 'Limpeza e clareamento', fuso_horario: 'America/Sao_Paulo', func_fila: 'SIM', pesquisa_ativa: '', franquia_mensagens: '', limitar_franquia: '',
+  completa: { campos: { nome_exibicao: 'Clínica Sorriso', servicos: 'Limpeza e clareamento', fuso_horario: 'America/Sao_Paulo', resumo_teste_frequencia: 'diario', func_fila: 'SIM', pesquisa_ativa: '', franquia_mensagens: '', limitar_franquia: '',
       dono_limite_dia: '', relac_limite_dia: '', limite_info_extra: '', envio_limite_dia: '' },
     recursos: { documentos: false, fila: true, pesquisa: false, reconhecer: false, tipo_visita: false, empilhamento: false, preconsulta: false, medicos: false, relacionamento: false, assistente_dono: false, pacientes: false, info_extra: 500, liberados: ['fila'] },
     liberacoes: [{ id: 7, recurso: 'fila', motivo: 'piloto', ate: '2026-12-31', liberado_em: '2026-10-14T12:00:00Z', em_vigor: true }],

@@ -113,6 +113,8 @@ const CASOS = [
   // Cadastro
   { acao: 'cliente_editar_assistente', rota: F + '/cadastro', abrirCom: grupo('Assistente', 'servicos', 'Limpeza, clareamento e canal'), espera: { ...C, campos: { servicos: 'Limpeza, clareamento e canal' } } },
   { acao: 'cliente_editar_configuracoes', rota: F + '/cadastro', abrirCom: grupo('Configurações', 'fuso_horario', 'America/Manaus'), espera: { ...C, campos: { fuso_horario: 'America/Manaus' } } },
+  // rxsync-sistema DEC-330 (sql/176): a frequência do resumo do teste, lista fechada (diário ou semanal).
+  { acao: 'cliente_editar_configuracoes', rota: F + '/cadastro', abrirCom: grupo('Configurações', 'resumo_teste_frequencia', 'semanal'), espera: { ...C, campos: { resumo_teste_frequencia: 'semanal' } } },
   // O reenvio do onboarding tem um lugar só (AF-7): Ações › "Reenviar o onboarding".
   { acao: 'reenviar_onboarding', rota: F + '/cadastro', abrirCom: () => menu('Reenviar o onboarding'), espera: C },
   // O cadastro numa folha só (rxsync-sistema DEC-206): Ações › "Editar o cadastro"; trocar o e-mail de entrada sobe para o nível 3.

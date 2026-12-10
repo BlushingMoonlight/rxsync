@@ -16,7 +16,7 @@ const GRUPOS = {
     'resp_tecnico_nome', 'resp_tecnico_conselho', 'sistema_gestao', 'usuarios_painel', 'numero_reserva'],
   configuracoes: ['pausa_humano_horas', 'fuso_horario', 'duracao_padrao_min', 'antecedencia_minima_h', 'janela_agendamento_dias', 'buffer_min', 'numeros_sem_ia',
     'lembrete_horarios', 'link_privacidade', 'pesquisa_horas', 'pesquisa_nota_minima', 'link_avaliacao_google', 'dono_whatsapp', 'briefing_horario',
-    'briefing_dias', 'link_agendamento', 'retorno_prazo_dias', 'reativacao_dias'],
+    'briefing_dias', 'link_agendamento', 'retorno_prazo_dias', 'reativacao_dias', 'resumo_teste_frequencia'],
   recursos: ['func_documentos', 'func_agendamento', 'func_briefing', 'func_lembretes', 'func_fila', 'func_feriados', 'func_reservio', 'func_regras_linguagem',
     'func_reconhecer', 'func_tipo_visita', 'func_empilhamento', 'func_medicos', 'func_preconsulta', 'func_retorno', 'func_reativacao', 'pesquisa_ativa',
     'assistente_dono_ativa', 'dono_pode_editar', 'link_agendamento_ativo'],
@@ -26,8 +26,9 @@ const GRUPOS = {
 };
 // Os rótulos (AF-10 e AF-11 do ajuste fino): os campos que o painel também mostra levam o nome do painel, lido do catálogo
 // (ROTULOS_PAINEL, gerado pelo central_montar.mjs de painel/fonte/04_campos_dados.js, pela chave); a unidade vai na
-// ajuda (UNIDADES). Só os campos que o painel não mostra (limites, a nota do Google e a empresa) têm o nome daqui.
-const ROTULOS = { pesquisa_nota_minima: 'Nota mínima para o Google',
+// ajuda (UNIDADES). Só os campos que o painel não mostra (limites, a nota do Google, a frequência do resumo do teste e a
+// empresa) têm o nome daqui.
+const ROTULOS = { pesquisa_nota_minima: 'Nota mínima para o Google', resumo_teste_frequencia: 'Frequência do resumo do teste',
   franquia_mensagens: 'Franquia por mês (mínimo 5.000)', limitar_franquia: 'Limitar na franquia', dono_limite_dia: 'Perguntas ao assistente por dia',
   limite_info_extra: 'Tamanho das informações extras', envio_limite_dia: 'Envios por dia pela API',
   razao_social: 'Razão social', cnpj: 'CNPJ (só números)', _tipo_pessoa: 'Tipo (PJ ou PF)', _nome_fantasia: 'Nome fantasia', representante_nome: 'Representante',
@@ -35,7 +36,12 @@ const ROTULOS = { pesquisa_nota_minima: 'Nota mínima para o Google',
   _complemento: 'Complemento', _bairro: 'Bairro', _cidade: 'Cidade', _uf: 'UF', email: 'E-mail', telefone: 'Telefone (só números)' };
 for (const g of ['assistente', 'configuracoes', 'recursos', 'limites']) for (const k of GRUPOS[g]) if (ROTULOS_PAINEL[k]) ROTULOS[k] = ROTULOS_PAINEL[k];
 const UNIDADES = { lembrete_horarios: 'os horários dos lembretes', dono_pode_editar: 'o assistente de gestão muda ajustes, sempre com a confirmação do dono', pausa_humano_horas: 'em horas; vazio ou menos de 12 = 12', duracao_padrao_min: 'em minutos', antecedencia_minima_h: 'em horas', janela_agendamento_dias: 'em dias',
-  buffer_min: 'em minutos', pesquisa_horas: 'pesquisa de satisfação: horas depois da consulta', briefing_horario: 'a hora do resumo', retorno_prazo_dias: 'em dias', reativacao_dias: 'em dias' };
+  buffer_min: 'em minutos', pesquisa_horas: 'pesquisa de satisfação: horas depois da consulta', briefing_horario: 'a hora do resumo', retorno_prazo_dias: 'em dias', reativacao_dias: 'em dias',
+  resumo_teste_frequencia: 'o e-mail do teste grátis com o que a assistente fez' };
+// Campos de lista fechada (o servidor aceita só estes valores, rx_central_validar). rxsync-sistema DEC-330 (sql/176): a
+// frequência do resumo do teste, diário (o padrão) ou semanal.
+const LISTAS = { resumo_teste_frequencia: [['diario', 'Diário (o padrão)'], ['semanal', 'Semanal']] };
+const nomeLista = (k, v) => ((LISTAS[k] || []).find(([o]) => o === v) || [])[1] || v;
 const DICAS = { franquia_mensagens: 'vazio = 5.000', dono_limite_dia: 'vazio = 60', relac_limite_dia: 'vazio = 30', limite_info_extra: 'vazio = pelo plano', envio_limite_dia: 'vazio = 50/200' };
 const LONGOS = new Set(['descricao_curta', 'servicos', 'nao_oferecemos', 'profissionais', 'como_chegar', 'endereco_atendimento', 'horario_funcionamento', 'formas_pagamento',
   'convenios_parcerias', 'politica_agendamento', 'politica_precos', 'tom_de_voz', 'saudacao', 'restricoes', 'nunca_dizer', 'gatilhos_escalonamento', 'gatilhos_urgencia',
@@ -54,6 +60,7 @@ function formGrupo(x, grupo, valores, acao, titulo, aberto) {
   const campo = k => {
     const v = valores[k] == null ? '' : String(valores[k]); const id = 'g-' + grupo + '-' + k; let i;
     if (SIM_NAO.has(k)) i = el('select', { class: 'entrada', id }, ['', 'SIM', 'NAO'].map(o => el('option', { value: o, text: o || '(vazio)', selected: v.toUpperCase() === o })));
+    else if (LISTAS[k]) i = el('select', { class: 'entrada', id }, LISTAS[k].map(([o, t]) => el('option', { value: o, text: t, selected: (v || LISTAS[k][0][0]) === o })));
     else if (LONGOS.has(k)) i = el('textarea', { class: 'entrada', id, rows: '3', autocomplete: 'off', spellcheck: 'false', value: v });
     else i = el('input', { class: 'entrada', id, autocomplete: 'off', spellcheck: 'false', autocapitalize: 'none', value: v || null, placeholder: DICAS[k] || null });
     ins[k] = i;
@@ -62,7 +69,7 @@ function formGrupo(x, grupo, valores, acao, titulo, aberto) {
   const enviar = async e => {
     e.preventDefault();
     const mudou = {}, linhas = [];
-    for (const k of chaves) { const novo = ins[k].value.trim(), velho = valores[k] == null ? '' : String(valores[k]); if (novo !== velho) { mudou[k] = novo; linhas.push([ROTULOS[k] || k, velho, novo]); } }
+    for (const k of chaves) { const novo = ins[k].value.trim(), velho = valores[k] == null ? '' : String(valores[k]); if (novo !== velho) { mudou[k] = novo; linhas.push([ROTULOS[k] || k, nomeLista(k, velho), nomeLista(k, novo)]); } }
     if (!linhas.length) { rapida('Nada mudou.'); return; }
     await fazer(acao, { cliente_id: x.cliente_id, campos: mudou }, { titulo: titulo + ' · ' + x.nome, linhas, ok: 'Salvo.',
       texto: grupo === 'empresa' ? 'Antes da primeira edição, o servidor guarda a cópia fixa do aceite. Esta edição não tem "desfazer".' : 'Fica no registro e em Avisos (só os nomes dos campos).' });
