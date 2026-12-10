@@ -41,7 +41,12 @@
     const r = new FileReader();
     r.onload = () => {
       const b = new Uint8Array(r.result), ext = (f.name.split('.').pop() || '').toLowerCase();
-      if (aoIcs) { const tx = impDecodificar(r.result); if (ext === 'ics' || /^\s*BEGIN:VCALENDAR/i.test(tx)) { inp.value = ''; aoIcs(f, tx); return; } }
+      if (aoIcs) {
+        if (ext === 'zip' || (b[0] === 0x50 && b[1] === 0x4B && /\.ics/i.test(new TextDecoder('latin1').decode(b.subarray(0, 65536)) + new TextDecoder('latin1').decode(b.subarray(Math.max(0, b.length - 65536)))))) {   // o Google Agenda baixa um .zip
+          trocar(msg, aviso('atencao', 'Abra o .zip (no iPad, toque nele no app Arquivos) e escolha o arquivo .ics de dentro.')); inp.value = ''; return;
+        }
+        const tx = impDecodificar(r.result); if (ext === 'ics' || /^\s*BEGIN:VCALENDAR/i.test(tx)) { inp.value = ''; aoIcs(f, tx); return; }
+      }
       if ((b[0] === 0x50 && b[1] === 0x4B) || ['xlsx', 'xls', 'numbers'].includes(ext)) { trocar(msg, aviso('atencao', 'Este arquivo é do Excel ou do Numbers, não um CSV. Abra no app Numbers e use ⋯ › Exportar › CSV.')); inp.value = ''; return; }
       const texto = impDecodificar(r.result), sep = impSeparador(texto), linhas = impCsv(texto, sep).filter((l, i) => i === 0 || l.some(x => String(x).trim()));
       if (linhas.length < 2) { trocar(msg, aviso('perigo', 'Não encontrei linhas nesse arquivo. A primeira linha precisa ter os títulos das colunas.')); inp.value = ''; return; }
@@ -52,7 +57,7 @@
     r.readAsArrayBuffer(f);
   }
   function impBaixarCsv(cab, dados, erros, nome) {   // CSV gerado aqui, com as colunas originais e o motivo; fórmula de planilha vira texto
-    const q = x => { x = String(x == null ? '' : x); if (/^[=+\-@]/.test(x)) x = "'" + x; return /[";\n\r]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
+    const q = x => { x = String(x == null ? '' : x); if (/^[=+\-@\t\r]/.test(x)) x = "'" + x; return /[";\n\r]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
     const linhas = [['linha', 'motivo'].concat(cab).map(q).join(';')];
     erros.forEach(e => linhas.push([e.linha, e.motivo].concat(dados[e.linha - 2] || []).map(q).join(';')));
     baixarArquivo('﻿' + linhas.join('\r\n'), 'text/csv;charset=utf-8', nome);
@@ -60,7 +65,7 @@
   const numeroGrande = (rot, n) => indicador(rot, Number(n || 0).toLocaleString('pt-BR'));
 
   // ---------------------------------------------------------------- o arquivo .ics (iCalendar, RFC 5545; rxsync-sistema DEC-328)
-  // O Google Agenda, o Outlook e o Calendário do iPhone exportam a agenda neste formato. Lido AQUI, sem biblioteca e sem
+  // O Google Agenda (num .zip), o Outlook e o Calendário do Mac exportam a agenda neste formato. Lido AQUI, sem biblioteca e sem
   // nenhuma chamada de rede: de cada evento saem só o início, o fim, o título (o nome do paciente), o telefone achado no
   // texto do evento e o código (do UID). A descrição e o local nunca saem do aparelho: só servem para achar o telefone.
   const ICS_JANELA = 12;   // eventos repetidos: só as ocorrências de 12 meses atrás até 12 meses à frente
@@ -69,10 +74,11 @@
     'sa pacific standard time': 'America/Rio_Branco', 'utc-02': 'America/Noronha', 'mid-atlantic standard time': 'America/Noronha', 'utc': 'UTC', 'coordinated universal time': 'UTC',
     'gmt standard time': 'Europe/London', 'w. europe standard time': 'Europe/Berlin', 'romance standard time': 'Europe/Paris', 'eastern standard time': 'America/New_York',
     'central standard time': 'America/Chicago', 'mountain standard time': 'America/Denver', 'pacific standard time': 'America/Los_Angeles', 'argentina standard time': 'America/Buenos_Aires' };
-  const icsEhIana = z => { try { new Intl.DateTimeFormat('en', { timeZone: z }); return true; } catch (e) { return false; } };
+  const ICS_IANA = {}, ICS_FMT = {};   // guardados por fuso: criar um Intl.DateTimeFormat por data deixa o arquivo grande lento
+  const icsEhIana = z => { if (!(z in ICS_IANA)) { try { new Intl.DateTimeFormat('en', { timeZone: z }); ICS_IANA[z] = true; } catch (e) { ICS_IANA[z] = false; } } return ICS_IANA[z]; };
   function icsPartes(ms, z) {
-    const o = {}; new Intl.DateTimeFormat('en-CA', { timeZone: z, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
-      .formatToParts(new Date(ms)).forEach(p => { o[p.type] = p.value; });
+    const f = ICS_FMT[z] || (ICS_FMT[z] = new Intl.DateTimeFormat('en-CA', { timeZone: z, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+    const o = {}; f.formatToParts(new Date(ms)).forEach(p => { o[p.type] = p.value; });
     return [+o.year, +o.month, +o.day, o.hour === '24' ? 0 : +o.hour, +o.minute, +o.second];
   }
   const icsUtc = c => Date.UTC(c[0], c[1] - 1, c[2], c[3], c[4], c[5]);
@@ -133,13 +139,14 @@
     const f = fusos[id]; if (f && f.offs.length && f.offs.every(o => o === f.offs[0])) return { t: 'off', v: f.offs[0] };
     return null;
   }
+  const icsDiaExiste = (a, m, d) => { const x = new Date(Date.UTC(a, m - 1, d)); return x.getUTCFullYear() === a && x.getUTCMonth() === m - 1 && x.getUTCDate() === d; };   // 30/02 e 31/04 não existem
   // Uma data do evento: {dia: true} (o dia inteiro, sem hora), {c: campos, zona} ou null (não deu para ler).
   function icsData(l, fusos, tzClinica) {
     const v = String(l && l.v || '').trim().split(',')[0]; let m;
     if ((l.par.VALUE || '').toUpperCase() === 'DATE' || /^\d{8}$/.test(v)) return { dia: true };
     if (!(m = v.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(Z?)$/))) return null;
     const c = m.slice(1, 7).map(Number);
-    if (c[1] < 1 || c[1] > 12 || c[2] < 1 || c[2] > 31 || c[3] > 23 || c[4] > 59) return null;
+    if (!icsDiaExiste(c[0], c[1], c[2]) || c[3] > 23 || c[4] > 59 || c[5] > 60) return null;
     const zona = m[7] ? { t: 'utc' } : icsZona(l.par.TZID, fusos, tzClinica);
     return zona ? { c, zona } : { fuso: true };
   }
@@ -147,9 +154,18 @@
     const m = String(v || '').trim().match(/^\+?P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/);
     return m ? ((+m[1] || 0) * 7 * 1440 + (+m[2] || 0) * 1440 + (+m[3] || 0) * 60 + (+m[4] || 0) + Math.floor((+m[5] || 0) / 60)) : null;
   }
-  // O telefone brasileiro com DDD dentro do texto (só os dígitos) e o texto sem ele.
-  const ICS_TEL = /(?<![\d+])(?:\+?55[\s.\-]?)?\(?0?([1-9]\d)\)?[\s.\-]?(9?\d{4})[\s.\-]?(\d{4})(?!\d)/;
-  function icsTelefone(txt) { const m = String(txt || '').match(ICS_TEL); return m ? { tel: m[1] + m[2] + m[3], achado: m[0] } : null; }
+  // O telefone brasileiro com DDD dentro do texto (só os dígitos) e o trecho achado. Do título, qualquer telefone; da
+  // descrição e do local, só o celular (11 dígitos, o 3º é 9): o fixo ali costuma ser o da clínica. O que vem depois do
+  // link da videochamada ou da linha de discagem ("PIN", "(BR)") é ignorado: são números da sala, não do paciente.
+  // Sem lookbehind: o Safari antes do 16.4 não carregaria o arquivo.
+  const ICS_TEL = /(^|[^\d+])((?:\+?55[\s.\-]?)?\(?0?([1-9]\d)\)?[\s.\-]?(9?\d{4})[\s.\-]?(\d{4}))(?!\d)/g;
+  const ICS_CORTE = /meet\.google\.com|teams\.microsoft|zoom\.us|\bPIN\b|\(BR\)/i;
+  function icsTelefone(txt, soCelular) {
+    let t = String(txt || ''), m; const k = t.search(ICS_CORTE); if (k >= 0) t = t.slice(0, k);
+    ICS_TEL.lastIndex = 0;
+    while ((m = ICS_TEL.exec(t))) { const tel = m[3] + m[4] + m[5]; if (!soCelular || (tel.length === 11 && tel[2] === '9')) return { tel, achado: m[2] }; }
+    return null;
+  }
   function icsNome(titulo, achado) {
     let n = String(titulo || ''); if (achado) n = n.replace(achado, ' ');
     n = n.replace(/\(\s*\)/g, ' ').replace(/\b(tel|telefone|fone|cel|celular|whats(?:app)?|wpp|zap)\b\.?:?\s*$/i, '').replace(/^[\s\-–—|,;:\/]+|[\s\-–—|,;:\/]+$/g, '');
@@ -164,31 +180,37 @@
   const icsCodigo = (uid, occ) => { const s = uid + (occ ? '|' + occ : ''); return s.length <= 80 ? s : 'ics-' + icsHash(s) + icsHash(s + '#'); };
   const ICS_DIAS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
   // As ocorrências de uma regra de repetição (só as formas simples; o resto devolve null e o evento fica fora).
+  // Devolve {occs, cortado}: o laço conta as voltas (não só as datas produzidas), e a série que passa do limite é cortada.
+  const ICS_VOLTAS = 20000;
   function icsRepetir(rr, c0, zona, de, ate) {
     const r = {}; String(rr || '').split(';').forEach(p => { const k = p.indexOf('='); if (k > 0) r[p.slice(0, k).toUpperCase()] = p.slice(k + 1).toUpperCase(); });
     const freq = r.FREQ, iv = Math.max(1, +r.INTERVAL || 1), cnt = r.COUNT ? +r.COUNT : null;
     let ate2 = ate;
-    if (r.UNTIL) { const u = r.UNTIL.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z?))?$/); if (!u) return null;
+    if (r.UNTIL) { const u = r.UNTIL.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z?))?$/); if (!u || !icsDiaExiste(+u[1], +u[2], +u[3])) return null;
       const cu = [+u[1], +u[2], +u[3], u[4] ? +u[4] : 23, u[4] ? +u[5] : 59, u[4] ? +u[6] : 59]; ate2 = Math.min(ate, u[7] ? icsUtc(cu) : icsParaMs(cu, zona)); }
     const outras = Object.keys(r).filter(k => !['FREQ', 'INTERVAL', 'COUNT', 'UNTIL', 'WKST', 'BYDAY', 'BYMONTHDAY', 'BYMONTH'].includes(k));
     if (outras.length || !['DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY'].includes(freq)) return null;
     const dia0 = new Date(Date.UTC(c0[0], c0[1] - 1, c0[2])), hora = c0.slice(3);
     const em = d => icsParaMs([d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()].concat(hora), zona);
-    const somaDias = (d, n) => new Date(d.getTime() + n * 86400000);
-    let gerador;
-    if (freq === 'DAILY') { if (r.BYDAY || r.BYMONTHDAY || r.BYMONTH) return null; gerador = function* () { for (let k = 0; ; k++) yield somaDias(dia0, k * iv); }; }
+    const somaDias = (d, n) => new Date(d.getTime() + n * 86400000), DIA = 86400000;
+    let gerador, voltas = 0, cortado = false;
+    const volta = () => { if (++voltas > ICS_VOLTAS) { cortado = true; return false; } return true; };
+    // DAILY e WEEKLY sem COUNT começam perto da janela (a série de 1990 não percorre 35 anos até chegar a hoje).
+    const pulo = (passoMs, base) => cnt ? 0 : Math.max(0, Math.floor((de - base.getTime()) / passoMs) - 1);
+    if (freq === 'DAILY') { if (r.BYDAY || r.BYMONTHDAY || r.BYMONTH) return null; const k0 = pulo(iv * DIA, dia0); gerador = function* () { for (let k = k0; volta(); k++) yield somaDias(dia0, k * iv); }; }
     else if (freq === 'WEEKLY') {
       if (r.BYMONTHDAY || r.BYMONTH) return null;
       const dias = r.BYDAY ? r.BYDAY.split(',') : [ICS_DIAS[dia0.getUTCDay()]]; if (dias.some(d => !ICS_DIAS.includes(d))) return null;
       const wk = ICS_DIAS.indexOf(r.WKST || 'MO'), ini = somaDias(dia0, -((dia0.getUTCDay() - wk + 7) % 7));
       const ordem = dias.map(d => (ICS_DIAS.indexOf(d) - wk + 7) % 7).sort((a, b) => a - b);
-      gerador = function* () { for (let k = 0; ; k++) for (const o of ordem) { const d = somaDias(ini, k * 7 * iv + o); if (d >= dia0) yield d; } };
+      const k0 = pulo(7 * iv * DIA, ini);
+      gerador = function* () { for (let k = k0; volta(); k++) for (const o of ordem) { const d = somaDias(ini, k * 7 * iv + o); if (d >= dia0) yield d; } };
     } else if (freq === 'MONTHLY') {
       if (r.BYMONTH || (r.BYMONTHDAY && +r.BYMONTHDAY !== c0[2])) return null;
       let nth = null;
       if (r.BYDAY) { const b = r.BYDAY.match(/^([+-]?[1-5])(SU|MO|TU|WE|TH|FR|SA)$/); if (!b || r.BYMONTHDAY) return null; nth = { n: +b[1], d: ICS_DIAS.indexOf(b[2]) }; }
       gerador = function* () {
-        for (let k = 0; ; k++) {
+        for (let k = 0; volta(); k++) {
           const a = c0[0] + Math.floor((c0[1] - 1 + k * iv) / 12), me = (c0[1] - 1 + k * iv) % 12;
           let d;
           if (nth) { const um = new Date(Date.UTC(a, me, 1)), ult = new Date(Date.UTC(a, me + 1, 0));
@@ -200,27 +222,26 @@
       };
     } else {
       if (r.BYDAY || (r.BYMONTH && +r.BYMONTH !== c0[1]) || (r.BYMONTHDAY && +r.BYMONTHDAY !== c0[2])) return null;
-      gerador = function* () { for (let k = 0; ; k++) { const d = new Date(Date.UTC(c0[0] + k * iv, c0[1] - 1, c0[2])); if (d.getUTCMonth() === c0[1] - 1) yield d; } };
+      gerador = function* () { for (let k = 0; volta(); k++) { const d = new Date(Date.UTC(c0[0] + k * iv, c0[1] - 1, c0[2])); if (d.getUTCMonth() === c0[1] - 1) yield d; } };
     }
-    const out = []; let n = 0, passos = 0;
+    const out = []; let n = 0;
     for (const d of gerador()) {
-      if (++passos > 20000) break;
       const ms = em(d); if (ms > ate2) break;
       n++; if (cnt && n > cnt) break;
       if (ms >= de) out.push(ms);
     }
-    return out;
+    return { occs: out, cortado };
   }
   // O arquivo inteiro → as linhas da importação ({linha, inicio, fim, nome, telefone, codigo, cancelada}), o que fica fora
   // (com o motivo) e as colunas do relatório (geradas aqui: início, fim, título e código; nunca a descrição).
   function icsPreparar(texto, tzClinica, agora) {
-    const { evs, fusos } = icsLer(texto), linhas = [], dados = [], erros = [], vistos = {}; let rep = 0;
+    const { evs, fusos } = icsLer(texto), linhas = [], dados = [], erros = [], vistos = {}; let rep = 0, cortes = 0;
     const de = agora - ICS_JANELA * 30.44 * 86400000, ate = agora + ICS_JANELA * 30.44 * 86400000;
     const fora = (ev, motivo, ini) => { dados.push([ini || '', '', icsTexto(ev.SUMMARY && ev.SUMMARY.v), ev.UID ? ev.UID.v : '']); erros.push({ linha: dados.length + 1, motivo }); };
     const porUid = {}; evs.forEach(ev => { const u = ev.UID ? ev.UID.v.trim() : ''; if (u && ev['RECURRENCE-ID']) (porUid[u] = porUid[u] || []).push(ev); });
     const instante = l => { const d = icsData(l, fusos, tzClinica); return d && d.c ? icsParaMs(d.c, d.zona) : null; };
     const um = (ev, ms, durMin, occ) => {
-      const titulo = icsTexto(ev.SUMMARY && ev.SUMMARY.v), achou = icsTelefone(titulo) || icsTelefone(icsTexto(ev.DESCRIPTION && ev.DESCRIPTION.v)) || icsTelefone(icsTexto(ev.LOCATION && ev.LOCATION.v));
+      const titulo = icsTexto(ev.SUMMARY && ev.SUMMARY.v), achou = icsTelefone(titulo) || icsTelefone(icsTexto(ev.DESCRIPTION && ev.DESCRIPTION.v), true) || icsTelefone(icsTexto(ev.LOCATION && ev.LOCATION.v), true);
       const nome = icsNome(titulo, achou && titulo.includes(achou.achado) ? achou.achado : ''), ini = icsLocal(ms, tzClinica), fim = durMin > 0 ? icsLocal(ms + durMin * 60000, tzClinica) : '';
       const codigo = ev.UID ? icsCodigo(ev.UID.v.trim(), occ) : '';
       dados.push([ini, fim, titulo, codigo]); const linha = dados.length + 1;
@@ -246,13 +267,18 @@
         return um(ev, ms0, dur, new Date(orig).toISOString());
       }
       if (!ev.RRULE) return um(ev, ms0, dur, '');
-      const occs = icsRepetir(ev.RRULE.v, d0.c, d0.zona, de, ate);
+      const rp = icsRepetir(ev.RRULE.v, d0.c, d0.zona, de, ate), occs = rp && rp.occs;
+      if (rp && rp.cortado) { cortes++; fora(ev, 'repetição longa demais: o aparelho parou no limite e pode faltar ocorrência desta série (confira na agenda)', icsLocal(ms0, tzClinica)); }
       if (!occs) return fora(ev, 'repetição que o aparelho não sabe ler (importe as consultas uma a uma)', icsLocal(ms0, tzClinica));
       const tirar = new Set(); ev.exdate.forEach(l => l.v.split(',').forEach(v => { const x = instante({ v, par: l.par }); if (x !== null) tirar.add(x); }));
       const uid = ev.UID ? ev.UID.v.trim() : '', mudadas = new Set((porUid[uid] || []).map(x => instante(x['RECURRENCE-ID'])));
       occs.forEach(ms => { if (!tirar.has(ms) && !mudadas.has(ms)) um(ev, ms, dur, new Date(ms).toISOString()); });
     });
-    return { linhas, dados, erros, repetidas: rep, eventos: evs.length };
+    // O mesmo número em eventos com nomes diferentes não é do paciente (a clínica, a sala): as consultas entram sem ele.
+    const nomesDoTel = {}; linhas.forEach(l => { if (l.telefone) (nomesDoTel[l.telefone] = nomesDoTel[l.telefone] || new Set()).add(impSem(l.nome)); });
+    const descartados = Object.keys(nomesDoTel).filter(t => nomesDoTel[t].size > 1), fora2 = new Set(descartados);
+    linhas.forEach(l => { if (fora2.has(l.telefone)) l.telefone = ''; });
+    return { linhas, dados, erros, repetidas: rep, eventos: evs.length, descartados: descartados.length, cortes };
   }
 
   // ---------------------------------------------------------------- importar a agenda (molde F, DEC-093): só as colunas da lista fechada vão ao servidor, em lotes de 500
@@ -279,13 +305,18 @@
     }, (fl, texto) => aiIcs(fl, texto, msg)));
     anexar(t, el('label', { class: 'arquivo cartao' }, icone('importar', 'g'), el('strong', { text: 'Escolher o arquivo da agenda (CSV ou .ics)' }), el('span', { class: 'mudo peq', text: 'No iPad e no iPhone, abre o app Arquivos.' }), inp, el('span', { class: 'btn pri', text: 'Escolher arquivo' })),
       el('div', { class: 'pilha' }, aviso('', 'Como exportar: no Reservio (ou no seu sistema), exporte as reservas ou a agenda. Se vier em Excel (.xlsx), abra no app Numbers e use ⋯ › Exportar › CSV.'),
-        aviso('', 'Do Google Agenda, do Outlook ou do Calendário do iPhone: exporte a agenda como arquivo .ics (no Google Agenda, em Configurações, "Importar e exportar"). A RXSync não se conecta à sua conta: o arquivo é lido aqui.')), msg);
+        aviso('', 'Do Google Agenda, do Outlook ou do Calendário do Mac: exporte a agenda como arquivo .ics. O Google Agenda (em Configurações, "Importar e exportar") baixa um .zip: abra o .zip e escolha o .ics de dentro. No Mac, abra o Calendário e use o menu Arquivo, Exportar. O Calendário do iPhone e do iPad não exporta a agenda. A RXSync não se conecta à sua conta: o arquivo é lido aqui.')), msg);
   }
   // O .ics (DEC-328): as colunas já são conhecidas. Sem a agenda por médico, vai direto à prévia; com ela, escolhe antes o
   // médico (e o tipo) de todas as consultas do arquivo.
-  function aiIcs(fl, texto, msg) {
+  function aiIcs(fl, texto, msg) {   // "Lendo o arquivo…" aparece antes; o trabalho pesado começa depois que a tela respira
+    trocar(msg, el('p', { class: 'mudo', text: 'Lendo o arquivo…' }));
+    setTimeout(() => aiIcsLer(fl, texto, msg), 50);
+  }
+  function aiIcsLer(fl, texto, msg) {
     let r; try { r = icsPreparar(texto, fuso() || 'America/Sao_Paulo', Date.now()); } catch (e) { r = null; }
     if (!r || !r.eventos) { trocar(msg, aviso('perigo', 'Não encontrei eventos nesse arquivo .ics.')); return; }
+    trocar(msg);
     if (r.dados.length > AI_MAX) { trocar(msg, aviso('perigo', 'O arquivo tem mais de ' + AI_MAX.toLocaleString('pt-BR') + ' consultas. Exporte só a agenda das consultas.')); return; }
     AI = { arquivo: fl.name, ics: r, cab: ['Início', 'Fim', 'Título do evento', 'Código do evento'], dados: r.dados, mapa: { codigo: 0 }, sistema: 'ics', medMapa: {}, tipoMapa: {}, lembretes: false, med: '', tipo: '' };
     if (MED.modo && MED.dados.length) aiIcsColunas(); else aiPrevia();
@@ -413,9 +444,11 @@
         gr.disabled = true; aiGravar();
       }, 'pri plena', null, { disabled: !tot.novas });
       const voltar = AI.ics ? (MED.modo && MED.dados.length ? btn('Voltar ao médico', aiIcsColunas, 'sec plena') : btn('Escolher outro arquivo', aiInicio, 'sec plena')) : btn('Voltar às colunas', aiColunas, 'sec plena');
-      anexar(t2, AI.ics ? el('p', { class: 'mudo bloco', text: 'Arquivo ' + AI.arquivo + ' (.ics): o título de cada evento vira o nome do paciente, e o telefone vem do texto do evento quando estiver lá. A descrição e o local ficam só no aparelho.' }) : null,
+      anexar(t2, AI.ics ? el('p', { class: 'mudo bloco', text: 'Arquivo ' + AI.arquivo + ' (.ics): o título de cada evento vira o nome do paciente, e o telefone vem do título (ou o celular da descrição e do local). A descrição e o local ficam só no aparelho.' }) : null,
+        AI.ics && AI.ics.linhas.length ? el('p', { class: 'dica', text: 'Exemplos de nomes que vão entrar: ' + [...new Set(AI.ics.linhas.map(l => l.nome))].slice(0, 5).join('; ') + '. Se não forem nomes de pacientes, escolha outro arquivo.' }) : null,
         el('div', { class: 'numeros bloco' }, [['vão entrar', tot.novas], ['já existiam', tot.existentes], ['repetidas', tot.repetidas + AI.repetidas], ['conflitos', tot.conflitos], ['com erro', tot.erros + AI.erros.length], ['canceladas (histórico)', tot.canceladas], ['futuras', tot.futuras]].concat(AI.ics ? [['sem telefone', tot.sem_telefone]] : []).map(([a, b]) => numeroGrande(a, b))),
-        tot.sem_telefone ? aviso('atencao', pl(tot.sem_telefone, 'consulta entra', 'consultas entram') + ' sem telefone: não ' + (tot.sem_telefone === 1 ? 'recebe' : 'recebem') + ' lembrete, mesmo marcando a opção abaixo. Para lembrar, ponha o telefone na consulta depois, ou no título do evento antes de exportar.') : null,
+        tot.sem_telefone ? aviso('atencao', pl(tot.sem_telefone, 'consulta entra', 'consultas entram') + ' sem telefone: não ' + (tot.sem_telefone === 1 ? 'recebe' : 'recebem') + ' lembrete, mesmo marcando a opção abaixo. Para lembrar, ponha o telefone no título do evento antes de exportar.') : null,
+        AI.ics && AI.ics.descartados ? aviso('atencao', pl(AI.ics.descartados, 'telefone descartado', 'telefones descartados') + ': o mesmo número aparece em eventos com nomes diferentes (pode ser o da clínica), e essas consultas entram sem telefone.') : null,
         reservio && AI.mapa.codigo < 0 && tot.futuras ? aviso('atencao', 'O Reservio está conectado e o arquivo não tem a coluna do código da reserva. As consultas futuras entram assim mesmo, mas a mesma consulta pode aparecer duas vezes se for alterada lá depois.') : null,
         el('label', { class: 'marcar' }, cb, el('span', { text: 'Mandar lembrete das consultas futuras importadas (' + pl(tot.pacientes_lembrete, 'paciente receberia', 'pacientes receberiam') + ').' })),
         !tot.lembretes_clinica ? el('p', { class: 'dica', text: 'Os lembretes da clínica estão desligados agora: mesmo marcando, nenhum lembrete sai até você ligar em Assistente › Mensagens automáticas.' }) : null,

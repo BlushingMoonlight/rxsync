@@ -1,6 +1,6 @@
 // Painel: testa pela tela a importação da agenda pelo arquivo .ics (rxsync-sistema DEC-328, no molde da DEC-093), com o
 // n8n SIMULADO aqui (nada sai para a internet; qualquer pedido a outro endereço é falha):
-//   1. três arquivos .ics inventados, como o Google Agenda, o Outlook e o Calendário do iPhone exportam: fuso pelo nome
+//   1. três arquivos .ics inventados, como o Google Agenda, o Outlook e o Calendário do Mac exportam: fuso pelo nome
 //      (America/Sao_Paulo), fuso do Windows ("E. South America Standard Time"), hora em UTC (Z), evento de dia inteiro
 //      (fica fora), evento repetido (RRULE semanal, com EXDATE e uma ocorrência mudada, RECURRENCE-ID), cancelado, linha
 //      dobrada, escapes, telefone no título, na descrição e em nenhum lugar (entra sem telefone);
@@ -9,7 +9,11 @@
 //   3. a prévia diz quantas entram sem telefone e que não recebem lembrete; a gravação e a reimportação (o mesmo arquivo
 //      de novo: nada duplica, o servidor simulado conta pelo código);
 //   4. com a agenda por médico, o .ics pede o médico de todas as consultas antes da prévia;
-//   5. o relatório (CSV gerado no aparelho) não leva a descrição.
+//   5. o relatório (CSV gerado no aparelho) não leva a descrição;
+//   6. o telefone: da descrição e do local, só o celular (o fixo da clínica no local fica fora); o número da sala do Meet
+//      (depois do link, "(BR)" e "PIN") fica fora; o mesmo número em eventos com nomes diferentes é descartado, e a
+//      prévia diz quantos; até 5 nomes de exemplo na prévia;
+//   7. a série anual com data que não existe (30/02) não trava a tela; o .zip do Google pede para abrir e escolher o .ics.
 // Fotos: FOTOS=pasta node scripts/painel_importar_ics.mjs grava a prévia a 390, 820 e 1024 px.
 // Uso (precisa do Playwright): node scripts/painel_importar_ics.mjs
 import fs from 'node:fs'; import path from 'node:path';
@@ -47,6 +51,17 @@ const OUTLOOK = crlf(['BEGIN:VCALENDAR', 'PRODID:-//Microsoft Corporation//Outlo
 const APPLE = crlf(['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Apple Inc.//macOS 15.0//EN', 'CALSCALE:GREGORIAN',
   'BEGIN:VEVENT', `DTSTART;TZID=America/Sao_Paulo:${dia(8)}T160000`, `DTEND;TZID=America/Sao_Paulo:${dia(8)}T163000`, 'UID:7A1B2C3D-0000-4000-8000-00000000E1E1',
   'SUMMARY:Eva Exemplo', 'LOCATION:Rua Inventada\\, 0 - tel 31 90000-0005', 'X-APPLE-TRAVEL-ADVISORY-BEHAVIOR:AUTOMATIC', 'END:VEVENT',
+  'END:VCALENDAR']);
+// Os telefones que não são do paciente (DEC-328): o fixo da clínica no local, a sala do Meet na descrição, o mesmo
+// celular em eventos de nomes diferentes; e a série anual num dia que não existe.
+const RUINS = crlf(['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Google Inc//Google Calendar 70.9054//EN',
+  'BEGIN:VEVENT', `DTSTART:${dia(9)}T120000Z`, `DTEND:${dia(9)}T123000Z`, 'UID:fabi@exemplo', 'SUMMARY:Fabi Exemplo', 'LOCATION:Clínica Exemplo\, (31) 3333-0000', 'END:VEVENT',
+  'BEGIN:VEVENT', `DTSTART:${dia(9)}T130000Z`, `DTEND:${dia(9)}T133000Z`, 'UID:gabi@exemplo', 'SUMMARY:Gabi Exemplo',
+  'DESCRIPTION:Participar com o Google Meet: https://meet.google.com/aaa-bbbb-ccc\nParticipar por telefone\n(BR) +55 11 94000-0009 PIN: 123456789#', 'END:VEVENT',
+  'BEGIN:VEVENT', `DTSTART:${dia(9)}T140000Z`, `DTEND:${dia(9)}T143000Z`, 'UID:hugo@exemplo', 'SUMMARY:Hugo Exemplo', 'DESCRIPTION:Recepção 31 98000-0007', 'END:VEVENT',
+  'BEGIN:VEVENT', `DTSTART:${dia(9)}T150000Z`, `DTEND:${dia(9)}T153000Z`, 'UID:iris@exemplo', 'SUMMARY:Iris Exemplo', 'DESCRIPTION:Recepção 31 98000-0007', 'END:VEVENT',
+  'BEGIN:VEVENT', 'DTSTART;TZID=America/Sao_Paulo:20270230T100000', 'RRULE:FREQ=YEARLY', 'UID:joana@exemplo', 'SUMMARY:Joana Exemplo', 'END:VEVENT',
+  'BEGIN:VEVENT', 'DTSTART;TZID=America/Sao_Paulo:20260131T100000', 'RRULE:FREQ=YEARLY;UNTIL=20280231T000000Z', 'UID:lia@exemplo', 'SUMMARY:Lia Exemplo', 'END:VEVENT',
   'END:VCALENDAR']);
 // A ocorrência mudada fica no mesmo arquivo do Google (como o Google exporta).
 const GOOGLE_MUDADA = GOOGLE.replace('END:VCALENDAR', crlf(['BEGIN:VEVENT', `DTSTART;TZID=America/Sao_Paulo:${dia(0)}T150000`, `DTEND;TZID=America/Sao_Paulo:${dia(0)}T155000`,
@@ -153,7 +168,7 @@ const importacoes = () => chamadas.filter(c => c.acao === 'agenda_importar');
   await ctx.close();
 }
 
-// 2) Outlook e iPhone: fuso do Windows, código longo, cancelado, telefone no local
+// 2) Outlook e Mac: fuso do Windows, código longo, cancelado, telefone no local
 {
   const { ctx, page, erros } = await abrir(820);
   const antes = importacoes().length;
@@ -168,8 +183,37 @@ const importacoes = () => chamadas.filter(c => c.acao === 'agenda_importar');
   await mandar(page, 'Casa.ics', APPLE);
   await page.getByRole('button', { name: /^Importar \d+ consultas?$/ }).waitFor();
   const e = (importacoes()[antes2] || { dados: { linhas: [] } }).dados.linhas[0] || {};
-  ok(e.nome === 'Eva Exemplo' && e.telefone === '31900000005' && e.inicio.endsWith('16:00') && !JSON.stringify(importacoes()[antes2].dados).includes('Rua Inventada'), 'iPhone: o telefone achado no local, e o local não sai do aparelho');
-  ok(!erros.length, 'sem erro de script (Outlook e iPhone)' + (erros.length ? ': ' + erros.join(' | ') : ''));
+  ok(e.nome === 'Eva Exemplo' && e.telefone === '31900000005' && e.inicio.endsWith('16:00') && !JSON.stringify(importacoes()[antes2].dados).includes('Rua Inventada'), 'Mac: o celular achado no local, e o local não sai do aparelho');
+  ok(!erros.length, 'sem erro de script (Outlook e Mac)' + (erros.length ? ': ' + erros.join(' | ') : ''));
+  await ctx.close();
+}
+
+// 2b) os telefones que não são do paciente, a data que não existe e o .zip do Google
+{
+  const { ctx, page, erros } = await abrir(820);
+  const antes = importacoes().length, t0 = Date.now();
+  await mandar(page, 'agenda-ruins.ics', RUINS);
+  await page.getByRole('button', { name: /^Importar \d+ consultas?$/ }).waitFor();
+  ok(Date.now() - t0 < 6000, 'a série anual em 30/02 e o UNTIL em 31/02 não travam a tela (' + (Date.now() - t0) + ' ms)');
+  const ls = (importacoes()[antes] || { dados: { linhas: [] } }).dados.linhas, por = n => ls.find(l => l.nome === n) || {};
+  ok(por('Fabi Exemplo').telefone === '', 'o fixo da clínica no local não vira o telefone do paciente');
+  ok(por('Gabi Exemplo').telefone === '', 'o número da sala do Meet na descrição (depois do link, "(BR)" e "PIN") fica fora');
+  ok(por('Hugo Exemplo').telefone === '' && por('Iris Exemplo').telefone === '', 'o mesmo celular em eventos com nomes diferentes é descartado');
+  ok(!ls.some(l => /Joana|Lia/.test(l.nome)), 'as séries com data que não existe ficam fora');
+  const texto = await page.locator('#aiTela').textContent();
+  ok(/1 telefone descartado/.test(texto), 'a prévia diz quantos telefones foram descartados');
+  ok(/Exemplos de nomes que vão entrar: Fabi Exemplo; Gabi Exemplo; Hugo Exemplo; Iris Exemplo\./.test(texto), 'a prévia lista até 5 nomes de exemplo');
+  ok(!/ponha o telefone na consulta depois/.test(texto) && /ponha o telefone no título do evento antes de exportar/.test(texto), 'a prévia pede o telefone no título do evento, antes de exportar');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Baixar o relatório/ }).click()]);
+  const csv = fs.readFileSync(await dl.path(), 'utf8');
+  ok(/Joana Exemplo/.test(csv) && /Lia Exemplo/.test(csv), 'as séries com data que não existe vão ao relatório com o motivo');
+  await page.getByRole('button', { name: 'Escolher outro arquivo' }).click();
+  await page.locator('#aiTela input[type=file]').waitFor({ state: 'attached' });
+  const zip = Buffer.concat([Buffer.from([0x50, 0x4B, 0x03, 0x04]), Buffer.alloc(26), Buffer.from('exemplo@group.calendar.google.com.ics'), Buffer.alloc(40)]);
+  await page.setInputFiles('#aiTela input[type=file]', { name: 'agenda.zip', mimeType: 'application/zip', buffer: zip });
+  await page.getByText(/Abra o \.zip/).waitFor();
+  ok(!/Excel ou do Numbers/.test(await page.locator('#aiTela').textContent()), 'o .zip do Google pede para abrir e escolher o .ics (não fala em Excel)');
+  ok(!erros.length, 'sem erro de script (telefones, datas e .zip)' + (erros.length ? ': ' + erros.join(' | ') : ''));
   await ctx.close();
 }
 

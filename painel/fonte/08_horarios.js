@@ -626,7 +626,7 @@ const importarArquivo = () => IMPORTAR_P || (IMPORTAR_P = window.rxImportar ? Pr
 const importarAbrir = (id, qual) => importarArquivo().then(m => m[qual]()).catch(() => { const t = $(id); if (t) trocar(t, aviso('perigo', 'A página não carregou. Tente de novo.')); });
 const passosF = (id, nomes, atual) => el('ol', { class: 'passos-f', id, 'aria-label': 'Etapas' }, nomes.map((n, i) => el('li', { class: i + 1 < atual ? 'feito' : i + 1 === atual ? 'agora' : '', 'aria-current': i + 1 === atual ? 'step' : null, text: n })));
 tela('agenda/horarios/integracao/importar', {
-  montar: () => [cabTela('Importar a agenda de outro sistema', { voltar: VOLTA_INT, sub: 'Traga as consultas passadas, atuais e futuras de outro sistema (Reservio, iClinic, planilha própria), por um arquivo CSV, ou do Google Agenda, do Outlook ou do iPhone, pelo arquivo .ics. O arquivo é lido aqui no seu aparelho: só a data, a hora, o nome, o telefone, o serviço e as colunas que você escolher vão para a RXSync.' }),
+  montar: () => [cabTela('Importar a agenda de outro sistema', { voltar: VOLTA_INT, sub: 'Traga as consultas passadas, atuais e futuras de outro sistema (Reservio, iClinic, planilha própria), por um arquivo CSV, ou do Google Agenda, do Outlook ou do Calendário do Mac, pelo arquivo .ics. O arquivo é lido aqui no seu aparelho: só a data, a hora, o nome, o telefone, o serviço e as colunas que você escolher vão para a RXSync.' }),
     el('div', { class: 'molde-f', id: 'aiTela' }, esqueleto())],
   entrar: () => importarAbrir('aiTela', 'agenda')
 });

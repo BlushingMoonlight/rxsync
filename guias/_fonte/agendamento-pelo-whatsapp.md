@@ -72,7 +72,7 @@ Marcar mais perto da data também ajuda: numa revisão de 16 estudos sobre agend
 Uma assistente automática ligada à agenda pode oferecer os horários livres, marcar e confirmar à noite e no fim de semana. Ela precisa seguir as mesmas regras da recepção (horários, feriados, intervalo entre consultas) e passar para uma pessoa o que não souber resolver. Pelas regras do CFM para inteligência artificial, sistemas de IA para agendamento de consultas são exemplo de baixo risco ([fonte: Resolução CFM nº 2.454/2026, Anexo II](https://sistemas.cfm.org.br/normas/arquivos/resolucoes/BR/2026/2454_2026.pdf)).
 
 :::na-rxsync
-Na RXSync, a assistente vê os horários livres na agenda da clínica, com as regras e os feriados, marca e confirma na hora. Ela remarca a mesma consulta, desmarca só a consulta do próprio paciente e confirma a presença. A agenda pode começar com uma planilha importada, ou com o arquivo .ics exportado do Google Agenda, do Outlook ou do iPhone, ou ficar ligada à agenda online que a clínica já usa, quando ela tem integração com a RXSync.
+Na RXSync, a assistente vê os horários livres na agenda da clínica, com as regras e os feriados, marca e confirma na hora. Ela remarca a mesma consulta, desmarca só a consulta do próprio paciente e confirma a presença. A agenda pode começar com uma planilha importada, ou com o arquivo .ics exportado do Google Agenda, do Outlook ou do Calendário do Mac, ou ficar ligada à agenda online que a clínica já usa, quando ela tem integração com a RXSync.
 :::
 
 :::perguntas
