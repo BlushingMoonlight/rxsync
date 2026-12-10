@@ -88,6 +88,7 @@
     var corpo = { acao: 'enviar', nome: s.nome, telefone: s.tel, duvida: s.duvida, pagina: location.pathname,
       website: (janela.querySelector('[name="website"]') || {}).value || '' };
     ['utm_source', 'utm_medium', 'utm_campaign'].forEach(function (k) { if (o[k]) corpo[k] = o[k]; });
+    var ref = typeof window.rxReferencia === 'function' ? window.rxReferencia() : ''; if (ref) corpo.referencia = ref;
     pedir(corpo, 10000).then(function (r) {
       s.enviando = false;
       if (r && r.ok === true) { s.resultado = { rota: r.rota === 'maria' ? 'maria' : 'equipe', final: r.final || final4(s.tel) }; s.passo = 'enviado'; evento('enviar_chat'); }
