@@ -196,7 +196,7 @@ function consultaItem(a) {
     else rapidas.push(btn('Chegou', () => agComparecer(a, 'chegou'), 'sec', 'ok'), btn('Faltou', () => agComparecer(a, 'faltou'), 'sec', 'proibido'));
   }
   const dadosL = [['Quando', fmtQuando(a.inicio) + ' até ' + fmt(a.fim).slice(-5)], bloq ? null : ['Serviço', a.servico], a.medico_id ? ['Médico', medNome(a.medico_id)] : null,
-    bloq ? null : ['Telefone', pacTel(a.telefone_paciente)], bloq ? null : ['Marcada por', externa ? 'o ' + plat : a.criado_por === 'ia' ? 'a assistente' : 'a equipe'],
+    bloq ? null : ['Telefone', pacTel(a.telefone_paciente) || 'Sem telefone: não recebe lembrete'], !bloq && a.lembrete_desligado && pacTel(a.telefone_paciente) ? ['Lembrete', 'Desligado nesta consulta (veio da importação): não recebe lembrete'] : null, bloq ? null : ['Marcada por', externa ? 'o ' + plat : a.criado_por === 'ia' ? 'a assistente' : 'a equipe'],
     a.pagamento_link_enviado_em ? ['Link de pagamento', 'enviado em ' + fmt(a.pagamento_link_enviado_em)] : null,
     a.status === 'cancelado' && !bloq && a.motivo_cancelamento ? ['Motivo do cancelamento', a.motivo_cancelamento === 'outro' ? (a.motivo_cancelamento_outro || 'Outro motivo') : (CANC_MOTIVOS.find(m => m[0] === a.motivo_cancelamento) || [])[1]] : null].filter(x => x && x[1]);
   return [el('div', { class: 'item-cab' }, el('div', { class: 'tx' }, el('h2', { text: bloq ? 'Horário bloqueado' : a.nome_paciente }), el('p', { class: 'mudo', text: fmtQuando(a.inicio) }), el('div', { class: 'etqs' }, tags))),
@@ -210,7 +210,7 @@ function consultaItem(a) {
     // A conversa num bloco só (FD-11): ler aqui (S5) ou abrir no WhatsApp.
     !bloq ? el('div', { class: 'caixa-texto', id: 'agConversa' }, el('p', { class: 'legenda', text: 'Conversa com a assistente' }),
       el('div', { id: 'agConversaArea' }, btn('Ver a conversa', ev => agConversaVer(a, ev.currentTarget.parentNode), 'sec', 'chat')),
-      el('div', { class: 'pilha' }, el('a', { class: 'btn sec', href: zap(a.telefone_paciente), target: '_blank', rel: 'noopener' }, icone('zap', 'p'), 'Abrir no WhatsApp'))) : null,
+      a.telefone_paciente ? el('div', { class: 'pilha' }, el('a', { class: 'btn sec', href: zap(a.telefone_paciente), target: '_blank', rel: 'noopener' }, icone('zap', 'p'), 'Abrir no WhatsApp')) : null) : null,
     // S10 (rxsync-sistema sql/066): desmarcar "vista", raro, longe das ações do dia a dia (regra 7).
     ativa && !bloq && a.visto ? el('div', { class: 'pilha' }, btn('Marcar como não vista', () => agVistoDesfazer(a), 'fant', 'sino')) : null,
     ativa ? el('div', { class: 'perigo-zona' }, btn(bloq ? 'Desbloquear o horário' : 'Cancelar consulta', () => agCancelar(a), 'perigo-sec plena')) : null,
@@ -260,7 +260,7 @@ async function agCancelar(a) {
   const caixaOutro = bloq ? null : el('label', { class: 'campo', for: 'cancOutro', hidden: true }, el('span', { class: 'rot', text: 'Qual?' }), outro);
   if (sel) sel.addEventListener('change', () => { caixaOutro.hidden = sel.value !== 'outro'; });
   const textos = bloq ? ['O horário volta a ficar livre na agenda.'] : ['A consulta de ' + a.nome_paciente + ' é cancelada e o horário vira vaga: se a lista de espera estiver ligada, a assistente oferece a vaga ao próximo da fila.'];
-  if (a.no_externo) textos.push('Essa consulta também está no ' + (a.externo_plataforma === 'reservio' ? 'Reservio' : a.externo_plataforma) + ': cancele lá também.');
+  if (a.no_externo && a.externo_plataforma !== 'importacao') textos.push('Essa consulta também está no ' + (a.externo_plataforma === 'reservio' ? 'Reservio' : a.externo_plataforma) + ': cancele lá também.');
   if (!(await confirmar({ titulo: bloq ? 'Desbloquear o horário?' : 'Cancelar a consulta?', texto: textos, botao: bloq ? 'Desbloquear' : 'Cancelar consulta', perigo: true,
     extra: bloq ? null : [el('label', { class: 'campo', for: 'cancMotivo' }, el('span', { class: 'rot', text: 'Motivo (opcional)' }), sel), caixaOutro] }))) return;
   const motivo = sel && sel.value ? { motivo: sel.value, ...(sel.value === 'outro' ? { motivo_outro: outro.value.trim().slice(0, 100) } : {}) } : {};
@@ -429,7 +429,7 @@ function consultaForm(a) {
       trocar(erro, aviso('perigo', res.erro === 'conflito' ? 'Já existe uma consulta nesse horário. Para marcar mesmo assim, marque "Permitir encaixe" e salve de novo.'
         : res.erro === 'fora_da_grade' ? 'Fora dos horários de atendimento. Para marcar mesmo assim, marque "Permitir encaixe" e salve de novo.'
           : res.erro === 'medico' ? 'Esse médico foi removido. Escolha outro médico ou "Sem médico".' : res.erro === 'tipo_obrigatorio' ? 'Escolha o tipo de consulta.'
-            : res.erro === 'tipo' ? 'Esse tipo de consulta não vale para este médico. Escolha outro tipo.' : res.erro === 'plano' ? (res.mensagem || 'Recurso do plano Gestão Inteligente.') : 'Confira o nome, o telefone e o horário.'));
+            : res.erro === 'tipo' ? 'Esse tipo de consulta não vale para este médico. Escolha outro tipo.' : res.erro === 'telefone' ? 'Esta consulta tem telefone: ele não pode ficar vazio.' : res.erro === 'plano' ? (res.mensagem || 'Recurso do plano Gestão Inteligente.') : 'Confira o nome, o telefone e o horário.'));
     } catch (e) { salvar.disabled = false; salvar.textContent = rsvHora ? 'Salvar ' + rsvHora : 'Salvar'; trocar(erro, aviso('perigo', 'Não foi salvo: sem conexão. Tente de novo.')); }
   });
 }
