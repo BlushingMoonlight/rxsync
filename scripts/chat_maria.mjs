@@ -104,6 +104,12 @@ for (const caminho of PAGINAS) for (const w of LARGURAS) {
     && env.corpo.pagina === '/contratar.html' && env.corpo.utm_source === 'google' && env.corpo.utm_campaign === 'verao' && env.corpo.website === ''
     && !JSON.stringify(env.corpo).includes('XYZ'), 'o envio: sem a caixa, a dúvida, o nome, a página sem a query, a campanha, o campo-isca vazio e nunca o código do clique');
   ok(env.corpo.referencia === 'google.com' && !JSON.stringify(env.corpo).includes('clinica-inventada'), 'de onde a pessoa veio: só o domínio, sem o www. nem a busca (DEC-325)');
+  ok(/[?&]ref=google\.com$/.test(await page.evaluate(() => window.rxPagina())), 'a página do teste e do pedido de demonstração leva o mesmo domínio (rxPagina, DEC-325)');
+  for (const [ref, nome] of [[site.base + '/precos/', 'o próprio site'], ['android-app://com.google.android.gm/', 'um app'], ['http://192.168.0.1/', 'um IP']]) {
+    const o = await abrirPagina('/contratar.html', 390, { referer: ref });
+    ok(await o.page.evaluate(() => window.rxReferencia() === '' && !/[?&]ref=/.test(window.rxPagina())), `vindo de ${nome}, nenhum domínio é guardado`);
+    await o.ctx.close();
+  }
   const guardado = await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }) + document.cookie);
   ok(!/Pessoa Inventada|0701|Quanto custa/.test(guardado), 'nada da conversa fica no navegador');
   await page.getByRole('button', { name: 'Enviar outra dúvida' }).click();

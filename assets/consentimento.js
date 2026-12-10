@@ -52,11 +52,11 @@
     if (lerAba('rx_ref') !== null) return;
     var d = '';
     try { var r = new URL(document.referrer); if (/^https?:$/.test(r.protocol) && r.hostname !== location.hostname) d = r.hostname.toLowerCase().replace(/^www\./, ''); } catch (e) { d = ''; }
-    gravarAba('rx_ref', /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d) && d.length <= 80 ? d : '');
+    gravarAba('rx_ref', /^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]([a-z0-9-]*[a-z0-9])?$/.test(d) && d.length <= 80 ? d : '');
   })();
   window.rxReferencia = function () {
     var d = lerAba('rx_ref') || '';
-    return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d) && d.length <= 80 ? d : '';
+    return /^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]([a-z0-9-]*[a-z0-9])?$/.test(d) && d.length <= 80 ? d : '';
   };
   // Só as três chaves da campanha, mesmo que a aba tenha outra coisa guardada.
   window.rxOrigem = function () {
