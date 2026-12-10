@@ -7,7 +7,10 @@
 //   3. o "Desfazer" do "O que mudou" manda o número da proposta ao workflow 13 e mostra o que foi desfeito;
 //   4. a resposta que chega com a conversa fechada põe o número no balão;
 //   5. no Essencial: o balão também; a conversa sem a linha do WhatsApp nem os documentos; os exemplos do plano; tocar num
-//      exemplo começa a conversa com ele.
+//      exemplo começa a conversa com ele; a Conta sem o recado aos pacientes nem o resumo do dia;
+//   6. ao abrir a conversa (depois de recarregar, ou outra pessoa da equipe), o "O que mudou" volta com o "Desfazer" do que
+//      ainda dá para desfazer (a lista do workflow 13); a recusa de vez deixa o botão desligado, a passageira não; o toque
+//      entra no histórico da conversa.
 // Uso (precisa do Playwright): node scripts/painel_balao.mjs
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
 let falhas = 0; const ok = (c, m) => { if (!c) { console.log('✗ ' + m); falhas++; } else console.log('✓ ' + m); return c; };
@@ -26,6 +29,9 @@ async function abrir(plano, largura, op = {}) {
       recursos: { pacientes: gestao, assistente_dono: gestao, assistente_painel: true, assistente_limite_dia: gestao ? 60 : 20 } };
     if (caminho === 'painel-entrada' && b.acao === 'tour_ler') return { ok: true, tour: op.visto ? { assistente_gestao: 'visto', '*': 'pulado' } : { '*': 'pulado' } };
     if (caminho === 'assistente-dono') {
+      if (b.desfazer === 'listar') return { ok: true, desfazer_lista: op.lista || [] };
+      if (b.desfazer === '8') return { ok: true, resposta: 'O "Desfazer" vale por 24 horas, e esse prazo passou. Mude em Assistente › Valores, convênios e regras.', desfeito: false, erro: 'vencida' };
+      if (b.desfazer === '9') return { ok: true, resposta: 'Essa mudança já está sendo desfeita. Espere um instante.', desfeito: false, erro: 'em_andamento' };
       if (b.desfazer) return { ok: true, resposta: 'Desfeito: Preços voltou a ficar como estava (Consulta particular: R$ 350).', desfeito: true, mudou: ['Ajuste desfeito: Preços'], areas: ['ajustes'] };
       if (/^Sim, confirmo/.test(b.mensagem)) return { ok: true, resposta: 'Pronto. A assistente já usa o valor novo.', confirmar: false, mudou: ['Ajuste do painel alterado'], areas: ['ajustes'],
         desfazer: [{ proposta: '7', o_que: 'Preços (Assistente › Valores, convênios e regras)' }] };
@@ -129,6 +135,32 @@ const chat = page => page.locator('#painelChat');
   await page.locator('#fld_dono_pode_editar, [data-campo="dono_pode_editar"], #campo_dono_pode_editar').first().waitFor({ state: 'attached' });
   const tela = await page.locator('#telas').textContent();
   ok(tela.includes('Até 20 perguntas por dia'), 'Essencial: Conta › Assistente de gestão diz o limite de 20 por dia');
+  ok(!tela.includes('avisa os pacientes do dia'), 'Essencial: Conta › Assistente de gestão sem o recado aos pacientes');
+  await page.evaluate(() => { location.hash = 'conta'; });
+  await page.getByText('Seu assistente pessoal, aqui no painel').waitFor();
+  ok(await page.getByText('Seu assistente pessoal e o resumo do dia').count() === 0, 'Essencial: a Conta sem o resumo do dia');
+  await ctx.close();
+}
+
+// 6. o "Desfazer" ao abrir a conversa de novo
+{
+  const lista = [{ proposta: '8', o_que: 'Preços (Assistente › Valores, convênios e regras)', quando: 'hoje às 09:10' },
+    { proposta: '9', o_que: 'Horário de funcionamento (Assistente › Jeito de conversar)', quando: 'hoje às 09:40' }];
+  const { page, ctx, chamadas } = await abrir('Gestão Inteligente', 820, { visto: true, lista });
+  await page.click('#btnBalao'); await page.locator('#chatTexto').waitFor();
+  const b8 = chat(page).getByRole('button', { name: 'Desfazer: Preços' }), b9 = chat(page).getByRole('button', { name: 'Desfazer: Horário de funcionamento' });
+  await b8.waitFor();
+  ok(chamadas.some(c => c.caminho === 'assistente-dono' && c.desfazer === 'listar'), 'abrir a conversa pede ao workflow 13 a lista do que dá para desfazer');
+  ok(await chat(page).getByText('Preços, hoje às 09:10').isVisible() && await b9.isVisible(), 'o "O que mudou" volta com cada mudança, a hora e o "Desfazer"');
+  await b8.click(); await chat(page).getByText('esse prazo passou').waitFor();
+  ok(await b8.isDisabled(), 'recusa de vez (o prazo passou): o botão fica desligado');
+  await b9.click(); await chat(page).getByText('já está sendo desfeita').waitFor();
+  await page.waitForTimeout(100);
+  ok(await b9.isEnabled(), 'recusa passageira (outro pedido em andamento): dá para tocar de novo');
+  await page.fill('#chatTexto', 'E agora?'); await page.click('#chatEnviar');
+  await chat(page).getByRole('button', { name: 'Confirmar' }).waitFor();
+  const ult = chamadas.filter(c => c.caminho === 'assistente-dono' && c.mensagem === 'E agora?').pop();
+  ok(ult && (ult.historico || []).some(h => h.de === 'dono' && h.texto === 'Desfazer: Preços'), 'o "Desfazer" entra no histórico da conversa');
   await ctx.close();
 }
 ok(!erros.length, 'sem erro de script na página' + (erros.length ? ': ' + erros.join(' | ') : ''));

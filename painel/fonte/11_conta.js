@@ -9,7 +9,7 @@ tela('conta', {
       ehDono() && CONTA.indicacao ? linhaLink('Indicar uma clínica', '15% para ela, 1 mês grátis para você', 'conta/indicar', 'clinica', CONTA.indicacao.a_usar ? pl(CONTA.indicacao.a_usar, 'mês a usar', 'meses a usar') : null) : null)),
     el('div', { class: 'bloco' }, el('h2', { text: 'Pessoas' }), el('div', { class: 'lista' }, ehDono() ? linhaLink('Equipe', 'Quem mais entra no painel', 'conta/equipe', 'equipe') : null,
       ehDono() ? linhaLink('Acessos recentes', 'Quem entrou no painel e o que fez', 'conta/acessos', 'relogio') : null,
-      linhaLink('Assistente de gestão', 'Seu assistente pessoal e o resumo do dia', 'conta/gestao', 'brilho', sem('assistente_painel') ? null : ligado('assistente_dono_ativa') ? 'Ligado' : 'Desligado'))),
+      linhaLink('Assistente de gestão', sem('assistente_dono') ? 'Seu assistente pessoal, aqui no painel' : 'Seu assistente pessoal e o resumo do dia', 'conta/gestao', 'brilho', sem('assistente_painel') ? null : ligado('assistente_dono_ativa') ? 'Ligado' : 'Desligado'))),
     el('div', { class: 'bloco' }, el('h2', { text: 'Dados e contrato' }), el('div', { class: 'lista' }, linhaLink('Contato e responsável técnico', 'E-mail, telefones e quem responde pelo conteúdo', 'conta/contato', 'conta'),
       linhaLink('Dados do contrato', 'Razão social, CNPJ e representante', 'conta/contrato', 'escudo'), ehDono() ? linhaLink('Baixar meus dados', 'A agenda e os pacientes em planilha', 'conta/dados', 'baixar') : null)),
     el('div', { class: 'bloco' }, el('h2', { text: 'Ajuda' }), el('div', { class: 'lista' },
@@ -302,7 +302,7 @@ function reconectar() {
 tela('conta/contato', { montar: () => [cabTela('Contato e responsável técnico', { voltar: VOLTA_CONTA, sub: 'Quem responde pela clínica na RXSync e pelo conteúdo da assistente. Mudar o e-mail atualiza o cliente no Asaas.' }),
   blocoCampos(CAMPOS_DA('contato'), { oQue: 'o e-mail, os telefones e o responsável técnico' })] });
 tela('conta/gestao', {
-  montar: () => [cabTela('Assistente de gestão', { voltar: VOLTA_CONTA, sub: 'Converse com ele pelo balão, no canto de baixo: pergunte sobre a agenda e os resultados. Se você permitir, ele também marca, remarca, bloqueia horários ("dia 20 não vou atender"), muda a grade ("quarta não atendo mais de manhã"), atualiza o que a assistente diz aos pacientes ("a consulta agora custa R$\u00a0380") e avisa os pacientes do dia ("vou atrasar 30 minutos").' }),
+  montar: () => [cabTela('Assistente de gestão', { voltar: VOLTA_CONTA, sub: 'Converse com ele pelo balão, no canto de baixo: pergunte sobre a agenda e os resultados. Se você permitir, ele também marca, remarca, bloqueia horários ("dia 20 não vou atender"), muda a grade ("quarta não atendo mais de manhã"), atualiza o que a assistente diz aos pacientes ("a consulta agora custa R$\u00a0380")' + (sem('assistente_dono') ? '.' : ' e avisa os pacientes do dia ("vou atrasar 30 minutos").') }),
     blocoCampos(CAMPOS_DA('gestao'), { oQue: 'o assistente de gestão e os números autorizados', beneficio: 'Pergunte e peça mudanças também pelo seu WhatsApp, sem abrir o painel, e receba o resumo do dia.' }),
     el('p', { class: 'legenda pilha', text: 'Até ' + (Number(REC && REC.assistente_limite_dia) || 20) + ' perguntas por dia. Elas não contam na franquia de mensagens.' })],
   entrar: () => dependenciasAplicar()

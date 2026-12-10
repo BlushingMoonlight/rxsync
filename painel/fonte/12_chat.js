@@ -64,6 +64,12 @@ function chatConversa() {
     trocar(p, cab, CHAT.corpo);
     chatBalao('assistente', 'Oi! Pergunte sobre a agenda' + (ZAP() ? ', os resultados ou os documentos dos pacientes' : ' e os resultados') + (ligado('dono_pode_editar')
       ? ', ou peça uma mudança nos ajustes. Sempre mostro o que vou mudar e só gravo depois do seu “sim”.' : '. Para eu mudar a agenda e os ajustes, o dono liga “Pode fazer alterações” em Conta › Assistente de gestão.'));
+    // As mudanças do assistente nesta clínica que ainda dá para desfazer (das últimas 24 horas, de qualquer pessoa da
+    // equipe ou do WhatsApp): voltam no "O que mudou" depois de recarregar a página ou em outro aparelho (DEC-326).
+    if (ligado('dono_pode_editar')) c13('', null, 'listar').then(r => {
+      const l = (r && Array.isArray(r.desfazer_lista) ? r.desfazer_lista : []).filter(x => x && x.proposta);
+      if (l.length) chatMudou(l.map(x => String(x.o_que || '').replace(/\s*\([^()]*\)\s*$/, '') + (x.quando ? ', ' + x.quando : '')), l);
+    }).catch(() => {});
   } else trocar(p, cab, CHAT.corpo);
   const m = $('chatMsgs'); m.scrollTop = m.scrollHeight;
   const c = $('chatTexto'); if (c && !c.value) c.focus();
@@ -130,16 +136,22 @@ function chatAjustesRecarregar() {
 function chatMudou(lista, desfazer) {
   const d = (desfazer || []).filter(x => x && x.proposta);
   const cartao = el('div', { class: 'chat-cartao' }, el('p', { class: 'legenda', text: 'O que mudou' }), el('ul', {}, lista.map(t => el('li', {}, icone('ok', 'p'), ' ' + t))),
-    d.map(x => btn(d.length > 1 ? 'Desfazer: ' + String(x.o_que || '').replace(/\s*\([^()]*\)\s*$/, '') : 'Desfazer', e => chatDesfazer(x.proposta, e.currentTarget), 'sec desfazer', 'desfazer')),
+    d.map(x => btn(d.length > 1 ? 'Desfazer: ' + String(x.o_que || '').replace(/\s*\([^()]*\)\s*$/, '') : 'Desfazer', e => chatDesfazer(x, e.currentTarget), 'sec desfazer', 'desfazer')),
     d.length ? el('p', { class: 'dica', text: 'Dá para desfazer por 24 horas.' }) : null);
   const m = $('chatMsgs'); m.append(cartao); m.scrollTop = m.scrollHeight;
 }
-function chatDesfazer(id, b) {
+// A recusa que não muda com o tempo (o prazo passou, já desfeita, o ajuste mudou depois, item novo, não achou) deixa o
+// botão desligado; as outras (sem conexão, o painel não gravou, outro pedido em andamento) deixam tentar de novo.
+const DESFAZER_FIM = ['vencida', 'ja_desfeita', 'mudou_depois', 'criou', 'sem_mudanca', 'nao_gravada'];
+function chatDesfazer(x, b) {
   if (CHAT.ocupado) return;
   CHAT.ocupado = true; b.disabled = true;
-  c13('', null, String(id)).then(r => {
-    chatBalao('assistente', (r && r.resposta) || 'Não consegui desfazer agora. Tente de novo em instantes.');
-    if (r && r.desfeito === true) { chatMudou(r.mudou || []); chatAjustesRecarregar(); rapida('Desfeito.'); } else b.disabled = false;
+  // O toque entra no histórico, para o assistente saber, na próxima pergunta, o que foi desfeito.
+  const pedido = 'Desfazer: ' + (String(x.o_que || '').replace(/\s*\([^()]*\)\s*$/, '') || 'a mudança');
+  c13('', null, String(x.proposta)).then(r => {
+    const resp = (r && r.resposta) || 'Não consegui desfazer agora. Tente de novo em instantes.';
+    chatBalao('assistente', resp); CHAT.hist.push({ de: 'dono', texto: pedido }, { de: 'assistente', texto: resp });
+    if (r && r.desfeito === true) { chatMudou(r.mudou || []); chatAjustesRecarregar(); rapida('Desfeito.'); } else b.disabled = DESFAZER_FIM.includes(String(r && r.erro || ''));
   }).catch(() => { b.disabled = false; chatBalao('assistente', 'Sem conexão agora. Nada foi desfeito; tente de novo.'); }).then(() => { CHAT.ocupado = false; });
 }
 function chatEnviar() {

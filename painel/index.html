@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2l9pCEIfzNZTJGXkdd9ffebQDHHWMK0EG1TNhppZSvQ=' 'self'; style-src 'sha256-34UCxaHEo93UMFWl55n+YxuUDMDllARlsFN1ZwelBS4=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://brasilapi.com.br; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uw2AS0SrxhdafszLpqrivMEuPZ6CpIpdckOngop5T7Y=' 'self'; style-src 'sha256-34UCxaHEo93UMFWl55n+YxuUDMDllARlsFN1ZwelBS4=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://brasilapi.com.br; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -1367,7 +1367,7 @@ const CAMPOS = [
   {"key": "sistema_gestao", "grupo": "contato", "tipo": "text", "label": "Sistema de gestão que vocês usam", "hint": "", "ph": "Feegow, iClinic, planilha..."},
   {"key": "assistente_dono_ativa", "grupo": "gestao", "tipo": "switch", "gestao": true, "label": "Assistente de gestão", "hint": "Converse com ele aqui no painel, pelo balão, no canto de baixo. No plano Gestão Inteligente, também pelo WhatsApp da clínica, a partir dos números abaixo."},
   {"key": "dono_whatsapp", "grupo": "gestao", "tipo": "text", "gestao": true, "depende": "assistente_dono_ativa", "label": "Números autorizados", "hint": "Até 3 celulares, separados por vírgula. Quem escreve desses números vê a agenda e os dados dos pacientes, então cadastre só pessoas de confiança.", "ph": "(48) 99999-0000"},
-  {"key": "dono_pode_editar", "grupo": "gestao", "tipo": "switch", "gestao": true, "depende": "assistente_dono_ativa", "label": "Pode fazer alterações", "hint": "Marcar, remarcar, bloquear horários, mudar a grade, mudar os ajustes do painel (o que a assistente sabe e faz, as regras da agenda, as mensagens automáticas) e avisar pacientes. Ele sempre mostra o que vai mudar e só muda depois da sua confirmação. Ficam só no painel: este assistente, o link de pagamento, o telefone de urgência, o WhatsApp dos avisos, o e-mail da conta, o responsável técnico, a equipe, o plano e o WhatsApp da clínica."},
+  {"key": "dono_pode_editar", "grupo": "gestao", "tipo": "switch", "gestao": true, "depende": "assistente_dono_ativa", "label": "Pode fazer alterações", "hint": "Marcar, remarcar, bloquear horários, mudar a grade, mudar os ajustes do painel (o que a assistente sabe e faz, as regras da agenda, as mensagens automáticas) e, no plano Gestão Inteligente, avisar pacientes. Ele sempre mostra o que vai mudar e só muda depois da sua confirmação. Ficam só no painel: este assistente, o link de pagamento, o telefone de urgência, o WhatsApp dos avisos, o e-mail da conta, o responsável técnico, a equipe, o plano e o WhatsApp da clínica."},
   {"key": "briefing_horario", "grupo": "gestao", "tipo": "select", "gestao": true, "depende": "assistente_dono_ativa", "label": "Resumo da agenda no WhatsApp", "hint": "Chega nos números autorizados.", "opcoes": [["", "Não enviar"], ["6", "Às 6h, com a agenda do dia"], ["7", "Às 7h, com a agenda do dia"], ["8", "Às 8h, com a agenda do dia"], ["9", "Às 9h, com a agenda do dia"], ["10", "Às 10h, com a agenda do dia"], ["12", "Às 12h, com a agenda do dia"], ["18", "Às 18h, com a agenda de amanhã"], ["19", "Às 19h, com a agenda de amanhã"], ["20", "Às 20h, com a agenda de amanhã"], ["21", "Às 21h, com a agenda de amanhã"]]},
   {"key": "briefing_dias", "grupo": "gestao", "tipo": "select", "gestao": true, "depende": "assistente_dono_ativa", "label": "Dias do resumo", "hint": "", "opcoes": [["", "Segunda a sexta"], ["todos", "Todos os dias"], ["com_consulta", "Só quando houver consulta"]]},
   {"key": "func_documentos", "grupo": "funcoes", "tipo": "switch", "gestao": true, "label": "Leitura de fotos e PDFs", "hint": "A assistente entende documentos que o paciente envia, como pedido de exame e receita."},
@@ -3428,7 +3428,7 @@ tela('conta', {
       ehDono() && CONTA.indicacao ? linhaLink('Indicar uma clínica', '15% para ela, 1 mês grátis para você', 'conta/indicar', 'clinica', CONTA.indicacao.a_usar ? pl(CONTA.indicacao.a_usar, 'mês a usar', 'meses a usar') : null) : null)),
     el('div', { class: 'bloco' }, el('h2', { text: 'Pessoas' }), el('div', { class: 'lista' }, ehDono() ? linhaLink('Equipe', 'Quem mais entra no painel', 'conta/equipe', 'equipe') : null,
       ehDono() ? linhaLink('Acessos recentes', 'Quem entrou no painel e o que fez', 'conta/acessos', 'relogio') : null,
-      linhaLink('Assistente de gestão', 'Seu assistente pessoal e o resumo do dia', 'conta/gestao', 'brilho', sem('assistente_painel') ? null : ligado('assistente_dono_ativa') ? 'Ligado' : 'Desligado'))),
+      linhaLink('Assistente de gestão', sem('assistente_dono') ? 'Seu assistente pessoal, aqui no painel' : 'Seu assistente pessoal e o resumo do dia', 'conta/gestao', 'brilho', sem('assistente_painel') ? null : ligado('assistente_dono_ativa') ? 'Ligado' : 'Desligado'))),
     el('div', { class: 'bloco' }, el('h2', { text: 'Dados e contrato' }), el('div', { class: 'lista' }, linhaLink('Contato e responsável técnico', 'E-mail, telefones e quem responde pelo conteúdo', 'conta/contato', 'conta'),
       linhaLink('Dados do contrato', 'Razão social, CNPJ e representante', 'conta/contrato', 'escudo'), ehDono() ? linhaLink('Baixar meus dados', 'A agenda e os pacientes em planilha', 'conta/dados', 'baixar') : null)),
     el('div', { class: 'bloco' }, el('h2', { text: 'Ajuda' }), el('div', { class: 'lista' },
@@ -3686,7 +3686,7 @@ function reconectar() {
 tela('conta/contato', { montar: () => [cabTela('Contato e responsável técnico', { voltar: VOLTA_CONTA, sub: 'Quem responde pela clínica na RXSync e pelo conteúdo da assistente. Mudar o e-mail atualiza o cliente no Asaas.' }),
   blocoCampos(CAMPOS_DA('contato'), { oQue: 'o e-mail, os telefones e o responsável técnico' })] });
 tela('conta/gestao', {
-  montar: () => [cabTela('Assistente de gestão', { voltar: VOLTA_CONTA, sub: 'Converse com ele pelo balão, no canto de baixo: pergunte sobre a agenda e os resultados. Se você permitir, ele também marca, remarca, bloqueia horários ("dia 20 não vou atender"), muda a grade ("quarta não atendo mais de manhã"), atualiza o que a assistente diz aos pacientes ("a consulta agora custa R$\u00a0380") e avisa os pacientes do dia ("vou atrasar 30 minutos").' }),
+  montar: () => [cabTela('Assistente de gestão', { voltar: VOLTA_CONTA, sub: 'Converse com ele pelo balão, no canto de baixo: pergunte sobre a agenda e os resultados. Se você permitir, ele também marca, remarca, bloqueia horários ("dia 20 não vou atender"), muda a grade ("quarta não atendo mais de manhã"), atualiza o que a assistente diz aos pacientes ("a consulta agora custa R$\u00a0380")' + (sem('assistente_dono') ? '.' : ' e avisa os pacientes do dia ("vou atrasar 30 minutos").') }),
     blocoCampos(CAMPOS_DA('gestao'), { oQue: 'o assistente de gestão e os números autorizados', beneficio: 'Pergunte e peça mudanças também pelo seu WhatsApp, sem abrir o painel, e receba o resumo do dia.' }),
     el('p', { class: 'legenda pilha', text: 'Até ' + (Number(REC && REC.assistente_limite_dia) || 20) + ' perguntas por dia. Elas não contam na franquia de mensagens.' })],
   entrar: () => dependenciasAplicar()
@@ -3861,6 +3861,10 @@ function chatConversa() {
     trocar(p, cab, CHAT.corpo);
     chatBalao('assistente', 'Oi! Pergunte sobre a agenda' + (ZAP() ? ', os resultados ou os documentos dos pacientes' : ' e os resultados') + (ligado('dono_pode_editar')
       ? ', ou peça uma mudança nos ajustes. Sempre mostro o que vou mudar e só gravo depois do seu “sim”.' : '. Para eu mudar a agenda e os ajustes, o dono liga “Pode fazer alterações” em Conta › Assistente de gestão.'));
+    if (ligado('dono_pode_editar')) c13('', null, 'listar').then(r => {
+      const l = (r && Array.isArray(r.desfazer_lista) ? r.desfazer_lista : []).filter(x => x && x.proposta);
+      if (l.length) chatMudou(l.map(x => String(x.o_que || '').replace(/\s*\([^()]*\)\s*$/, '') + (x.quando ? ', ' + x.quando : '')), l);
+    }).catch(() => {});
   } else trocar(p, cab, CHAT.corpo);
   const m = $('chatMsgs'); m.scrollTop = m.scrollHeight;
   const c = $('chatTexto'); if (c && !c.value) c.focus();
@@ -3918,16 +3922,19 @@ function chatAjustesRecarregar() {
 function chatMudou(lista, desfazer) {
   const d = (desfazer || []).filter(x => x && x.proposta);
   const cartao = el('div', { class: 'chat-cartao' }, el('p', { class: 'legenda', text: 'O que mudou' }), el('ul', {}, lista.map(t => el('li', {}, icone('ok', 'p'), ' ' + t))),
-    d.map(x => btn(d.length > 1 ? 'Desfazer: ' + String(x.o_que || '').replace(/\s*\([^()]*\)\s*$/, '') : 'Desfazer', e => chatDesfazer(x.proposta, e.currentTarget), 'sec desfazer', 'desfazer')),
+    d.map(x => btn(d.length > 1 ? 'Desfazer: ' + String(x.o_que || '').replace(/\s*\([^()]*\)\s*$/, '') : 'Desfazer', e => chatDesfazer(x, e.currentTarget), 'sec desfazer', 'desfazer')),
     d.length ? el('p', { class: 'dica', text: 'Dá para desfazer por 24 horas.' }) : null);
   const m = $('chatMsgs'); m.append(cartao); m.scrollTop = m.scrollHeight;
 }
-function chatDesfazer(id, b) {
+const DESFAZER_FIM = ['vencida', 'ja_desfeita', 'mudou_depois', 'criou', 'sem_mudanca', 'nao_gravada'];
+function chatDesfazer(x, b) {
   if (CHAT.ocupado) return;
   CHAT.ocupado = true; b.disabled = true;
-  c13('', null, String(id)).then(r => {
-    chatBalao('assistente', (r && r.resposta) || 'Não consegui desfazer agora. Tente de novo em instantes.');
-    if (r && r.desfeito === true) { chatMudou(r.mudou || []); chatAjustesRecarregar(); rapida('Desfeito.'); } else b.disabled = false;
+  const pedido = 'Desfazer: ' + (String(x.o_que || '').replace(/\s*\([^()]*\)\s*$/, '') || 'a mudança');
+  c13('', null, String(x.proposta)).then(r => {
+    const resp = (r && r.resposta) || 'Não consegui desfazer agora. Tente de novo em instantes.';
+    chatBalao('assistente', resp); CHAT.hist.push({ de: 'dono', texto: pedido }, { de: 'assistente', texto: resp });
+    if (r && r.desfeito === true) { chatMudou(r.mudou || []); chatAjustesRecarregar(); rapida('Desfeito.'); } else b.disabled = DESFAZER_FIM.includes(String(r && r.erro || ''));
   }).catch(() => { b.disabled = false; chatBalao('assistente', 'Sem conexão agora. Nada foi desfeito; tente de novo.'); }).then(() => { CHAT.ocupado = false; });
 }
 function chatEnviar() {

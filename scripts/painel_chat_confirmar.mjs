@@ -16,7 +16,7 @@ const SESSAO = 'a'.repeat(64);
 const chamadas = []; let semRede = false, duracao = '30';
 function responder(url, h, b) {
   const caminho = url.slice(N8N.length);
-  chamadas.push({ caminho, acao: b.acao, mensagem: b.mensagem });
+  chamadas.push({ caminho, acao: b.acao, mensagem: b.mensagem, desfazer: b.desfazer });
   if (caminho === 'autoedicao' && b.acao === 'abrir') return { ok: true, editaveis: { nome_exibicao: 'Clínica Painel A', fuso_horario: 'America/Sao_Paulo', assistente_dono_ativa: 'SIM', dono_pode_editar: 'SIM', duracao_padrao_min: duracao }, papel: 'dono', recursos: { pacientes: true, assistente_dono: true, assistente_painel: true } };
   if (caminho === 'assistente-dono') {
     if (/duração/.test(b.mensagem)) return { ok: true, resposta: 'Vai mudar *Duração da consulta*: de 30 para 45. Confirma?', confirmar: true, mudou: [], areas: [] };
@@ -57,7 +57,7 @@ ok(await cartao.getByRole('button', { name: 'Não' }).isVisible(), 'a resposta q
 const listasAntes = chamadas.filter(c => c.acao === 'agenda_listar').length;
 await cartao.getByRole('button', { name: 'Confirmar' }).click();
 await page.locator('#chatMsgs .chat-cartao', { hasText: 'O que mudou' }).waitFor();
-const msgs = chamadas.filter(c => c.caminho === 'assistente-dono').map(c => c.mensagem);
+const msgs = chamadas.filter(c => c.caminho === 'assistente-dono' && !c.desfazer).map(c => c.mensagem);   // sem a lista do "Desfazer" que a conversa pede ao abrir (DEC-326)
 ok(msgs.length === 2 && msgs[1] === 'Sim, confirmo.', '"Confirmar" manda "Sim, confirmo." como a próxima mensagem');
 ok(await page.locator('#chatMsgs .chat-cartao button:not([disabled])').count() === 0, 'os botões do cartão se desligam');
 
