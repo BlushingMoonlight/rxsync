@@ -35,9 +35,9 @@ const responder = (caminho, b) => {
   if (modo.envio === 'ocupado') return { __status: 503, ok: false, motivo: 'ocupado' };
   return { ok: true, rota: modo.maria && modo.envio !== 'equipe' ? 'maria' : 'equipe', final: String(b.telefone || '').replace(/\D/g, '').slice(-4) };
 };
-async function abrirPagina(caminho, largura, extra = {}) {
+async function abrirPagina(caminho, largura, { referer, ...extra } = {}) {
   const c = await contextoCsp(browser, { responder, antes: { fn: () => { try { localStorage.setItem('rx_cookies', 'nao'); } catch (e) {} } }, viewport: { width: largura, height: largura < 600 ? 780 : 900 }, ...extra });
-  await c.page.goto(site.base + caminho);
+  await c.page.goto(site.base + caminho, referer ? { referer } : undefined);
   return c;
 }
 // A janela não pode fazer a página rolar para o lado: a largura com ela aberta não passa da largura antes de abrir (nem da
@@ -85,7 +85,7 @@ for (const caminho of PAGINAS) for (const w of LARGURAS) {
 // 2. Com a Maria: a sugestão, a caixa, o WhatsApp e o envio (no contratar, com a campanha na aba e a query na página).
 {
   modo = { maria: true, envio: 'ok' };
-  const { ctx, page, chamadas } = await abrirPagina('/contratar.html?utm_source=google&utm_campaign=verao&gclid=XYZ', 390);
+  const { ctx, page, chamadas } = await abrirPagina('/contratar.html?utm_source=google&utm_campaign=verao&gclid=XYZ', 390, { referer: 'https://www.Google.com/search?q=clinica-inventada' });
   await page.click('.rxc-chat');
   await page.getByRole('button', { name: 'Quanto custa?' }).click();
   await page.getByText('Recebi. Para onde eu mando a resposta?').waitFor();
@@ -103,6 +103,7 @@ for (const caminho of PAGINAS) for (const w of LARGURAS) {
   ok(env.origem === 'rxsync-site-2026' && !('aceite_whatsapp' in env.corpo) && env.corpo.duvida === 'Quanto custa?' && env.corpo.nome === 'Pessoa Inventada'
     && env.corpo.pagina === '/contratar.html' && env.corpo.utm_source === 'google' && env.corpo.utm_campaign === 'verao' && env.corpo.website === ''
     && !JSON.stringify(env.corpo).includes('XYZ'), 'o envio: sem a caixa, a dúvida, o nome, a página sem a query, a campanha, o campo-isca vazio e nunca o código do clique');
+  ok(env.corpo.referencia === 'google.com' && !JSON.stringify(env.corpo).includes('clinica-inventada'), 'de onde a pessoa veio: só o domínio, sem o www. nem a busca (DEC-325)');
   const guardado = await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }) + document.cookie);
   ok(!/Pessoa Inventada|0701|Quanto custa/.test(guardado), 'nada da conversa fica no navegador');
   await page.getByRole('button', { name: 'Enviar outra dúvida' }).click();

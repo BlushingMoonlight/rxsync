@@ -45,6 +45,19 @@
     });
     if (tem) gravarAba('rx_utm', JSON.stringify(o));
   })();
+  // De onde a pessoa veio (rxsync-sistema DEC-325): na primeira página da visita, se o endereço de referência é de outro
+  // site, só o domínio dele fica na aba ('rx_ref'), em minúsculas e sem "www.", nunca o caminho nem a query. Vai só com o
+  // que a pessoa manda (o teste, o pedido de demonstração e o chat), como a campanha; não vai ao Google.
+  (function guardarReferencia() {
+    if (lerAba('rx_ref') !== null) return;
+    var d = '';
+    try { var r = new URL(document.referrer); if (/^https?:$/.test(r.protocol) && r.hostname !== location.hostname) d = r.hostname.toLowerCase().replace(/^www\./, ''); } catch (e) { d = ''; }
+    gravarAba('rx_ref', /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d) && d.length <= 80 ? d : '');
+  })();
+  window.rxReferencia = function () {
+    var d = lerAba('rx_ref') || '';
+    return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d) && d.length <= 80 ? d : '';
+  };
   // Só as três chaves da campanha, mesmo que a aba tenha outra coisa guardada.
   window.rxOrigem = function () {
     var o = {}, g;
@@ -55,12 +68,13 @@
     });
     return o;
   };
-  // A página para os formulários: o endereço sem a query, mais só a campanha (nunca o código do clique do Google nem
+  // A página para os formulários: o endereço sem a query, mais só a campanha e o domínio de onde a pessoa veio (nunca o código do clique do Google nem
   // outro identificador de anúncio, que ficam só na aba, para o Google, depois do "Aceitar").
   window.rxPagina = function () {
     var o = window.rxOrigem(), q = [];
     try { var u = new URL(location.href); ['utm_source', 'utm_medium', 'utm_campaign'].forEach(function (k) { var v = (u.searchParams.get(k) || '').replace(/[^\w.+-]/g, '').slice(0, 80); if (v) o[k] = v; }); } catch (e) { /* segue com a da aba */ }
     Object.keys(o).forEach(function (k) { q.push(k + '=' + encodeURIComponent(o[k])); });
+    var ref = window.rxReferencia(); if (ref) q.push('ref=' + ref);
     return location.origin + location.pathname + (q.length ? '?' + q.join('&') : '');
   };
 
