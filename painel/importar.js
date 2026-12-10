@@ -1,9 +1,7 @@
-// Painel: as importações por planilha (CSV) e pelo arquivo .ics (só a agenda, rxsync-sistema DEC-328), a da agenda (Agenda › Ajustes da agenda › Integração e planilhas › "Importar
-// a agenda de outro sistema", DEC-093) e a dos pacientes (Pacientes › Organizar › "Importar pacientes"). Arquivo à parte
-// (como o faq.js e o plano.js: o painel fica abaixo de 400 KB), carregado na primeira vez que uma delas abre; o código é
-// o que estava em painel/fonte/08_horarios.js e 09_pacientes.js, sem mudar o que a pessoa vê. O histórico (Importações),
-// o "Desfazer" e a moldura de cada página (o título e o "‹ Voltar") ficam no painel. Usa só o que o painel expõe em
-// window.rxPainel.importar. A planilha é lida no aparelho; só as colunas da lista fechada vão ao servidor, em lotes.
+// Painel: a importação da agenda (planilha CSV ou arquivo .ics; DEC-093, DEC-328, DEC-329) e a dos pacientes. Arquivo à
+// parte (o painel fica abaixo de 400 KB), carregado na primeira vez que uma delas abre; o histórico, o "Desfazer" e a
+// moldura ficam no painel. Usa só o window.rxPainel.importar. O arquivo é lido no aparelho; só as colunas da lista
+// fechada vão ao servidor, em lotes.
 (function () {
   'use strict';
   const P = window.rxPainel && window.rxPainel.importar; if (!P) return;
@@ -65,9 +63,8 @@
   const numeroGrande = (rot, n) => indicador(rot, Number(n || 0).toLocaleString('pt-BR'));
 
   // ---------------------------------------------------------------- o arquivo .ics (iCalendar, RFC 5545; rxsync-sistema DEC-328)
-  // O Google Agenda (num .zip), o Outlook e o Calendário do Mac exportam a agenda neste formato. Lido AQUI, sem biblioteca e sem
-  // nenhuma chamada de rede: de cada evento saem só o início, o fim, o título (o nome do paciente), o telefone achado no
-  // texto do evento e o código (do UID). A descrição e o local nunca saem do aparelho: só servem para achar o telefone.
+  // Do Google Agenda (num .zip), do Outlook e do Calendário do Mac. Lido aqui, sem biblioteca e sem rede: saem só o
+  // início, o fim, o título (o nome), o telefone e o código (do UID). A descrição e o local ficam no aparelho.
   const ICS_JANELA = 12;   // eventos repetidos: só as ocorrências de 12 meses atrás até 12 meses à frente
   const ICS_WIN = { 'e. south america standard time': 'America/Sao_Paulo', 'sa eastern standard time': 'America/Fortaleza', 'bahia standard time': 'America/Bahia',
     'tocantins standard time': 'America/Araguaina', 'central brazilian standard time': 'America/Cuiaba', 'sa western standard time': 'America/Manaus',
@@ -290,7 +287,7 @@
   const AI_LOTE = 500, AI_MAX = 20000;
   let AI = null, AI_VEZ = 0;   // AI_VEZ: o arquivo antigo não sobrescreve o novo
   const AI_CAMPOS = [{ k: 'data', rot: 'Data (ou data e hora)', obrig: true }, { k: 'hora', rot: 'Hora de início (se vier separada)' }, { k: 'fim', rot: 'Hora de término' }, { k: 'duracao', rot: 'Duração em minutos' },
-    { k: 'nome', rot: 'Nome', obrig: true }, { k: 'sobrenome', rot: 'Sobrenome (se vier separado)' }, { k: 'telefone', rot: 'Telefone', obrig: true }, { k: 'servico', rot: 'Serviço' },
+    { k: 'nome', rot: 'Nome', obrig: true }, { k: 'sobrenome', rot: 'Sobrenome (se vier separado)' }, { k: 'telefone', rot: 'Telefone' }, { k: 'servico', rot: 'Serviço' },
     { k: 'medico', rot: 'Profissional (médico)', med: true }, { k: 'tipo', rot: 'Tipo de consulta', med: true }, { k: 'codigo', rot: 'Código da reserva no outro sistema' },
     { k: 'situacao', rot: 'Situação (para achar as canceladas)' }, { k: 'pago', rot: 'Pago (sim/não)' }];
   const AI_NOMES = { data: ['data', 'dia', 'date', 'data da consulta', 'data do agendamento', 'inicio', 'start', 'start date', 'data hora', 'data/hora', 'data e hora', 'date time'],
@@ -395,7 +392,7 @@
         return el('label', { for: 'aiCol_' + f.k }, f.rot + (f.obrig ? ' *' : ''), s);
       })), fora,
       el('div', { class: 'campo form' }, el('label', { for: 'aiSistema', text: 'De qual sistema veio o arquivo?' }), sS), extras, erro,
-      el('div', { class: 'pilha' }, btn('Ver a prévia', () => { trocar(erro); if (AI.mapa.data < 0 || AI.mapa.nome < 0 || AI.mapa.telefone < 0) { trocar(erro, aviso('perigo', 'Escolha as colunas da data, do nome e do telefone.')); return; } aiPrevia(); }, 'pri plena'),
+      el('div', { class: 'pilha' }, btn('Ver a prévia', () => { trocar(erro); if (AI.mapa.data < 0 || AI.mapa.nome < 0) { trocar(erro, aviso('perigo', 'Escolha as colunas da data e do nome.')); return; } aiPrevia(); }, 'pri plena'),
         btn('Escolher outro arquivo', aiInicio, 'sec plena')));
     aiExtras();
   }
@@ -411,9 +408,9 @@
       const tel = impTel(aiCol(r, 'telefone')), fimTxt = aiCol(r, 'fim');
       let fim = '';
       if (fimTxt && ini) fim = /^\d{1,2}[:h]\d{2}/.test(fimTxt) ? aiDataHora(ini.slice(0, 10), fimTxt) : aiDataHora(fimTxt, '');
-      const motivo = !ini ? 'data ou hora inválida' : !nome ? 'sem nome' : !impTelOk(tel) ? 'telefone sem DDD' : (fimTxt && !fim) ? 'hora de término inválida' : '';
+      const motivo = !ini ? 'data ou hora inválida' : !nome ? 'sem nome' : tel && !impTelOk(tel) ? 'telefone sem DDD' : (fimTxt && !fim) ? 'hora de término inválida' : '';   // sem telefone: entra sem lembrete (DEC-329)
       if (motivo) { erros.push({ linha, motivo }); return; }
-      const k = ini + '|' + tel.slice(-8);
+      const k = ini + '|' + (tel ? tel.slice(-8) : impSem(nome));
       if (vistos[k]) { rep++; return; } vistos[k] = true;
       const med = AI.mapa.medico >= 0 ? (AI.medMapa[aiCol(r, 'medico')] || '') : '', tipo = AI.mapa.tipo >= 0 ? (AI.tipoMapa[aiCol(r, 'tipo')] || '') : '';
       validas.push({ linha: String(linha), inicio: ini, fim: fim || '', duracao_min: aiCol(r, 'duracao').replace(/\D/g, '').slice(0, 3), nome, telefone: tel, servico: aiCol(r, 'servico').slice(0, 80),
@@ -448,14 +445,14 @@
       const cb = el('input', { type: 'checkbox', checked: AI.lembretes }); cb.addEventListener('change', () => { AI.lembretes = cb.checked; });
       const erros = aiErrosTodos(tot);
       const gr = btn('Importar ' + pl(tot.novas, 'consulta', 'consultas'), async () => {
-        if (!(await confirmar({ titulo: 'Importar ' + pl(tot.novas, 'consulta', 'consultas') + '?', texto: ['As consultas entram na agenda da RXSync.' + (AI.lembretes ? ' As futuras recebem lembrete' + (tot.sem_telefone ? ', menos as sem telefone.' : '.') : ' Sem lembrete das futuras.'), 'Dá para desfazer em até 7 dias, em Importações da agenda.'], botao: 'Importar ' + tot.novas }))) return;
+        if (!(await confirmar({ titulo: 'Importar ' + pl(tot.novas, 'consulta', 'consultas') + '?', texto: ['As consultas entram na agenda da RXSync.' + (AI.lembretes ? ' As futuras recebem lembrete' + (tot.sem_telefone ? ', menos as sem telefone (até alguém pôr o telefone).' : '.') : ' Sem lembrete das futuras.'), 'Dá para desfazer em até 7 dias, em Importações da agenda.'], botao: 'Importar ' + tot.novas }))) return;
         gr.disabled = true; aiGravar();
       }, 'pri plena', null, { disabled: !tot.novas });
       const voltar = AI.ics ? (MED.modo && MED.dados.length ? btn('Voltar ao médico', aiIcsColunas, 'sec plena') : btn('Escolher outro arquivo', aiInicio, 'sec plena')) : btn('Voltar às colunas', aiColunas, 'sec plena');
       anexar(t2, AI.ics ? el('p', { class: 'mudo bloco', text: 'Arquivo ' + AI.arquivo + ' (.ics): o título de cada evento vira o nome do paciente, e o telefone vem do título (ou o celular da descrição e do local). A descrição e o local ficam só no aparelho.' }) : null,
         AI.ics && AI.ics.linhas.length ? el('p', { class: 'dica', text: 'Exemplos de nomes que vão entrar: ' + [...new Set(AI.ics.linhas.map(l => l.nome))].slice(0, 5).join('; ') + '. Se não forem nomes de pacientes, escolha outro arquivo.' }) : null,
-        el('div', { class: 'numeros bloco' }, [['vão entrar', tot.novas], ['já existiam', tot.existentes], ['repetidas', tot.repetidas + AI.repetidas], ['conflitos', tot.conflitos], ['com erro', tot.erros + AI.erros.length], ['canceladas (histórico)', tot.canceladas], ['futuras', tot.futuras]].concat(AI.ics ? [['sem telefone', tot.sem_telefone]] : []).map(([a, b]) => numeroGrande(a, b))),
-        tot.sem_telefone ? aviso('atencao', pl(tot.sem_telefone, 'consulta entra', 'consultas entram') + ' sem telefone: não ' + (tot.sem_telefone === 1 ? 'recebe' : 'recebem') + ' lembrete, mesmo marcando a opção abaixo. Para lembrar, ponha o telefone no título do evento antes de exportar.') : null,
+        el('div', { class: 'numeros bloco' }, [['vão entrar', tot.novas], ['já existiam', tot.existentes], ['repetidas', tot.repetidas + AI.repetidas], ['conflitos', tot.conflitos], ['com erro', tot.erros + AI.erros.length], ['canceladas (histórico)', tot.canceladas], ['futuras', tot.futuras]].concat(AI.ics || tot.sem_telefone ? [['sem telefone', tot.sem_telefone]] : []).map(([a, b]) => numeroGrande(a, b))),
+        tot.sem_telefone ? aviso('atencao', pl(tot.sem_telefone, 'consulta entra', 'consultas entram') + ' sem telefone: não ' + (tot.sem_telefone === 1 ? 'recebe' : 'recebem') + ' lembrete até alguém pôr o telefone. Depois, elas ficam na Agenda, no filtro "Sem telefone"; com o telefone, o lembrete vale se você marcar a opção abaixo. Ou ponha o telefone ' + (AI.ics ? 'no título do evento antes de exportar.' : 'na planilha antes de importar.')) : null,
         AI.ics && AI.ics.descartados ? aviso('atencao', pl(AI.ics.descartados, 'telefone descartado', 'telefones descartados') + ': o mesmo número aparece em eventos com nomes diferentes (pode ser o da clínica), e essas consultas entram sem telefone.') : null,
         reservio && AI.mapa.codigo < 0 && tot.futuras ? aviso('atencao', 'O Reservio está conectado e o arquivo não tem a coluna do código da reserva. As consultas futuras entram assim mesmo, mas a mesma consulta pode aparecer duas vezes se for alterada lá depois.') : null,
         el('label', { class: 'marcar' }, cb, el('span', { text: 'Mandar lembrete das consultas futuras importadas (' + pl(tot.pacientes_lembrete, 'paciente receberia', 'pacientes receberiam') + ').' })),
@@ -467,7 +464,7 @@
     const t = aiTela(3), prog = el('p', { class: 'mudo', text: 'Importando…', 'aria-live': 'polite' }); anexar(t, prog);
     aiLotes(true, (k, n) => { prog.textContent = 'Importando o lote ' + (k + 1) + ' de ' + n + '…'; }).then(tot => {
       const t2 = aiTela(4), erros = aiErrosTodos(tot);
-      anexar(t2, aviso('ok', pl(tot.novas, 'consulta importada', 'consultas importadas') + (tot.sem_telefone ? ' (' + tot.sem_telefone + ' sem telefone, sem lembrete)' : '') + '. Dá para desfazer em até 7 dias, em Importações da agenda.'), el('div', { class: 'pilha' },
+      anexar(t2, aviso('ok', pl(tot.novas, 'consulta importada', 'consultas importadas') + (tot.sem_telefone ? ' (' + tot.sem_telefone + ' sem telefone: complete na Agenda, no filtro "Sem telefone")' : '') + '. Dá para desfazer em até 7 dias, em Importações da agenda.'), el('div', { class: 'pilha' },
         erros.length ? btn('Baixar o relatório de conflitos e erros (CSV)', () => impBaixarCsv(AI.cab, AI.dados, erros, 'agenda-conflitos-e-erros.csv'), 'sec plena') : null,
         btn('Ver as importações', () => ir('agenda/horarios/integracao/importacoes'), 'pri plena'), btn('Importar outro arquivo', aiInicio, 'sec plena')));
       agCarregar();
