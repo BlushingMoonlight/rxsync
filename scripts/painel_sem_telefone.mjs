@@ -6,7 +6,8 @@
 //   2. a planilha sem a coluna do telefone também vai à prévia;
 //   3. Hoje, em "Precisa de você", mostra quantas consultas futuras estão sem telefone; tocar abre a Agenda no filtro
 //      "Sem telefone", com a dica de como completar; a consulta com telefone que o servidor mandasse não entra na conta;
-//   4. sem nenhuma consulta sem telefone, nem a linha em Hoje nem o filtro aparecem.
+//   4. sem nenhuma consulta sem telefone, nem a linha em Hoje nem o filtro aparecem;
+//   5. no limite da lista (2.000), Hoje mostra "2.000 ou mais".
 // Fotos: FOTOS=pasta node scripts/painel_sem_telefone.mjs grava o aviso de Hoje, o filtro e a prévia a 390, 820 e 1024 px.
 // Uso (precisa do Playwright): node scripts/painel_sem_telefone.mjs
 import fs from 'node:fs'; import path from 'node:path';
@@ -124,6 +125,16 @@ SEM_TEL = [];
   await page.getByRole('button', { name: 'Lista', exact: true }).first().click(); await page.locator('#agChips button').first().waitFor();
   ok(!/Sem telefone/.test(await page.locator('#agChips').textContent()), 'e a Agenda não mostra o filtro "Sem telefone"');
   ok(!erros.length, 'sem erro de script (nenhuma sem telefone)' + (erros.length ? ': ' + erros.join(' | ') : ''));
+  await ctx.close();
+}
+
+// 5) o limite da lista (2.000): Hoje diz "2.000 ou mais", nunca um número que pareça o total
+SEM_TEL = Array.from({ length: 2000 }, (_, i) => consulta(20000 + i, 'Paciente Exemplo ' + i, '', 3 + (i % 20), 8 + (i % 10)));
+{
+  const { ctx, page, erros } = await abrir(390, '#hoje');
+  await page.locator('#hojeSemTel').waitFor();
+  ok(/2\.000 ou mais consultas sem telefone/.test(await page.locator('#hojeSemTel').textContent()), 'no limite de 2.000, Hoje mostra "2.000 ou mais"');
+  ok(!erros.length, 'sem erro de script (2.000 sem telefone)' + (erros.length ? ': ' + erros.join(' | ') : ''));
   await ctx.close();
 }
 
