@@ -8,7 +8,8 @@
 //   4. o código: errado mostra o aviso do servidor e marca o campo; o reenvio espera; certo guarda a sessão do painel só
 //      na aba e abre o painel;
 //   5. o WhatsApp que já fez o teste mostra "Este número já tem uma conta", com "Entrar na conta" e "‹ Usar outro número";
-//   6. em 390, 820 e 1024 px, nada passa da largura.
+//   6. o link de indicação: o código vai no pedido e a linha dos 15% fica escondida enquanto o programa está desligado;
+//   7. em 390, 820 e 1024 px, nada passa da largura.
 // Com FOTOS=<pasta>, grava as fotos de cada tela nas três larguras.
 // Uso (precisa do Playwright): node scripts/contratar_conta.mjs
 import fs from 'node:fs'; import path from 'node:path';
@@ -63,7 +64,7 @@ for (const largura of [390, 820, 1024]) {
   const d = pedido && pedido.corpo.dados || {};
   ok(pedido && pedido.caminho === 'cadastro' && pedido.origem === 'rxsync-site-2026' && pedido.corpo._armadilha === '', 'o conta_pedir vai ao cadastro com a origem do site e a armadilha vazia' + L);
   ok(d.nome === 'Ana Inventada' && d.email === 'ana@clinica-inventada.test' && d.whatsapp === '41999990101' && d.aceite === true && d.aceite_whatsapp === true
-    && d.versao_termos === '2026-12-v12' && d.versao_politica === '2026-12-v31', 'com o nome, o e-mail, o WhatsApp só com dígitos, o aceite único, as versões e a caixa do WhatsApp' + L);
+    && d.versao_termos === '2026-12-v13' && d.versao_politica === '2026-12-v32', 'com o nome, o e-mail, o WhatsApp só com dígitos, o aceite único, as versões e a caixa do WhatsApp' + L);
   ok(d.utm_source === 'google' && d.utm_campaign === 'verao' && /\/contratar\.html$/.test(d.origem) && !JSON.stringify(pedido.corpo).includes('XYZ') && !('plano' in d) && !('ciclo' in d),
     'com a campanha da aba e o endereço sem a query, sem o código do clique e sem o plano' + L);
   ok((await page.locator('#emailMostrado').textContent()) === 'a•••@clinica-inventada.test' && /Reenviar em \d:\d\d/.test(await page.locator('#reenviarEspera').textContent())
@@ -94,6 +95,14 @@ for (const largura of [390, 820, 1024]) {
     await foto(page, 'd1-ja', largura);
     await page.click('#btnOutroNumero');
     ok(await page.locator('#d1').isVisible(), '"‹ Usar outro número" volta ao D1');
+    // 6. o link de indicação (rxsync-sistema DEC-299): o código vai no pedido; a linha dos 15% fica escondida até ligar
+    modo = 'ok';
+    await page.goto(site.base + '/contratar.html?indicacao=abc234');
+    ok(await page.locator('#indicacaoLinha').isHidden(), 'o link de indicação: a linha dos 15% fica escondida com o programa desligado');
+    await page.fill('#nome', 'Caio Inventado'); await page.fill('#email', 'caio@clinica-inventada.test'); await page.fill('#whatsapp', '41999990303'); await page.check('#aceite');
+    await page.click('#btnCriar'); await page.locator('#d2:visible').waitFor();
+    const pInd = chamadas.filter(c => c.corpo.acao === 'conta_pedir').pop();
+    ok(pInd && pInd.corpo.dados.indicacao === 'ABC234' && pInd.corpo.dados.email === 'caio@clinica-inventada.test', 'o código da indicação vai no pedido, em maiúsculas');
   }
   ok(!(await bloqueios(page)).length && !erros.filter(e => !/painel/.test(e)).length, 'nenhum bloqueio nem erro de script' + L + (erros.length ? ': ' + erros.join(' | ') : ''));
   await ctx.close();
