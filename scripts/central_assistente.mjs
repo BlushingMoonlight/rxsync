@@ -41,8 +41,11 @@ async function chamada(page, chamadas, acao, desde) {
 {
   const { ctx, page, chamadas } = await sessao({ respostas: { assistente_perguntar: d => /img/.test(d.texto)
     ? { ok: true, texto: 'Veja: <img src=x onerror="window.__xss=1"> e <b>negrito</b>', propostas: [] } : IA_RESPOSTA() } });
-  ok(await page.locator('#btn-assistente').isVisible(), 'topo: o botão "Assistente" com a chave ligada');
+  ok(await page.locator('#btn-assistente').isVisible(), 'o balão "Assistente" no canto de baixo (fora do alto) com a chave ligada');
+  ok(await page.locator('#topo #btn-assistente').count() === 0 && await page.locator('#btn-assistente.balao-ia').count() === 1, 'o assistente saiu do alto: só o balão (rxsync-sistema DEC-326)');
   await abrirPainel(page);
+  ok(!(await page.locator('#btn-assistente').isVisible()), 'com a conversa aberta, o balão some');
+  ok(await painel(page).locator('.ia-exemplo').count() === 0, 'a conversa vazia da Central sem exemplos (DEC-326)');
   const caixa = await painel(page).boundingBox(), cont = await page.locator('#conteudo').boundingBox();
   ok(caixa && caixa.x >= 1180 - 381 && cont && cont.x + cont.width <= caixa.x + 1, 'iPad deitado: o painel fica à direita, sem cobrir a tela');
   ok(await page.locator('#app').evaluate(e => e.classList.contains('recolhida')), 'iPad deitado: o menu recolhe com o painel aberto');

@@ -113,6 +113,8 @@ const CASOS = [
   // Cadastro
   { acao: 'cliente_editar_assistente', rota: F + '/cadastro', abrirCom: grupo('Assistente', 'servicos', 'Limpeza, clareamento e canal'), espera: { ...C, campos: { servicos: 'Limpeza, clareamento e canal' } } },
   { acao: 'cliente_editar_configuracoes', rota: F + '/cadastro', abrirCom: grupo('Configurações', 'fuso_horario', 'America/Manaus'), espera: { ...C, campos: { fuso_horario: 'America/Manaus' } } },
+  // rxsync-sistema DEC-330 (sql/176): a frequência do resumo do teste, lista fechada (diário ou semanal).
+  { acao: 'cliente_editar_configuracoes', rota: F + '/cadastro', abrirCom: grupo('Configurações', 'resumo_teste_frequencia', 'semanal'), espera: { ...C, campos: { resumo_teste_frequencia: 'semanal' } } },
   // O reenvio do onboarding tem um lugar só (AF-7): Ações › "Reenviar o onboarding".
   { acao: 'reenviar_onboarding', rota: F + '/cadastro', abrirCom: () => menu('Reenviar o onboarding'), espera: C },
   // O cadastro numa folha só (rxsync-sistema DEC-206): Ações › "Editar o cadastro"; trocar o e-mail de entrada sobe para o nível 3.
@@ -128,7 +130,6 @@ const CASOS = [
   { acao: 'cancelamento_agendar', rota: F, abrirCom: () => menu('Agendar o cancelamento'), campos: { data: daqui(15), motivo: M }, nome: NOME, espera: { ...C, data: daqui(15), motivo: M } },
   { acao: 'cancelamento_desfazer', rota: F, extra: { cancelar_em: daqui(15) }, abrirCom: () => menu('Desfazer o cancelamento'), espera: C },
   { acao: 'link_painel_reenviar', rota: F, abrirCom: () => menu('Reenviar o endereço do painel'), espera: C },
-  { acao: 'link_conectar_reenviar', rota: F, abrirCom: () => menu('Reenviar o link de conexão'), espera: C },
   { acao: 'conversas_enviar', rota: F, abrirCom: () => menu('Enviar os dados ao e-mail do cadastro'), espera: C },
   { acao: 'link_painel_novo', rota: F, abrirCom: () => menu('Encerrar todos os acessos'), nome: NOME, espera: C },
   { acao: 'cobranca_teste_definir', rota: F, abrirCom: () => menu('Usar como clínica de teste'), nome: NOME, espera: C },
@@ -169,6 +170,7 @@ for (const k of CASOS) {
 }
 // Toda ação com nível no servidor foi testada pela tela.
 const testadas = new Set(CASOS.map(k => k.acao));
+testadas.add('indicacao_marcar');   // testada no bloco das indicações, mais abaixo (o "Vale" e o "Não vale" com o motivo)
 for (const a of Object.keys(NIVEIS)) ok(testadas.has(a), `${a}: ação sem teste pela tela`);
 
 // Entra de novo para os testes que sobram.
@@ -273,9 +275,18 @@ await page.fill('input.codigo', '123456'); await page.click('button[type=submit]
   // Os leads (sql/124, DEC-264): o Crescimento fica só com a medição; a lista, o lead, o "Já respondi" com "Desfazer" e o "Encerrar o lead".
   await abrir('crescimento');
   ok(await page.getByRole('heading', { name: 'Mini testes do site' }).count() === 0 && /Respondidos em 24 horas/.test(await page.locator('#conteudo').innerText()), 'crescimento: as listas saíram, fica a medição dos leads');
+  // A medição do cadastro progressivo (DEC-304, sql/155): o resumo com a meta em palavra e uma linha por semana.
+  const cresc = await page.locator('#conteudo').innerText();
+  ok(/Começou → conta criada[\s\S]*70%[\s\S]*7 de 10 · meta 60%[\s\S]*na meta/.test(cresc) && /Conta → WhatsApp em 24 horas[\s\S]*43%[\s\S]*abaixo da meta/.test(cresc)
+    && /Da conta à primeira resposta[\s\S]*30,5 h/.test(cresc), 'crescimento: o resumo do cadastro com a meta em palavra');
+  const semana = page.locator('#conteudo .cartao', { has: page.getByRole('heading', { name: 'Cadastro por semana' }) });
+  ok(await semana.locator('li').count() === 2 && /Semana de 14\/12[\s\S]*10 começaram · 7 contas · 3 com WhatsApp em 24 h · 2 com resposta em 7 dias · 1 pagou/.test(await semana.innerText())
+    && /retomada: 1 de 3 voltaram/.test(await semana.innerText()) && await semana.getByText('em andamento').count() === 1, 'crescimento: uma linha por semana, a aberta "em andamento"');
   await abrir('leads');
   const item = page.locator('#conteudo ul.lista li', { hasText: 'Clínica Mar Azul · Paulo Reis' });
   ok(/Sem resposta há mais de 24 horas/.test(await item.innerText()) && await item.getByRole('link', { name: 'WhatsApp' }).getAttribute('href') === 'https://wa.me/5548999990010', 'leads: o item com o estado e o WhatsApp');
+  // O que a Maria fez com o lead (rxsync-sistema sql/182, DEC-341): a situação mais nova no item, sem trocar o estado.
+  ok(/Pediu o link à Maria/.test(await item.innerText()) && await page.locator('#conteudo ul.lista li', { hasText: 'Pequenos Passos' }).getByText(/Maria/).count() === 0, 'leads: a situação da Maria no item (e nada no lead sem a Maria)');
   respostas.lead_marcar = { ok: true, registro_id: 91, pode_desfazer: true, mensagem: 'Marcado como em conversa.' };
   respostas.desfazer = { ok: true, mensagem: 'Desfeito.' };
   await item.getByRole('button', { name: 'Já respondi' }).click();
@@ -284,6 +295,18 @@ await page.fill('input.codigo', '123456'); await page.click('button[type=submit]
   ok(chamadas.some(x => x.acao === 'lead_marcar' && x.dados.id === 'a'.repeat(32)) && chamadas.some(x => x.acao === 'desfazer' && x.dados.registro_id === 91), 'leads: "Já respondi" num toque, sem janela, e o "Desfazer"');
   await abrir('leads/' + 'a'.repeat(32));
   ok(/Linha do tempo/.test(await page.locator('#conteudo').innerText()) && /\(48\) 9••••-0010/.test(await page.locator('#conteudo').innerText()) && await botao('Abrir a ficha').count() === 1, 'lead: quem, a linha do tempo e "Abrir a ficha"');
+  const linhaMaria = await page.locator('#conteudo').innerText();
+  ok(await page.locator('#conteudo .etqs').getByText('Pediu o link à Maria', { exact: true }).count() === 1 && /A Maria abriu a conversa/.test(linhaMaria) && /Respondeu à Maria/.test(linhaMaria) && !/maria_/.test(linhaMaria), 'lead: a situação da Maria no alto e na linha do tempo, sem código cru');
+  ok(await page.locator('#conteudo .etqs').getByText('Aceitou o WhatsApp', { exact: true }).count() === 1 && await page.locator('#conteudo').getByText('Pediu resposta').count() === 0, 'lead com a caixa marcada: "Aceitou o WhatsApp"');
+  // O pedido do chat sem a caixa (rxsync-sistema DEC-291, sql/143): "Pediu resposta", nunca "Aceitou o WhatsApp".
+  respostas.lead = { ok: true, dados: { id: 'c'.repeat(32), nome: 'Marta Inventada', telefone: '48999990012', origem: 'direto', fontes: ['chat'], horas: 1,
+    primeiro: '2026-12-07T10:00:00Z', ultimo: '2026-12-07T10:00:00Z', estado: 'sem_resposta', aceite_whatsapp: false,
+    fontes_detalhe: [{ fonte: 'chat', ref: 'CHT-1', criado_em: '2026-12-07T10:00:00Z', detalhe: { duvida: 'Quanto custa?', rota: 'maria', base_legal: 'pedido_do_titular' } }],
+    linha: [{ quando: '2026-12-07T10:00:00Z', tipo: 'chat' }] } };
+  await abrir('leads/' + 'c'.repeat(32));
+  ok(await page.locator('#conteudo .etqs').getByText('Pediu resposta', { exact: true }).count() === 1 && await page.locator('#conteudo').getByText('Aceitou o WhatsApp').count() === 0, 'lead do chat sem a caixa: "Pediu resposta"');
+  delete respostas.lead;
+  await abrir('leads/' + 'a'.repeat(32));
   respostas.lead_encerrar = { ok: true, registro_id: 92, pode_desfazer: true, mensagem: 'Lead encerrado.' };
   await botao('Encerrar o lead').click();
   await page.selectOption('#c-motivo', 'nao_quis');
@@ -295,40 +318,19 @@ await page.fill('input.codigo', '123456'); await page.click('button[type=submit]
   ok(await page.getByRole('switch', { name: /link\s+antigo/ }).count() === 0 && await page.getByRole('switch').count() > 5, 'ajustes: a chave do link do painel saiu, e as outras continuam');
   feitos += 6;
 }
-// Chaves com nível do servidor (rxsync-sistema sql/063): ligar a termos_v7 abre a janela do nível 3 ("Termos v7"),
-// depois pede a senha (a última há mais de 12 horas) e repete uma vez; uma chave que o servidor sobe de nível sem a página
-// saber (aqui, tela_avisos no nível 2) também abre a janela, em vez de só mostrar "Toque em Confirmar para seguir".
+// As chaves dos Termos saíram da Central (rxsync-sistema DEC-290, sql/142): nenhum interruptor "Termos v…" em Ajustes.
+// Uma chave que o servidor sobe de nível sem a página saber (aqui, tela_avisos no nível 2) abre a janela, em vez de só mostrar "Toque em Confirmar para seguir".
 {
   const servidorChave = d => {
     const antes = chaves[d.chave], liga = () => { chaves[d.chave] = d.valor; return { ok: true, antes, depois: d.valor }; };
     if (d.valor !== 'SIM') return liga();
-    if (d.chave === 'termos_v7') {
-      if (d.confirmacao !== 'CONFIRMAR') return { ok: false, nivel: 3, mensagem: 'Toque em Confirmar para seguir.' };
-      if (String(d.confirmacao_nome || '').toLowerCase() !== 'termos v7') return { ok: false, nivel: 3, mensagem: 'Para confirmar, digite o nome (Termos v7).' };
-      if (!d._repetido) return { ok: false, nivel: 3, pedir_senha: true, mensagem: 'Para esta confirmação, digite a senha de novo (a última foi há mais de 12 horas).' };
-    }
     if (d.chave === 'tela_avisos' && d.confirmacao !== 'CONFIRMAR') return { ok: false, nivel: 2, mensagem: 'Toque em Confirmar para seguir.' };
     return liga();
   };
   respostas.ligar_chave = servidorChave;
-  respostas.senha_reconfirmar = d => d.senha === 'senha-de-teste-123' ? { ok: true } : { ok: false, mensagem: 'Senha errada.' };
-  chaves.termos_v7 = 'NAO'; await abrir('ajustes'); let desde = chamadas.length;
-  await page.getByRole('switch', { name: 'Termos v7 para quem já é cliente', exact: true }).click();
-  await page.waitForSelector(janela);
-  ok(await page.locator(janela + ' .nivel', { hasText: 'Nível 3' }).count() === 1 && await page.locator(janela + ' #c-nome-clinica').count() === 1, 'termos_v7: a janela do nível 3, com o nome para digitar');
-  ok(!chamadas.slice(desde).some(x => x.acao === 'ligar_chave'), 'termos_v7: nada vai ao servidor antes da janela');
-  const conf = page.locator(janela + ' button[type=submit]');
-  ok(await conf.isDisabled(), 'termos_v7: o botão começa travado');
-  await page.fill(janela + ' #c-nome-clinica', 'termos V7'); await conf.click();
-  await page.waitForSelector(janela + ' #c-senha-de-novo');
-  ok(await page.locator(janela).getByText('a última foi há mais de 12 horas').count() === 1, 'termos_v7: depois do nome, pede a senha de novo');
-  await page.fill(janela + ' #c-senha-de-novo', 'senha-de-teste-123'); await page.locator(janela + ' button[type=submit]').click();
-  await page.waitForFunction(() => !document.querySelector('#camada .janela'));
-  const envios = chamadas.slice(desde).filter(x => x.acao === 'ligar_chave').map(x => x.dados), ultimo = envios[envios.length - 1] || {};
-  ok(envios.length === 2 && ultimo.confirmacao === 'CONFIRMAR' && ultimo.confirmacao_nome === 'termos V7' && ultimo._repetido === true && chaves.termos_v7 === 'SIM', `termos_v7: liga depois do nome e da senha (${JSON.stringify(envios)})`);
-  await page.locator('#rapida').getByText('ligada').waitFor().catch(() => {});
-  ok(await page.locator('#rapida').getByText('Termos v7 para quem já é cliente ligada').count() === 1, 'termos_v7: a mensagem diz que ligou');
-  ok(await page.locator('#rapida').getByRole('button', { name: 'Desfazer' }).count() === 0, 'termos_v7: sem "Desfazer" (desligar não volta a v6)');
+  await abrir('ajustes');
+  ok(await page.getByRole('switch', { name: /Termos v\d/ }).count() === 0, 'ajustes: nenhuma chave dos Termos (DEC-290)');
+  let desde;
   chaves.tela_avisos = 'NAO'; await abrir('ajustes'); desde = chamadas.length;
   await page.getByRole('switch', { name: 'Avisos', exact: true }).click();
   await page.waitForSelector(janela, { timeout: 2000 }).catch(() => {});
@@ -338,8 +340,47 @@ await page.fill('input.codigo', '123456'); await page.click('button[type=submit]
   const e2 = chamadas.slice(desde).filter(x => x.acao === 'ligar_chave').map(x => x.dados);
   ok(e2.length === 2 && e2[1].confirmacao === 'CONFIRMAR' && chaves.tela_avisos === 'SIM', `chave com nível só do servidor: liga com o Confirmar (${JSON.stringify(e2)})`);
   ok(await page.locator('#rapida').getByText('Toque em Confirmar').count() === 0, 'chave com nível só do servidor: sem "Toque em Confirmar para seguir"');
-  delete respostas.ligar_chave; delete respostas.senha_reconfirmar; chaves.termos_v7 = 'NAO'; chaves.tela_avisos = 'SIM';
+  delete respostas.ligar_chave; chaves.tela_avisos = 'SIM';
   feitos += 2;
+}
+// O programa de indicação (rxsync-sistema sql/147, DEC-297): o Hoje leva à indicação, o bloco do Financeiro leva à lista,
+// o "Não vale" e o "Vale" pedem o motivo (nível 1, sem CONFIRMAR) e o "Desfazer" volta para conferir.
+{
+  await abrir('hoje');
+  const linha = page.locator('#conteudo ul.lista li', { hasText: '1 indicação para conferir' });
+  ok(/Clínica Aurora indicou Aurora Centro · o mesmo CNPJ ou CPF/.test(await linha.innerText()), 'hoje: a indicação para conferir, com quem e o que bate');
+  await linha.getByRole('button').click(); await page.waitForFunction(() => document.title.startsWith('Clínica Aurora → Aurora Centro'));
+  ok(true, 'hoje: a linha abre a indicação');
+  await abrir('financeiro');
+  await page.locator('#conteudo').getByRole('button', { name: 'Ver as indicações' }).click(); await page.waitForFunction(() => document.title.startsWith('Indicações'));
+  ok(/Para conferir\s*1/.test(await page.locator('#conteudo .filtros').innerText()) && chamadas.some(x => x.acao === 'indicacoes' && x.dados.visao === 'conferir'), 'financeiro: "Ver as indicações" abre a lista em Para conferir');
+  await page.locator('#conteudo .filtros').getByRole('button', { name: /Meses ganhos/ }).click(); await page.waitForTimeout(300);
+  ok(chamadas.some(x => x.acao === 'indicacoes' && x.dados.visao === 'ganhos'), 'indicações: o filtro Meses ganhos');
+  respostas.indicacao_marcar = d => ({ ok: true, registro_id: 93, pode_desfazer: true, mensagem: d.valor === 'vale' ? 'A indicação vale.' : 'A indicação não vale.' });
+  respostas.desfazer = { ok: true, mensagem: 'Desfeito.' };
+  await abrir('financeiro/indicacoes/31');
+  ok(await page.locator('#conteudo button.pri', { hasText: 'Não vale' }).count() === 1 && await botao('Vale').count() === 1, 'indicação: "Não vale" é a principal (a regra diz que não vale) e "Vale" ao lado');
+  await botao('Não vale').click(); await page.waitForSelector(janela);
+  ok(await page.locator(janela).getByText('CONFIRMAR').count() === 0, 'indicação: "Não vale" é nível 1 (sem CONFIRMAR)');
+  await page.locator(janela).getByRole('button', { name: 'Não vale', exact: true }).click(); await page.waitForTimeout(200);
+  ok(!chamadas.some(x => x.acao === 'indicacao_marcar'), 'indicação: sem o motivo, nada sai');
+  await page.fill('#c-motivo', 'Mesmo dono, mesma clínica.'); await page.locator(janela).getByRole('button', { name: 'Não vale', exact: true }).click();
+  await page.locator('#rapida button', { hasText: 'Desfazer' }).click(); await page.waitForTimeout(300);
+  ok(chamadas.some(x => x.acao === 'indicacao_marcar' && x.dados.id === 31 && x.dados.valor === 'nao_vale' && x.dados.motivo === 'Mesmo dono, mesma clínica.')
+    && chamadas.some(x => x.acao === 'desfazer' && x.dados.registro_id === 93), 'indicação: "Não vale" com o motivo e o "Desfazer"');
+  await abrir('financeiro/indicacoes/31');
+  await botao('Vale').click(); await page.waitForSelector(janela);
+  ok(/15% na primeira mensalidade/.test(await page.locator(janela).innerText()), 'indicação: a janela do "Vale" diz o que acontece');
+  await page.fill('#c-motivo', 'Clínicas diferentes do mesmo dono.'); await page.locator(janela).getByRole('button', { name: 'Vale', exact: true }).click(); await page.waitForTimeout(300);
+  ok(chamadas.some(x => x.acao === 'indicacao_marcar' && x.dados.valor === 'vale'), 'indicação: "Vale" com o motivo');
+  delete respostas.indicacao_marcar; delete respostas.desfazer;
+  await abrir('clientes/CLI-001/cobranca');
+  const bloco = page.locator('#conteudo section, #conteudo .cartao', { hasText: 'Foi indicada por' }).first();
+  ok(/K7M4PX/.test(await bloco.innerText()) && /4 clínicas: 2 pagaram, 1 em teste, 1 não valeu/.test(await bloco.innerText()), 'ficha › Cobrança: o bloco Indicação');
+  ok(/Mês grátis por indicação/.test(await page.locator('#conteudo').innerText()), 'ficha › Cobrança: a cobrança do mês grátis marcada');
+  await bloco.getByRole('button', { name: 'Ver as indicações' }).click(); await page.waitForTimeout(400);
+  ok(chamadas.some(x => x.acao === 'indicacoes' && x.dados.cliente_id === 'CLI-001' && x.dados.visao === 'todas'), 'ficha › Cobrança: "Ver as indicações" filtrado pela clínica');
+  feitos += 12;
 }
 // Nenhuma chamada saiu sem a origem certa: o simulado só responde ao n8n da Central (o resto é bloqueado).
 ok(!erros.length, 'erro no console: ' + erros.join(' | '));

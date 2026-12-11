@@ -6,7 +6,7 @@ const TIPOS = {
   teste_fim_proximo: 'Teste chegando ao fim', teste_encerrado: 'Teste encerrado', teste_virou_contrato: 'Teste virou contrato', pago_na_implantacao: 'Pago na implantação', teste_parado: 'Teste parado',
   aviso_equipe_nao_chegou: 'Aviso à equipe da clínica NÃO chegou', franquia_100: 'Franquia atingida', franquia_80: '80% da franquia', integracao_agenda: 'Problema na agenda externa',
   assistente_dono_falhou: 'Assistente do dono falhou', whatsapp_caiu: 'WhatsApp desconectado', whatsapp_voltou: 'WhatsApp reconectado', aviso_evento_nao_entregue: 'Aviso de evento não entregue',
-  mini_teste_teto: 'Mini teste no teto', copia_n8n_parada: 'Cópia do n8n parada', chat_teto: 'Teto do chat da Maria',
+  mini_teste_teto: 'Mini teste no teto', copia_n8n_parada: 'Cópia do n8n parada', chat_teto: 'Teto do chat da Maria', chat_fora: 'Chat do site fora do ar',
   cobranca_criada: 'Cobrança criada', cobranca_faltam_dados: 'Cobrança: faltam dados', cobranca_incompleta: 'Cobrança pela metade', pagamento_confirmado: 'Pagamento confirmado',
   mensalidade_recebida: 'Mensalidade recebida', taxa_recebida: 'Implantação completa recebida', atraso_na_implantacao: 'Atraso (ainda em implantação)', pagamento_atrasado: 'Pagamento atrasado',
   pagamento_nao_identificado: 'Pagamento não identificado', nota_fiscal_erro: 'Erro na nota fiscal', reativado_apos_atraso: 'Pagou o atraso', valor_divergente: 'Valor diferente do esperado',
@@ -21,7 +21,9 @@ const TIPOS = {
   encerramento_adiado: 'Contrato sem pagamento não encerrado', contrato_sem_pagamento: 'Contrato sem pagamento', contrato_parado: 'Contrato parado', valor_nao_atualizado: 'Valor da assinatura não atualizado',
   recancelado: 'Assinatura cancelada no Asaas (nova tentativa)', recancelamento_falhou: 'O Asaas ainda não cancelou', pedido_asaas_falhou: 'Pedido ao Asaas falhou',
   conversas_falhou: 'Envio das conversas falhou', conversas_enviadas: 'Conversas enviadas', pago_em_dobro: 'Consulta paga duas vezes',
-  contatos_chatwoot_ficaram: 'Contatos do Chatwoot não apagados', contatos_antigos: 'Contatos antigos do Chatwoot'
+  contatos_chatwoot_ficaram: 'Contatos do Chatwoot não apagados', contatos_antigos: 'Contatos antigos do Chatwoot',
+  // O programa de indicação (rxsync-sistema sql/148, DEC-298): os avisos que o banco grava.
+  indicacao_conferir: 'Indicação para conferir', indicacao_volume: 'Muitas indicações em 30 dias'
 };
 const CATEGORIAS = ['alertas', 'falhas', 'clientes', 'financeiro', 'vendas', 'suporte', 'painel', 'sistema', 'entradas'];
 const NOME_ASSUNTO = { alertas: 'Alertas', falhas: 'Falhas', clientes: 'Clientes', financeiro: 'Financeiro', vendas: 'Vendas', suporte: 'Suporte', painel: 'Painel', sistema: 'Sistema', entradas: 'Entradas', painel_chamado: 'Precisa de você' };
@@ -52,6 +54,11 @@ TELAS.hoje = async c => {
   for (const x of p.franquia_80 || []) add('atencao', `${fmtNum(x.usadas)} de ${fmtNum(x.franquia)} mensagens`, nomeCli(x), 'clientes/' + encodeURIComponent(x.cliente_id) + '/recursos');
   if (p.integracoes_com_erro) add('atencao', `${pl(p.integracoes_com_erro, 'integração', 'integrações')} de agenda com erro`, 'Ver em Saúde do sistema', 'sistema');
   if (p.avisos_eventos_desistidos_7d) add('atencao', `${pl(p.avisos_eventos_desistidos_7d, 'aviso de eventos não entregue', 'avisos de eventos não entregues')}`, 'Últimos 7 dias', 'sistema');
+  // As indicações para conferir (sql/147, DEC-297): atenção; a linha leva à mais antiga (ou à lista, quando há mais de uma).
+  if (p.indicacoes_conferir) { const ia = p.indicacao_mais_antiga || {};
+    add('atencao', pl(p.indicacoes_conferir, 'indicação para conferir', 'indicações para conferir'),
+      ia.quem ? `${nomeCli(ia.quem)} indicou ${nomeCli(ia.indicado || {})}` + (ia.motivo && IND_MOTIVO[ia.motivo] ? ' · ' + IND_MOTIVO[ia.motivo].replace(/ da clínica que indicou$/, '') : '') : 'Ver em Financeiro',
+      'financeiro/indicacoes' + (p.indicacoes_conferir === 1 && ia.id ? '/' + ia.id : '')); }
   const limite = somaDias(hojeISO(), 3);
   for (const x of (rd && rd.ok ? rd.dados.testes : []) || []) if (x.fim_teste && x.fim_teste <= limite) add('atencao', 'Teste termina em ' + fmtData(x.fim_teste), nomeCli(x), 'clientes/' + encodeURIComponent(x.cliente_id) + '/cobranca');
   // Os leads (sql/124, DEC-264): o de mais de 24 horas é atenção (conta no número); o mais novo, informação.

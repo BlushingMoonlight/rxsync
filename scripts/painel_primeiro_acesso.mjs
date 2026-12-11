@@ -4,14 +4,20 @@
 //      falta aparece num aviso só ("Faltam 2 respostas") e em cada campo; o conta_minimo vai ao 29 com o nome, o que
 //      atende, o endereço (ou "Atendimento só online") e os horários dos dias marcados;
 //   2. logo depois, "Conectar o WhatsApp": no celular, o código de 8 letras e números com "Copiar o código"; de volta do
-//      WhatsApp, "Conectando…"; conectado, "A assistente está no ar" com a data do fim do teste e "Ir para o painel";
+//      WhatsApp, "Conectando…"; conectado antes do go-live, "A assistente ainda não está no ar" (DEC-315); no ar, "A assistente está no ar" com a data do fim do teste e "Ir para o painel";
 //   3. no computador (primeiro_acesso "whatsapp"), o QR, a troca para o código de números, "Preciso de ajuda" e o voltar a
 //      "Sobre a clínica", com os dias e os horários já salvos (do servidor ou do que acabou de ser salvo); o padrão de
 //      segunda a sexta, das 08:00 às 18:00, só na primeira vez;
 //   4. o que não conectou: "Não conectou.", o motivo e "Pedir um código novo", que pede de novo;
+//   4b. no Hoje, o "Próximo passo": o primeiro assunto que falta, um por vez (DEC-301);
+//   4c. a declaração do responsável técnico marcada pede o nome e o registro; sem ela, nada é pedido (DEC-335);
 //   5. o painel de sempre não muda: o passo vazio e a equipe abrem o painel com o menu;
 //   6. a entrada só com o código no e-mail (a conta nova não tem senha): "Entrar só com um código no e-mail" chama o
-//      entrar_email e depois o entrar_codigo com o desafio.
+//      entrar_email e depois o entrar_codigo com o desafio; o /painel/#codigo (o e-mail do 21 e as páginas antigas) abre
+//      direto nela;
+//   7. o cadastro antigo (rxsync-sistema DEC-301, o CP-5): "Sobre a clínica" pede o responsável técnico (o nome, o
+//      registro e a declaração; em todas as contas) e, sem o número (primeiro_numero), o WhatsApp da clínica; quem mandou
+//      o formulário do onboarding (primeiro_voltar falso) vê "Conectar o WhatsApp" sem o "‹ Sobre a clínica".
 // Com FOTOS=pasta, grava as fotos em 390, 820 e 1024 px para o PR.
 // Roda no Chrome e, com NAVEGADOR=webkit, no motor do Safari. Uso (precisa do Playwright): node scripts/painel_primeiro_acesso.mjs
 import fs from 'node:fs'; import path from 'node:path';
@@ -25,7 +31,7 @@ const QR = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAA
 function responder(caminho, b, op) {
   if (caminho === 'painel-entrada') {
     op.c29.push(b);
-    if (b.acao === 'termos_estado') return { ok: true, pendente: false, versao: '2026-12-v12', papel: op.papel || 'dono', primeiro_acesso: op.passo };
+    if (b.acao === 'termos_estado') return Object.assign({ ok: true, pendente: false, versao: '2026-12-v16', papel: op.papel || 'dono', primeiro_acesso: op.passo }, op.extra || {});
     if (b.acao === 'conta_minimo') { op.passo = 'whatsapp'; return { ok: true, proximo: 'conectar', faixas: 6 }; }
     if (b.acao === 'entrar_email') return { ok: true, desafio: 'd'.repeat(48), mensagem: 'Se o e-mail for de uma clínica com painel, o código chega em instantes. Ele vale 10 minutos.' };
     if (b.acao === 'entrar_codigo') return { ok: false, mensagem: 'O código não conferiu.' };
@@ -41,7 +47,8 @@ function responder(caminho, b, op) {
   }
   if (caminho === 'conectar') {
     op.c23.push(b);
-    if (op.conectado) return { ok: true, status: 'conectado' };
+    if (op.conectado) return { ok: true, status: 'conectado', no_ar: true };
+    if (op.ligando) return { ok: true, status: 'conectado', no_ar: false };   // rxsync-sistema DEC-315: conectado, antes do go-live
     if (op.falha) return { ok: false, mensagem: 'O WhatsApp não respondeu agora.' };
     if (b.numeros) return { ok: true, status: 'pendente', codigo_numeros: 'K7QD2M9X', final_numero: '0101' };
     return { ok: true, status: 'pendente', qr: QR };
@@ -64,7 +71,7 @@ async function abrir(op) {
   });
   const page = await ctx.newPage(); page.setDefaultTimeout(15000);
   const erros = []; page.on('pageerror', e => erros.push(e.message));
-  await page.goto(site.base + '/painel/');
+  await page.goto(site.base + (op.url || '/painel/'));
   return { ctx, page, erros };
 }
 const foto = async (page, nome, largura) => { if (FOTOS) { await page.waitForTimeout(150); await page.screenshot({ path: path.join(FOTOS, `painel-${nome}-${largura}.png`), fullPage: true }); } };
@@ -85,23 +92,33 @@ for (const largura of [390, 820, 1024]) {
   ok(await page.locator('#primDias button[aria-pressed="true"]').count() === 5, 'de segunda a sexta já vêm marcados' + L);
   await foto(page, 'd3', largura);
   await page.click('#primContinuar');
-  ok((await page.locator('#primMsg').textContent()).includes('Faltam 2 respostas: o que a clínica atende e o endereço.') && await page.locator('#primOque[aria-invalid="true"]').count() === 1
-    && await page.locator('#primEnd[aria-invalid="true"]').count() === 1, 'o que falta: um aviso só e cada campo marcado' + L);
+  // rxsync-sistema DEC-335: o responsável técnico e a aprovação são opcionais; não entram no que falta.
+  ok((await page.locator('#primMsg').textContent()).includes('Faltam 2 respostas: o que a clínica atende e o endereço.')
+    && await page.locator('#primOque[aria-invalid="true"]').count() === 1 && await page.locator('#primEnd[aria-invalid="true"]').count() === 1
+    && await page.locator('#primRt[aria-invalid="true"]').count() === 0 && await page.locator('#primRtc[aria-invalid="true"]').count() === 0 && await page.locator('#primDeclErro').isHidden()
+    && (await page.locator('label[for="primRt"]').textContent()).includes('(opcional)'),
+    'o que falta: um aviso só e cada campo marcado; o responsável técnico e a aprovação são opcionais (DEC-335)' + L);
+  ok(await page.locator('#primZap').count() === 0, 'a conta nova não pede o WhatsApp de novo' + L);
   ok(!op.c29.some(x => x.acao === 'conta_minimo'), 'com o que falta, nada vai ao servidor' + L);
   await foto(page, 'd3-erro', largura);
   await page.fill('#primOque', 'Clínica geral e pediatria');
   await page.check('#primOnline');
   await page.click('#primDias button[data-dia="sab"]');
   await page.selectOption('#primDas', '09:00'); await page.selectOption('#primAte', '17:00');
+  await page.fill('#primRt', 'Dra. Inventada da Silva'); await page.fill('#primRtc', 'CRM/PR 00000'); await page.check('#primDecl');
   ok(await semRolarDoLado(page), '"Sobre a clínica": nada passa da largura' + L);
   await page.click('#primContinuar');
   await page.locator('#primTela h1', { hasText: 'Conectar o WhatsApp' }).waitFor();
   const min = op.c29.find(x => x.acao === 'conta_minimo');
   const h = min && min.dados.horarios || {};
   ok(min && min.dados.nome === 'Clínica Inventada' && min.dados.o_que_atende === 'Clínica geral e pediatria' && min.dados.endereco === 'Atendimento só online'
-    && ['seg', 'ter', 'qua', 'qui', 'sex', 'sab'].every(k => h[k] && h[k][0].abre === '09:00' && h[k][0].fecha === '17:00') && !h.dom,
-    'o conta_minimo vai com o nome, o que atende, "Atendimento só online" e os horários dos dias marcados' + L);
+    && ['seg', 'ter', 'qua', 'qui', 'sex', 'sab'].every(k => h[k] && h[k][0].abre === '09:00' && h[k][0].fecha === '17:00') && !h.dom
+    && min.dados.resp_tecnico_nome === 'Dra. Inventada da Silva' && min.dados.resp_tecnico_conselho === 'CRM/PR 00000' && min.dados.declaracao_rt === true && !('whatsapp' in min.dados),
+    'o conta_minimo vai com o nome, o que atende, "Atendimento só online", os horários dos dias marcados e o responsável técnico' + L);
   // 2. Conectar o WhatsApp
+  // Antes do código, a pergunta do número (rxsync-sistema DEC-310): aqui, a sugestão; o resto no painel_whatsapp_numero.mjs.
+  await page.click('#primPedir');
+  await page.locator('#primPedir').waitFor({ state: 'detached' });
   ok(await page.locator('#primPassos li.agora').textContent() === 'WhatsApp' && (await page.locator('#primTela .subtitulo').textContent()).includes('(41) 99999-0101'),
     'Conectar o WhatsApp: no passo WhatsApp, com o número da clínica' + L);
   if (largura === 390) {
@@ -124,8 +141,16 @@ for (const largura of [390, 820, 1024]) {
     ok(await semRolarDoLado(page), '"Conectar o WhatsApp": nada passa da largura' + L);
     await foto(page, 'd4-qr', largura);
   }
+  // rxsync-sistema DEC-315: conectado ainda não é no ar; a tela espera o go-live do 23 sem dizer "no ar" antes da hora.
+  op.ligando = true;
+  await page.locator('#primTela h1', { hasText: 'A assistente ainda não está no ar' }).waitFor({ timeout: 12000 });
+  ok((await page.locator('#primLigando').textContent()).includes('Pondo a assistente no ar') && await page.locator('#primEstado').textContent() === 'Ainda não está no ar'
+    && !(await page.locator('#primNoAr').count()), 'conectado antes do go-live: "A assistente ainda não está no ar", "Pondo a assistente no ar…"' + L);
+  ok(await semRolarDoLado(page), '"Pondo a assistente no ar": nada passa da largura' + L);
+  await foto(page, 'd4-ligando', largura);
   op.conectado = true;
-  await page.locator('#primTela h1', { hasText: 'A assistente está no ar' }).waitFor({ timeout: 12000 });
+  await page.locator('#primTela h1', { hasText: 'A assistente está no ar' }).waitFor({ timeout: 25000 });
+  op.ligando = false;
   ok((await page.locator('#primNoAr').textContent()).includes('Os 7 dias grátis começam hoje e vão até dom. 13/12.') && await page.locator('#primEstado').textContent() === 'Atendendo'
     && await page.locator('#primPainel').textContent() === 'Ir para o painel', 'conectado: "A assistente está no ar", o fim do teste e "Ir para o painel"' + L);
   ok(await page.locator('#primPassos li.feito').count() === 3, 'os 3 passos feitos' + L);
@@ -134,6 +159,14 @@ for (const largura of [390, 820, 1024]) {
   await page.click('#primPainel');
   await page.locator('#app').waitFor({ state: 'visible' });
   ok(await page.locator('#primeiro').isHidden() && /#hoje$/.test(page.url()), '"Ir para o painel" abre o painel de sempre, em Hoje' + L);
+  // O resto em contexto (DEC-301): nos "Primeiros passos", o próximo assunto que falta, um por vez, e um toque leva até ele.
+  await page.locator('#hojeProximo').waitFor();
+  ok(await page.locator('#hojeProximo .t1').textContent() === 'Atendimentos e valores' && (await page.locator('#hojeProximo .t2').textContent()).startsWith('Próximo passo: ')
+    && await page.locator('#hojeProximo').count() === 1, 'Hoje: um "Próximo passo" só, o primeiro assunto que falta (Atendimentos e valores)' + L);
+  await foto(page, 'd5', largura);
+  await page.click('#hojeProximo');
+  await page.waitForFunction(() => /#assistente\/valores$/.test(location.hash));
+  ok(true, 'o "Próximo passo" leva a Assistente, onde o assunto já mora' + L);
   ok(!erros.length, 'sem erro de script' + L + (erros.length ? ': ' + erros.join(' | ') : ''));
   await ctx.close();
 }
@@ -142,6 +175,7 @@ for (const largura of [390, 820, 1024]) {
 {
   const op = { passo: 'whatsapp', largura: 1024 };
   const { ctx, page, erros } = await abrir(op);
+  await page.click('#primPedir');
   await page.locator('#primQr').waitFor();
   ok(await page.locator('#primAjuda').getAttribute('href') === 'mailto:contato@rxsync.com.br?subject=Ajuda%20para%20conectar%20o%20WhatsApp', '"Preciso de ajuda" abre um e-mail para a RXSync');
   await page.click('#primModo');
@@ -179,16 +213,48 @@ for (const largura of [390, 820, 1024]) {
   ok(op.grades === 1 && await page.locator('#primDias button[aria-pressed="true"]').count() === 5 && await page.inputValue('#primDas') === '08:00' && await page.inputValue('#primAte') === '18:00',
     'a primeira vez, sem grade salva: segunda a sexta, das 08:00 às 18:00');
   await page.fill('#primOque', 'Psicologia'); await page.fill('#primEnd', 'Rua Inventada, 100');
+  // rxsync-sistema DEC-335: sem o responsável técnico e sem a aprovação, segue para "Conectar o WhatsApp".
   await page.click('#primDias button[data-dia="seg"]'); await page.click('#primDias button[data-dia="dom"]');
   await page.selectOption('#primDas', '10:00'); await page.selectOption('#primAte', '20:00');
   await page.click('#primContinuar');
   await page.locator('#primTela h1', { hasText: 'Conectar o WhatsApp' }).waitFor();
+  const semRt = op.c29.find(x => x.acao === 'conta_minimo');
+  ok(semRt && semRt.dados.declaracao_rt === false && semRt.dados.resp_tecnico_nome === '', 'sem marcar a aprovação nem dar o responsável técnico, o conta_minimo vai e a tela segue (DEC-335)');
   await page.locator('#primTela .voltar').click();
   await page.locator('#primDas').waitFor();
   ok(await page.locator('#primDias button[aria-pressed="true"]').count() === 5 && await page.locator('#primDias button[data-dia="seg"]').getAttribute('aria-pressed') === 'false'
     && await page.locator('#primDias button[data-dia="dom"]').getAttribute('aria-pressed') === 'true' && await page.inputValue('#primDas') === '10:00' && await page.inputValue('#primAte') === '20:00',
     'depois de salvar, "‹ Sobre a clínica" mostra os dias e os horários salvos');
   ok(!erros.length, 'sem erro de script' + (erros.length ? ': ' + erros.join(' | ') : ''));
+  await ctx.close();
+}
+
+// 4c. A declaração marcada pede o nome e o registro (sem eles, a aprovação não seria registrada, cláusula 9.2; DEC-335).
+for (const largura of [390, 1024]) {
+  const op = { passo: 'clinica', largura };
+  const { ctx, page, erros } = await abrir(op);
+  const L = ' (' + largura + ')';
+  await page.locator('#primDas').waitFor();
+  await page.fill('#primOque', 'Psicologia'); await page.fill('#primEnd', 'Rua Inventada, 100');
+  await page.check('#primDecl');
+  await page.click('#primContinuar');
+  await page.waitForTimeout(200);
+  ok(!op.c29.some(x => x.acao === 'conta_minimo') && await page.locator('#primRt[aria-invalid="true"]').count() === 1 && await page.locator('#primRtc[aria-invalid="true"]').count() === 1
+    && (await page.locator('#primMsg').textContent()).includes('o nome do responsável técnico') && await page.locator('#primTela h1', { hasText: 'Conectar o WhatsApp' }).count() === 0,
+    'declaração marcada, sem o nome nem o registro: não continua, nada vai ao servidor e os dois campos ficam marcados' + L);
+  await page.fill('#primRt', 'Dra. Inventada da Silva');
+  await page.click('#primContinuar');
+  await page.waitForTimeout(200);
+  ok(!op.c29.some(x => x.acao === 'conta_minimo') && await page.locator('#primRt[aria-invalid="true"]').count() === 0 && await page.locator('#primRtc[aria-invalid="true"]').count() === 1
+    && (await page.locator('#primMsg').textContent()).includes('Falta 1 resposta: o registro no conselho.'),
+    'declaração marcada, com o nome e sem o registro: não continua e marca só o registro' + L);
+  await page.fill('#primRtc', 'CRP/PR 00000');
+  await page.click('#primContinuar');
+  await page.locator('#primTela h1', { hasText: 'Conectar o WhatsApp' }).waitFor();
+  const min = op.c29.find(x => x.acao === 'conta_minimo');
+  ok(min && min.dados.declaracao_rt === true && min.dados.resp_tecnico_nome === 'Dra. Inventada da Silva' && min.dados.resp_tecnico_conselho === 'CRP/PR 00000',
+    'com o nome e o registro, continua e o conta_minimo leva a declaração' + L);
+  ok(!erros.length, 'sem erro de script' + (erros.length ? ': ' + erros.join(' | ') : '') + L);
   await ctx.close();
 }
 
@@ -213,6 +279,48 @@ for (const [op, nome] of [[{ passo: '' }, 'o passo vazio'], [{ passo: 'clinica',
   await page.fill('#entCod', '123456'); await page.click('#entCodigo button[type=submit]');
   await page.waitForTimeout(300);
   ok(op.c29.some(x => x.acao === 'entrar_codigo' && x.dados.desafio === 'd'.repeat(48) && x.dados.codigo === '123456'), 'e o código vai ao entrar_codigo com o desafio');
+  await ctx.close();
+}
+// 6b. O link /painel/#codigo (o e-mail do 21 e as páginas antigas) abre direto a entrada só com o código.
+{
+  const op = { semSessao: true, url: '/painel/#codigo' };
+  const { ctx, page } = await abrir(op);
+  await page.locator('#entEmailPedir').waitFor({ state: 'visible' });
+  ok(await page.locator('#entTitulo').textContent() === 'Entrar com um código', '/painel/#codigo abre "Entrar só com um código no e-mail"');
+  await ctx.close();
+}
+
+// 7. O cadastro antigo (DEC-301): sem o número, "Sobre a clínica" pede o WhatsApp da clínica; quem mandou o onboarding
+// vê "Conectar o WhatsApp" sem voltar.
+{
+  const op = { passo: 'clinica', largura: 390, extra: { primeiro_voltar: true, primeiro_numero: true } };
+  const { ctx, page, erros } = await abrir(op);
+  await page.locator('#primZap').waitFor();
+  await page.fill('#primOque', 'Odontologia'); await page.fill('#primEnd', 'Rua Inventada, 200');
+  await page.fill('#primRt', 'Dra. Inventada'); await page.fill('#primRtc', 'CRO/PR 00000'); await page.check('#primDecl');
+  await page.fill('#primZap', '41 9999');
+  await page.click('#primContinuar');
+  ok((await page.locator('#primMsg').textContent()).includes('Falta 1 resposta: o WhatsApp da clínica.') && await page.locator('#primZap[aria-invalid="true"]').count() === 1,
+    'o cadastro antigo sem o número: o WhatsApp da clínica é pedido e conferido');
+  await foto(page, 'd3-antigo', 390);
+  await page.fill('#primZap', '(41) 99999-0202');
+  await page.click('#primContinuar');
+  await page.locator('#primTela h1', { hasText: 'Conectar o WhatsApp' }).waitFor();
+  const min = op.c29.find(x => x.acao === 'conta_minimo');
+  ok(min && min.dados.whatsapp === '(41) 99999-0202', 'o conta_minimo leva o WhatsApp da clínica');
+  ok(!erros.length, 'sem erro de script' + (erros.length ? ': ' + erros.join(' | ') : ''));
+  await ctx.close();
+}
+for (const largura of [390, 1024]) {
+  const op = { passo: 'whatsapp', largura, extra: { primeiro_voltar: false, primeiro_numero: false } };
+  const { ctx, page } = await abrir(op);
+  await page.locator('#primTela h1', { hasText: 'Conectar o WhatsApp' }).waitFor();
+  // a pergunta do número (rxsync-sistema DEC-310) vem antes do código, também sem voltar
+  await page.locator('#primPedir').waitFor();
+  ok(await page.locator('#primTela .voltar').count() === 0, `quem mandou o formulário do onboarding: a pergunta do número sem "‹ Sobre a clínica" (${largura} px)`);
+  await page.click('#primPedir');
+  await page.locator(largura < 700 ? '#primCodigo' : '#primQr').waitFor();
+  ok(await page.locator('#primTela .voltar').count() === 0, `quem mandou o formulário do onboarding: "Conectar o WhatsApp" sem "‹ Sobre a clínica" (${largura} px)`);
   await ctx.close();
 }
 await browser.close(); site.fechar();

@@ -16,7 +16,7 @@ const GRUPOS = {
     'resp_tecnico_nome', 'resp_tecnico_conselho', 'sistema_gestao', 'usuarios_painel', 'numero_reserva'],
   configuracoes: ['pausa_humano_horas', 'fuso_horario', 'duracao_padrao_min', 'antecedencia_minima_h', 'janela_agendamento_dias', 'buffer_min', 'numeros_sem_ia',
     'lembrete_horarios', 'link_privacidade', 'pesquisa_horas', 'pesquisa_nota_minima', 'link_avaliacao_google', 'dono_whatsapp', 'briefing_horario',
-    'briefing_dias', 'link_agendamento', 'retorno_prazo_dias', 'reativacao_dias'],
+    'briefing_dias', 'link_agendamento', 'retorno_prazo_dias', 'reativacao_dias', 'resumo_teste_frequencia'],
   recursos: ['func_documentos', 'func_agendamento', 'func_briefing', 'func_lembretes', 'func_fila', 'func_feriados', 'func_reservio', 'func_regras_linguagem',
     'func_reconhecer', 'func_tipo_visita', 'func_empilhamento', 'func_medicos', 'func_preconsulta', 'func_retorno', 'func_reativacao', 'pesquisa_ativa',
     'assistente_dono_ativa', 'dono_pode_editar', 'link_agendamento_ativo'],
@@ -26,8 +26,9 @@ const GRUPOS = {
 };
 // Os rótulos (AF-10 e AF-11 do ajuste fino): os campos que o painel também mostra levam o nome do painel, lido do catálogo
 // (ROTULOS_PAINEL, gerado pelo central_montar.mjs de painel/fonte/04_campos_dados.js, pela chave); a unidade vai na
-// ajuda (UNIDADES). Só os campos que o painel não mostra (limites, a nota do Google e a empresa) têm o nome daqui.
-const ROTULOS = { pesquisa_nota_minima: 'Nota mínima para o Google',
+// ajuda (UNIDADES). Só os campos que o painel não mostra (limites, a nota do Google, a frequência do resumo do teste e a
+// empresa) têm o nome daqui.
+const ROTULOS = { pesquisa_nota_minima: 'Nota mínima para o Google', resumo_teste_frequencia: 'Frequência do resumo do teste',
   franquia_mensagens: 'Franquia por mês (mínimo 5.000)', limitar_franquia: 'Limitar na franquia', dono_limite_dia: 'Perguntas ao assistente por dia',
   limite_info_extra: 'Tamanho das informações extras', envio_limite_dia: 'Envios por dia pela API',
   razao_social: 'Razão social', cnpj: 'CNPJ (só números)', _tipo_pessoa: 'Tipo (PJ ou PF)', _nome_fantasia: 'Nome fantasia', representante_nome: 'Representante',
@@ -35,7 +36,12 @@ const ROTULOS = { pesquisa_nota_minima: 'Nota mínima para o Google',
   _complemento: 'Complemento', _bairro: 'Bairro', _cidade: 'Cidade', _uf: 'UF', email: 'E-mail', telefone: 'Telefone (só números)' };
 for (const g of ['assistente', 'configuracoes', 'recursos', 'limites']) for (const k of GRUPOS[g]) if (ROTULOS_PAINEL[k]) ROTULOS[k] = ROTULOS_PAINEL[k];
 const UNIDADES = { lembrete_horarios: 'os horários dos lembretes', dono_pode_editar: 'o assistente de gestão muda ajustes, sempre com a confirmação do dono', pausa_humano_horas: 'em horas; vazio ou menos de 12 = 12', duracao_padrao_min: 'em minutos', antecedencia_minima_h: 'em horas', janela_agendamento_dias: 'em dias',
-  buffer_min: 'em minutos', pesquisa_horas: 'pesquisa de satisfação: horas depois da consulta', briefing_horario: 'a hora do resumo', retorno_prazo_dias: 'em dias', reativacao_dias: 'em dias' };
+  buffer_min: 'em minutos', pesquisa_horas: 'pesquisa de satisfação: horas depois da consulta', briefing_horario: 'a hora do resumo', retorno_prazo_dias: 'em dias', reativacao_dias: 'em dias',
+  resumo_teste_frequencia: 'o e-mail do teste grátis com o que a assistente fez' };
+// Campos de lista fechada (o servidor aceita só estes valores, rx_central_validar). rxsync-sistema DEC-330 (sql/176): a
+// frequência do resumo do teste, diário (o padrão) ou semanal.
+const LISTAS = { resumo_teste_frequencia: [['diario', 'Diário (o padrão)'], ['semanal', 'Semanal']] };
+const nomeLista = (k, v) => ((LISTAS[k] || []).find(([o]) => o === v) || [])[1] || v;
 const DICAS = { franquia_mensagens: 'vazio = 5.000', dono_limite_dia: 'vazio = 60', relac_limite_dia: 'vazio = 30', limite_info_extra: 'vazio = pelo plano', envio_limite_dia: 'vazio = 50/200' };
 const LONGOS = new Set(['descricao_curta', 'servicos', 'nao_oferecemos', 'profissionais', 'como_chegar', 'endereco_atendimento', 'horario_funcionamento', 'formas_pagamento',
   'convenios_parcerias', 'politica_agendamento', 'politica_precos', 'tom_de_voz', 'saudacao', 'restricoes', 'nunca_dizer', 'gatilhos_escalonamento', 'gatilhos_urgencia',
@@ -54,6 +60,7 @@ function formGrupo(x, grupo, valores, acao, titulo, aberto) {
   const campo = k => {
     const v = valores[k] == null ? '' : String(valores[k]); const id = 'g-' + grupo + '-' + k; let i;
     if (SIM_NAO.has(k)) i = el('select', { class: 'entrada', id }, ['', 'SIM', 'NAO'].map(o => el('option', { value: o, text: o || '(vazio)', selected: v.toUpperCase() === o })));
+    else if (LISTAS[k]) i = el('select', { class: 'entrada', id }, LISTAS[k].map(([o, t]) => el('option', { value: o, text: t, selected: (v || LISTAS[k][0][0]) === o })));
     else if (LONGOS.has(k)) i = el('textarea', { class: 'entrada', id, rows: '3', autocomplete: 'off', spellcheck: 'false', value: v });
     else i = el('input', { class: 'entrada', id, autocomplete: 'off', spellcheck: 'false', autocapitalize: 'none', value: v || null, placeholder: DICAS[k] || null });
     ins[k] = i;
@@ -62,7 +69,7 @@ function formGrupo(x, grupo, valores, acao, titulo, aberto) {
   const enviar = async e => {
     e.preventDefault();
     const mudou = {}, linhas = [];
-    for (const k of chaves) { const novo = ins[k].value.trim(), velho = valores[k] == null ? '' : String(valores[k]); if (novo !== velho) { mudou[k] = novo; linhas.push([ROTULOS[k] || k, velho, novo]); } }
+    for (const k of chaves) { const novo = ins[k].value.trim(), velho = valores[k] == null ? '' : String(valores[k]); if (novo !== velho) { mudou[k] = novo; linhas.push([ROTULOS[k] || k, nomeLista(k, velho), nomeLista(k, novo)]); } }
     if (!linhas.length) { rapida('Nada mudou.'); return; }
     await fazer(acao, { cliente_id: x.cliente_id, campos: mudou }, { titulo: titulo + ' · ' + x.nome, linhas, ok: 'Salvo.',
       texto: grupo === 'empresa' ? 'Antes da primeira edição, o servidor guarda a cópia fixa do aceite. Esta edição não tem "desfazer".' : 'Fica no registro e em Avisos (só os nomes dos campos).' });
@@ -171,7 +178,7 @@ function abaGeral(c, x) {
   if (x.cancelar_em) avisos.push(el('div', { class: 'aviso atencao' }, icone('relogio'), el('div', {}, el('b', { text: 'Cancelamento agendado para ' + fmtData(x.cancelar_em) + '.' }))));
   // Pausa feita pelo painel da clínica (sql/061, DEC-147): quando e o papel de quem pausou, nunca o nome nem o e-mail.
   if (x.pausa_painel && !x.ativo) avisos.push(el('div', { class: 'aviso atencao' }, icone('info'), el('div', {}, el('b', { text: 'Assistente pausada pelo painel em ' + fmtHora(x.pausa_painel.em) + ' (' + (x.pausa_painel.por === 'dono' ? 'dono' : x.pausa_painel.por === 'equipe' ? 'equipe' : 'quem pausou não está mais na equipe') + '). ' }),
-    'A clínica retoma pelo painel; a Central também pode retomar em Ações.')));
+    'O painel não retoma mais (DEC-334): só a Central, em Ações, no "Retomar o atendimento".')));
   // "Pedir ajuda para configurar" do painel (Agenda › Ajustes da agenda), dos últimos 30 dias (sql/071, S9 da #203).
   if (x.pedido_ajuda_agenda) avisos.push(el('div', { class: 'aviso info' }, icone('info'), el('div', {}, el('b', { text: 'Pediu ajuda para configurar a agenda em ' + fmtHora(x.pedido_ajuda_agenda) + '. ' }), 'Entre em contato com a clínica.')));
   const passos = [['Aceite dos Termos', x.aceite ? fmtData(x.aceite) + ' · ' + (x.versao_termos || '') : 'ainda não', !!x.aceite],
@@ -220,6 +227,20 @@ function abaCobranca(c, x, pode) {
   anexar(c, cartao('Plano e preço', null, corpo(dados([['Plano', x.plano], ['Valor mensal', fmtReal(x.valor_mensal)], ['Implantação', fmtReal(x.valor_setup)], ['Ciclo', x.ciclo], ['Forma', x.forma_pagamento],
       ['Pagamento', x.pagamento_fora_asaas ? 'Pix combinado fora do Asaas' : 'Pelo Asaas']]),
     acoesPlano.length ? el('div', { class: 'acoes mt' }, acoesPlano) : null)));
+  // O bloco Indicação (rxsync-sistema sql/147, DEC-297): quem a indicou, o código dela, quem ela indicou e os meses grátis.
+  const ind = x.indicacao;
+  if (ind) {
+    const ip = ind.indicada_por, ic = ind.indicou || {}, im = ind.meses || {};
+    const partes = [Number(ic.pagaram) ? pl(ic.pagaram, 'pagou', 'pagaram') : null, Number(ic.em_teste) ? fmtNum(ic.em_teste) + ' em teste' : null,
+      Number(ic.conferir) ? fmtNum(ic.conferir) + ' para conferir' : null, Number(ic.nao_valeram) ? pl(ic.nao_valeram, 'não valeu', 'não valeram') : null].filter(Boolean);
+    const usados = (im.usados || []).filter(u => u && u.vencimento);
+    anexar(c, cartao('Indicação', btn('Ver as indicações', () => ir('financeiro/indicacoes/clinica/' + encodeURIComponent(x.cliente_id)), 'fant'), corpo(dados([
+      ['Foi indicada por', ip ? (ip.nome || ip.cliente_id) + ' · ' + (ip.estado === 'conferir' ? 'para conferir' : ip.estado === 'nao_valeu' ? 'não valeu' : ip.desconto_valor ? '15% na primeira mensalidade' : 'sem desconto ainda') : 'ninguém'],
+      ['Código dela', ind.codigo || (ind.pode_indicar ? '—' : 'ainda não pode indicar (só depois da primeira mensalidade paga)')],
+      ['Indicou', Number(ic.total) ? pl(ic.total, 'clínica', 'clínicas') + (partes.length ? ': ' + partes.join(', ') : '') : 'ninguém'],
+      ['Meses grátis', Number(im.ganhos) ? [pl(im.ganhos, 'ganho', 'ganhos'), usados.length ? pl(usados.length, 'usado', 'usados') + ' (' + usados.map(u => fmtData(u.vencimento)).join(', ') + ')' : null,
+        Number(im.a_usar) ? fmtNum(im.a_usar) + ' a usar' : null].filter(Boolean).join(' · ') : 'nenhum']]))));
+  }
   // Cobranças (foto diária do Asaas; a Central só mexe em cobrança que está na foto).
   const verAsaas = pode('tela_cliente_asaas'), editar = pode('editar_cobranca');
   if (!comp) anexar(c, nota('Para ver as cobranças do Asaas, ligue "' + nomeChave('tela_cliente_completa') + '" em Ajustes (só leitura).', 'tela_cliente_completa'));
@@ -227,7 +248,8 @@ function abaCobranca(c, x, pode) {
     const foto = comp.asaas, cobs = (foto && foto.cobrancas) || [];
     const lista = cobs.length ? el('ul', { class: 'lista' }, cobs.map(cb => el('li', {}, el('div', { class: 'linha' },
       el('div', { class: 'cresce' }, el('div', { class: 't1', text: (cb.taxa ? 'Taxa de implantação' : (cb.descricao || 'Cobrança')) + ' · ' + fmtReal(cb.valor) }),
-        el('div', { class: 't2', text: 'vence ' + fmtData(cb.vencimento) + (cb.pago_em ? ' · paga ' + fmtData(cb.pago_em) : '') + (cb.forma ? ' · ' + cb.forma : '') + ' · ' + cb.id })),
+        el('div', { class: 't2', text: 'vence ' + fmtData(cb.vencimento) + (cb.pago_em ? ' · paga ' + fmtData(cb.pago_em) : '') + (cb.forma ? ' · ' + cb.forma : '') + ' · ' + cb.id }),
+        ind && ((ind.meses || {}).na_fila || []).includes(cb.id) ? el('div', { class: 't2', text: 'Mês grátis por indicação: esta cobrança sai pela fila.' }) : null),
       el('div', { class: 'direita' }, etqCob(cb.status)),
       editar && ['PENDING', 'OVERDUE'].includes(cb.status) ? el('div', { class: 'acoes' },
         btn('Mudar vencimento', () => fazer('cobranca_vencimento', { cliente_id: x.cliente_id, cobranca_id: cb.id }, { titulo: 'Mudar o vencimento', nome: x.nome, linhas: [['Vencimento', fmtData(cb.vencimento), '(a escolher)']],
@@ -322,7 +344,7 @@ function abaCadastro(c, x) {
   else anexar(c, nota(comp ? 'As edições da assistente e das configurações estão desligadas.' : 'Para editar, ligue "' + nomeChave('tela_cliente_completa') + '" e as edições em Ajustes.', comp ? 'editar_assistente' : 'tela_cliente_completa'));
   // AF-7: o reenvio tem um nome e um lugar, "Reenviar o onboarding" em Ações; aqui fica a situação.
   anexar(c, cartao('Onboarding', null, corpo(dados([['Situação', x.onboarding], ['Vence', fmtData(x.onboarding_expira)]]),
-    ligada('editar_onboarding') ? el('p', { class: 'mudo peq mt', text: x.pode_reenviar_onboarding ? 'Para mandar o link de novo, use "Reenviar o onboarding" em Ações.'
+    ligada('editar_onboarding') ? el('p', { class: 'mudo peq mt', text: x.pode_reenviar_onboarding ? 'Para mandar o e-mail "Entrar no painel" de novo, use "Reenviar o onboarding" em Ações.'
       : 'Só dá para reenviar quando a clínica está em "Aguardando dados".' }) : null)));
   // Dados protegidos (CPF, CNPJ, faturamento, aceite): só com a chave própria, carregados sob pedido, nunca guardados.
   if (ligada('tela_cliente_sensivel')) {
@@ -458,9 +480,9 @@ function menuAcoes(x) {
   if (ligada('editar_empresa') && !['Excluir agora', 'Dados apagados'].includes(st)) item('Editar o cadastro', 'Contato, empresa e o e-mail de entrada do dono.', () => editarCadastro(x));
   if (ligada('editar_links')) {
     item('Reenviar o endereço do painel', 'Vai para o e-mail do cadastro, com o endereço e como entrar.', () => fazer('link_painel_reenviar', { cliente_id: x.cliente_id }, { titulo: 'Reenviar o endereço do painel', texto: 'Vai para o e-mail do cadastro de ' + x.nome + ', com o endereço do painel e como entrar. Nada muda no acesso.' }));
-    item('Reenviar o link de conexão', 'Para conectar o WhatsApp.', () => fazer('link_conectar_reenviar', { cliente_id: x.cliente_id }, { titulo: 'Reenviar o link de conexão do WhatsApp', texto: 'Vai para o e-mail do cadastro de ' + x.nome + '.' }));
+    // O "Reenviar o link de conexão" saiu (rxsync-sistema DEC-301, o CP-5): o conectar.html só leva ao painel, e a clínica conecta no painel.
   }
-  if (ligada('editar_onboarding') && x.pode_reenviar_onboarding) item('Reenviar o onboarding', 'O link novo vai ao e-mail do cadastro em até 10 minutos.', () => fazer('reenviar_onboarding', { cliente_id: x.cliente_id }, { titulo: 'Reenviar o onboarding de ' + x.nome, linhas: [['Link atual', 'vale', 'deixa de valer']], texto: 'O workflow 21 manda o link novo por e-mail em até 10 minutos.' }));
+  if (ligada('editar_onboarding') && x.pode_reenviar_onboarding) item('Reenviar o onboarding', 'O e-mail "Entrar no painel" vai ao e-mail do cadastro em até 10 minutos.', () => fazer('reenviar_onboarding', { cliente_id: x.cliente_id }, { titulo: 'Reenviar o onboarding de ' + x.nome, linhas: [['E-mail "Entrar no painel"', 'já mandado', 'mandado de novo']], texto: 'O workflow 21 manda de novo o e-mail "Entrar no painel" em até 10 minutos. A clínica entra pelo código no e-mail e continua de onde parou.' }));
   // Histórico das conversas a pedido da clínica (sql/059, DEC-131, #67; cláusula 19.2): o 31 monta o CSV e manda direto
   // ao e-mail do cadastro. O arquivo não passa pela Central. Nível 2.
   // rxsync-sistema DEC-206 (sql/093): junto com as conversas, a agenda e os pacientes (cláusula 19.2); vale também congelada.
@@ -469,7 +491,7 @@ function menuAcoes(x) {
     texto: 'Em até 15 minutos, três planilhas (CSV) vão para o e-mail do cadastro' + (x.email ? ' (' + x.email + ')' : '') + ': o histórico das conversas (uma linha por mensagem, sem as notas internas), a agenda e os pacientes. Os arquivos não passam pela Central nem pelo banco; a Central avisa em Avisos quando sair ou se falhar.' }));
   // 2) A situação leve.
   if (pode('editar_situacao')) {
-    if (x.ativo && !parada) item('Pausar a pedido da clínica', 'Cláusula 8.4: a assistente para; a mensalidade continua.', () => fazer('situacao_pausar', { cliente_id: x.cliente_id }, { titulo: 'Pausar a assistente de ' + x.nome, linhas: [['Assistente', 'atendendo', 'pausada']], ok: 'Pausada.' }));
+    if (x.ativo && !parada) item('Pausar a pedido da clínica', 'Cláusula 8.4: a assistente para; a mensalidade continua. Só a Central retoma, em Ações; o painel não retoma.', () => fazer('situacao_pausar', { cliente_id: x.cliente_id }, { titulo: 'Pausar a assistente de ' + x.nome, linhas: [['Assistente', 'atendendo', 'pausada']], ok: 'Pausada.' }));
     if (!x.ativo && !parada) item('Retomar o atendimento', 'A assistente volta a atender.', () => fazer('situacao_retomar', { cliente_id: x.cliente_id }, { titulo: 'Retomar a assistente de ' + x.nome, linhas: [['Assistente', 'pausada', 'atendendo']], ok: 'Retomada.' }));
     if (st === 'Suspenso') item('Reativar', 'A assistente volta a atender na hora.', () => fazer('situacao_reativar', { cliente_id: x.cliente_id }, { titulo: 'Reativar ' + x.nome, linhas: [['Situação', 'Suspenso', 'Ativo']], ok: 'Reativada.' }));
     if (st === 'Congelado') {

@@ -9,8 +9,8 @@ import crypto from 'node:crypto'; import fs from 'node:fs';
 import { contextoCsp, regraDa, provarBloqueio, conferidor } from './csp_teste.mjs';
 import { META_CSP } from './csp.mjs';
 const { ok, semBloqueio, falhas } = conferidor();
-const DOCUMENTOS = [['privacidade.html', /Versão 2026-12-v31<\/strong> · Vigente a partir de 6 de dezembro de 2026/],
-  ...[1, 2, 3, 4, 5, 6, 7].map(v => [`termos/2026-10-v${v}.html`, new RegExp(`Versão 2026-10-v${v}</strong>`)]), ['termos/2026-11-v8.html', /Versão 2026-11-v8<\/strong>/], ['termos/2026-11-v9.html', /Versão 2026-11-v9<\/strong>/], ['termos/2026-12-v10.html', /Versão 2026-12-v10<\/strong>/], ['termos/2026-12-v11.html', /Versão 2026-12-v11<\/strong>/], ['termos/2026-12-v12.html', /Versão 2026-12-v12<\/strong>/]];
+const DOCUMENTOS = [['privacidade.html', /Versão 2026-12-v37<\/strong> · Vigente a partir de 11 de dezembro de 2026/],
+  ...[1, 2, 3, 4, 5, 6, 7].map(v => [`termos/2026-10-v${v}.html`, new RegExp(`Versão 2026-10-v${v}</strong>`)]), ['termos/2026-11-v8.html', /Versão 2026-11-v8<\/strong>/], ['termos/2026-11-v9.html', /Versão 2026-11-v9<\/strong>/], ['termos/2026-12-v10.html', /Versão 2026-12-v10<\/strong>/], ['termos/2026-12-v11.html', /Versão 2026-12-v11<\/strong>/], ['termos/2026-12-v12.html', /Versão 2026-12-v12<\/strong>/], ['termos/2026-12-v13.html', /Versão 2026-12-v13<\/strong>/], ['termos/2026-12-v14.html', /Versão 2026-12-v14<\/strong>/], ['termos/2026-12-v15.html', /Versão 2026-12-v15<\/strong>/], ['termos/2026-12-v16.html', /Versão 2026-12-v16<\/strong>/]];
 // O resumo (SHA-256) de cada Termos antigo antes da regra: o arquivo sem a linha da regra tem de dar o mesmo resumo.
 const ANTES = {
   '2026-10-v1': 'cd82f9d0e61096979e0b3b938dcccfa6e6369b5047b125e32be6eacc8f15e736',

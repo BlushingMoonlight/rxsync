@@ -14,14 +14,11 @@ export const GA = {
 };
 // - O chat da Maria (rxsync-sistema DEC-266): o assets/chat-maria.js e o assets/css/chat-maria.css do próprio site ('self')
 //   e o n8n (N8N); nada de fora. Vale para todas as páginas com o assets/consentimento.js.
-// - O Chatwoot das clínicas (rxsync-chatwoot-7680ea-187-127-49-110.sslip.io), só na teste.html: o chat de teste da
-//   assistente da própria clínica (a caixa de teste dela, pelo ?token= do e-mail do workflow 23). O script do chat, a
-//   janela da conversa (frame), a conexão ao vivo (wss) e as imagens do botão; o chat põe os estilos dele na página (um
-//   <style> e style= no botão), por isso a teste.html tem estilo livre; os scripts continuam presos à lista. O chat da
-//   equipe do site (a caixa "RXSync" do Chatwoot) saiu no passo 16 do plano da Maria (rxsync-sistema DEC-288): nenhuma
-//   outra página carrega o Chatwoot, e o verificar_site.mjs acusa se ele voltar.
-export const CHATWOOT = 'https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io';
-export const CHATWOOT_TESTE = { script: CHATWOOT, frame: CHATWOOT, connect: `${CHATWOOT} wss://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io`, img: CHATWOOT, estiloLivre: true };
+// - O chat da equipe (Chatwoot, só até o passo 16 do plano da Maria; rxsync-chatwoot-7680ea-187-127-49-110.sslip.io): o script do chat, a janela da conversa (frame), a conexão ao vivo (wss) e as
+//   imagens do botão. O chat põe os estilos dele na página (um <style> e style= no botão), por isso as duas páginas
+//   com o chat dentro têm estilo livre; os scripts continuam presos à lista.
+export const CHAT = 'https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io';
+export const CHAT_DENTRO = { script: CHAT, frame: CHAT, connect: `${CHAT} wss://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io`, img: CHAT, estiloLivre: true };
 // - BrasilAPI: a busca do CEP e do CNPJ na contratação.
 export const BRASILAPI = 'https://brasilapi.com.br';
 export const juntar = (...xs) => xs.filter(Boolean).join(' ');
@@ -41,27 +38,29 @@ export const PAGINAS = {
   'painel/index.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: `'self' ${N8N} ${BRASILAPI}`, manifest: "'self'", montada: true },
   // - exclusão da conta: só o próprio código, as fontes do site e o n8n.
   'conta-excluir.html': { estilo: "'self'", img: "'self'", connect: N8N },
-  // - conectar o WhatsApp: os ícones e o aviso do chat (arquivos do site), o QR (data:) e o n8n. O chat da Maria na página (o n8n).
-  'conectar.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: N8N },
+  // - o "não quero receber" da retomada do cadastro (rxsync-sistema DEC-303): o mesmo da exclusão da conta.
+  'parar-de-receber.html': { estilo: "'self'", img: "'self'", connect: N8N },
   // - contratar (criar a conta, rxsync-sistema DEC-285): os ícones e o aviso de cookies (arquivos do site), o Google
   //   Analytics e o n8n (o código no e-mail). Sem a BrasilAPI e sem os Termos dentro da página: o CNPJ e o CEP saíram para o
-  //   painel (Conta › Plano e pagamento › "Escolher o plano"). O chat da Maria na página (o n8n).
+  //   painel (Conta › Plano e pagamento › "Escolher o plano"). O chat da Maria na página (o n8n); o chat da equipe abre numa aba nova.
   'contratar.html': { script: juntar("'self'", GA.script), estilo: "'self'", img: juntar("'self' data:", GA.img), connect: juntar(N8N, GA.connect) },
-  // - onboarding: os ícones e o aviso de cookies (arquivos do site), o Google Analytics e o n8n. O chat da Maria na página (o n8n).
-  'onboarding.html': { script: juntar("'self'", GA.script), estilo: "'self'", img: juntar("'self'", GA.img), connect: juntar(N8N, GA.connect) },
-  // - página inicial: o aviso de cookies (arquivo do site), o Google Analytics, o n8n (o teste ao vivo, o formulário e o
-  //   chat da Maria). Sem o Chatwoot desde o passo 16 (DEC-288): os estilos pelo resumo de cada <style>, sem estilo livre.
-  'index.html': { script: juntar("'self'", GA.script), estilo: "'self'", img: juntar("'self' data:", GA.img), connect: juntar(N8N, GA.connect) },
-  // - teste da assistente: só o chat de teste da clínica (o Chatwoot das clínicas) dentro da página (sem Google Analytics
-  //   nem n8n).
-  'teste.html': { script: CHATWOOT_TESTE.script, estilo: "'self'", estiloLivre: true, img: juntar("'self' data:", CHATWOOT_TESTE.img), connect: CHATWOOT_TESTE.connect, frame: CHATWOOT_TESTE.frame },
+  // - página inicial: o aviso de cookies (arquivo do site), o Google Analytics, o n8n (o teste ao vivo e o formulário) e
+  //   o chat da Maria e o chat da equipe (Chatwoot) dentro da página.
+  'index.html': { script: juntar("'self'", GA.script, CHAT_DENTRO.script), estilo: "'self'", estiloLivre: true, img: juntar("'self' data:", GA.img, CHAT_DENTRO.img),
+    connect: juntar(N8N, GA.connect, CHAT_DENTRO.connect), frame: CHAT_DENTRO.frame },
+  // - teste da assistente: só o chat dentro da página (sem Google Analytics nem n8n).
+  'teste.html': { script: CHAT_DENTRO.script, estilo: "'self'", estiloLivre: true, img: juntar("'self' data:", CHAT_DENTRO.img), connect: CHAT_DENTRO.connect, frame: CHAT_DENTRO.frame },
   // - página do painel e página do anúncio (noindex): o aviso de cookies (arquivo do site), o Google Analytics e, desde a
-  //   DEC-266, o n8n do chat da Maria (na própria página); o resto é texto. O teste ao vivo fica na página inicial (link).
+  //   DEC-266, o n8n do chat da Maria (na própria página); o resto é texto. O teste ao vivo e o chat da equipe ficam na
+  //   página inicial (links).
   'painel-da-clinica/index.html': { script: juntar("'self'", GA.script), estilo: "'self'", img: juntar("'self'", GA.img), connect: juntar(N8N, GA.connect) },
   // - página de preços (/precos/, decisão do Jean de 05/12/2026): o mesmo da página do painel (o aviso de cookies, o Google
   //   Analytics e o n8n do chat da Maria); o resto é texto.
   'precos/index.html': { script: juntar("'self'", GA.script), estilo: "'self'", img: juntar("'self'", GA.img), connect: juntar(N8N, GA.connect) },
   'assistente-whatsapp-clinica/index.html': { script: juntar("'self'", GA.script), estilo: "'self'", img: juntar("'self'", GA.img), connect: juntar(N8N, GA.connect) },
+  // - os endereços antigos do onboarding e do conectar (rxsync-sistema DEC-301, o CP-5): levam ao painel; nada roda.
+  'onboarding.html': { estilo: "'self'", img: "'self'", connect: "'none'" },
+  'conectar.html': { estilo: "'self'", img: "'self'", connect: "'none'" },
   // - página 404 (DEC-156, entrega 4): só o estilo, as fontes e o ícone do site; nada roda.
   '404.html': { estilo: "'self'", img: "'self'", connect: "'none'" },
   // - Política de Privacidade: só o estilo e as fontes do site; nada roda.
@@ -80,13 +79,17 @@ export const PAGINAS = {
   'termos/2026-12-v11.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
   // Termos v12 (rxsync-sistema DEC-286): o mesmo da v11.
   'termos/2026-12-v12.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
+  // Termos v13 (rxsync-sistema DEC-299): o mesmo da v12.
+  'termos/2026-12-v13.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
+  'termos/2026-12-v14.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
+  'termos/2026-12-v15.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
+  'termos/2026-12-v16.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
   // O endereço fixo (/termos/, DEC-281): a cópia da versão mais nova, com a mesma regra dela.
   'termos/index.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
 };
 export const META_CSP = /<meta http-equiv="Content-Security-Policy" content="([^"]*)">/;
 const resumo = t => `'sha256-${crypto.createHash('sha256').update(t, 'utf8').digest('base64')}'`;
-// O <style data-guias> que o guias_montar.mjs põe na página inicial também entra (só atributos data-, nunca src=).
-const blocos = (html, tag) => [...html.matchAll(new RegExp(`<${tag}(?: data-[a-z-]+)*>([\\s\\S]*?)</${tag}>`, 'g'))].map(m => resumo(m[1]));
+const blocos = (html, tag) => [...html.matchAll(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`, 'g'))].map(m => resumo(m[1]));
 // Estilo livre ('unsafe-inline'): vai sem os resumos dos <style>, porque o navegador ignora o 'unsafe-inline' quando a
 // mesma regra tem um resumo.
 export function cspPagina(html, p) {

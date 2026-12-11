@@ -18,7 +18,7 @@ function abrirPainel(termos) {
     REC = resp.recursos && typeof resp.recursos === 'object' ? resp.recursos : null;
     if (!REC) { // servidor antigo, sem "recursos": a regra de antes, pelo nome do plano
       const g = !/^essencial/i.test(String(RO.plano || '')) && !!RO.plano;
-      REC = {}; GESTAO.forEach(k => { REC[k] = g; });
+      REC = { assistente_painel: true }; GESTAO.forEach(k => { REC[k] = g; });
     }
     if (resp.limite_catalogo) LIMITE_CATALOGO = resp.limite_catalogo;
     CONTA = resp.conta || {};
@@ -36,11 +36,12 @@ function abrirPainel(termos) {
       primeiro: Object.freeze({ c23, foneBonito, passosF, sairPainel, zapNoCelular, zapCodigoBonito, ler: () => ({ val: { ...VAL }, ro: { ...RO }, conta: { ...CONTA } }) }),
       // As importações por planilha (painel/importar.js): o que o código delas usa do painel, sem mudar nada.
       importar: Object.freeze({ $, el, anexar, trocar, icone, btn, aviso, vazio, pl, largura, baixarArquivo, d24, p24, c12, rapida, confirmar, sem, ligado, ir,
-        contar, indicador, MED, agCarregar, PAC, PAC_ERROS, pacErro, pacTel, passosF, impDesfazer }) });
-    // A conta nova que ainda não tem a assistente no ar (rxsync-sistema DEC-285, o primeiro_acesso do termos_estado): só o
-    // dono vê "Sobre a clínica" e "Conectar o WhatsApp", sem o resto do painel; feito o conectar, o painel de sempre.
+        contar, indicador, MED, agCarregar, PAC, PAC_ERROS, pacErro, pacTel, passosF, impDesfazer, fuso: () => TZ }) });
+    // A conta que ainda não tem a assistente no ar (rxsync-sistema DEC-285, o primeiro_acesso do termos_estado; desde a
+    // DEC-301, também quem estava no meio do cadastro antigo): só o dono vê "Sobre a clínica" e "Conectar o WhatsApp", sem
+    // o resto do painel; feito o conectar, o painel de sempre.
     const passo = PAPEL === 'dono' && termos && ['clinica', 'whatsapp'].includes(termos.primeiro_acesso) ? termos.primeiro_acesso : '';
-    if (passo) { primeiroAbrir(passo); return; }
+    if (passo) { primeiroAbrir(passo, termos); return; }
     montarNav();
     $('app').hidden = false;
     if (sessao) termosConferir(termos);
@@ -52,12 +53,12 @@ function abrirPainel(termos) {
   }).catch(() => { $('carregando').hidden = true; mostrarErro('Sem conexão. Confira a internet e abra o painel de novo.'); });
 }
 // O primeiro acesso mora num arquivo à parte (painel/primeiro.js, como o plano.js: o painel fica abaixo de 400 KB).
-function primeiroAbrir(passo) {
+function primeiroAbrir(passo, termos) {
   $('app').hidden = true; $('primeiro').hidden = false;
   $('btnPrimSair').addEventListener('click', e => sairPainel(e.currentTarget));
   const falha = () => trocar($('primTela'), vazio('A página não abriu', 'Confira a internet e abra o painel de novo.', btn('Tentar de novo', () => location.reload(), 'sec')));
   const s = el('script', { src: '/painel/primeiro.js' });
-  s.onload = () => { if (window.rxPrimeiro) window.rxPrimeiro.abrir(passo); else falha(); }; s.onerror = falha; document.head.append(s);
+  s.onload = () => { if (window.rxPrimeiro) window.rxPrimeiro.abrir(passo, termos); else falha(); }; s.onerror = falha; document.head.append(s);
 }
 if (!sessao) entradaAbrir();
 else c29('termos_estado').then(r => { if (r && r.so_baixar === true) fimContratoMostrar(r.papel); else abrirPainel(r); });

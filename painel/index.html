@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VtdkY/T0fOYkusMAynEVCAbnD7aXnT87NdNSLvEYMmI=' 'self'; style-src 'sha256-5uUqmhCKe3u+MUjWWyNiNwEvXzjZsrk0dy+mG+z1QYo=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://brasilapi.com.br; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Iryb7DXN7vY1R+fetNvHzdLmTRjcyq+fsseuDw1I3Uo=' 'self'; style-src 'sha256-34UCxaHEo93UMFWl55n+YxuUDMDllARlsFN1ZwelBS4=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://brasilapi.com.br; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -518,6 +518,43 @@ select.entrada { background-image: linear-gradient(45deg, transparent 50%, curre
 .painel-chat { position: fixed; z-index: 30; inset: 0; background: var(--superficie); display: flex; flex-direction: column;
   padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }   /* app da Tela de Início: fora da barra de baixo e do entalhe */
 @media (min-width: 1180px) { .painel-chat { left: auto; width: 400px; border-left: 1px solid var(--borda); box-shadow: var(--sombra-janela); } }
+/* O balão do assistente de gestão (rxsync-sistema DEC-326): canto de baixo, à direita. Celular: só o desenho, acima da barra,
+   na linha da ação fixa (que encolhe para ele). iPad e computador: com o nome. Some com o teclado e com a conversa aberta. */
+.balao-ia { position: fixed; z-index: 16; right: calc(var(--e-4) + env(safe-area-inset-right, 0px)); bottom: calc(var(--barra-h) + var(--e-3) + env(safe-area-inset-bottom, 0px));
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--e-2); width: calc(var(--alvo-principal) + var(--e-2)); height: calc(var(--alvo-principal) + var(--e-2));
+  padding: 0; border: 0; border-radius: var(--r-capsula); background: var(--primaria); color: var(--botao-texto); box-shadow: var(--sombra-menu); cursor: pointer; font: inherit; font-weight: 600; }
+.balao-ia:active { background: var(--primaria-forte); }
+.balao-ia:focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; }
+.balao-ia .balao-rotulo { display: none; }
+.balao-ia .selo-cont { top: -4px; right: -4px; border: 2px solid var(--superficie); }
+body.teclado .balao-ia, .painel-chat:not([hidden]) ~ .balao-ia { display: none; }
+.acao-fixa { right: calc(var(--e-4) + var(--alvo-principal) + var(--e-2) + var(--e-3)); }
+@media (min-width: 768px) {
+  .balao-ia { bottom: calc(var(--e-6) + env(safe-area-inset-bottom, 0px)); right: calc(var(--e-6) + env(safe-area-inset-right, 0px)); width: auto; padding: 0 var(--e-5) 0 var(--e-4); }
+  .balao-ia .balao-rotulo { display: inline; }
+  .conteudo { padding-bottom: calc(var(--e-12) + var(--e-10) + var(--e-4)); }
+}
+/* a apresentação (3 passos) e o alto da conversa */
+.cab-acoes { display: flex; align-items: center; gap: var(--e-1); }
+.apres { flex: 1; overflow: auto; padding: var(--e-4) var(--e-4) var(--e-2); display: flex; flex-direction: column; gap: var(--e-3); max-width: 560px; width: 100%; margin: 0 auto; }
+.apres-tit { font-size: var(--t-bloco); line-height: var(--l-bloco); font-weight: 600; }
+.apres-pontos { display: flex; gap: var(--e-1); }
+.apres-pontos span { width: var(--e-6); height: var(--e-1); border-radius: var(--r-capsula); background: var(--borda); }
+.apres-pontos span.atual { background: var(--primaria); }
+.apres-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--e-2); }
+.apres-lista li { display: flex; gap: var(--e-2); align-items: flex-start; }
+.apres-lista li svg { flex: none; margin-top: var(--e-1); color: var(--primaria); }
+.apres-passos { margin: 0; padding-left: var(--e-5); display: flex; flex-direction: column; gap: var(--e-2); }
+.apres-exemplos { display: flex; flex-direction: column; gap: var(--e-2); }
+.apres-exemplo { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; min-height: var(--alvo); padding: var(--e-3); border: 1px solid var(--borda-campo);
+  border-radius: var(--r-cartao); background: var(--superficie); color: var(--texto); font: inherit; cursor: pointer; }
+.apres-exemplo .frase { font-weight: 500; }
+.apres-exemplo .dica { margin: 0; }
+.apres-pe { padding: var(--e-3) var(--e-4) calc(var(--e-3) + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--borda); max-width: 560px; width: 100%; margin: 0 auto; }
+.como { padding: 0; width: var(--alvo); }
+.como .como-txt { display: none; }
+@media (min-width: 768px) { .como { width: auto; padding: 0 var(--e-3); } .como .como-txt { display: inline; } }
+.chat-cartao .desfazer { margin-top: var(--e-2); }
 
 /* QR do WhatsApp */
 .codigo-numeros { font-size: var(--t-numero); line-height: var(--l-numero); font-weight: 600; text-align: center; margin: var(--e-3) 0; user-select: all; }   /* rxsync-sistema DEC-251 */
@@ -613,7 +650,7 @@ select.entrada { background-image: linear-gradient(45deg, transparent 50%, curre
       <div class="campo"><label for="entCodNova">Código de 6 dígitos (chegou no e-mail)</label><input class="entrada codigo" id="entCodNova" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></div>
       <div class="campo"><label for="entSenhaNova">Senha nova (10 caracteres ou mais)</label><input class="entrada" id="entSenhaNova" type="password" autocomplete="new-password"></div>
       <div class="campo"><label for="entSenhaNova2">Repita a senha</label><input class="entrada" id="entSenhaNova2" type="password" autocomplete="new-password"></div>
-      <label class="marcar" id="entTermosRot" hidden><input id="entTermos" type="checkbox"><span>Li e aceito os <a id="entTermosLink" href="/termos/2026-12-v12.html" target="_blank" rel="noopener">Termos de Uso</a>, versão <span id="entTermosVer">2026-12-v12</span>.</span></label>
+      <label class="marcar" id="entTermosRot" hidden><input id="entTermos" type="checkbox"><span>Li e aceito os <a id="entTermosLink" href="/termos/2026-12-v16.html" target="_blank" rel="noopener">Termos de Uso</a>, versão <span id="entTermosVer">2026-12-v16</span>.</span></label>
       <label class="marcar"><input id="entLembrarNova" type="checkbox"><span>Lembrar este aparelho (até 90 dias). Não marque num aparelho de outra pessoa.</span></label>
       <button class="btn pri plena" type="submit">Salvar a senha e entrar</button>
       <div class="links"><button type="button" class="link link-entrada" data-ent="voltar">Voltar</button></div>
@@ -653,7 +690,6 @@ select.entrada { background-image: linear-gradient(45deg, transparent 50%, curre
     <span class="clinica" data-nome-clinica>Sua clínica</span>
     <span class="espaco"></span>
     <button type="button" class="btn-ic" id="btnBusca" aria-label="Buscar"></button>
-    <button type="button" class="btn-ic" id="btnChat" aria-label="Assistente de gestão" hidden></button>
     <button type="button" class="btn-ic" id="btnConta" aria-label="Conta"></button>
   </header>
   <main class="conteudo" id="conteudo" tabindex="-1">
@@ -674,6 +710,8 @@ select.entrada { background-image: linear-gradient(45deg, transparent 50%, curre
 </div>
 
 <div id="painelChat" class="painel-chat" role="dialog" aria-modal="true" aria-labelledby="chatTitulo" hidden></div>
+<!-- O balão do assistente de gestão (rxsync-sistema DEC-326): no canto de baixo, em todas as telas; some com a conversa aberta. -->
+<button type="button" class="balao-ia" id="btnBalao" aria-label="Assistente de gestão" aria-haspopup="dialog" hidden></button>
 <div id="camada"></div>
 <div id="toast" class="rapida" role="status" aria-live="polite" hidden></div>
 <script>'use strict';
@@ -682,7 +720,7 @@ select.entrada { background-image: linear-gradient(45deg, transparent 50%, curre
 const BASE = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/';
 const EP = { e24: BASE + 'autoedicao', e29: BASE + 'painel-entrada', e13: BASE + 'assistente-dono', e12: BASE + 'integracao-agenda', e23: BASE + 'conectar', e32: BASE + 'pagamento-clinica' };
 const ORIGEM = 'rxsync-site-2026';
-const VERSAO_TERMOS = '2026-12-v12';
+const VERSAO_TERMOS = '2026-12-v16';
 
 if (window.top !== window.self) { document.body.textContent = 'O painel não abre dentro de outra página.'; throw new Error('moldura'); }
 
@@ -709,7 +747,7 @@ const ICONES = {
   pacientes: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
   assistente: 'M12 8V4H8M4 8h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM2 14h2M20 14h2M15 13v2M9 13v2',
   conta: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21a8 8 0 0 1 16 0',
-  busca: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.3-4.3', chat: 'M7.9 20A9 9 0 1 0 4 16.1L2 22z',
+  busca: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.3-4.3', chat: 'M7.9 20A9 9 0 1 0 4 16.1L2 22z', desfazer: 'M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3',
   seta: 'M9 6l6 6-6 6', voltar: 'M15 6l-6 6 6 6', fechar: 'M18 6 6 18M6 6l12 12', mais: 'M5 12h.01M12 12h.01M19 12h.01', soma: 'M12 5v14M5 12h14',
   ok: 'M20 6 9 17l-5-5', alerta: 'M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0',
   info: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M12 16v-4M12 8h.01', relogio: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M12 6v6l4 2',
@@ -792,7 +830,7 @@ const c29 = (acao, dados) => pedir(EP.e29, { acao, dados: dados || {} }, { 'x-rx
 const c12 = (acao, dados) => pedir(EP.e12, { acao, dados: dados || {} });
 const c32 = (acao, dados) => pedir(EP.e32, { acao, dados: dados || {} });
 const c23 = (acao, extra) => pedir(EP.e23, { acao, ...(extra || {}) });
-const c13 = (mensagem, historico) => pedir(EP.e13, { mensagem, historico });
+const c13 = (mensagem, historico, desfazer) => pedir(EP.e13, desfazer ? { mensagem: '', desfazer } : { mensagem, historico });
 
 function rapida(texto, op) {
   op = op || {};
@@ -855,7 +893,7 @@ function confirmar(op) {
       el('div', { class: 'cab' }, el('h2', { id: 'confTit', text: op.titulo || 'Confirmar' })),
       el('div', { class: 'corpo' }, (Array.isArray(op.texto) ? op.texto : [op.texto]).filter(Boolean).map(t => el('p', { class: 'mudo', text: t })),
         frase ? el('label', { class: 'campo', for: 'confFrase' }, el('span', { class: 'rot' }, 'Para confirmar, digite: ', el('b', { text: op.frase })), frase) : null, op.extra || null),
-      el('div', { class: 'pe' }, el('button', { class: 'btn sec', type: 'button', text: 'Cancelar', 'data-foco': frase ? null : '', onclick: () => fim(false) }), ok));
+      el('div', { class: 'pe' }, el('button', { class: 'btn sec', type: 'button', text: op.nao || 'Cancelar', 'data-foco': frase ? null : '', onclick: () => fim(false) }), ok));
     fechar = janela(j, { aoFechar: () => { if (!feito) { feito = true; resolver(false); } }, foco: frase ? '#confFrase' : '[data-foco]' });
   });
 }
@@ -931,9 +969,11 @@ function entradaMostrar(msg, erro) {
 }
 function entradaAbrir() {
   const avisoH = location.hash === '#venceu' ? 'Sua entrada venceu. Entre de novo.' : '';
+  const soCodigo = location.hash === '#codigo';
   if (location.hash) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
   const lem = lembrancaLer();
-  if (!/^[0-9a-f]{64}$/.test(lem)) { if (lem) lembrancaGuardar(''); entradaMostrar(avisoH, !!avisoH); return; }
+  const mostrar = (m, e) => { entradaMostrar(m, e); if (soCodigo && !m) { const b = document.querySelector('[data-ent="email"]'); if (b) b.click(); } };
+  if (!/^[0-9a-f]{64}$/.test(lem)) { if (lem) lembrancaGuardar(''); mostrar(avisoH, !!avisoH); return; }
   c29('retomar', { lembranca: lem }).then(r => {
     if (r && r.ok && r.sessao) { entEntrou(r); return; }
     if (r && r.esquecer) lembrancaGuardar('');
@@ -1066,6 +1106,7 @@ function rotear() {
     raiz.sec.querySelectorAll('[data-ir]').forEach(b => { const sim = b.getAttribute('data-ir') === rotaAberta; b.classList.toggle('selecionada', sim); if (sim) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   }
   if (aberta.entrar) entrarSeguro(aberta, rotaAberta === rota ? param : '', aberta.sec);
+  if (typeof faixasAtualizar === 'function') faixasAtualizar();   // rxsync-sistema DEC-317: a faixa da pausa depende da tela
   window.scrollTo(0, 0);
 }
 function entrarSeguro(t, param, sec) {
@@ -1104,39 +1145,50 @@ function montarNav() {
   trocar($('navTrilho'), areasVisiveis().map(a => item(a)), item(['conta', 'Conta', 'conta']));
   trocar($('navLateral'), areasVisiveis().map(a => item(a)));
   trocar($('navLateralPe'), item(['conta', 'Conta', 'conta']));
-  trocar($('btnBusca'), icone('busca')); trocar($('btnChat'), icone('chat')); trocar($('btnConta'), icone('conta'));
+  trocar($('btnBusca'), icone('busca')); trocar($('btnConta'), icone('conta'));
+  trocar($('btnBalao'), icone('chat'), el('span', { class: 'balao-rotulo', text: 'Assistente de gestão' }), el('span', { class: 'selo-cont', id: 'balaoSelo', hidden: true }));
   $('btnConta').setAttribute('data-area', 'conta');
-  $('btnChat').hidden = sem('assistente_dono');
+  $('btnBalao').hidden = sem('assistente_painel');   // rxsync-sistema DEC-326: o balão em todos os planos
 }
 $('btnConta').addEventListener('click', () => ir('conta'));
 $('btnBusca').addEventListener('click', () => buscaAbrir());
-$('btnChat').addEventListener('click', () => chatAbrir());
+$('btnBalao').addEventListener('click', () => chatAbrir());
 document.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && !$('app').hidden) { e.preventDefault(); buscaAbrir(); } });
 document.addEventListener('focusin', e => { if (e.target.matches('input, select, textarea')) document.body.classList.add('teclado'); });
 document.addEventListener('focusout', () => setTimeout(() => { if (!document.activeElement || !document.activeElement.matches('input, select, textarea')) document.body.classList.remove('teclado'); }, 50));
 
 const semWhats = () => { const c = CONTA || {}; return c.no_ar === false || c.situacao === 'teste_aguardando'; };
-function pausada() { return !!(PAUSA && PAUSA.ativo === false && PAUSA.status === 'Ativo'); }
+function pausada() { const c = CONTA || {}; return !!(PAUSA && PAUSA.ativo === false && PAUSA.pausa_motivo !== 'desconectado' && (PAUSA.status === 'Ativo' || (PAUSA.status === 'Em teste' && c.no_ar !== false && c.situacao !== 'teste_aguardando'))); }
+function desconectada() { return !!((PAUSA && PAUSA.ativo === false && PAUSA.pausa_motivo === 'desconectado') || (CONTA && CONTA.whatsapp_desconectado && !['suspenso', 'teste_encerrado'].includes(CONTA.situacao))); }
 function pausaQuando(t) { const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(t || ''); return m ? m[3] + '/' + m[2] + ' às ' + m[4] : ''; }
+function pausaTexto() {
+  const desde = pausaQuando(PAUSA && PAUSA.pausada_em), m = PAUSA && PAUSA.pausa_motivo, efeito = ' Ela não responde os pacientes no WhatsApp: as mensagens chegam para a equipe responder, e os lembretes e avisos automáticos também param.';
+  if (m === 'painel') return 'Pausada pelo painel' + (desde ? ' em ' + desde : '') + ', antes de o painel deixar de pausar.' + efeito + ' Para ela voltar, fale com a RXSync respondendo um e-mail nosso.';
+  if (m === 'pedido') return 'Pausada pela RXSync a pedido da clínica' + (desde ? ' em ' + desde : '') + '.' + efeito + ' Para ela voltar, fale com a RXSync respondendo um e-mail nosso.';
+  return 'Pausada pela RXSync.' + efeito + ' Para ela voltar, fale com a RXSync respondendo um e-mail nosso.';
+}
 function estadoAssistente() {
   const c = CONTA || {}, s = c.situacao;
   const gestaoNoTeste = REC && REC.teste_gestao === true ? ' Durante o teste, tudo do plano Gestão está liberado.' : '';
-  if (pausada()) return { ponto: 'off', curto: 'Assistente pausada', t1: 'A assistente está pausada', t2: 'As mensagens dos pacientes chegam para a equipe responder; lembretes e avisos automáticos também param.' };
+  if (pausada()) return { ponto: 'off', curto: 'Assistente pausada', t1: 'A assistente está pausada', t2: pausaTexto(), cartao: true };
+  if (desconectada() && !semWhats()) return { ponto: 'off', curto: 'Desconectado', t1: 'Desconectado, a assistente parou', t2: 'Ela volta a responder sozinha quando o WhatsApp da clínica conectar de novo.', cartao: true, acao: ['Reconectar', 'conta/whatsapp'] };
   if (TESTE.aberto && !semWhats()) return { ponto: 'alerta', curto: 'Atendendo só no teste', t1: 'Atendendo só no teste', t2: 'A assistente não está respondendo no WhatsApp da clínica enquanto o teste estiver aberto.' };
   if (s === 'em_teste') { const d = c.dias_restantes; return { ponto: 'on', curto: 'Em teste grátis', t1: 'Teste grátis: ' + (d === 0 ? 'termina hoje' : d === 1 ? 'termina amanhã' : d == null ? 'em andamento' : 'faltam ' + d + ' dias'), t2: 'A assistente está atendendo no WhatsApp da clínica.' + gestaoNoTeste, cartao: true, acao: ['Pagar', 'conta/assinatura'] }; }
-  if (s === 'teste_aguardando') return { ponto: 'alerta', curto: 'Falta conectar o WhatsApp', t1: 'Falta conectar o WhatsApp', t2: 'Os 7 dias de teste só começam a contar quando a assistente entrar no ar.' + gestaoNoTeste, cartao: true, acao: ['Conectar', 'conta/whatsapp'] };
+  if (c.golive_parado === true) return { ponto: 'alerta', curto: 'Ainda não está no ar', t1: 'A assistente ainda não está no ar', t2: 'O WhatsApp da clínica está conectado, mas falta a RXSync terminar de ligar a assistente. Se não ligar em alguns minutos, a RXSync é avisada e fala com você pelo e-mail da clínica. Até lá, ela não responde os pacientes.', cartao: true };
+  if (s === 'teste_aguardando') return { ponto: 'alerta', curto: 'Falta conectar o WhatsApp', t1: 'A assistente ainda não está no ar', t2: 'Falta conectar o WhatsApp da clínica. Os 7 dias de teste só começam a contar quando a assistente entrar no ar.' + gestaoNoTeste, cartao: true, acao: ['Conectar', 'conta/whatsapp'] };
   if (s === 'teste_encerrado') return { ponto: 'off', curto: 'Assistente parada', t1: 'O teste terminou e a assistente está parada', t2: 'As mensagens chegam para a sua equipe. Seus dados ficam guardados por 15 dias.', cartao: true, acao: ['Pagar o teste agora', 'conta/assinatura'] };
-  if (s === 'suspenso') return { ponto: 'off', curto: 'Assistente suspensa', t1: 'Assistente suspensa por falta de pagamento', t2: 'As mensagens chegam para a sua equipe. Ela volta sozinha assim que o pagamento cair.', acao: ['Pagar', 'conta/assinatura'] };
-  if (c.no_ar === false) return { ponto: 'alerta', curto: 'Falta conectar o WhatsApp', t1: 'Falta conectar o WhatsApp', t2: 'A assistente começa a atender assim que o número for conectado.', cartao: true, acao: ['Conectar', 'conta/whatsapp'] };
-  return { ponto: 'on', curto: 'Atendendo', t1: 'A assistente está atendendo', t2: 'Respondendo pacientes no WhatsApp da clínica, 24 horas por dia.' };
+  if (s === 'suspenso') return { ponto: 'off', curto: 'Assistente suspensa', t1: 'Assistente suspensa por falta de pagamento', t2: 'As mensagens chegam para a sua equipe. Para ela voltar, pague a mensalidade em aberto ou fale com a RXSync respondendo um e-mail nosso.', acao: ['Pagar', 'conta/assinatura'] };
+  if (c.no_ar === false) return { ponto: 'alerta', curto: 'Falta conectar o WhatsApp', t1: 'A assistente ainda não está no ar', t2: 'Falta conectar o WhatsApp da clínica. A assistente começa a atender assim que o número for conectado.', cartao: true, acao: ['Conectar', 'conta/whatsapp'] };
+  return { ponto: 'on', curto: 'Conectado', t1: 'Conectado, a assistente está respondendo', t2: 'Respondendo pacientes no WhatsApp da clínica, 24 horas por dia.' };
 }
 function estadoMostrar() {
   const e = estadoAssistente();
   document.querySelectorAll('[data-ponto]').forEach(p => { p.className = 'ponto ' + e.ponto; });
   document.querySelectorAll('[data-estado-curto]').forEach(p => { p.textContent = e.curto; });
-  faixasAtualizar();
   if (TELAS.hoje && TELAS.hoje.sec && !TELAS.hoje.sec.hidden) hojeRender();
   if (TELAS.assistente && TELAS.assistente.sec) assistenteEstadoRender();
+  if (TELAS['conta/whatsapp'] && TELAS['conta/whatsapp'].sec) zapPausaRender();
+  faixasAtualizar();   // depois das telas: a faixa da pausa some onde a tela já diz (DEC-317)
 }
 $('btnEstadoIa').addEventListener('click', () => {
   const e = estadoAssistente();
@@ -1145,8 +1197,6 @@ $('btnEstadoIa').addEventListener('click', () => {
 });
 function assistenteAcoes(depois) {
   const l = [];
-  if (sessao && PAUSA && PAUSA.pode_pausar) l.push(btn('Pausar a assistente', () => { if (depois) depois(); pausaAgir('assistente_pausar'); }, 'sec plena', 'pausa'));
-  if (sessao && PAUSA && PAUSA.pode_retomar) l.push(btn('Retomar a assistente', () => { if (depois) depois(); pausaAgir('assistente_retomar'); }, 'pri plena', 'play'));
   if (TESTE.aberto && !semWhats()) l.push(btn('Voltar a atender no WhatsApp', () => { if (depois) depois(); voltarWhats(); }, 'pri plena', 'zap'));
   else l.push(btn(TESTE.aberto ? 'Testar de novo' : 'Testar a assistente', () => { if (depois) depois(); testar(false); }, 'sec plena', 'frasco'));
   if (location.hash.indexOf('#assistente') !== 0) l.push(btn('Abrir Assistente', () => { if (depois) depois(); ir('assistente'); }, 'fant plena'));
@@ -1155,13 +1205,14 @@ function assistenteAcoes(depois) {
 
 let ZAP_COMECAR = false;
 function faixaEl(id, tom, ic) { let f = $(id); if (!f) { f = el('div', { id, class: 'faixa ' + (tom || ''), role: 'status', hidden: true }); $('faixas').append(f); } return f; }
+function pausaNaTela() { return [...document.querySelectorAll('#hojePausa, #zapPausa')].some(x => !x.hidden && !x.closest('section[hidden]')); }
 function faixasAtualizar() {
   if (!$('faixas')) return;
   const fx = {
     faixaConexao: () => CONEXAO.caiu,
     faixaWhatsapp: () => !!(CONTA || {}).whatsapp_desconectado,
     faixaConta: () => (CONTA || {}).situacao === 'suspenso',
-    faixaPausa: () => pausada(),
+    faixaPausa: () => pausada() && !pausaNaTela(),
     faixaTeste: () => TESTE.aberto && !semWhats(),
     faixaTermos: () => !!(TERMOS && TERMOS.mostrar)
   };
@@ -1176,24 +1227,23 @@ function faixasAtualizar() {
 function faixaMontar(id, f) {
   if (id === 'faixaConexao') trocar(f, icone('alerta'), el('div', { class: 'txt' }, el('strong', { text: 'Sem conexão. ' }), 'O que você mudar agora não é salvo até a internet voltar.'),
     el('div', { class: 'acoes' }, btn('Tentar de novo', () => location.reload(), 'sec')));
-  if (id === 'faixaWhatsapp') trocar(f, icone('alerta'), el('div', { class: 'txt' }, ...((CONTA || {}).whatsapp_precisa_ler ? [el('strong', { text: 'WhatsApp desconectado pelo WhatsApp: ' }), 'precisa reconectar para a assistente voltar a responder.'] : [el('strong', { text: 'WhatsApp desconectado: ' }), 'a assistente não está respondendo.']), (ehDono() ? '' : ' Avise o dono da conta.')),
+  if (id === 'faixaWhatsapp') trocar(f, icone('alerta'), el('div', { class: 'txt' }, ...((CONTA || {}).whatsapp_precisa_ler ? [el('strong', { text: 'Desconectado, a assistente parou. ' }), 'O WhatsApp desfez a conexão: reconecte e ela volta a responder sozinha.'] : [el('strong', { text: 'Desconectado, a assistente parou. ' }), 'Ela volta a responder sozinha quando o WhatsApp conectar de novo.']), (ehDono() ? '' : ' Avise o dono da conta.')),
     ehDono() ? el('div', { class: 'acoes' }, btn('Reconectar', () => { ZAP_COMECAR = true; ir('conta/whatsapp'); }, 'sec')) : null);   // rxsync-sistema DEC-251: 1 toque, a tela já pede o código
-  if (id === 'faixaConta') trocar(f, icone('alerta'), el('div', { class: 'txt' }, el('strong', { text: 'Assistente suspensa. ' }), 'As mensagens chegam para a equipe. Ela volta sozinha quando o pagamento cair.'),
+  if (id === 'faixaConta') trocar(f, icone('alerta'), el('div', { class: 'txt' }, el('strong', { text: 'Assistente suspensa. ' }), 'As mensagens chegam para a equipe. Para ela voltar, pague a mensalidade em aberto ou fale com a RXSync respondendo um e-mail nosso.'),
     ehDono() ? el('div', { class: 'acoes' }, btn('Pagar', () => ir('conta/assinatura'), 'sec')) : null);
   if (id === 'faixaPausa') {
     const desde = pausaQuando(PAUSA && PAUSA.pausada_em);
-    trocar(f, icone('pausa'), el('div', { class: 'txt', id: 'faixaPausaTxt' }, el('strong', { text: 'Assistente pausada. ' }), PAUSA && PAUSA.pode_retomar
-      ? 'Ela não está respondendo os pacientes no WhatsApp' + (desde ? ' desde ' + desde : '') + '; as mensagens chegam para a equipe.'
-      : 'Pausada pela RXSync: as mensagens chegam para a equipe. Para ela voltar, fale com a RXSync respondendo um e-mail nosso.'),
-      el('div', { class: 'acoes' }, el('button', { class: 'btn pri', type: 'button', id: 'btnFaixaRetomar', hidden: !(PAUSA && PAUSA.pode_retomar), text: 'Retomar a assistente', onclick: () => pausaAgir('assistente_retomar') })));
+    trocar(f, icone('pausa'), el('div', { class: 'txt', id: 'faixaPausaTxt' }, el('strong', { text: 'Assistente pausada. ' }),
+      'Pausada pela RXSync' + (desde ? ' em ' + desde : '') + ': as mensagens chegam para a equipe. Para ela voltar, fale com a RXSync respondendo um e-mail nosso.'));
   }
   if (id === 'faixaTeste') trocar(f, icone('frasco'), el('div', { class: 'txt' }, el('strong', { text: 'Atendendo só no teste. ' }), 'A assistente não está atendendo no WhatsApp da clínica.'),
     el('div', { class: 'acoes' }, btn('Voltar', () => voltarWhats(), 'pri')));
   if (id === 'faixaTermos') {
     const ok = el('input', { type: 'checkbox', id: 'termosOk' });
     trocar(f, icone('documento'), el('div', { class: 'txt', role: 'region', 'aria-label': 'Termos de Uso atualizados' }, el('strong', { text: 'Os Termos de Uso mudaram (versão ' + VERSAO_TERMOS + '). ' }),
-      'A taxa de implantação deixa de ser obrigatória e vira o serviço opcional Implantação completa; a RXSync passa a ser identificada pelo nome RXSync Tecnologia e Automação em Saúde e pelo CNPJ; a lista de suboperadores foi atualizada. Valem para a sua clínica a partir de ',
-      el('span', { id: 'termosData', text: TERMOS.desde || '30 dias depois do aviso por e-mail' }), ', ou antes, se você aceitar agora. ', el('a', { href: '/termos/' + VERSAO_TERMOS + '.html', target: '_blank', rel: 'noopener', text: 'Ler os Termos' })),
+      'O que mudou está no começo do documento. ',
+      ...(TERMOS.desde ? ['Valem para a sua clínica depois de ', el('span', { id: 'termosData', text: TERMOS.desde }), ', ou antes, se você aceitar agora. ']
+        : ['A versão nova está disponível para aceite. ']), el('a', { href: '/termos/' + VERSAO_TERMOS + '.html', target: '_blank', rel: 'noopener', text: 'Ler os Termos' })),
       el('label', {}, ok, el('span', { text: 'Li e aceito os Termos de Uso, versão ' + VERSAO_TERMOS + '.' })),
       el('div', { class: 'acoes' }, el('button', { class: 'btn pri', type: 'button', id: 'btnTermosAceitar', text: 'Aceitar', onclick: e => termosAceitar(e.currentTarget) }),
         el('button', { class: 'btn sec', type: 'button', id: 'btnTermosDepois', text: 'Ver depois', onclick: () => { TERMOS.mostrar = false; faixasAtualizar(); } })));
@@ -1223,7 +1273,7 @@ const BUSCA_TELAS = [
   ['Perguntas antes de agendar', 'agenda/horarios/perguntas', 'pré-consulta perguntas'], ['Feriados', 'agenda/horarios/feriados', 'feriado cidade facultativo'],
   ['Receber dos pacientes', 'agenda/horarios/pagamento', 'pagamento link de pagamento asaas cobrar valor da consulta'], ['Integração e planilhas', 'agenda/horarios', 'integração reservio importar agenda planilha link de agendamento'],
   ['Pacientes', 'pacientes', 'cadastro ficha'], ['Possíveis duplicados', 'pacientes/duplicados', 'juntar repetidos'], ['Importar pacientes', 'pacientes/importar', 'planilha csv'],
-  ['Assistente', 'assistente', 'pausar testar ia'], ['Sua clínica', 'assistente/clinica', 'nome endereço serviços profissionais apresentação'], ['Jeito de conversar', 'assistente/conversa', 'saudação tom horário de funcionamento'],
+  ['Assistente', 'assistente', 'pausa testar ia'], ['Sua clínica', 'assistente/clinica', 'nome endereço serviços profissionais apresentação'], ['Jeito de conversar', 'assistente/conversa', 'saudação tom horário de funcionamento'],
   ['Valores, convênios e regras', 'assistente/valores', 'preço preços valores convênio pagamento formas de pagamento'], ['Urgência e equipe', 'assistente/urgencia', 'urgência emergência chamar equipe whatsapp de avisos'],
   ['Mensagens automáticas', 'assistente/automaticas', 'lembretes lembrete pesquisa retorno convidar quem sumiu avaliação google'], ['Limites', 'assistente/limites', 'palavras proibidas assuntos números sem ia'],
   ['Informações extras', 'assistente/extras', 'catálogo avisos campanhas'], ['O que ela faz', 'assistente/funcoes', 'funções da assistente recursos ligar desligar'],
@@ -1314,9 +1364,9 @@ const CAMPOS = [
   {"key": "resp_tecnico_conselho", "grupo": "contato", "tipo": "text", "label": "Registro no conselho", "hint": "", "ph": "CRM-SC 12345"},
   {"key": "usuarios_painel", "grupo": "contato", "tipo": "textarea", "label": "Quem atende no WhatsApp", "hint": "Nomes de quem da equipe responde os pacientes.", "ph": "Carla (recepção), Dr. Pedro"},
   {"key": "sistema_gestao", "grupo": "contato", "tipo": "text", "label": "Sistema de gestão que vocês usam", "hint": "", "ph": "Feegow, iClinic, planilha..."},
-  {"key": "assistente_dono_ativa", "grupo": "gestao", "tipo": "switch", "gestao": true, "label": "Assistente de gestão", "hint": "Converse com ele aqui no painel, pelo ícone de conversa no alto, ou pelo WhatsApp da clínica, a partir dos números abaixo."},
+  {"key": "assistente_dono_ativa", "grupo": "gestao", "tipo": "switch", "gestao": true, "label": "Assistente de gestão", "hint": "Converse com ele aqui no painel, pelo balão, no canto de baixo. No plano Gestão Inteligente, também pelo WhatsApp da clínica, a partir dos números abaixo."},
   {"key": "dono_whatsapp", "grupo": "gestao", "tipo": "text", "gestao": true, "depende": "assistente_dono_ativa", "label": "Números autorizados", "hint": "Até 3 celulares, separados por vírgula. Quem escreve desses números vê a agenda e os dados dos pacientes, então cadastre só pessoas de confiança.", "ph": "(48) 99999-0000"},
-  {"key": "dono_pode_editar", "grupo": "gestao", "tipo": "switch", "gestao": true, "depende": "assistente_dono_ativa", "label": "Pode fazer alterações", "hint": "Marcar, remarcar, bloquear horários, mudar a grade, mudar os ajustes do painel (o que a assistente sabe e faz, as regras da agenda, as mensagens automáticas) e avisar pacientes. Ele sempre mostra o que vai mudar e só muda depois da sua confirmação. Ficam só no painel: este assistente, o link de pagamento, o telefone de urgência, o WhatsApp dos avisos, o e-mail da conta, o responsável técnico, a equipe, o plano e o WhatsApp da clínica."},
+  {"key": "dono_pode_editar", "grupo": "gestao", "tipo": "switch", "gestao": true, "depende": "assistente_dono_ativa", "label": "Pode fazer alterações", "hint": "Marcar, remarcar, bloquear horários, mudar a grade, mudar os ajustes do painel (o que a assistente sabe e faz, as regras da agenda, as mensagens automáticas) e, no plano Gestão Inteligente, avisar pacientes. Ele sempre mostra o que vai mudar e só muda depois da sua confirmação. Ficam só no painel: este assistente, o link de pagamento, o telefone de urgência, o WhatsApp dos avisos, o e-mail da conta, o responsável técnico, a equipe, o plano e o WhatsApp da clínica."},
   {"key": "briefing_horario", "grupo": "gestao", "tipo": "select", "gestao": true, "depende": "assistente_dono_ativa", "label": "Resumo da agenda no WhatsApp", "hint": "Chega nos números autorizados.", "opcoes": [["", "Não enviar"], ["6", "Às 6h, com a agenda do dia"], ["7", "Às 7h, com a agenda do dia"], ["8", "Às 8h, com a agenda do dia"], ["9", "Às 9h, com a agenda do dia"], ["10", "Às 10h, com a agenda do dia"], ["12", "Às 12h, com a agenda do dia"], ["18", "Às 18h, com a agenda de amanhã"], ["19", "Às 19h, com a agenda de amanhã"], ["20", "Às 20h, com a agenda de amanhã"], ["21", "Às 21h, com a agenda de amanhã"]]},
   {"key": "briefing_dias", "grupo": "gestao", "tipo": "select", "gestao": true, "depende": "assistente_dono_ativa", "label": "Dias do resumo", "hint": "", "opcoes": [["", "Segunda a sexta"], ["todos", "Todos os dias"], ["com_consulta", "Só quando houver consulta"]]},
   {"key": "func_documentos", "grupo": "funcoes", "tipo": "switch", "gestao": true, "label": "Leitura de fotos e PDFs", "hint": "A assistente entende documentos que o paciente envia, como pedido de exame e receita."},
@@ -1343,7 +1393,7 @@ const LIGAR_NIVEL2 = { pesquisa_ativa: 'A assistente passa a mandar a pesquisa d
   func_retorno: 'A assistente passa a escrever, sem o paciente pedir, para quem passou do prazo de retorno.',
   func_reativacao: 'A assistente passa a escrever, sem o paciente pedir, para quem não volta há um tempo.' };
 const CAMPO_RECURSO = { pesquisa_ativa: 'pesquisa', pesquisa_horas: 'pesquisa', link_avaliacao_google: 'pesquisa', func_empilhamento: 'empilhamento',
-  assistente_dono_ativa: 'assistente_dono', dono_whatsapp: 'assistente_dono', dono_pode_editar: 'assistente_dono', briefing_horario: 'assistente_dono', briefing_dias: 'assistente_dono',
+  assistente_dono_ativa: 'assistente_painel', dono_whatsapp: 'assistente_dono', dono_pode_editar: 'assistente_painel', briefing_horario: 'assistente_dono', briefing_dias: 'assistente_dono',
   func_documentos: 'documentos', func_fila: 'fila', func_reconhecer: 'reconhecer', func_tipo_visita: 'tipo_visita', func_preconsulta: 'preconsulta', func_medicos: 'medicos',
   func_retorno: 'relacionamento', retorno_prazo_dias: 'relacionamento', func_reativacao: 'relacionamento', reativacao_dias: 'relacionamento', relac_limite_dia: 'relacionamento' };
 const GESTAO = ['documentos', 'fila', 'pesquisa', 'reconhecer', 'tipo_visita', 'empilhamento', 'preconsulta', 'medicos', 'relacionamento', 'assistente_dono', 'pacientes'];
@@ -1517,21 +1567,25 @@ function hojeRender() {
   const nAmanha = ativos.filter(a => a.servico !== 'BLOQUEIO' && chaveIso(a.inicio) === amanha).length;
   const e = estadoAssistente();
   const blocos = [];
-  if (e.cartao) blocos.push(el('div', { class: 'cartao pad bloco', id: 'hojeEstado' }, el('p', { class: 'tit-bloco' }, el('span', { class: 'ponto ' + e.ponto }), e.t1), el('p', { class: 'mudo', text: e.t2 }),
+  if (e.cartao) blocos.push(el('div', { class: 'cartao pad bloco', id: pausada() ? 'hojePausa' : 'hojeEstado' }, el('p', { class: 'tit-bloco' }, el('span', { class: 'ponto ' + e.ponto }), e.t1), el('p', { class: 'mudo', text: e.t2 }),
     e.acao && (ehDono() || e.acao[1] !== 'conta/assinatura') ? el('div', { class: 'pilha' }, btn(e.acao[0], () => ir(e.acao[1]), 'pri'),
       e.acao[1] === 'conta/whatsapp' ? btn(TESTE.aberto ? 'Testar de novo' : 'Testar a assistente', () => testar(false), 'sec') : null) : null));
   if (CONTA.cancelar_em) blocos.push(aviso('atencao', 'Cancelamento agendado para ' + CONTA.cancelar_em + '. Até lá tudo funciona normalmente. ', ehDono() ? el('button', { class: 'link', type: 'button', 'data-ir': 'conta/assinatura', text: 'Desistir do cancelamento' }) : null));
   const appBox = el('div', { class: 'lista', id: 'appCartao' }), zapNoEstado = !!(e.cartao && e.acao && e.acao[1] === 'conta/whatsapp');
-  const passos = [zapNoEstado ? null : ['WhatsApp conectado', CONTA.no_ar !== false && CONTA.situacao !== 'teste_aguardando', 'conta/whatsapp'],
+  const passos = [zapNoEstado ? null : ['WhatsApp conectado', CONTA.golive_parado === true || (CONTA.no_ar !== false && CONTA.situacao !== 'teste_aguardando'), 'conta/whatsapp'],
     ['Mande "oi" do seu celular para o WhatsApp da clínica e veja a assistente responder', !!(HOJE.ind && HOJE.ind.atual && HOJE.ind.atual.conversas > 0), null],
     ['Horários de atendimento conferidos', (GRADE.dados || []).length > 0 || MED.modo, 'agenda/horarios/grade'],
     ['Lembretes de consulta ligados', lembretesLigados(), 'assistente/automaticas']].filter(Boolean);
-  const comPassos = passos.some(p => !p[1]) && (CONTA.situacao === 'em_teste' || CONTA.situacao === 'teste_aguardando' || CONTA.no_ar === false || (HOJE.ind && HOJE.ind.atual && !HOJE.ind.atual.conversas));
+  const inicio = CONTA.situacao === 'em_teste' || CONTA.situacao === 'teste_aguardando' || CONTA.no_ar === false;
+  const prox = inicio ? proximoAssunto() : null;
+  const comPassos = (passos.some(p => !p[1]) && (inicio || (HOJE.ind && HOJE.ind.atual && !HOJE.ind.atual.conversas))) || !!prox;
   if (comPassos)
     blocos.push(el('div', { class: 'bloco passos-ini', id: 'hojePassos' }, el('h2', { text: 'Primeiros passos' }), el('div', { class: 'lista' }, passos.map(([t, feito, rota]) =>
       el(rota && !feito ? 'button' : 'div', { class: 'linha', type: rota && !feito ? 'button' : null, 'data-ir': rota && !feito ? rota : null },
         el('span', { class: 'ic' + (feito ? ' feito' : '') }, icone(feito ? 'ok' : 'relogio')), el('span', { class: 'tx' }, el('span', { class: 't1', text: t }), el('span', { class: 't2', text: feito ? 'Feito' : 'A fazer' })),
-        rota && !feito ? el('span', { class: 'seta' }, icone('seta')) : null))), appBox));
+        rota && !feito ? el('span', { class: 'seta' }, icone('seta')) : null)),
+      prox ? el('button', { class: 'linha', type: 'button', id: 'hojeProximo', 'data-ir': prox[2] }, el('span', { class: 'ic' }, icone('relogio')),
+        el('span', { class: 'tx' }, el('span', { class: 't1', text: prox[0] }), el('span', { class: 't2', text: 'Próximo passo: ' + prox[3] })), el('span', { class: 'seta' }, icone('seta'))) : null), appBox));
   const novos = agGrupos().novos.length, np = (HOJE.naoPagas || []).length;
   const precisa = (HOJE.chamados || []).map(chamadoLinha);
   if (novos) precisa.push(el('button', { class: 'linha', type: 'button', onclick: () => { AG.filtro = 'novos'; AG.visao = 'lista'; ir('agenda'); } }, el('span', { class: 'ic' }, icone('agenda')),
@@ -1541,6 +1595,9 @@ function hojeRender() {
   const rsvN = rsvTarefas().length;
   if (rsvN) precisa.push(el('button', { class: 'linha', type: 'button', id: 'hojeReservio', onclick: () => { AG.filtro = 'reservio'; AG.visao = 'lista'; ir('agenda'); } }, el('span', { class: 'ic' }, icone('link')),
     el('span', { class: 'tx' }, el('span', { class: 't1', text: rsvN + ' para fazer no Reservio' }), el('span', { class: 't2', text: 'Abre na Agenda' })), el('span', { class: 'seta' }, icone('seta'))));
+  const semTel = (AG.semTel || []).length;
+  if (semTel) precisa.push(el('button', { class: 'linha', type: 'button', id: 'hojeSemTel', onclick: () => { AG.filtro = 'semtel'; AG.visao = 'lista'; ir('agenda'); } }, el('span', { class: 'ic' }, icone('alerta')),
+    el('span', { class: 'tx' }, el('span', { class: 't1', text: semTel === 1 ? '1 consulta sem telefone' : semTel >= 2000 ? '2.000 ou mais consultas sem telefone' : semTel + ' consultas sem telefone' }), el('span', { class: 't2', text: 'Sem lembrete enquanto estiver sem telefone' })), el('span', { class: 'seta' }, icone('seta'))));
   if (HOJE.docs7) precisa.push(linhaLink(HOJE.docs7 === 1 ? '1 documento recebido' : HOJE.docs7 + ' documentos recebidos', 'De pacientes, nos últimos 7 dias', 'agenda/documentos', 'documento'));
   const colPrincipal = [el('div', { class: 'bloco', id: 'hojeAtencao' }, el('h2', { text: 'Precisa de você' }), precisa.length ? el('div', { class: 'lista' }, precisa) : el('div', { class: 'cartao' }, vazio(null, 'Nada pendente agora.'))),
     el('div', { class: 'bloco' }, el('h2', { class: 'tit-bloco' }, 'Consultas de hoje', el('span', { class: 'extra num', id: 'hojeTotal', text: lista.filter(a => a.servico !== 'BLOQUEIO').length ? pl(lista.filter(a => a.servico !== 'BLOQUEIO').length, 'consulta', 'consultas') : '' })),
@@ -1551,12 +1608,26 @@ function hojeRender() {
     el('div', { class: 'numeros' }, indicador('Conversas', fmtNum(a.conversas), 'pessoas que falaram com a assistente'), indicador('Marcadas pela assistente', fmtNum(a.agendadas_ia), 'consultas sem trabalho da equipe'),
       indicador('Confirmaram presença', a.com_lembrete ? a.presenca_confirmada + ' de ' + a.com_lembrete : '—', 'responderam ao lembrete')),
     el('div', { class: 'pilha' }, btn('Ver resultados', () => ir('resultados'), 'sec', 'grafico')));
-  const colLado = [numeros, sem('assistente_dono') && !HOJE.semGestaoFechado && ehDono() ? el('div', { class: 'cartao pad bloco' }, el('p', { class: 'tit-bloco' }, el('span', { class: 'selo-plano', text: 'Gestão' }), 'Assistente de gestão'),
-    el('p', { class: 'mudo', text: 'Pergunte sobre a agenda e peça mudanças pelo painel ou pelo seu WhatsApp, sem abrir o painel. Faz parte do plano Gestão Inteligente.' }),
+  const colLado = [numeros, sem('assistente_dono') && !HOJE.semGestaoFechado && ehDono() ? el('div', { class: 'cartao pad bloco' }, el('p', { class: 'tit-bloco' }, el('span', { class: 'selo-plano', text: 'Gestão' }), 'Assistente de gestão no WhatsApp'),
+    el('p', { class: 'mudo', text: 'Pergunte sobre a agenda e peça mudanças pelo seu WhatsApp, sem abrir o painel, e receba o resumo do dia. Faz parte do plano Gestão Inteligente. Pelo painel, o assistente já está no seu plano, no balão do canto.' }),
     el('div', { class: 'linha-botoes pilha' }, btn('Conhecer o plano', () => ir('conta/assinatura'), 'sec'), btn('Fechar', () => { HOJE.semGestaoFechado = true; hojeRender(); }, 'fant'))) : null,
     comPassos ? null : el('div', { class: 'bloco', id: 'appBloco', hidden: true }, el('h2', { text: 'Neste aparelho' }), appBox)];
   trocar(box, blocos, el('div', { class: 'ini-colunas' }, el('div', {}, colPrincipal), el('div', {}, colLado)));
   if (window.rxApp) window.rxApp.hoje(appBox);   // instalar e notificações (painel/app.js, DEC-178)
+  faixasAtualizar();   // rxsync-sistema DEC-317: com a pausa no cartão de Hoje, a faixa da pausa some
+}
+const ASSUNTOS = [
+  ['Atendimentos e valores', () => VAL.politica_precos, 'assistente/valores', 'para a assistente responder quanto custa'],
+  ['Convênios', () => VAL.convenios_parcerias, 'assistente/valores', 'para ela dizer se a clínica aceita o convênio do paciente'],
+  ['Quem atende', () => VAL.profissionais, 'assistente/clinica', 'para ela dizer com quem o paciente vai consultar'],
+  ['Regras de agendamento', () => VAL.politica_agendamento, 'assistente/valores', 'para ela explicar o prazo para desmarcar e o que levar'],
+  ['Perguntas frequentes', () => FAQ.n == null || FAQ.n > 0, 'assistente/faq', 'para ela responder o que os pacientes mais perguntam'],
+  ['Jeito de falar', () => VAL.tom_de_voz, 'assistente/conversa', 'para ela falar como a clínica fala'],
+  ['Contatos de urgência', () => VAL.whatsapp_alerta || VAL.telefone_urgencia, 'assistente/urgencia', 'para ela avisar a equipe quando o caso não pode esperar'],
+  ['Sistema que vocês usam', () => VAL.sistema_gestao, 'conta/contato', 'para a RXSync ver se dá para ligar a agenda dele']];
+function proximoAssunto() {
+  const falta = feito => { const v = feito(); return v !== true && !String(v || '').trim(); };
+  return ASSUNTOS.find(([, feito, rota]) => falta(feito) && (ehDono() || rota.indexOf('conta/') !== 0)) || null;
 }
 function chamadoLinha(ch) {
   let d = String(ch.telefone || '').replace(/\D/g, ''); if (d.length >= 12 && d.startsWith('55')) d = d.slice(2);
@@ -1665,7 +1736,7 @@ function resUso(u) {
     el('p', {}, el('span', { class: 'num tit-bloco', text: pct + '%' }), el('span', { class: 'mudo', text: ' · ' + fmtNum(u.mes) + ' de ' + fmtNum(fr) + ' da franquia do plano' })),
     el('div', { class: 'uso-barra', role: 'img', 'aria-label': pct + '% da franquia' }, largura(el('i'), pct)),
     el('dl', { class: 'dados pilha' }, [['Hoje', u.hoje], ['Neste ano', u.ano], ['Desde o início', u.total]].map(([k, v]) => [el('dt', { text: k }), el('dd', { class: 'num', text: fmtNum(v) })])),
-    el('p', { class: 'dica', text: nota }), u.dono_hoje ? el('p', { class: 'dica', text: 'Assistente de gestão: ' + fmtNum(u.dono_hoje) + ' de ' + fmtNum(u.dono_limite || 60) + ' perguntas hoje (não entram na franquia).' }) : null,
+    el('p', { class: 'dica', text: nota }), u.dono_hoje ? el('p', { class: 'dica', text: 'Assistente de gestão: ' + fmtNum(u.dono_hoje) + ' de ' + fmtNum(u.dono_limite || 20) + ' perguntas hoje (não entram na franquia).' }) : null,
     u.desde ? el('p', { class: 'legenda', text: 'Contagem desde ' + u.desde.split('-').reverse().join('/') + '. O mês vira no dia 1º.' }) : null));
 }
 function resConquistas(r) {
@@ -1721,7 +1792,7 @@ function resAvaliacoes() {
 }
 
 // ==== 07_agenda.js
-const AG = { dados: [], carregou: false, filtro: 'novos', naoPagas: null, visao: window.innerWidth < 768 ? 'dia' : 'semana', cal: [], calReq: 0, aberta: null };
+const AG = { dados: [], carregou: false, filtro: 'novos', naoPagas: null, semTel: null, visao: window.innerWidth < 768 ? 'dia' : 'semana', cal: [], calReq: 0, aberta: null };
 const MED = { dados: [], modo: false, reservio: false, padrao: { agendamento: true }, filtro: '' };   // agenda por médico (modo_medicos vem do servidor)
 const GRADE = { dados: [] };
 let calRef = hojeLocal();
@@ -1743,7 +1814,7 @@ function agCarregar() {
   return d24('agenda_listar').then(rows => {
     AG.dados = comoLista(rows); AG.carregou = true;
     if (!agGrupos().novos.length && AG.filtro === 'novos') AG.filtro = 'proximos';
-    agSelo(); agRender(); hojeRender();
+    agSelo(); agRender(); hojeRender(); agSemTelCarregar();
     if (AG.visao !== 'lista' && !(AG.visao === 'dia' && estreito())) calCarregar();
   }).catch(() => { AG.carregou = true; const l = $('agLista'); if (l) trocar(l, el('div', { class: 'cartao' }, vazio('Não deu para carregar', 'A agenda não carregou agora.', btn('Tentar de novo', agCarregar, 'sec')))); });
 }
@@ -1752,6 +1823,9 @@ const estreito = () => window.innerWidth < 768;
 function agNaoPagasCarregar() {
   return d24('agenda_listar', { nao_pagas: true }).then(rows => { AG.naoPagas = comoLista(rows); agRender(); })
     .catch(() => { AG.naoPagas = []; agRender(); rapida('Não consegui carregar as consultas não pagas.'); });
+}
+function agSemTelCarregar() {
+  return d24('agenda_listar', { sem_telefone: true }).then(rows => { AG.semTel = comoLista(rows).filter(a => !/\d/.test(a.telefone_paciente || '')); agRender(); hojeRender(); }).catch(() => {});
 }
 const agPagoTxt = a => a.pago_origem === 'remarcada' ? 'Paga (remarcada)' : a.pago_origem === 'asaas' ? 'Paga (Asaas)' : 'Paga';
 const podePagar = a => !ehBloqueio(a) && (agAtiva(a) || a.pago_em);
@@ -1802,7 +1876,7 @@ function agMostrar() {
   if (!lista) calCarregar();
 }
 const AG_FIL = [['novos', 'Novas'], ['proximos', 'Próximas'], ['passados', 'Passadas'], ['cancelados', 'Canceladas'], ['naopagas', 'Não pagas']];
-const agFil = () => rsvConectado() ? AG_FIL.concat([['reservio', 'Para fazer no Reservio']]) : AG_FIL;
+const agFil = () => (rsvConectado() ? AG_FIL.concat([['reservio', 'Para fazer no Reservio']]) : AG_FIL).concat((AG.semTel || []).length || AG.filtro === 'semtel' ? [['semtel', 'Sem telefone']] : []);
 function agFiltroFolha() {
   const qtd = AG.contagem || (() => '');
   const opc = agFil().map(([k, t]) => el('button', { class: 'linha' + (AG.filtro === k ? ' selecionada' : ''), type: 'button', 'aria-pressed': String(AG.filtro === k),
@@ -1817,7 +1891,7 @@ function agRender() {
   const lista = $('agLista'); if (!lista || !AG.carregou) return;
   if (AG.visao === 'dia' && estreito()) return calCarregar();
   if (AG.visao !== 'lista') return;
-  const g = agGrupos(AG.dados.filter(medFiltra)); g.naopagas = (AG.naoPagas || []).filter(medFiltra); g.reservio = rsvTarefas();
+  const g = agGrupos(AG.dados.filter(medFiltra)); g.naopagas = (AG.naoPagas || []).filter(medFiltra); g.reservio = rsvTarefas(); g.semtel = (AG.semTel || []).filter(medFiltra);
   const FIL = agFil();
   if (AG.filtro === 'reservio' && !rsvConectado()) AG.filtro = 'novos';
   const qtd = k => k === 'naopagas' && AG.naoPagas === null ? '' : ' (' + g[k].length + ')';
@@ -1829,6 +1903,7 @@ function agRender() {
   const itens = g[AG.filtro] || [];
   const topo = [];
   if (AG.filtro === 'naopagas') topo.push(el('p', { class: 'mudo peq bloco', text: AG.naoPagas === null ? 'Carregando…' : 'Consultas confirmadas sem pagamento marcado, dos últimos 180 dias em diante. Marcar como paga é só um registro: nada é cancelado sozinho.' }));
+  if (AG.filtro === 'semtel') topo.push(el('p', { class: 'mudo peq bloco', id: 'agSemTelDica', text: 'Consultas futuras que entraram sem telefone: não recebem lembrete. Abra a consulta, toque em "Remarcar" e ponha o telefone; com ele, o lembrete passa a valer se a importação foi feita com "Mandar lembrete".' }));
   if (AG.filtro === 'cancelados' && itens.length) topo.push(el('div', { class: 'bloco' }, btn('Excluir todas as canceladas (' + itens.length + ')', async ev => {
     const b = ev.currentTarget;
     if (!(await confirmar({ titulo: itens.length === 1 ? 'Excluir a consulta cancelada?' : 'Excluir as ' + itens.length + ' consultas canceladas?', texto: 'Saem de vez da agenda. Não dá para desfazer.', botao: 'Excluir ' + itens.length, perigo: true }))) return;
@@ -1843,7 +1918,7 @@ function agRender() {
       itens.length ? el('div', { class: 'lista', id: 'agReservio' }, itens.map(rsvTarefaLinha)) : el('div', { class: 'cartao' }, vazio(null, 'Nada para fazer no Reservio.')));
     return;
   }
-  trocar(lista, topo, itens.length ? el('div', { class: 'lista' }, itens.map(a => consultaLinha(a))) : el('div', { class: 'cartao' }, vazio(null, AG.filtro === 'novos' ? 'Nenhuma consulta nova para ver.' : 'Nada por aqui.')));
+  trocar(lista, topo, itens.length ? el('div', { class: 'lista' }, itens.map(a => consultaLinha(a))) : el('div', { class: 'cartao' }, vazio(null, AG.filtro === 'novos' ? 'Nenhuma consulta nova para ver.' : AG.filtro === 'semtel' ? 'Todas as consultas futuras têm telefone.' : 'Nada por aqui.')));
 }
 function consultaLinha(a, op) {
   op = op || {};
@@ -1901,7 +1976,7 @@ function consultaItem(a) {
     else rapidas.push(btn('Chegou', () => agComparecer(a, 'chegou'), 'sec', 'ok'), btn('Faltou', () => agComparecer(a, 'faltou'), 'sec', 'proibido'));
   }
   const dadosL = [['Quando', fmtQuando(a.inicio) + ' até ' + fmt(a.fim).slice(-5)], bloq ? null : ['Serviço', a.servico], a.medico_id ? ['Médico', medNome(a.medico_id)] : null,
-    bloq ? null : ['Telefone', pacTel(a.telefone_paciente)], bloq ? null : ['Marcada por', externa ? 'o ' + plat : a.criado_por === 'ia' ? 'a assistente' : 'a equipe'],
+    bloq ? null : ['Telefone', pacTel(a.telefone_paciente) || 'Sem telefone: não recebe lembrete'], !bloq && a.lembrete_desligado && pacTel(a.telefone_paciente) ? ['Lembrete', 'Desligado nesta consulta (veio da importação): não recebe lembrete'] : null, bloq ? null : ['Marcada por', externa ? 'o ' + plat : a.criado_por === 'ia' ? 'a assistente' : 'a equipe'],
     a.pagamento_link_enviado_em ? ['Link de pagamento', 'enviado em ' + fmt(a.pagamento_link_enviado_em)] : null,
     a.status === 'cancelado' && !bloq && a.motivo_cancelamento ? ['Motivo do cancelamento', a.motivo_cancelamento === 'outro' ? (a.motivo_cancelamento_outro || 'Outro motivo') : (CANC_MOTIVOS.find(m => m[0] === a.motivo_cancelamento) || [])[1]] : null].filter(x => x && x[1]);
   return [el('div', { class: 'item-cab' }, el('div', { class: 'tx' }, el('h2', { text: bloq ? 'Horário bloqueado' : a.nome_paciente }), el('p', { class: 'mudo', text: fmtQuando(a.inicio) }), el('div', { class: 'etqs' }, tags))),
@@ -1914,7 +1989,7 @@ function consultaItem(a) {
     a.observacoes ? el('div', { class: 'caixa-texto' }, el('p', { class: 'legenda', text: bloq ? 'Motivo' : 'Observações' }), el('p', { class: 'quebra', text: a.observacoes })) : null,
     !bloq ? el('div', { class: 'caixa-texto', id: 'agConversa' }, el('p', { class: 'legenda', text: 'Conversa com a assistente' }),
       el('div', { id: 'agConversaArea' }, btn('Ver a conversa', ev => agConversaVer(a, ev.currentTarget.parentNode), 'sec', 'chat')),
-      el('div', { class: 'pilha' }, el('a', { class: 'btn sec', href: zap(a.telefone_paciente), target: '_blank', rel: 'noopener' }, icone('zap', 'p'), 'Abrir no WhatsApp'))) : null,
+      a.telefone_paciente ? el('div', { class: 'pilha' }, el('a', { class: 'btn sec', href: zap(a.telefone_paciente), target: '_blank', rel: 'noopener' }, icone('zap', 'p'), 'Abrir no WhatsApp')) : null) : null,
     ativa && !bloq && a.visto ? el('div', { class: 'pilha' }, btn('Marcar como não vista', () => agVistoDesfazer(a), 'fant', 'sino')) : null,
     ativa ? el('div', { class: 'perigo-zona' }, btn(bloq ? 'Desbloquear o horário' : 'Cancelar consulta', () => agCancelar(a), 'perigo-sec plena')) : null,
     !ativa ? el('div', { class: 'perigo-zona' }, btn('Excluir de vez', () => agExcluir(a), 'perigo-sec plena')) : null];
@@ -1960,7 +2035,7 @@ async function agCancelar(a) {
   const caixaOutro = bloq ? null : el('label', { class: 'campo', for: 'cancOutro', hidden: true }, el('span', { class: 'rot', text: 'Qual?' }), outro);
   if (sel) sel.addEventListener('change', () => { caixaOutro.hidden = sel.value !== 'outro'; });
   const textos = bloq ? ['O horário volta a ficar livre na agenda.'] : ['A consulta de ' + a.nome_paciente + ' é cancelada e o horário vira vaga: se a lista de espera estiver ligada, a assistente oferece a vaga ao próximo da fila.'];
-  if (a.no_externo) textos.push('Essa consulta também está no ' + (a.externo_plataforma === 'reservio' ? 'Reservio' : a.externo_plataforma) + ': cancele lá também.');
+  if (a.no_externo && a.externo_plataforma !== 'importacao') textos.push('Essa consulta também está no ' + (a.externo_plataforma === 'reservio' ? 'Reservio' : a.externo_plataforma) + ': cancele lá também.');
   if (!(await confirmar({ titulo: bloq ? 'Desbloquear o horário?' : 'Cancelar a consulta?', texto: textos, botao: bloq ? 'Desbloquear' : 'Cancelar consulta', perigo: true,
     extra: bloq ? null : [el('label', { class: 'campo', for: 'cancMotivo' }, el('span', { class: 'rot', text: 'Motivo (opcional)' }), sel), caixaOutro] }))) return;
   const motivo = sel && sel.value ? { motivo: sel.value, ...(sel.value === 'outro' ? { motivo_outro: outro.value.trim().slice(0, 100) } : {}) } : {};
@@ -2111,7 +2186,7 @@ function consultaForm(a) {
       trocar(erro, aviso('perigo', res.erro === 'conflito' ? 'Já existe uma consulta nesse horário. Para marcar mesmo assim, marque "Permitir encaixe" e salve de novo.'
         : res.erro === 'fora_da_grade' ? 'Fora dos horários de atendimento. Para marcar mesmo assim, marque "Permitir encaixe" e salve de novo.'
           : res.erro === 'medico' ? 'Esse médico foi removido. Escolha outro médico ou "Sem médico".' : res.erro === 'tipo_obrigatorio' ? 'Escolha o tipo de consulta.'
-            : res.erro === 'tipo' ? 'Esse tipo de consulta não vale para este médico. Escolha outro tipo.' : res.erro === 'plano' ? (res.mensagem || 'Recurso do plano Gestão Inteligente.') : 'Confira o nome, o telefone e o horário.'));
+            : res.erro === 'tipo' ? 'Esse tipo de consulta não vale para este médico. Escolha outro tipo.' : res.erro === 'telefone' ? 'Esta consulta tem telefone: ele não pode ficar vazio.' : res.erro === 'plano' ? (res.mensagem || 'Recurso do plano Gestão Inteligente.') : 'Confira o nome, o telefone e o horário.'));
     } catch (e) { salvar.disabled = false; salvar.textContent = rsvHora ? 'Salvar ' + rsvHora : 'Salvar'; trocar(erro, aviso('perigo', 'Não foi salvo: sem conexão. Tente de novo.')); }
   });
 }
@@ -2343,7 +2418,7 @@ function horIndice() {
     el('div', { class: 'bloco' }, el('h2', { text: 'Integração e planilhas' }), el('div', { class: 'lista' },
       linhaLink('Reservio', st.conectado ? (st.status === 'erro' || st.token_recusado ? 'Com problema' : (st.pendencias || []).length ? (st.pendencias.length + ' para fazer no Reservio') : 'Conectado') + (st.business_nome ? ' · ' + st.business_nome : '') : 'Não conectado', 'agenda/horarios/integracao/reservio', 'link'),
       linhaLink('Link de agendamento do seu sistema', ligado('link_agendamento_ativo') ? 'Ligado: a assistente manda o link em vez de marcar' : 'Desligado', 'agenda/horarios/integracao/link', 'link'),
-      linhaLink('Importar a agenda de outro sistema', 'Planilha CSV, em 4 passos', 'agenda/horarios/integracao/importar', 'importar'),
+      linhaLink('Importar a agenda de outro sistema', 'Planilha CSV ou arquivo .ics, em 4 passos', 'agenda/horarios/integracao/importar', 'importar'),
       linhaLink('Importações da agenda', 'Ver e desfazer em até 7 dias', 'agenda/horarios/integracao/importacoes', 'notas'))));
 }
 function pedirAjuda(b) {
@@ -2723,7 +2798,7 @@ function intStatus() { return c12('status').then(r => { INT.status = r || {}; re
 const rsvConectado = () => ligado('func_reservio') && !!(INT.status && INT.status.conectado);
 const rsvTarefas = () => rsvConectado() ? (INT.status.pendencias || []) : [];
 const RSV_QUEM = { paciente: 'pelo paciente', equipe: 'pela equipe', assistente_gestao: 'pelo assistente de gestão', api: 'pelo sistema da clínica', sistema: 'pela RXSync' };
-const RSV_TIPO = { cancelar: 'Cancele', cancelar_antiga: 'Cancele a reserva antiga (remarcada)', lancar: 'Lance', bloquear: 'Bloqueie' };
+const RSV_TIPO = { cancelar: 'Cancele', cancelar_antiga: 'Cancele a reserva antiga (remarcada)', lancar: 'Lance', bloquear: 'Bloqueie', conferir: 'Confira no Reservio (o lembrete não saiu)' };
 const rsvRedesenhar = () => { if ($('agLista')) agRender(); if ($('hojeCorpo')) hojeRender(); if ($('intBox') && INT.status && !(document.activeElement && $('intBox').contains(document.activeElement) && /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName))) intRender(INT.status); };
 function rsvTarefaLinha(p) {
   const quando = p.inicio ? fmtQuando(p.inicio) : '';
@@ -2900,7 +2975,7 @@ const importarArquivo = () => IMPORTAR_P || (IMPORTAR_P = window.rxImportar ? Pr
 const importarAbrir = (id, qual) => importarArquivo().then(m => m[qual]()).catch(() => { const t = $(id); if (t) trocar(t, aviso('perigo', 'A página não carregou. Tente de novo.')); });
 const passosF = (id, nomes, atual) => el('ol', { class: 'passos-f', id, 'aria-label': 'Etapas' }, nomes.map((n, i) => el('li', { class: i + 1 < atual ? 'feito' : i + 1 === atual ? 'agora' : '', 'aria-current': i + 1 === atual ? 'step' : null, text: n })));
 tela('agenda/horarios/integracao/importar', {
-  montar: () => [cabTela('Importar a agenda de outro sistema', { voltar: VOLTA_INT, sub: 'Traga as consultas passadas, atuais e futuras de outro sistema (Reservio, iClinic, planilha própria), por um arquivo CSV. O arquivo é lido aqui no seu aparelho: só a data, a hora, o nome, o telefone, o serviço e as colunas que você escolher vão para a RXSync.' }),
+  montar: () => [cabTela('Importar a agenda de outro sistema', { voltar: VOLTA_INT, sub: 'Traga as consultas passadas, atuais e futuras de outro sistema (Reservio, iClinic, planilha própria), por um arquivo CSV, ou do Google Agenda, do Outlook ou do Calendário do Mac, pelo arquivo .ics. O arquivo é lido aqui no seu aparelho: só a data, a hora, o nome, o telefone, o serviço e as colunas que você escolher vão para a RXSync.' }),
     el('div', { class: 'molde-f', id: 'aiTela' }, esqueleto())],
   entrar: () => importarAbrir('aiTela', 'agenda')
 });
@@ -2914,7 +2989,7 @@ function aiListar() {
   d24('agenda_importacoes').then(lista => {
     if (!lista || !lista.length) { trocar(box, el('div', { class: 'cartao' }, vazio('Nenhuma importação ainda', null, btn('Importar a agenda de outro sistema', () => ir('agenda/horarios/integracao/importar'), 'sec')))); return; }
     trocar(box, el('div', { class: 'lista' }, lista.map(i => el('div', { class: 'linha' }, el('span', { class: 'tx' }, el('span', { class: 't1', text: new Date(i.criado_em).toLocaleString('pt-BR') + (i.desfeita_em ? ' · desfeita' : '') }),
-      el('span', { class: 't2', text: i.novas + ' entraram · ' + i.existentes + ' já existiam · ' + i.conflitos + ' conflitos · ' + i.erros + ' com erro' + (i.lembretes ? ' · com lembrete' : ' · sem lembrete') }),
+      el('span', { class: 't2', text: (i.sistema === 'ics' ? 'Arquivo .ics · ' : '') + i.novas + ' entraram · ' + i.existentes + ' já existiam · ' + i.conflitos + ' conflitos · ' + i.erros + ' com erro' + (i.sem_telefone ? ' · ' + i.sem_telefone + ' sem telefone' : '') + (i.lembretes ? ' · com lembrete' : ' · sem lembrete') }),
       i.pode_desfazer ? el('span', { class: 't2', text: 'Desfazer até ' + fmtDia(new Date(new Date(i.criado_em).getTime() + 7 * 86400000).toISOString()) }) : null),
     i.pode_desfazer ? btn('Desfazer', async () => {
       if (!(await confirmar({ titulo: 'Desfazer esta importação?', texto: 'Saem as consultas dela que ninguém mexeu depois, e os pacientes criados por ela que não têm outra consulta.', botao: 'Desfazer importação', perigo: true }))) return;
@@ -3221,20 +3296,15 @@ tela('assistente', {
 });
 function assistenteEstadoRender() {
   const txt = $('pausaTxt'), acoes = $('iaAcoes'); if (!txt) return;
-  const e = estadoAssistente(), desde = pausaQuando(PAUSA && PAUSA.pausada_em);
+  const e = estadoAssistente();
   document.querySelectorAll('#cardPausa [data-ponto]').forEach(p => { p.className = 'ponto ' + e.ponto; });
   document.querySelectorAll('#cardPausa [data-estado-curto]').forEach(p => { p.textContent = e.curto; });
   let t = e.t2;
   if (!PAUSA) t = 'Não consegui ver a situação da assistente agora. Abra o painel de novo em instantes.';
-  else if (PAUSA.pode_pausar) t = 'A assistente está atendendo. Pausar faz ela parar de responder os pacientes no WhatsApp: as mensagens continuam chegando para a equipe responder, e os lembretes e avisos automáticos também param. Dá para retomar aqui a qualquer momento.';
-  else if (PAUSA.pode_retomar) t = 'Pausada pelo painel' + (desde ? ' desde ' + desde : '') + '. As mensagens chegam para a equipe responder.';
-  else if (pausada()) t = 'Pausada pela RXSync. Para ela voltar, fale com a RXSync respondendo um e-mail nosso.';
-  else if (CONTA.situacao === 'em_teste' || CONTA.situacao === 'teste_aguardando' || CONTA.situacao === 'teste_encerrado' || CONTA.no_ar === false) t = e.t2 + ' A pausa pelo painel vale quando a assistente está no ar com o plano contratado.';
+  else if (pausada()) t = pausaTexto();
+  else if (desconectada()) t = e.t1 + '. ' + e.t2;   // rxsync-sistema DEC-331 (DEC-317: quem pausou, quando e o que fazer)
   txt.textContent = t;
   const l = [];
-  if (sessao && PAUSA && PAUSA.pode_pausar) l.push(el('button', { class: 'btn sec', type: 'button', id: 'btnPausa', text: 'Pausar a assistente', onclick: () => pausaAgir('assistente_pausar') }));
-  else if (sessao && PAUSA && PAUSA.pode_retomar) l.push(el('button', { class: 'btn pri', type: 'button', id: 'btnPausa', text: 'Retomar a assistente', onclick: () => pausaAgir('assistente_retomar') }));
-  else l.push(el('button', { class: 'btn sec', type: 'button', id: 'btnPausa', hidden: true, text: 'Pausar a assistente' }));
   if (TESTE.aberto) l.push(el('button', { class: 'btn pri', type: 'button', id: 'btnVoltarWhats', text: 'Voltar a atender no WhatsApp', onclick: () => voltarWhats() }));
   else l.push(el('button', { class: 'btn sec', type: 'button', id: 'btnTeste', onclick: () => testar(false) }, icone('frasco', 'p'), 'Testar a assistente'));
   trocar(acoes, l);
@@ -3255,13 +3325,11 @@ AO_SALVAR.push(() => { if (TELAS.assistente && TELAS.assistente.sec) assistenteR
 function pausaCarregar() {
   c29('assistente_estado').then(r => { if (r && r.sair) { location.reload(); return; } PAUSA = r && r.ok ? r : null; estadoMostrar(); });
 }
-async function pausaAgir(acao) {
-  if (acao === 'assistente_pausar' && !(await confirmar({ titulo: 'Pausar a assistente?', texto: ['Ela para de responder os pacientes até alguém tocar em "Retomar". As mensagens chegam para a equipe; lembretes e avisos automáticos param.', 'A mensalidade continua (cláusula 8.4 dos Termos).'], botao: 'Pausar' }))) return;
-  const r = await c29(acao);
-  if (r && (r.sair || r.so_baixar)) { location.reload(); return; }
-  if (r && (r.ok || r.status !== undefined)) PAUSA = Object.assign({}, PAUSA || {}, r);
-  rapida((r && r.mensagem) || 'Não consegui agora. Tente de novo.', { ms: 6000 });
-  estadoMostrar();
+async function pausaPerguntarAoConectar() {
+  const r = await c29('assistente_estado').catch(() => null);
+  if (r && r.ok) { PAUSA = r; estadoMostrar(); }
+  const msg = document.getElementById('zapQrMsg');
+  if (msg && /^WhatsApp conectado\./.test(msg.textContent)) msg.textContent = zapConectadoTexto();
 }
 async function testar(confirmado) {
   if (!(await salvarPendentes())) { rapida('Não consegui salvar o que você escreveu. Tente de novo.'); return; }
@@ -3339,15 +3407,16 @@ const VOLTA_CONTA = ['conta', 'Conta'];
 tela('conta', {
   montar: () => [cabTela('Conta'), el('div', { id: 'listaConta' },
     el('div', { class: 'bloco' }, el('h2', { text: 'Assinatura e WhatsApp' }), el('div', { class: 'lista' }, ehDono() ? linhaLink('Plano e pagamento', 'Sua assinatura RXSync', 'conta/assinatura', 'cartao', RO.plano || null) : null,
-      linhaLink('WhatsApp da clínica', 'O número que a assistente atende', 'conta/whatsapp', 'zap', foneBonito(RO.numero_whatsapp) || null))),
+      linhaLink('WhatsApp da clínica', 'O número que a assistente atende', 'conta/whatsapp', 'zap', foneBonito(RO.numero_whatsapp) || null),
+      ehDono() && CONTA.indicacao ? linhaLink('Indicar uma clínica', '15% para ela, 1 mês grátis para você', 'conta/indicar', 'clinica', CONTA.indicacao.a_usar ? pl(CONTA.indicacao.a_usar, 'mês a usar', 'meses a usar') : null) : null)),
     el('div', { class: 'bloco' }, el('h2', { text: 'Pessoas' }), el('div', { class: 'lista' }, ehDono() ? linhaLink('Equipe', 'Quem mais entra no painel', 'conta/equipe', 'equipe') : null,
       ehDono() ? linhaLink('Acessos recentes', 'Quem entrou no painel e o que fez', 'conta/acessos', 'relogio') : null,
-      linhaLink('Assistente de gestão', 'Seu assistente pessoal e o resumo do dia', 'conta/gestao', 'brilho', sem('assistente_dono') ? 'Plano Gestão' : ligado('assistente_dono_ativa') ? 'Ligado' : 'Desligado'))),
+      linhaLink('Assistente de gestão', sem('assistente_dono') ? 'Seu assistente pessoal, aqui no painel' : 'Seu assistente pessoal e o resumo do dia', 'conta/gestao', 'brilho', sem('assistente_painel') ? null : ligado('assistente_dono_ativa') ? 'Ligado' : 'Desligado'))),
     el('div', { class: 'bloco' }, el('h2', { text: 'Dados e contrato' }), el('div', { class: 'lista' }, linhaLink('Contato e responsável técnico', 'E-mail, telefones e quem responde pelo conteúdo', 'conta/contato', 'conta'),
       linhaLink('Dados do contrato', 'Razão social, CNPJ e representante', 'conta/contrato', 'escudo'), ehDono() ? linhaLink('Baixar meus dados', 'A agenda e os pacientes em planilha', 'conta/dados', 'baixar') : null)),
     el('div', { class: 'bloco' }, el('h2', { text: 'Ajuda' }), el('div', { class: 'lista' },
       linhaLink('O que mudou no painel', 'Onde ficou cada coisa', 'conta/mudou', 'info'),
-      el('button', { class: 'linha', type: 'button', id: 'btnReverTour', onclick: () => { if (window.rxTour) window.rxTour.rever(); else rapida('Tente de novo em instantes.'); } }, el('span', { class: 'ic' }, icone('info')), el('span', { class: 'tx' }, el('span', { class: 't1', text: 'Rever o tour' }), el('span', { class: 't2', text: 'As dicas de cada tela, de novo' }))),
+      el('button', { class: 'linha', type: 'button', id: 'btnReverTour', onclick: () => { CHAT.apres = null; if (window.rxTour) window.rxTour.rever(); else rapida('Tente de novo em instantes.'); } }, el('span', { class: 'ic' }, icone('info')), el('span', { class: 'tx' }, el('span', { class: 't1', text: 'Rever o tour' }), el('span', { class: 't2', text: 'As dicas de cada tela, de novo' }))),
       el('a', { class: 'linha', href: 'mailto:contato@rxsync.com.br' }, el('span', { class: 'ic' }, icone('chat')), el('span', { class: 'tx' }, el('span', { class: 't1', text: 'Falar com a RXSync' }), el('span', { class: 't2', text: 'contato@rxsync.com.br' })), el('span', { class: 'seta' }, icone('seta'))),
       el('a', { class: 'linha', href: '/termos/' + VERSAO_TERMOS + '.html', target: '_blank', rel: 'noopener' }, el('span', { class: 'ic' }, icone('documento')), el('span', { class: 'tx' }, el('span', { class: 't1', text: 'Termos de Uso' })), el('span', { class: 'seta' }, icone('seta'))),
       el('a', { class: 'linha', href: '/privacidade.html', target: '_blank', rel: 'noopener' }, el('span', { class: 'ic' }, icone('escudo')), el('span', { class: 'tx' }, el('span', { class: 't1', text: 'Política de Privacidade' })), el('span', { class: 'seta' }, icone('seta')))))),
@@ -3355,6 +3424,53 @@ tela('conta', {
       el('p', { class: 'legenda pilha', text: 'Sair encerra a sessão e esquece este aparelho: na próxima vez, o painel pede o e-mail, a senha e o código.' })),
     ehDono() ? el('div', { class: 'perigo-zona' }, btn('Cancelar e excluir a conta', () => ir('conta/assinatura'), 'perigo-sec plena')) : null]
 });
+const IND_ESTADO = { em_teste: ['Em teste', ''], aguardando: ['Aguardando', 'atencao'], mes_ganho: ['Mês ganho', 'ok'], nao_valeu: ['Não valeu', ''] };
+const IND_REGRAS = ['A clínica entra pelo seu link e faz os 7 dias grátis, como qualquer clínica.', 'Se continuar, a primeira mensalidade dela sai com 15% de desconto.',
+  'Quando ela pagar e passarem os 7 dias para desistir, você ganha 1 mês grátis: a sua próxima cobrança não sai.', 'Os meses grátis se somam, sem limite. Não valem para a própria clínica nem viram dinheiro.'];
+tela('conta/indicar', {
+  montar: () => [cabTela('Indicar uma clínica', { voltar: VOLTA_CONTA, sub: 'A clínica que você indicar ganha 15% de desconto na primeira mensalidade. Você ganha 1 mês grátis quando ela pagar.' }),
+    el('div', { id: 'indConteudo' }, el('div', { class: 'cartao' }, esqueleto()))],
+  entrar: () => indCarregar()
+});
+function indCarregar() {
+  const box = $('indConteudo');
+  if (!ehDono()) { trocar(box, aviso('', 'A indicação fica só com o dono da conta.')); return; }
+  c24('assinatura_indicacao', {}).then(r => { if (!r || !r.ok || !r.indicacao) throw new Error(r && r.mensagem ? r.mensagem : ''); indRender(r.indicacao); })
+    .catch(e => trocar(box, el('div', { class: 'cartao' }, vazio('Não deu para carregar', (e && e.message) || 'A página não carregou agora.', btn('Tentar de novo', indCarregar, 'sec')))));
+}
+async function indCopiar(link) {
+  try { await navigator.clipboard.writeText(link); rapida('Link copiado.'); } catch (e) { rapida('Não deu para copiar. Toque no link e copie.'); }
+}
+function indCompartilhar(link) {
+  if (navigator.share) navigator.share({ title: 'RXSync', text: 'Conheça a RXSync: pelo meu link, a primeira mensalidade sai com 15% de desconto.', url: link }).catch(() => {});
+  else indCopiar(link);
+}
+const indDiaBr = v => { const m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[3] + '/' + m[2] : String(v || ''); };
+function indRender(d) {
+  const regras = [el('h2', { class: 'tit-bloco', text: 'Como funciona' }), el('div', { class: 'cartao pad bloco' }, el('ul', { class: 'mudo' }, IND_REGRAS.map(t => el('li', { text: t }))),
+    el('p', { class: 'dica' }, 'As regras completas estão nos ', el('a', { href: '/termos/' + VERSAO_TERMOS + '.html#anexo-v-programa-de-indicação', target: '_blank', rel: 'noopener', text: 'Termos de Uso' }), '.'))];
+  if (!d.pode) {
+    trocar($('indConteudo'), [aviso('', 'A indicação abre depois do primeiro pagamento.'),
+      el('p', { class: 'dica bloco', text: (d.trial_fim ? 'Seu teste grátis vai até ' + indDiaBr(d.trial_fim) + '. ' : '') + 'Quando a sua primeira mensalidade for paga, o seu link aparece aqui.' }), ...regras]);
+    return;
+  }
+  const m = d.meses || {}, gratis = comoLista(d.gratis), lista = comoLista(d.lista);
+  const blocos = [el('h2', { class: 'tit-bloco', text: 'Seu link de indicação' }), el('div', { class: 'cartao pad bloco' },
+    el('dl', { class: 'dados' }, el('dt', { text: 'Link' }), el('dd', { text: String(d.link || '').replace(/^https:\/\//, '') }), el('dt', { text: 'Código' }), el('dd', { text: d.codigo || '' })),
+    el('div', { class: 'pilha' }, btn('Compartilhar o link', () => indCompartilhar(d.link), 'pri plena', 'link'), btn('Copiar o link', () => indCopiar(d.link), 'sec plena')))];
+  if (m.ganhos) blocos.push(el('h2', { class: 'tit-bloco', text: 'Seus meses grátis' }), el('div', { class: 'cartao pad bloco' }, el('dl', { class: 'dados' },
+    el('dt', { text: 'Ganhos' }), el('dd', { text: fmtNum(m.ganhos) }), el('dt', { text: 'Já usados' }), el('dd', { text: fmtNum(m.usados) }),
+    el('dt', { text: 'A usar' }), el('dd', { text: fmtNum(m.a_usar) + (gratis.length ? ': ' + gratis.map(v => 'a cobrança de ' + v + ' não vai sair').join('; ') : '') }))));
+  blocos.push(el('h2', { class: 'tit-bloco', text: 'Suas indicações' }), lista.length ? el('div', { class: 'lista bloco' }, lista.map(i => {
+    const e = IND_ESTADO[i.estado] || IND_ESTADO.em_teste;
+    const t1 = i.nome || (i.estado === 'em_teste' ? 'Uma clínica em teste' : 'Uma clínica');
+    const t2 = i.estado === 'em_teste' ? 'O nome aparece quando ela pagar.' : i.estado === 'nao_valeu' ? 'Esta indicação não valeu.'
+      : i.estado === 'mes_ganho' ? 'Pagou em ' + i.pago_em + '. O mês grátis entrou em ' + (i.ganho_em || i.libera_em) + '.'
+      : 'Pagou em ' + i.pago_em + '. O mês grátis entra em ' + i.libera_em + ', depois dos 7 dias para desistir.';
+    return el('div', { class: 'linha' }, el('span', { class: 'tx' }, el('span', { class: 't1', text: t1 }), el('span', { class: 't2', text: t2 })), el('span', { class: 'valor' }, etq(e[0], e[1])));
+  })) : el('div', { class: 'cartao bloco' }, vazio('Nenhuma indicação ainda', 'Quando uma clínica criar a conta pelo seu link, ela aparece aqui, com o estado.')), ...regras);
+  trocar($('indConteudo'), blocos);
+}
 const foneBonito = n => { const d = String(n || '').replace(/\D/g, ''); return d.length === 13 || d.length === 12 ? '+' + d.slice(0, 2) + ' (' + d.slice(2, 4) + ') ' + d.slice(4, -4) + '-' + d.slice(-4) : n; };
 
 const ASSIN_PRECOS = {
@@ -3405,7 +3521,10 @@ function assinRender(a) {
     a.cancelar_em ? aviso('atencao', 'Cancelamento agendado para ' + a.cancelar_em + '. Até lá tudo funciona normalmente.') : null,
     a.situacao === 'teste' ? el('p', { class: 'dica', text: a.trial_fim ? 'O teste grátis vai até ' + a.trial_fim + '. Nada é cobrado sem você confirmar.' : 'Os 7 dias grátis começam quando a assistente entrar no ar, depois que você conectar o WhatsApp.' }) : null,
     a.situacao === 'teste_encerrado' ? el('p', { class: 'dica', text: 'O teste terminou e a assistente está parada. Pague abaixo para ela voltar ao ar.' }) : null,
-    a.situacao === 'pix_combinado' ? el('p', { class: 'dica', text: 'As mensalidades são pagas por Pix, como combinado com a RXSync. Não há nada para pagar por aqui.' }) : null)];
+    a.situacao === 'pix_combinado' ? el('p', { class: 'dica', text: 'As mensalidades são pagas por Pix, como combinado com a RXSync. Não há nada para pagar por aqui.' }) : null,
+    a.indicacao && comoLista(a.indicacao.gratis).length ? el('p', { class: 'dica', text: pl(comoLista(a.indicacao.gratis).length, 'mês grátis', 'meses grátis') + ' por indicação. '
+      + comoLista(a.indicacao.gratis).map(v => 'A cobrança de ' + v + ' não vai sair.').join(' ') }) : null)];
+  if (a.indicacao) blocos.push(el('div', { class: 'lista bloco' }, linhaLink('Indicar uma clínica', 'Ganhe mais meses grátis', 'conta/indicar', 'clinica')));
   abertas.forEach(p => blocos.push(el('div', { class: 'cartao pad bloco' }, el('p', { class: 'legenda', text: p.vencida ? 'Cobrança vencida' : 'Cobrança em aberto' }),
     el('p', { class: 'tit-bloco', text: 'R$\u00a0' + p.valor + ' · ' + (p.vencida ? 'venceu em ' : 'vence em ') + p.vencimento }), p.descricao ? el('p', { class: 'mudo peq', text: p.descricao }) : null,
     p.link ? el('div', { class: 'pilha' }, el('a', { class: 'btn pri plena', href: p.link, target: '_blank', rel: 'noopener', text: 'Pagar agora' }), el('p', { class: 'dica', text: 'Pix, boleto ou cartão, na página segura do Asaas.' })) : null)));
@@ -3462,13 +3581,21 @@ async function contaExcluirPedir(b) {
 tela('conta/whatsapp', {
   montar: () => [cabTela('WhatsApp da clínica', { voltar: VOLTA_CONTA, sub: 'É o número em que a assistente atende os pacientes.' }),
     el('div', { class: 'cartao bloco' }, el('dl', { class: 'dados' }, el('dt', { text: 'Número' }), el('dd', { class: 'num', id: 'zapNumero', text: foneBonito(RO.numero_whatsapp) || 'Ainda não conectado' }))),
+    el('div', { class: 'cartao pad bloco', id: 'zapPausa', hidden: true }),
     ehDono() ? el('div', { class: 'molde-f', id: 'reconectarWrap' }, el('button', { class: 'btn sec plena', type: 'button', id: 'btnReconectar', onclick: reconectar }, icone('qr', 'p'), 'Reconectar ou trocar o número'),
       el('p', { class: 'dica', text: 'Use se a assistente parou de responder ou se a clínica trocou de número. O código aparece aqui mesmo, só com o WhatsApp desconectado. No celular da clínica, abra o WhatsApp › Aparelhos conectados › Conectar um aparelho e aponte a câmera para o código. Com o painel aberto no próprio celular da clínica, aparece um código de 8 letras e números para digitar.' }),
       el('div', { class: 'cartao pad pilha', id: 'zapQrBox', hidden: true }, el('img', { class: 'qr', id: 'zapQrImg', alt: 'Código para conectar o WhatsApp', hidden: true }),
         el('p', { class: 'codigo-numeros num', id: 'zapNumeros', hidden: true }), el('p', { class: 'mudo', id: 'zapQrMsg', role: 'status', 'aria-live': 'polite' }),
         btn('Mostrar o código QR', () => { ZAP_MODO = 'qr'; zapParar(); reconectar(); }, 'sec', null, { id: 'zapTrocarQr', hidden: true }))) : null],
-  entrar: () => { if (!ZAP_COMECAR) return; ZAP_COMECAR = false; const b = $('btnReconectar'); if (ehDono() && b && !b.disabled && !zapEspera) reconectar(); }
+  entrar: () => { zapPausaRender(); if (!ZAP_COMECAR) return; ZAP_COMECAR = false; const b = $('btnReconectar'); if (ehDono() && b && !b.disabled && !zapEspera) reconectar(); }
 });
+function zapPausaRender() {
+  const box = $('zapPausa'); if (!box) return;
+  box.hidden = !pausada() && !desconectada();
+  if (box.hidden) { trocar(box); return; }
+  const e = estadoAssistente();
+  trocar(box, el('p', { class: 'tit-bloco' }, el('span', { class: 'ponto ' + e.ponto }), e.t1), el('p', { class: 'mudo', text: e.t2 }));
+}
 let zapEspera = null;
 let ZAP_MODO = null;
 const zapNoCelular = () => !!(window.matchMedia && matchMedia('(max-width: 600px), (pointer: coarse) and (max-height: 500px)').matches);
@@ -3476,10 +3603,16 @@ const zapCodigoBonito = v => { const c = String(v || '').replace(/[^0-9A-Za-z]/g
 const zapPedir = acao => c23(acao, ZAP_MODO === 'numeros' ? { numeros: true } : null);
 const ZAP_ENQUANTO = ' Enquanto isso, as mensagens dos pacientes continuam chegando no WhatsApp da clínica: responda por lá.';
 function zapParar() { clearInterval(zapEspera); zapEspera = null; const b = $('btnReconectar'); if (b) b.disabled = false; }
+function zapConectadoTexto() {
+  if (!pausada()) return 'Conectado, a assistente está respondendo.';
+  return 'WhatsApp conectado. ' + pausaTexto();
+}
 function zapQr(r) {
   const img = $('zapQrImg'), msg = $('zapQrMsg'), nums = $('zapNumeros'), trocar = $('zapTrocarQr');
   if (!img || !msg) { zapParar(); return; }   // a clínica saiu da tela: a espera para
-  if (r && r.ok && r.status === 'conectado') { zapParar(); if (CONTA && CONTA.whatsapp_desconectado) { CONTA.whatsapp_desconectado = false; CONTA.whatsapp_precisa_ler = false; faixasAtualizar(); } img.hidden = true; img.removeAttribute('src'); if (nums) nums.hidden = true; if (trocar) trocar.hidden = true; msg.textContent = 'WhatsApp conectado. A assistente volta a responder em instantes.'; return; }
+  if (r && r.ok && r.status === 'conectado') { zapParar(); if (CONTA && CONTA.whatsapp_desconectado) { CONTA.whatsapp_desconectado = false; CONTA.whatsapp_precisa_ler = false; faixasAtualizar(); } img.hidden = true; img.removeAttribute('src'); if (nums) nums.hidden = true; if (trocar) trocar.hidden = true; msg.textContent = r.no_ar === false ? 'WhatsApp conectado. A assistente ainda não está no ar: a RXSync termina de ligá-la em alguns minutos e avisa pelo e-mail da clínica.' : zapConectadoTexto();
+    if (r.no_ar !== false) pausaPerguntarAoConectar();   // rxsync-sistema DEC-331: só relê o estado (nada a perguntar)
+    return; }
   if (r && r.ok && r.codigo_numeros && nums) {
     nums.textContent = zapCodigoBonito(r.codigo_numeros); nums.hidden = false; img.hidden = true; if (trocar) trocar.hidden = false;
     msg.textContent = 'No WhatsApp da clínica, toque em Aparelhos conectados, depois em Conectar um aparelho e em Conectar com número de telefone, e digite este código.' + (r.final_numero ? ' Vale para o número terminado em ' + r.final_numero + '.' : '') + ' O código muda a cada poucos segundos: se o WhatsApp recusar, volte aqui e digite o novo.';
@@ -3534,9 +3667,9 @@ function reconectar() {
 tela('conta/contato', { montar: () => [cabTela('Contato e responsável técnico', { voltar: VOLTA_CONTA, sub: 'Quem responde pela clínica na RXSync e pelo conteúdo da assistente. Mudar o e-mail atualiza o cliente no Asaas.' }),
   blocoCampos(CAMPOS_DA('contato'), { oQue: 'o e-mail, os telefones e o responsável técnico' })] });
 tela('conta/gestao', {
-  montar: () => [cabTela('Assistente de gestão', { voltar: VOLTA_CONTA, sub: 'Pergunte sobre a agenda, os resultados e os documentos. Se você permitir, ele também marca, remarca, bloqueia horários ("dia 20 não vou atender"), muda a grade ("quarta não atendo mais de manhã"), atualiza o que a assistente diz aos pacientes ("a consulta agora custa R$\u00a0380") e avisa os pacientes do dia ("vou atrasar 30 minutos").' }),
-    blocoCampos(CAMPOS_DA('gestao'), { oQue: 'o assistente de gestão e os números autorizados', beneficio: 'Pergunte sobre a clínica e peça mudanças por aqui ou pelo seu WhatsApp, sem abrir o painel.' }),
-    el('p', { class: 'legenda pilha', text: 'Até 60 perguntas por dia. Elas não contam na franquia de mensagens.' })],
+  montar: () => [cabTela('Assistente de gestão', { voltar: VOLTA_CONTA, sub: 'Converse com ele pelo balão, no canto de baixo: pergunte sobre a agenda e os resultados. Se você permitir, ele também marca, remarca, bloqueia horários ("dia 20 não vou atender"), muda a grade ("quarta não atendo mais de manhã"), atualiza o que a assistente diz aos pacientes ("a consulta agora custa R$\u00a0380")' + (sem('assistente_dono') ? '.' : ' e avisa os pacientes do dia ("vou atrasar 30 minutos").') }),
+    blocoCampos(CAMPOS_DA('gestao'), { oQue: 'o assistente de gestão e os números autorizados', beneficio: 'Pergunte e peça mudanças também pelo seu WhatsApp, sem abrir o painel, e receba o resumo do dia.' }),
+    el('p', { class: 'legenda pilha', text: 'Até ' + (Number(REC && REC.assistente_limite_dia) || 20) + ' perguntas por dia. Elas não contam na franquia de mensagens.' })],
   entrar: () => dependenciasAplicar()
 });
 const READONLY = [['razao_social', 'Razão social'], ['cnpj', 'CNPJ'], ['representante_nome', 'Representante'], ['representante_cpf', 'CPF do representante'], ['endereco_faturamento', 'Endereço de faturamento'], ['plano', 'Plano'], ['valor_mensal', 'Valor'], ['numero_whatsapp', 'WhatsApp que a assistente atende']];
@@ -3559,7 +3692,7 @@ const MUDOU = [['Agenda › Horários', 'Agenda › Ajustes da agenda', 'agenda/
 tela('conta/mudou', { montar: () => [cabTela('O que mudou no painel', { voltar: VOLTA_CONTA, sub: 'O painel ganhou um visual novo e cada assunto ganhou a sua página. Nada mudou no que a assistente faz, nos dados nem nas senhas.' }),
   el('div', { class: 'bloco' }, el('h2', { text: 'Para andar no painel' }), el('div', { class: 'cartao pad' }, el('ul', { class: 'lista-texto' },
     el('li', { text: 'No celular, as abas de baixo são Hoje, Agenda, Pacientes e Assistente; a Conta fica no ícone de pessoa, no alto. No iPad e no computador, o menu fica na lateral.' }),
-    el('li', { text: 'O estado da assistente fica sempre no alto ("Atendendo"). Tocar nele mostra o que está acontecendo e os botões de pausar e testar.' }),
+    el('li', { text: 'O estado da assistente fica sempre no alto ("Atendendo"). Tocar nele mostra o que está acontecendo e o botão de testar.' }),
     el('li', { text: 'A lupa, no alto, acha qualquer tela pelo nome novo ou pelo antigo, e também pacientes e consultas.' }),
     el('li', { text: 'O assistente de gestão abre pelo ícone de conversa, no alto.' })))),
   el('div', { class: 'bloco' }, el('h2', { text: 'Onde ficou cada coisa' }), el('div', { class: 'lista', id: 'mudouLista' }, MUDOU.map(([antes, agora, rota]) => linhaLink(agora, 'Antes: ' + antes, rota))))] });
@@ -3651,8 +3784,15 @@ $('btnFimPacientes').addEventListener('click', () => dadosBaixar('pacientes', $(
 $('btnFimSair').addEventListener('click', () => sairPainel($('btnFimSair')));
 
 // ==== 12_chat.js
-const CHAT = { hist: [], ocupado: false, pronto: false };
-const CHAT_SUGESTOES = ['Como está minha agenda hoje?', 'Quem vem amanhã?', 'Quantas consultas a IA marcou esta semana?', 'Chegou algum documento de paciente?', 'Bloqueia sexta à tarde', 'Quarta não vou mais atender de manhã'];
+const CHAT = { hist: [], ocupado: false, pronto: false, apres: null, novas: 0 };
+const ZAP = () => !sem('assistente_dono');
+const CHAT_SUGESTOES = () => ZAP() ? ['Quem vem amanhã?', 'A consulta particular passou para R$\u00a0280.', 'Quero os lembretes 2 dias antes e 3 horas antes.', 'Coloca nas perguntas frequentes que aceitamos Pix e cartão em até 3 vezes.', 'Convida para voltar quem não aparece há 6 meses, no máximo 10 por dia.']
+  : ['Quem vem amanhã?', 'Sábado agora atendemos das 8h às 12h.', 'Quero os lembretes 2 dias antes e 3 horas antes.', 'Coloca nas perguntas frequentes que aceitamos Pix e cartão em até 3 vezes.', 'Deixa 15 minutos entre as consultas e só marca com 4 horas de antecedência.'];
+const CHAT_EXEMPLOS = () => ZAP() ? [['Simples', 'A consulta particular passou para R$\u00a0280.', 'Assistente › Valores, convênios e regras'],
+  ['Médio', 'Deixa 15 minutos entre as consultas e só marca com 4 horas de antecedência.', 'Agenda › Ajustes da agenda › Regras da agenda'],
+  ['Mais completo', 'A Dra. Clara agora atende terça e quinta, das 14h às 18h, só retorno de 30 minutos.', 'Agenda › Ajustes da agenda › Médicos e tipos']]
+  : [['Simples', 'Sábado agora atendemos das 8h às 12h.', 'Assistente › Jeito de conversar'], ['Médio', 'Quero os lembretes 2 dias antes e 3 horas antes.', 'Assistente › Mensagens automáticas'],
+    ['Mais completo', 'Se alguém falar em sangramento ou dor forte, trate como urgência e avise a equipe na hora.', 'Assistente › Urgência e equipe']];
 let chatFecharJanela = null;
 function chatBalao(de, texto) {
   const b = el('div', { class: 'balao' + (de === 'dono' ? ' eu' : '') });
@@ -3660,38 +3800,80 @@ function chatBalao(de, texto) {
     .map(l => ((l.match(/\*/g) || []).length % 2 ? l.replace(/\*/g, '') : l)).join('\n')
     .split(/(\*[^*\n]+\*)/).forEach(p => { if (/^\*[^*\n]+\*$/.test(p)) b.append(el('strong', { text: p.slice(1, -1) })); else if (p) b.append(document.createTextNode(p)); });
   const m = $('chatMsgs'); m.append(b); m.scrollTop = m.scrollHeight;
+  if ($('painelChat').hidden && de !== 'dono' && texto !== 'digitando…') { CHAT.novas++; const s = $('balaoSelo'); s.textContent = CHAT.novas; s.hidden = false; }
   return b;
 }
-function chatAbrir() {
-  const p = $('painelChat');
-  const cab = el('div', { class: 'cab-chat' }, el('h2', { id: 'chatTitulo', text: 'Assistente de gestão' }),
-    el('button', { class: 'btn-ic', type: 'button', 'aria-label': 'Fechar', onclick: chatFechar }, icone('fechar')));
-  if (sem('assistente_dono')) {
-    trocar(p, cab, el('div', { class: 'corpo-chat' }, travaPlano('Pergunte pela agenda, pelos resultados e pelos documentos, e peça para marcar, remarcar ou bloquear horários, aqui ou no seu WhatsApp.')));
-  } else if (!ligado('assistente_dono_ativa')) {
-    trocar(p, cab, el('div', { class: 'corpo-chat' }, el('p', { class: 'mudo', text: 'O assistente de gestão está desligado.' }),
-      ehDono() ? btn('Ligar em Conta › Assistente de gestão', null, 'pri', null, { 'data-ir': 'conta/gestao' }) : el('p', { class: 'dica', text: 'Só o dono da conta liga o assistente.' })));
-    CHAT.pronto = false;
-  } else if (!CHAT.pronto) {
+const chatCab = extra => el('div', { class: 'cab-chat' }, el('h2', { id: 'chatTitulo', text: 'Assistente de gestão' }),
+  el('div', { class: 'cab-acoes' }, extra, el('button', { class: 'btn-ic', type: 'button', 'aria-label': 'Fechar', onclick: chatFechar }, icone('fechar'))));
+function chatApres(i) {
+  const p = $('painelChat'), fim = () => { if (CHAT.apres !== 'visto') { CHAT.apres = 'visto'; c29('tour_marcar', { tela: 'assistente_gestao', estado: 'visto' }); } };
+  const passo = n => chatApres(n), conversa = t => { fim(); chatConversa(); if (t) { const c = $('chatTexto'); c.value = t; cresce(c); c.focus(); } };
+  const lista = l => el('ul', { class: 'apres-lista' }, l.map(([a, b]) => el('li', {}, icone('ok', 'p'), el('span', {}, el('b', { text: a }), ' ' + b))));
+  const corpo = [[el('h3', { class: 'apres-tit', text: 'Peça, em vez de procurar nos ajustes' }),
+    el('p', { text: 'O assistente de gestão responde sobre a agenda e os resultados e muda os ajustes do painel por você. É só escrever do jeito que você falaria com a recepção.' }),
+    lista([['Pergunte:', '“Quem vem amanhã?”'], ['Peça na agenda:', '“Bloqueia sexta à tarde.”'], ['Mude um ajuste:', '“Sábado agora atendemos das 8h às 12h.”']])],
+  [el('h3', { class: 'apres-tit', text: 'Do simples ao mais completo' }), el('p', { class: 'mudo', text: 'Toque num exemplo para começar com ele.' }),
+    el('div', { class: 'apres-exemplos' }, CHAT_EXEMPLOS().map(([n, f, l]) => el('button', { type: 'button', class: 'apres-exemplo', onclick: () => conversa(f) },
+      el('span', { class: 'legenda', text: n }), el('span', { class: 'frase', text: '“' + f + '”' }), el('span', { class: 'dica', text: 'Em vez de ' + l }))))],
+  [el('h3', { class: 'apres-tit', text: 'Nada muda sem o seu “sim”' }),
+    el('ol', { class: 'apres-passos' }, [['Ele mostra a mudança:', 'onde fica, como está e como vai ficar.'], ['Você confirma', 'com “Confirmar” ou escrevendo “sim”. Sem isso, nada é gravado.'],
+      ['Não gostou?', 'Toque em “Desfazer”, logo abaixo do que mudou. Vale por 24 horas.']].map(([a, b]) => el('li', {}, el('b', { text: a }), ' ' + b))),
+    el('p', { class: 'dica', text: 'Para rever esta apresentação, toque em “Como funciona”, no alto da conversa.' })]][i];
+  trocar(p, chatCab([el('span', { class: 'legenda num', text: (i + 1) + ' de 3' }), btn('Pular', () => conversa(), 'fant')]),
+    el('div', { class: 'apres' }, el('div', { class: 'apres-pontos', 'aria-hidden': 'true' }, [0, 1, 2].map(n => el('span', { class: n === i ? 'atual' : '' }))), corpo),
+    el('div', { class: 'apres-pe' }, btn(i < 2 ? 'Continuar' : 'Começar', () => i < 2 ? passo(i + 1) : conversa(), 'pri plena')));
+  CHAT.emApres = true;
+  const f = p.querySelector('.apres-pe button'); if (f) f.focus();
+}
+function chatConversa() {
+  const p = $('painelChat'); CHAT.emApres = false;
+  const cab = chatCab(btn('', () => chatApres(0), 'fant como', 'info', { 'aria-label': 'Como funciona' }));
+  cab.querySelector('.como').append(el('span', { class: 'como-txt', text: 'Como funciona' }));
+  if (!CHAT.pronto) {
     CHAT.pronto = true; CHAT.hist = [];
     const txt = el('textarea', { class: 'entrada', id: 'chatTexto', rows: '1', 'aria-label': 'Sua pergunta', placeholder: 'Pergunte ou peça algo', enterkeyhint: 'send' });
     txt.addEventListener('input', () => cresce(txt));
     txt.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); chatEnviar(); } });
-    trocar(p, cab, el('p', { class: 'dica pad-x', text: 'Também no seu WhatsApp, pelos números autorizados.' }),
-      el('div', { class: 'chat-msgs', id: 'chatMsgs', role: 'log', 'aria-live': 'polite' }),
-      el('div', { class: 'chat-sug', id: 'chatSugestoes' }, CHAT_SUGESTOES.map(t => el('button', { type: 'button', text: t, onclick: () => { txt.value = t; chatEnviar(); } }))),
-      el('div', { class: 'chat-in' }, txt, el('button', { class: 'btn pri', type: 'button', id: 'chatEnviar', text: 'Enviar', onclick: chatEnviar })));
-    chatBalao('assistente', 'Oi! Pergunte sobre a agenda, os resultados ou os documentos dos pacientes.' + (ligado('dono_pode_editar') ? ' Também posso marcar, remarcar e bloquear horários, e mudar os ajustes do painel. Sempre mostro o que vou fazer e peço sua confirmação antes.' : ''));
+    CHAT.corpo = [ZAP() ? el('p', { class: 'dica pad-x', text: 'Também no seu WhatsApp, pelos números autorizados.' }) : null,
+      el('div', { class: 'chat-msgs', id: 'chatMsgs', role: 'log', 'aria-live': 'polite', 'aria-label': 'Conversa com o assistente de gestão' }),
+      el('div', { id: 'chatSugestoes' }, el('p', { class: 'legenda pad-x', text: 'Experimente pedir' }),
+        el('div', { class: 'chat-sug' }, CHAT_SUGESTOES().map(t => el('button', { type: 'button', text: t, onclick: () => { txt.value = t; chatEnviar(); } })))),
+      el('div', { class: 'chat-in' }, txt, el('button', { class: 'btn pri', type: 'button', id: 'chatEnviar', text: 'Enviar', onclick: chatEnviar }))];
+    trocar(p, cab, CHAT.corpo);
+    chatBalao('assistente', 'Oi! Pergunte sobre a agenda' + (ZAP() ? ', os resultados ou os documentos dos pacientes' : ' e os resultados') + (ligado('dono_pode_editar')
+      ? ', ou peça uma mudança nos ajustes. Sempre mostro o que vou mudar e só gravo depois do seu “sim”.' : '. Para eu mudar a agenda e os ajustes, o dono liga “Pode fazer alterações” em Conta › Assistente de gestão.'));
+    if (ligado('dono_pode_editar')) c13('', null, 'listar').then(r => {
+      const l = (r && Array.isArray(r.desfazer_lista) ? r.desfazer_lista : []).filter(x => x && x.proposta);
+      if (l.length) chatMudou(l.map(x => String(x.o_que || '').replace(/\s*\([^()]*\)\s*$/, '') + (x.quando ? ', ' + x.quando : '')), l);
+    }).catch(() => {});
+  } else trocar(p, cab, CHAT.corpo);
+  const m = $('chatMsgs'); m.scrollTop = m.scrollHeight;
+  const c = $('chatTexto'); if (c && !c.value) c.focus();
+}
+function chatAbrir() {
+  const p = $('painelChat');
+  CHAT.novas = 0; $('balaoSelo').hidden = true;
+  if (sem('assistente_painel')) return;
+  if (!ligado('assistente_dono_ativa')) {
+    trocar(p, chatCab(), el('div', { class: 'corpo-chat' }, el('p', { class: 'mudo', text: 'O assistente de gestão está desligado.' }),
+      ehDono() ? btn('Ligar em Conta › Assistente de gestão', null, 'pri', null, { 'data-ir': 'conta/gestao' }) : el('p', { class: 'dica', text: 'Só o dono da conta liga o assistente, em Conta › Assistente de gestão.' })));
+    CHAT.pronto = false;
+  } else if (CHAT.apres === 'visto') chatConversa();
+  else {
+    trocar(p, chatCab(), el('div', { class: 'corpo-chat' }, esqueleto()));
+    c29('tour_ler', {}).then(r => { const t = r && r.ok && r.tour || {}; CHAT.apres = t.assistente_gestao === 'visto' ? 'visto' : 'nao';
+      if (!p.hidden) { if (CHAT.apres === 'visto') chatConversa(); else chatApres(0); } });
   }
   p.hidden = false;
-  const origem = document.activeElement;
+  const origem = $('btnBalao');
   const tecla = e => { if (e.key === 'Escape' && !JANELAS.length) { e.preventDefault(); chatFechar(); } };
   document.addEventListener('keydown', tecla);
-  chatFecharJanela = () => { document.removeEventListener('keydown', tecla); if (origem && origem.isConnected) origem.focus(); };
+  chatFecharJanela = () => { document.removeEventListener('keydown', tecla); if (origem && !origem.hidden) origem.focus(); };
   if (!p.contains(document.activeElement)) { const f = $('chatTexto') || p.querySelector('button'); if (f) f.focus(); }
 }
 function chatFechar() {
-  $('painelChat').hidden = true;
+  if (CHAT.emApres) { CHAT.emApres = false; if (CHAT.apres !== 'visto') { CHAT.apres = 'visto'; c29('tour_marcar', { tela: 'assistente_gestao', estado: 'visto' }); } }
+  $('painelChat').hidden = true; document.body.classList.remove('teclado');   // o balão volta já, para receber o foco
   if (chatFecharJanela) { const f = chatFecharJanela; chatFecharJanela = null; f(); }
 }
 function chatConfirmacao() {
@@ -3718,9 +3900,23 @@ function chatAjustesRecarregar() {
   }).catch(() => {});
   if (!sem('medicos')) medCarregar();
 }
-function chatMudou(lista) {
-  const cartao = el('div', { class: 'chat-cartao' }, el('p', { class: 'legenda', text: 'O que mudou' }), el('ul', {}, lista.map(t => el('li', {}, icone('ok', 'p'), ' ' + t))));
+function chatMudou(lista, desfazer) {
+  const d = (desfazer || []).filter(x => x && x.proposta);
+  const cartao = el('div', { class: 'chat-cartao' }, el('p', { class: 'legenda', text: 'O que mudou' }), el('ul', {}, lista.map(t => el('li', {}, icone('ok', 'p'), ' ' + t))),
+    d.map(x => btn(d.length > 1 ? 'Desfazer: ' + String(x.o_que || '').replace(/\s*\([^()]*\)\s*$/, '') : 'Desfazer', e => chatDesfazer(x, e.currentTarget), 'sec desfazer', 'desfazer')),
+    d.length ? el('p', { class: 'dica', text: 'Dá para desfazer por 24 horas.' }) : null);
   const m = $('chatMsgs'); m.append(cartao); m.scrollTop = m.scrollHeight;
+}
+const DESFAZER_FIM = ['vencida', 'ja_desfeita', 'mudou_depois', 'criou', 'sem_mudanca', 'nao_gravada'];
+function chatDesfazer(x, b) {
+  if (CHAT.ocupado) return;
+  CHAT.ocupado = true; b.disabled = true;
+  const pedido = 'Desfazer: ' + (String(x.o_que || '').replace(/\s*\([^()]*\)\s*$/, '') || 'a mudança');
+  c13('', null, String(x.proposta)).then(r => {
+    const resp = (r && r.resposta) || 'Não consegui desfazer agora. Tente de novo em instantes.';
+    chatBalao('assistente', resp); CHAT.hist.push({ de: 'dono', texto: pedido }, { de: 'assistente', texto: resp });
+    if (r && r.desfeito === true) { chatMudou(r.mudou || []); chatAjustesRecarregar(); rapida('Desfeito.'); } else b.disabled = DESFAZER_FIM.includes(String(r && r.erro || ''));
+  }).catch(() => { b.disabled = false; chatBalao('assistente', 'Sem conexão agora. Nada foi desfeito; tente de novo.'); }).then(() => { CHAT.ocupado = false; });
 }
 function chatEnviar() {
   const caixa = $('chatTexto'), txt = caixa.value.trim();
@@ -3735,9 +3931,9 @@ function chatEnviar() {
     espera.remove();
     const resp = (r && r.resposta) || 'Não consegui responder agora. Tente de novo em instantes.';
     chatBalao('assistente', resp); CHAT.hist.push({ de: 'assistente', texto: resp });
-    document.querySelectorAll('#chatMsgs .chat-cartao button').forEach(b => { b.disabled = true; });
+    document.querySelectorAll('#chatMsgs .chat-cartao button:not(.desfazer)').forEach(b => { b.disabled = true; });
     const mudou = r && Array.isArray(r.mudou) ? r.mudou : null, areas = r && Array.isArray(r.areas) ? r.areas : [];
-    if (mudou && mudou.length) chatMudou(mudou);
+    if (mudou && mudou.length) chatMudou(mudou, r.desfazer);
     if (r && r.confirmar === true) chatConfirmacao();
     if (!mudou || areas.includes('agenda')) {
       const antes = JSON.stringify((AG.dados || []).map(a => [a.id, a.inicio, a.status]));
@@ -3772,7 +3968,7 @@ function abrirPainel(termos) {
     REC = resp.recursos && typeof resp.recursos === 'object' ? resp.recursos : null;
     if (!REC) { // servidor antigo, sem "recursos": a regra de antes, pelo nome do plano
       const g = !/^essencial/i.test(String(RO.plano || '')) && !!RO.plano;
-      REC = {}; GESTAO.forEach(k => { REC[k] = g; });
+      REC = { assistente_painel: true }; GESTAO.forEach(k => { REC[k] = g; });
     }
     if (resp.limite_catalogo) LIMITE_CATALOGO = resp.limite_catalogo;
     CONTA = resp.conta || {};
@@ -3785,9 +3981,9 @@ function abrirPainel(termos) {
       c24, precos: ASSIN_PRECOS, assin: assinCarregar, esperar: ms => { ASSIN_ESPERA = Date.now() + ms; },
       primeiro: Object.freeze({ c23, foneBonito, passosF, sairPainel, zapNoCelular, zapCodigoBonito, ler: () => ({ val: { ...VAL }, ro: { ...RO }, conta: { ...CONTA } }) }),
       importar: Object.freeze({ $, el, anexar, trocar, icone, btn, aviso, vazio, pl, largura, baixarArquivo, d24, p24, c12, rapida, confirmar, sem, ligado, ir,
-        contar, indicador, MED, agCarregar, PAC, PAC_ERROS, pacErro, pacTel, passosF, impDesfazer }) });
+        contar, indicador, MED, agCarregar, PAC, PAC_ERROS, pacErro, pacTel, passosF, impDesfazer, fuso: () => TZ }) });
     const passo = PAPEL === 'dono' && termos && ['clinica', 'whatsapp'].includes(termos.primeiro_acesso) ? termos.primeiro_acesso : '';
-    if (passo) { primeiroAbrir(passo); return; }
+    if (passo) { primeiroAbrir(passo, termos); return; }
     montarNav();
     $('app').hidden = false;
     if (sessao) termosConferir(termos);
@@ -3798,12 +3994,12 @@ function abrirPainel(termos) {
     if (novo) ['/painel/app.js', '/painel/tour.js'].forEach(src => { const s = el('script', { src, defer: true }); document.head.append(s); });
   }).catch(() => { $('carregando').hidden = true; mostrarErro('Sem conexão. Confira a internet e abra o painel de novo.'); });
 }
-function primeiroAbrir(passo) {
+function primeiroAbrir(passo, termos) {
   $('app').hidden = true; $('primeiro').hidden = false;
   $('btnPrimSair').addEventListener('click', e => sairPainel(e.currentTarget));
   const falha = () => trocar($('primTela'), vazio('A página não abriu', 'Confira a internet e abra o painel de novo.', btn('Tentar de novo', () => location.reload(), 'sec')));
   const s = el('script', { src: '/painel/primeiro.js' });
-  s.onload = () => { if (window.rxPrimeiro) window.rxPrimeiro.abrir(passo); else falha(); }; s.onerror = falha; document.head.append(s);
+  s.onload = () => { if (window.rxPrimeiro) window.rxPrimeiro.abrir(passo, termos); else falha(); }; s.onerror = falha; document.head.append(s);
 }
 if (!sessao) entradaAbrir();
 else c29('termos_estado').then(r => { if (r && r.so_baixar === true) fimContratoMostrar(r.papel); else abrirPainel(r); });

@@ -15,7 +15,9 @@ const TELAS = [['hoje', 'Hoje'], ['clientes', 'Clientes'], ['clientes/CLI-001', 
   ['api', 'API (Enterprise)'], ['ajustes', 'Ajustes da Central'], ['mais', 'Mais'], ['clientes/CLI-001/cobranca', FICHA, 'janela'],
   // IA da Central e Métricas (rxsync-sistema sql/061, DEC-145 e DEC-146): a tela Métricas e o assistente aberto, com uma
   // resposta e as 3 propostas (níveis 1, 2 e 3), em cima da ficha da clínica.
-  ['metricas', 'Métricas'], ['clientes/CLI-001', FICHA, 'assistente']];
+  ['metricas', 'Métricas'], ['clientes/CLI-001', FICHA, 'assistente'],
+  // O programa de indicação (rxsync-sistema sql/147, DEC-297): a lista, a indicação e a janela do "Vale".
+  ['financeiro/indicacoes', 'Indicações'], ['financeiro/indicacoes/31', 'Clínica Aurora → Aurora Centro'], ['financeiro/indicacoes/31', 'Clínica Aurora → Aurora Centro', 'vale']];
 const APARELHOS = [['celular', { width: 390, height: 844 }, true], ['ipad_em_pe', { width: 820, height: 1180 }, true], ['ipad_deitado', { width: 1180, height: 820 }, true], ['computador', { width: 1440, height: 900 }, false]];
 const TEMAS = ['claro', 'escuro'];
 
@@ -78,6 +80,7 @@ for (const tema of TEMAS) for (const [nomeAp, vp, toque] of APARELHOS) {
     if (extra === 'protegidos') { await page.getByRole('button', { name: 'Mostrar os dados protegidos' }).click(); await page.waitForSelector('[data-sensivel]'); }
     if (extra === 'assistente') { await page.locator('#btn-assistente').click(); await page.fill('#ia-texto', 'Quantas clínicas estão no ar?'); await page.click('#ia-enviar');
       await page.waitForSelector('#assistente .ia-proposta'); await page.waitForTimeout(250); }
+    if (extra === 'vale') { await page.getByRole('button', { name: 'Vale', exact: true }).first().click(); await page.waitForSelector('#camada .janela'); await page.waitForTimeout(250); }
     if (extra === 'janela') { await page.getByRole('button', { name: 'Trocar o plano' }).first().click(); await page.waitForSelector('#camada .janela'); await page.waitForTimeout(250); }
     await page.evaluate(() => document.querySelectorAll('#conteudo details').forEach(d => { d.open = true; }));
     const med = await page.evaluate(medir);

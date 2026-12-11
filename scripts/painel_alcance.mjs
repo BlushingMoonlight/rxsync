@@ -46,7 +46,7 @@ const rotaPainel = hash => { const partes = String(hash).replace(/^#/, '').split
 const NAO_TOCAR = /^(sair|excluir|apagar|desconectar|cancelar a conta|cancelar e excluir|pausar|retomar|enviar|mandar|confirmar|remover|desfazer|reenviar|copiar|baixar|exportar|imprimir|atualizar|tentar de novo|descartar|resolvido|marcar|desmarcar|chegou|faltou|paga\b|não paga|ligar|desligar|sincronizar|conectar|salvar|recusar|aprovar|bloquear o|suspender|reativar|encerrar|gerar|criar|adicionar|incluir|convidar|trocar|mudar a senha|testar|já fiz|fechar|cancelar$|buscar|perguntar|limpar|juntar|importar$|escolher arquivo|abrir no whatsapp|ligar para|voltar ao whatsapp)/i;
 
 // ---------------------------------------------------------------- painel: o n8n simulado (o mesmo jeito do painel_p1.mjs)
-const RECURSOS = ['documentos', 'fila', 'pesquisa', 'reconhecer', 'tipo_visita', 'empilhamento', 'preconsulta', 'medicos', 'relacionamento', 'assistente_dono', 'pacientes'];
+const RECURSOS = ['documentos', 'fila', 'pesquisa', 'reconhecer', 'tipo_visita', 'empilhamento', 'preconsulta', 'medicos', 'relacionamento', 'assistente_dono', 'assistente_painel', 'pacientes'];
 const AGENDA = [
   { id: 1, nome_paciente: 'Maria Souza', telefone_paciente: '48999990001', servico: 'Consulta', inicio: h(2), fim: h(2.5), status: 'confirmado', visto: false, criado_por: 'ia' },
   { id: 2, nome_paciente: 'João Lima', telefone_paciente: '48999990002', servico: 'Retorno', inicio: h(4), fim: h(4.5), status: 'confirmado', visto: true, pago_em: h(-1) }];
@@ -60,11 +60,11 @@ function responderPainel(caminho, b) {
     if (b.acao === 'assistente_estado') return { ok: true, ativo: true, status: 'Ativo', pode_pausar: true };
     if (b.acao === 'equipe_listar') return { ok: true, limite: 3, pessoas: [{ id: 1, email: 'dono@clinica.test', papel: 'dono', situacao: 'ativa' }] };
     if (b.acao === 'acessos_recentes') return { ok: true, acessos: [{ quando: h(-2), o_que: 'Entrou', quem: 'dono · d•••@clinica.test', aparelho: 'iPad · Safari' }] };
-    return { ok: true, pendente: false, versao: '2026-12-v12' };
+    return { ok: true, pendente: false, versao: '2026-12-v16' };
   }
   if (caminho === 'autoedicao') {
     if (b.acao === 'abrir') return { ok: true, papel: 'dono', editaveis: { nome_exibicao: 'Clínica Sorriso', fuso_horario: 'America/Sao_Paulo', lembrete_ativo: 'SIM', assistente_dono_ativa: 'SIM', func_pagamento_link: 'SIM', func_reservio: 'SIM' },
-      somenteLeitura: { plano: 'Gestão Inteligente', numero_whatsapp: '5548999990000', razao_social: 'Sorriso Ltda' }, recursos: Object.fromEntries(RECURSOS.map(k => [k, true])), limite_catalogo: 2000, conta: { situacao: 'ativo', no_ar: true } };
+      somenteLeitura: { plano: 'Gestão Inteligente', numero_whatsapp: '5548999990000', razao_social: 'Sorriso Ltda' }, recursos: Object.fromEntries(RECURSOS.map(k => [k, true])), limite_catalogo: 2000, conta: { situacao: 'ativo', no_ar: true, indicacao: { pode: true, a_usar: 1 } } };
     if (b.acao === 'agenda_listar') return { ok: true, data: AGENDA };
     if (b.acao === 'agenda_grade_listar') return { ok: true, data: [1, 2, 3, 4, 5].map(d => ({ dia: d, inicio: '08:00', fim: '18:00' })) };
     if (b.acao === 'agenda_medicos_listar') return { ok: true, data: { modo_medicos: false, funcoes_padrao: { agendamento: true }, medicos: [{ id: 1, nome: 'Dra. Ana', ativo: true, funcoes: {}, tipos: [], grade: [] }] } };
@@ -74,7 +74,9 @@ function responderPainel(caminho, b) {
     if (b.acao === 'paciente_duplicados') return { ok: true, data: { ok: true, grupos: [] } };
     if (b.acao === 'paciente_importacoes') return { ok: true, data: { ok: true, importacoes: [] } };
     if (b.acao === 'assinatura_ver' && SEM_PLANO) return { ok: true, assinatura: ASSIN_SEM_PLANO };
-    if (b.acao === 'assinatura_ver') return { ok: true, assinatura: { situacao: 'em_dia', plano_chave: 'gestao', plano: 'Gestão Inteligente', forma: 'mensal', valor: '599', abertas: [], pagas: [] } };
+    if (b.acao === 'assinatura_ver') return { ok: true, assinatura: { situacao: 'em_dia', plano_chave: 'gestao', plano: 'Gestão Inteligente', forma: 'mensal', valor: '599', abertas: [], pagas: [], indicacao: { gratis: ['15/01/2027'], a_usar: 1 } } };
+    // rxsync-sistema DEC-299: Conta › Indicar uma clínica.
+    if (b.acao === 'assinatura_indicacao') return { ok: true, indicacao: { pode: true, codigo: 'K7M4PX', link: 'https://rxsync.com.br/contratar.html?indicacao=K7M4PX', meses: { ganhos: 1, usados: 0, a_usar: 1 }, gratis: ['15/01/2027'], lista: [] } };
     if (b.acao === 'faq_listar') return { ok: true, data: { ok: true, itens: [] } };
     if (b.acao === 'agenda_chamados') return { ok: true, data: { ok: true, chamados: [] } };
     return { ok: true, data: [] };
@@ -109,8 +111,9 @@ async function tocaveis(page, dentroDe) {
       }
       return '';
     };
-    // O chat do assistente de gestão (painel) e o da Central ficam de fora: os botões dele mandam perguntas.
-    return lista.map((e, i) => ({ i, e })).filter(({ e }) => visivel(e) && !e.disabled && !e.matches('[role=switch]') && !(topo && !topo.contains(e)) && !e.closest('#painelChat, #chatCentral, .chat-lado'))
+    // O chat do assistente de gestão (painel) e o da Central ficam de fora: os botões dele mandam perguntas. O balão do canto
+    // (rxsync-sistema DEC-326) também: é a entrada de uma ferramenta da casca, não uma ação da tela.
+    return lista.map((e, i) => ({ i, e })).filter(({ e }) => visivel(e) && !e.disabled && !e.matches('[role=switch]') && !(topo && !topo.contains(e)) && !e.closest('#painelChat, #chatCentral, .chat-lado, .balao-ia'))
       .map(({ e, i }) => ({ i, rotulo: nomeDe(e).replace(/\s+/g, ' ').trim().slice(0, 80), grupo: grupoDe(e).replace(/\s+/g, ' ').slice(0, 60),
         ir: e.getAttribute('data-ir') || e.getAttribute('data-area') || ((e.getAttribute('href') || '').startsWith('#') ? e.getAttribute('href').slice(1) : null),
         fora: e.tagName === 'A' && !!e.getAttribute('href') && !e.getAttribute('href').startsWith('#') && !e.getAttribute('href').startsWith('/painel') && !e.getAttribute('href').startsWith('/central'),
@@ -132,7 +135,7 @@ async function botoesECampos(page, naJanela) {
       if (!t.trim()) t = e.getAttribute('aria-label') || (e.getAttribute('aria-labelledby') || '').split(/\s+/).map(i => (document.getElementById(i) || {}).textContent || '').join(' ');
       return String(t || '').replace(/\s+/g, ' ').trim().slice(0, 80);
     };
-    const fora = e => e.closest('#painelChat, #chatCentral, .chat-lado') || (!naJanela && jan && jan.contains(e));
+    const fora = e => e.closest('#painelChat, #chatCentral, .chat-lado') || (!naJanela && jan && jan.contains(e));   // o balão do canto (DEC-326) conta como botão da tela: o nome dele vale nos caminhos
     const botoes = [...new Set([...raiz.querySelectorAll('button, a[href], [role=tab], [role=switch], [role=option], summary')].filter(e => visivel(e) && !fora(e)).map(nome).filter(Boolean))];
     const tela = e => { const s = e.closest('section[data-tela], .tela, main'); return !s || visivel(s); };
     const campos = naJanela ? [] : [...new Set([...document.querySelectorAll('[data-estado-campo]')].filter(tela).map(e => e.getAttribute('data-estado-campo')))];
@@ -164,7 +167,7 @@ async function explorar(page, op) {
     // Método de produto (rxsync-sistema docs/front/metodo.md, regras 1 e 5): quantas ações principais aparecem na tela
     // (fora das folhas e janelas) e quantas ações rápidas o item mostra. Só avisa: a tela pode ter um caso que a regra admite.
     if (!disposicao.has(rota)) disposicao.set(rota, await page.evaluate(visivelSrc => { const visivel = eval(visivelSrc);
-      const fora = e => !e.closest('.janela, .folha, [role=dialog], [role=alertdialog], #painelChat, #chatCentral, .chat-lado');
+      const fora = e => !e.closest('.janela, .folha, [role=dialog], [role=alertdialog], #painelChat, #chatCentral, .chat-lado, .balao-ia');
       const pri = [...document.querySelectorAll('.btn.pri')].filter(e => visivel(e) && fora(e)).map(e => e.textContent.replace(/\s+/g, ' ').trim());
       const rapidas = Math.max(0, ...[...document.querySelectorAll('.rapidas')].filter(visivel).map(r => [...r.querySelectorAll('button')].filter(visivel).length));
       return { pri: [...new Set(pri)], rapidas }; }, visivelJs));
@@ -356,11 +359,13 @@ if (!SO || SO === 'central') for (const largura of LARGURAS_CENTRAL) {
   ok(!faltam.length, `Central, ${largura} px: ${esperadas.length - faltam.length} de ${esperadas.length} telas alcançadas só tocando a partir do início` + lista(faltam));
   ok(!r.quebrados.length, `Central, ${largura} px: nenhum botão leva a uma tela que não existe` + lista(r.quebrados));
   avisarDisposicao('Central', largura, r.disposicao);
+  // Um aviso de "Precisa da sua atenção" que leva a uma seção do Mais ("Atenção: 1 indicação para conferir") não muda o pai
+  // dela: o caminho continua "Mais › Financeiro" no celular.
   // A Central não tem diagrama de navegação próprio: cada seção sai do menu (lateral no computador, barra e "Mais" no
   // celular) e as abas e a ficha saem da própria seção.
   const paiCentral = x => x.includes('/') ? x.split('/')[0] : 'hoje';
   const raizesC = Object.fromEntries([['hoje', []]]);
-  const { cam } = caminhosPeloDiagrama([...r.alcancadas].filter(x => x !== 'hoje'), r.arestas, x => (x.includes('/') ? x.split('/')[0] : (r.arestas.some(a => a.de === 'mais' && a.para === x) && !r.arestas.some(a => a.de === 'hoje' && a.para === x) ? 'mais' : 'hoje')), raizesC, true);
+  const { cam } = caminhosPeloDiagrama([...r.alcancadas].filter(x => x !== 'hoje'), r.arestas, x => (x.includes('/') ? x.split('/')[0] : (r.arestas.some(a => a.de === 'mais' && a.para === x) && !r.arestas.some(a => a.de === 'hoje' && a.para === x && !/^[^›]*: \d/.test(a.rotulo)) ? 'mais' : 'hoje')), raizesC, true);
   for (const c of comGrupos(cam, r.arestas, paiCentral, r, todosBotoes.central)) todosCaminhos.central.add(c);
   if (largura >= 1024 || LARGURAS_CENTRAL.length === 1) for (const c of cam.values()) if (c && c.length && semExemplo(c.join(' › '))) todasTelas.central.add(c.join(' › '));
   if (process.env.ALCANCE_MOSTRAR) console.log([...cam].map(([k, v]) => '  ' + k + ' ← ' + (v ? v.join(' › ') : '(sem ligação)')).join('\n'));

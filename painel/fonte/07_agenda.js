@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------- Agenda (molde B; o calendário é uma variante da Lista)
 // Uma fileira de controles antes da lista; "+ Nova consulta" fixo embaixo no celular; "Ajustes da agenda" ao lado do
 // ⋯ (#219; antes "Horários", DEC-197); o raro no ⋯ (Bloquear horário, Exportar, Canceladas). A consulta abre numa folha (celular) ou ao lado da lista (iPad deitado e computador).
-const AG = { dados: [], carregou: false, filtro: 'novos', naoPagas: null, visao: window.innerWidth < 768 ? 'dia' : 'semana', cal: [], calReq: 0, aberta: null };
+const AG = { dados: [], carregou: false, filtro: 'novos', naoPagas: null, semTel: null, visao: window.innerWidth < 768 ? 'dia' : 'semana', cal: [], calReq: 0, aberta: null };
 const MED = { dados: [], modo: false, reservio: false, padrao: { agendamento: true }, filtro: '' };   // agenda por médico (modo_medicos vem do servidor)
 const GRADE = { dados: [] };
 let calRef = hojeLocal();
@@ -23,7 +23,7 @@ function agCarregar() {
   return d24('agenda_listar').then(rows => {
     AG.dados = comoLista(rows); AG.carregou = true;
     if (!agGrupos().novos.length && AG.filtro === 'novos') AG.filtro = 'proximos';
-    agSelo(); agRender(); hojeRender();
+    agSelo(); agRender(); hojeRender(); agSemTelCarregar();
     if (AG.visao !== 'lista' && !(AG.visao === 'dia' && estreito())) calCarregar();
   }).catch(() => { AG.carregou = true; const l = $('agLista'); if (l) trocar(l, el('div', { class: 'cartao' }, vazio('Não deu para carregar', 'A agenda não carregou agora.', btn('Tentar de novo', agCarregar, 'sec')))); });
 }
@@ -32,6 +32,11 @@ const estreito = () => window.innerWidth < 768;
 function agNaoPagasCarregar() {
   return d24('agenda_listar', { nao_pagas: true }).then(rows => { AG.naoPagas = comoLista(rows); agRender(); })
     .catch(() => { AG.naoPagas = []; agRender(); rapida('Não consegui carregar as consultas não pagas.'); });
+}
+// As consultas futuras sem telefone (rxsync-sistema DEC-329): vieram da importação e não recebem lembrete até alguém
+// completar. Hoje mostra quantas ("Precisa de você"); a Agenda lista no filtro "Sem telefone", que só aparece com alguma.
+function agSemTelCarregar() {
+  return d24('agenda_listar', { sem_telefone: true }).then(rows => { AG.semTel = comoLista(rows).filter(a => !/\d/.test(a.telefone_paciente || '')); agRender(); hojeRender(); }).catch(() => {});
 }
 const agPagoTxt = a => a.pago_origem === 'remarcada' ? 'Paga (remarcada)' : a.pago_origem === 'asaas' ? 'Paga (Asaas)' : 'Paga';
 const podePagar = a => !ehBloqueio(a) && (agAtiva(a) || a.pago_em);
@@ -89,7 +94,7 @@ function agMostrar() {
 }
 const AG_FIL = [['novos', 'Novas'], ['proximos', 'Próximas'], ['passados', 'Passadas'], ['cancelados', 'Canceladas'], ['naopagas', 'Não pagas']];
 // DEC-248: com o Reservio conectado, uma opção a mais: as tarefas para fazer no Reservio (não são só consultas).
-const agFil = () => rsvConectado() ? AG_FIL.concat([['reservio', 'Para fazer no Reservio']]) : AG_FIL;
+const agFil = () => (rsvConectado() ? AG_FIL.concat([['reservio', 'Para fazer no Reservio']]) : AG_FIL).concat((AG.semTel || []).length || AG.filtro === 'semtel' ? [['semtel', 'Sem telefone']] : []);
 // Filtro da Lista no celular: uma folha com as opções (e o médico, na agenda por médico); tocar aplica e fecha.
 function agFiltroFolha() {
   const qtd = AG.contagem || (() => '');
@@ -105,7 +110,7 @@ function agRender() {
   const lista = $('agLista'); if (!lista || !AG.carregou) return;
   if (AG.visao === 'dia' && estreito()) return calCarregar();
   if (AG.visao !== 'lista') return;
-  const g = agGrupos(AG.dados.filter(medFiltra)); g.naopagas = (AG.naoPagas || []).filter(medFiltra); g.reservio = rsvTarefas();
+  const g = agGrupos(AG.dados.filter(medFiltra)); g.naopagas = (AG.naoPagas || []).filter(medFiltra); g.reservio = rsvTarefas(); g.semtel = (AG.semTel || []).filter(medFiltra);
   const FIL = agFil();
   if (AG.filtro === 'reservio' && !rsvConectado()) AG.filtro = 'novos';
   const qtd = k => k === 'naopagas' && AG.naoPagas === null ? '' : ' (' + g[k].length + ')';
@@ -117,6 +122,7 @@ function agRender() {
   const itens = g[AG.filtro] || [];
   const topo = [];
   if (AG.filtro === 'naopagas') topo.push(el('p', { class: 'mudo peq bloco', text: AG.naoPagas === null ? 'Carregando…' : 'Consultas confirmadas sem pagamento marcado, dos últimos 180 dias em diante. Marcar como paga é só um registro: nada é cancelado sozinho.' }));
+  if (AG.filtro === 'semtel') topo.push(el('p', { class: 'mudo peq bloco', id: 'agSemTelDica', text: 'Consultas futuras que entraram sem telefone: não recebem lembrete. Abra a consulta, toque em "Remarcar" e ponha o telefone; com ele, o lembrete passa a valer se a importação foi feita com "Mandar lembrete".' }));
   if (AG.filtro === 'cancelados' && itens.length) topo.push(el('div', { class: 'bloco' }, btn('Excluir todas as canceladas (' + itens.length + ')', async ev => {
     const b = ev.currentTarget;
     if (!(await confirmar({ titulo: itens.length === 1 ? 'Excluir a consulta cancelada?' : 'Excluir as ' + itens.length + ' consultas canceladas?', texto: 'Saem de vez da agenda. Não dá para desfazer.', botao: 'Excluir ' + itens.length, perigo: true }))) return;
@@ -133,7 +139,7 @@ function agRender() {
       itens.length ? el('div', { class: 'lista', id: 'agReservio' }, itens.map(rsvTarefaLinha)) : el('div', { class: 'cartao' }, vazio(null, 'Nada para fazer no Reservio.')));
     return;
   }
-  trocar(lista, topo, itens.length ? el('div', { class: 'lista' }, itens.map(a => consultaLinha(a))) : el('div', { class: 'cartao' }, vazio(null, AG.filtro === 'novos' ? 'Nenhuma consulta nova para ver.' : 'Nada por aqui.')));
+  trocar(lista, topo, itens.length ? el('div', { class: 'lista' }, itens.map(a => consultaLinha(a))) : el('div', { class: 'cartao' }, vazio(null, AG.filtro === 'novos' ? 'Nenhuma consulta nova para ver.' : AG.filtro === 'semtel' ? 'Todas as consultas futuras têm telefone.' : 'Nada por aqui.')));
 }
 // Uma consulta na lista: tocar abre; a única ação na linha é o selo "Paga / Não paga" (regra 7).
 function consultaLinha(a, op) {
@@ -196,7 +202,7 @@ function consultaItem(a) {
     else rapidas.push(btn('Chegou', () => agComparecer(a, 'chegou'), 'sec', 'ok'), btn('Faltou', () => agComparecer(a, 'faltou'), 'sec', 'proibido'));
   }
   const dadosL = [['Quando', fmtQuando(a.inicio) + ' até ' + fmt(a.fim).slice(-5)], bloq ? null : ['Serviço', a.servico], a.medico_id ? ['Médico', medNome(a.medico_id)] : null,
-    bloq ? null : ['Telefone', pacTel(a.telefone_paciente)], bloq ? null : ['Marcada por', externa ? 'o ' + plat : a.criado_por === 'ia' ? 'a assistente' : 'a equipe'],
+    bloq ? null : ['Telefone', pacTel(a.telefone_paciente) || 'Sem telefone: não recebe lembrete'], !bloq && a.lembrete_desligado && pacTel(a.telefone_paciente) ? ['Lembrete', 'Desligado nesta consulta (veio da importação): não recebe lembrete'] : null, bloq ? null : ['Marcada por', externa ? 'o ' + plat : a.criado_por === 'ia' ? 'a assistente' : 'a equipe'],
     a.pagamento_link_enviado_em ? ['Link de pagamento', 'enviado em ' + fmt(a.pagamento_link_enviado_em)] : null,
     a.status === 'cancelado' && !bloq && a.motivo_cancelamento ? ['Motivo do cancelamento', a.motivo_cancelamento === 'outro' ? (a.motivo_cancelamento_outro || 'Outro motivo') : (CANC_MOTIVOS.find(m => m[0] === a.motivo_cancelamento) || [])[1]] : null].filter(x => x && x[1]);
   return [el('div', { class: 'item-cab' }, el('div', { class: 'tx' }, el('h2', { text: bloq ? 'Horário bloqueado' : a.nome_paciente }), el('p', { class: 'mudo', text: fmtQuando(a.inicio) }), el('div', { class: 'etqs' }, tags))),
@@ -210,7 +216,7 @@ function consultaItem(a) {
     // A conversa num bloco só (FD-11): ler aqui (S5) ou abrir no WhatsApp.
     !bloq ? el('div', { class: 'caixa-texto', id: 'agConversa' }, el('p', { class: 'legenda', text: 'Conversa com a assistente' }),
       el('div', { id: 'agConversaArea' }, btn('Ver a conversa', ev => agConversaVer(a, ev.currentTarget.parentNode), 'sec', 'chat')),
-      el('div', { class: 'pilha' }, el('a', { class: 'btn sec', href: zap(a.telefone_paciente), target: '_blank', rel: 'noopener' }, icone('zap', 'p'), 'Abrir no WhatsApp'))) : null,
+      a.telefone_paciente ? el('div', { class: 'pilha' }, el('a', { class: 'btn sec', href: zap(a.telefone_paciente), target: '_blank', rel: 'noopener' }, icone('zap', 'p'), 'Abrir no WhatsApp')) : null) : null,
     // S10 (rxsync-sistema sql/066): desmarcar "vista", raro, longe das ações do dia a dia (regra 7).
     ativa && !bloq && a.visto ? el('div', { class: 'pilha' }, btn('Marcar como não vista', () => agVistoDesfazer(a), 'fant', 'sino')) : null,
     ativa ? el('div', { class: 'perigo-zona' }, btn(bloq ? 'Desbloquear o horário' : 'Cancelar consulta', () => agCancelar(a), 'perigo-sec plena')) : null,
@@ -260,7 +266,7 @@ async function agCancelar(a) {
   const caixaOutro = bloq ? null : el('label', { class: 'campo', for: 'cancOutro', hidden: true }, el('span', { class: 'rot', text: 'Qual?' }), outro);
   if (sel) sel.addEventListener('change', () => { caixaOutro.hidden = sel.value !== 'outro'; });
   const textos = bloq ? ['O horário volta a ficar livre na agenda.'] : ['A consulta de ' + a.nome_paciente + ' é cancelada e o horário vira vaga: se a lista de espera estiver ligada, a assistente oferece a vaga ao próximo da fila.'];
-  if (a.no_externo) textos.push('Essa consulta também está no ' + (a.externo_plataforma === 'reservio' ? 'Reservio' : a.externo_plataforma) + ': cancele lá também.');
+  if (a.no_externo && a.externo_plataforma !== 'importacao') textos.push('Essa consulta também está no ' + (a.externo_plataforma === 'reservio' ? 'Reservio' : a.externo_plataforma) + ': cancele lá também.');
   if (!(await confirmar({ titulo: bloq ? 'Desbloquear o horário?' : 'Cancelar a consulta?', texto: textos, botao: bloq ? 'Desbloquear' : 'Cancelar consulta', perigo: true,
     extra: bloq ? null : [el('label', { class: 'campo', for: 'cancMotivo' }, el('span', { class: 'rot', text: 'Motivo (opcional)' }), sel), caixaOutro] }))) return;
   const motivo = sel && sel.value ? { motivo: sel.value, ...(sel.value === 'outro' ? { motivo_outro: outro.value.trim().slice(0, 100) } : {}) } : {};
@@ -429,7 +435,7 @@ function consultaForm(a) {
       trocar(erro, aviso('perigo', res.erro === 'conflito' ? 'Já existe uma consulta nesse horário. Para marcar mesmo assim, marque "Permitir encaixe" e salve de novo.'
         : res.erro === 'fora_da_grade' ? 'Fora dos horários de atendimento. Para marcar mesmo assim, marque "Permitir encaixe" e salve de novo.'
           : res.erro === 'medico' ? 'Esse médico foi removido. Escolha outro médico ou "Sem médico".' : res.erro === 'tipo_obrigatorio' ? 'Escolha o tipo de consulta.'
-            : res.erro === 'tipo' ? 'Esse tipo de consulta não vale para este médico. Escolha outro tipo.' : res.erro === 'plano' ? (res.mensagem || 'Recurso do plano Gestão Inteligente.') : 'Confira o nome, o telefone e o horário.'));
+            : res.erro === 'tipo' ? 'Esse tipo de consulta não vale para este médico. Escolha outro tipo.' : res.erro === 'telefone' ? 'Esta consulta tem telefone: ele não pode ficar vazio.' : res.erro === 'plano' ? (res.mensagem || 'Recurso do plano Gestão Inteligente.') : 'Confira o nome, o telefone e o horário.'));
     } catch (e) { salvar.disabled = false; salvar.textContent = rsvHora ? 'Salvar ' + rsvHora : 'Salvar'; trocar(erro, aviso('perigo', 'Não foi salvo: sem conexão. Tente de novo.')); }
   });
 }

@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------- Hoje (molde A): está tudo bem e o que eu faço agora?
-// Ordem: estado da conta · primeiros passos (só no começo) · precisa de você · consultas de hoje · amanhã · os 3 números do mês.
+// Ordem: estado da conta (e a pausa, DEC-317) · primeiros passos (só no começo, com o próximo assunto em contexto) · precisa de você · consultas de hoje · amanhã · os 3 números do mês.
 // Usa só o que o servidor já manda: agenda_listar, agenda_documentos, agenda_chamados (S3), assistente_estado, termos_estado, indicadores, abrir
 // e, com o Reservio, o status do workflow 12 (as tarefas para fazer no Reservio, DEC-248).
 const HOJE = { docs7: null, naoPagas: null, ind: null, chamados: null, semGestaoFechado: false };
@@ -27,7 +27,7 @@ function hojeRender() {
   const e = estadoAssistente();
   const blocos = [];
   // estado da conta (teste grátis, falta conectar, teste encerrado, suspensa) e o cancelamento agendado
-  if (e.cartao) blocos.push(el('div', { class: 'cartao pad bloco', id: 'hojeEstado' }, el('p', { class: 'tit-bloco' }, el('span', { class: 'ponto ' + e.ponto }), e.t1), el('p', { class: 'mudo', text: e.t2 }),
+  if (e.cartao) blocos.push(el('div', { class: 'cartao pad bloco', id: pausada() ? 'hojePausa' : 'hojeEstado' }, el('p', { class: 'tit-bloco' }, el('span', { class: 'ponto ' + e.ponto }), e.t1), el('p', { class: 'mudo', text: e.t2 }),
     e.acao && (ehDono() || e.acao[1] !== 'conta/assinatura') ? el('div', { class: 'pilha' }, btn(e.acao[0], () => ir(e.acao[1]), 'pri'),
       e.acao[1] === 'conta/whatsapp' ? btn(TESTE.aberto ? 'Testar de novo' : 'Testar a assistente', () => testar(false), 'sec') : null) : null));
   if (CONTA.cancelar_em) blocos.push(aviso('atencao', 'Cancelamento agendado para ' + CONTA.cancelar_em + '. Até lá tudo funciona normalmente. ', ehDono() ? el('button', { class: 'link', type: 'button', 'data-ir': 'conta/assinatura', text: 'Desistir do cancelamento' }) : null));
@@ -35,17 +35,22 @@ function hojeRender() {
   // Instalar e notificações (painel/app.js, DEC-178): uma linha nos primeiros passos ou, depois deles, um bloco no fim de
   // Hoje; nunca um cartão no alto (auditoria de 01/11/2026, FD-01). O WhatsApp não se repete quando o cartão de estado já diz.
   const appBox = el('div', { class: 'lista', id: 'appCartao' }), zapNoEstado = !!(e.cartao && e.acao && e.acao[1] === 'conta/whatsapp');
-  const passos = [zapNoEstado ? null : ['WhatsApp conectado', CONTA.no_ar !== false && CONTA.situacao !== 'teste_aguardando', 'conta/whatsapp'],
+  const passos = [zapNoEstado ? null : ['WhatsApp conectado', CONTA.golive_parado === true || (CONTA.no_ar !== false && CONTA.situacao !== 'teste_aguardando'), 'conta/whatsapp'],
     ['Mande "oi" do seu celular para o WhatsApp da clínica e veja a assistente responder', !!(HOJE.ind && HOJE.ind.atual && HOJE.ind.atual.conversas > 0), null],
     ['Horários de atendimento conferidos', (GRADE.dados || []).length > 0 || MED.modo, 'agenda/horarios/grade'],
     ['Lembretes de consulta ligados', lembretesLigados(), 'assistente/automaticas']].filter(Boolean);
-  const comPassos = passos.some(p => !p[1]) && (CONTA.situacao === 'em_teste' || CONTA.situacao === 'teste_aguardando' || CONTA.no_ar === false || (HOJE.ind && HOJE.ind.atual && !HOJE.ind.atual.conversas));
+  // O resto em contexto (rxsync-sistema DEC-301, o CP-5): no teste, um assunto por vez, o primeiro que falta, com o porquê.
+  const inicio = CONTA.situacao === 'em_teste' || CONTA.situacao === 'teste_aguardando' || CONTA.no_ar === false;
+  const prox = inicio ? proximoAssunto() : null;
+  const comPassos = (passos.some(p => !p[1]) && (inicio || (HOJE.ind && HOJE.ind.atual && !HOJE.ind.atual.conversas))) || !!prox;
   if (comPassos)
     blocos.push(el('div', { class: 'bloco passos-ini', id: 'hojePassos' }, el('h2', { text: 'Primeiros passos' }), el('div', { class: 'lista' }, passos.map(([t, feito, rota]) =>
       el(rota && !feito ? 'button' : 'div', { class: 'linha', type: rota && !feito ? 'button' : null, 'data-ir': rota && !feito ? rota : null },
         el('span', { class: 'ic' + (feito ? ' feito' : '') }, icone(feito ? 'ok' : 'relogio')), el('span', { class: 'tx' }, el('span', { class: 't1', text: t }), el('span', { class: 't2', text: feito ? 'Feito' : 'A fazer' })),
-        rota && !feito ? el('span', { class: 'seta' }, icone('seta')) : null))), appBox));
-  // precisa de você: as não vistas, as não pagas e os documentos
+        rota && !feito ? el('span', { class: 'seta' }, icone('seta')) : null)),
+      prox ? el('button', { class: 'linha', type: 'button', id: 'hojeProximo', 'data-ir': prox[2] }, el('span', { class: 'ic' }, icone('relogio')),
+        el('span', { class: 'tx' }, el('span', { class: 't1', text: prox[0] }), el('span', { class: 't2', text: 'Próximo passo: ' + prox[3] })), el('span', { class: 'seta' }, icone('seta'))) : null), appBox));
+  // precisa de você: as não vistas, as não pagas, as sem telefone e os documentos
   const novos = agGrupos().novos.length, np = (HOJE.naoPagas || []).length;
   const precisa = (HOJE.chamados || []).map(chamadoLinha);
   if (novos) precisa.push(el('button', { class: 'linha', type: 'button', onclick: () => { AG.filtro = 'novos'; AG.visao = 'lista'; ir('agenda'); } }, el('span', { class: 'ic' }, icone('agenda')),
@@ -55,6 +60,10 @@ function hojeRender() {
   const rsvN = rsvTarefas().length;
   if (rsvN) precisa.push(el('button', { class: 'linha', type: 'button', id: 'hojeReservio', onclick: () => { AG.filtro = 'reservio'; AG.visao = 'lista'; ir('agenda'); } }, el('span', { class: 'ic' }, icone('link')),
     el('span', { class: 'tx' }, el('span', { class: 't1', text: rsvN + ' para fazer no Reservio' }), el('span', { class: 't2', text: 'Abre na Agenda' })), el('span', { class: 'seta' }, icone('seta'))));
+  // rxsync-sistema DEC-329: as consultas futuras sem telefone (da importação), com o caminho para completar.
+  const semTel = (AG.semTel || []).length;
+  if (semTel) precisa.push(el('button', { class: 'linha', type: 'button', id: 'hojeSemTel', onclick: () => { AG.filtro = 'semtel'; AG.visao = 'lista'; ir('agenda'); } }, el('span', { class: 'ic' }, icone('alerta')),
+    el('span', { class: 'tx' }, el('span', { class: 't1', text: semTel === 1 ? '1 consulta sem telefone' : semTel >= 2000 ? '2.000 ou mais consultas sem telefone' : semTel + ' consultas sem telefone' }), el('span', { class: 't2', text: 'Sem lembrete enquanto estiver sem telefone' })), el('span', { class: 'seta' }, icone('seta'))));
   if (HOJE.docs7) precisa.push(linhaLink(HOJE.docs7 === 1 ? '1 documento recebido' : HOJE.docs7 + ' documentos recebidos', 'De pacientes, nos últimos 7 dias', 'agenda/documentos', 'documento'));
   const colPrincipal = [el('div', { class: 'bloco', id: 'hojeAtencao' }, el('h2', { text: 'Precisa de você' }), precisa.length ? el('div', { class: 'lista' }, precisa) : el('div', { class: 'cartao' }, vazio(null, 'Nada pendente agora.'))),
     el('div', { class: 'bloco' }, el('h2', { class: 'tit-bloco' }, 'Consultas de hoje', el('span', { class: 'extra num', id: 'hojeTotal', text: lista.filter(a => a.servico !== 'BLOQUEIO').length ? pl(lista.filter(a => a.servico !== 'BLOQUEIO').length, 'consulta', 'consultas') : '' })),
@@ -65,12 +74,29 @@ function hojeRender() {
     el('div', { class: 'numeros' }, indicador('Conversas', fmtNum(a.conversas), 'pessoas que falaram com a assistente'), indicador('Marcadas pela assistente', fmtNum(a.agendadas_ia), 'consultas sem trabalho da equipe'),
       indicador('Confirmaram presença', a.com_lembrete ? a.presenca_confirmada + ' de ' + a.com_lembrete : '—', 'responderam ao lembrete')),
     el('div', { class: 'pilha' }, btn('Ver resultados', () => ir('resultados'), 'sec', 'grafico')));
-  const colLado = [numeros, sem('assistente_dono') && !HOJE.semGestaoFechado && ehDono() ? el('div', { class: 'cartao pad bloco' }, el('p', { class: 'tit-bloco' }, el('span', { class: 'selo-plano', text: 'Gestão' }), 'Assistente de gestão'),
-    el('p', { class: 'mudo', text: 'Pergunte sobre a agenda e peça mudanças pelo painel ou pelo seu WhatsApp, sem abrir o painel. Faz parte do plano Gestão Inteligente.' }),
+  const colLado = [numeros, sem('assistente_dono') && !HOJE.semGestaoFechado && ehDono() ? el('div', { class: 'cartao pad bloco' }, el('p', { class: 'tit-bloco' }, el('span', { class: 'selo-plano', text: 'Gestão' }), 'Assistente de gestão no WhatsApp'),
+    el('p', { class: 'mudo', text: 'Pergunte sobre a agenda e peça mudanças pelo seu WhatsApp, sem abrir o painel, e receba o resumo do dia. Faz parte do plano Gestão Inteligente. Pelo painel, o assistente já está no seu plano, no balão do canto.' }),
     el('div', { class: 'linha-botoes pilha' }, btn('Conhecer o plano', () => ir('conta/assinatura'), 'sec'), btn('Fechar', () => { HOJE.semGestaoFechado = true; hojeRender(); }, 'fant'))) : null,
     comPassos ? null : el('div', { class: 'bloco', id: 'appBloco', hidden: true }, el('h2', { text: 'Neste aparelho' }), appBox)];
   trocar(box, blocos, el('div', { class: 'ini-colunas' }, el('div', {}, colPrincipal), el('div', {}, colLado)));
   if (window.rxApp) window.rxApp.hoje(appBox);   // instalar e notificações (painel/app.js, DEC-178)
+  faixasAtualizar();   // rxsync-sistema DEC-317: com a pausa no cartão de Hoje, a faixa da pausa some
+}
+// O resto em contexto (rxsync-sistema DEC-301; a ordem da seção 3 do plano do cadastro progressivo): o que a assistente
+// precisa depois de "Sobre a clínica", um assunto por vez, onde ele já mora no painel. Feito = o campo preenchido (as
+// perguntas frequentes, só quando o painel já contou e não há nenhuma). Conta › Contato e responsável técnico é só do dono.
+const ASSUNTOS = [
+  ['Atendimentos e valores', () => VAL.politica_precos, 'assistente/valores', 'para a assistente responder quanto custa'],
+  ['Convênios', () => VAL.convenios_parcerias, 'assistente/valores', 'para ela dizer se a clínica aceita o convênio do paciente'],
+  ['Quem atende', () => VAL.profissionais, 'assistente/clinica', 'para ela dizer com quem o paciente vai consultar'],
+  ['Regras de agendamento', () => VAL.politica_agendamento, 'assistente/valores', 'para ela explicar o prazo para desmarcar e o que levar'],
+  ['Perguntas frequentes', () => FAQ.n == null || FAQ.n > 0, 'assistente/faq', 'para ela responder o que os pacientes mais perguntam'],
+  ['Jeito de falar', () => VAL.tom_de_voz, 'assistente/conversa', 'para ela falar como a clínica fala'],
+  ['Contatos de urgência', () => VAL.whatsapp_alerta || VAL.telefone_urgencia, 'assistente/urgencia', 'para ela avisar a equipe quando o caso não pode esperar'],
+  ['Sistema que vocês usam', () => VAL.sistema_gestao, 'conta/contato', 'para a RXSync ver se dá para ligar a agenda dele']];
+function proximoAssunto() {
+  const falta = feito => { const v = feito(); return v !== true && !String(v || '').trim(); };
+  return ASSUNTOS.find(([, feito, rota]) => falta(feito) && (ehDono() || rota.indexOf('conta/') !== 0)) || null;
 }
 // Um chamado de "Precisa de você" (S3): urgência ou pediu uma pessoa, o motivo, há quanto tempo, quando a assistente volta, "Abrir no WhatsApp" e "Resolvido".
 function chamadoLinha(ch) {
@@ -184,7 +210,7 @@ function resUso(u) {
     el('p', {}, el('span', { class: 'num tit-bloco', text: pct + '%' }), el('span', { class: 'mudo', text: ' · ' + fmtNum(u.mes) + ' de ' + fmtNum(fr) + ' da franquia do plano' })),
     el('div', { class: 'uso-barra', role: 'img', 'aria-label': pct + '% da franquia' }, largura(el('i'), pct)),
     el('dl', { class: 'dados pilha' }, [['Hoje', u.hoje], ['Neste ano', u.ano], ['Desde o início', u.total]].map(([k, v]) => [el('dt', { text: k }), el('dd', { class: 'num', text: fmtNum(v) })])),
-    el('p', { class: 'dica', text: nota }), u.dono_hoje ? el('p', { class: 'dica', text: 'Assistente de gestão: ' + fmtNum(u.dono_hoje) + ' de ' + fmtNum(u.dono_limite || 60) + ' perguntas hoje (não entram na franquia).' }) : null,
+    el('p', { class: 'dica', text: nota }), u.dono_hoje ? el('p', { class: 'dica', text: 'Assistente de gestão: ' + fmtNum(u.dono_hoje) + ' de ' + fmtNum(u.dono_limite || 20) + ' perguntas hoje (não entram na franquia).' }) : null,
     u.desde ? el('p', { class: 'legenda', text: 'Contagem desde ' + u.desde.split('-').reverse().join('/') + '. O mês vira no dia 1º.' }) : null));
 }
 function resConquistas(r) {

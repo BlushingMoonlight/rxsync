@@ -107,7 +107,8 @@ function conferirP12(nome, css, pagina) {
     // ligar_chave: um toque (DEC-066); algumas chaves sobem para 2 ou 3 ao ligar (NIVEL_CHAVE).
     // Sem nível na rx_central_niveis, mas conferida no servidor pela rx_central_extra (sql/082): avisos_apagar_lidos é nível 2.
     // Os leads (sql/124, DEC-264): lead_marcar e lead_encerrar são nível 1, conferidos pela rx_central_leads (fora da rx_central_niveis, como a IA não os usa).
-    const NIVEIS = { 1: ['lead_marcar', 'lead_encerrar', 'cliente_editar_assistente', 'cliente_editar_configuracoes', 'cliente_editar_recursos', 'editar_limites', 'franquia_aviso_registrar', 'chave_api_limites', 'asaas_foto_atualizar', 'ligar_chave',
+    // As indicações (rxsync-sistema sql/147, DEC-297): indicacao_marcar é nível 1, com o motivo, conferido pela rx_central_indicacoes (como os leads).
+    const NIVEIS = { 1: ['indicacao_marcar', 'lead_marcar', 'lead_encerrar', 'cliente_editar_assistente', 'cliente_editar_configuracoes', 'cliente_editar_recursos', 'editar_limites', 'franquia_aviso_registrar', 'chave_api_limites', 'asaas_foto_atualizar', 'ligar_chave',
         'custo_ia_preco_salvar'],
       2: ['avisos_apagar_lidos', 'situacao_pausar', 'situacao_retomar', 'situacao_reativar', 'cancelamento_desfazer', 'link_painel_reenviar', 'link_conectar_reenviar', 'reenviar_onboarding', 'recurso_liberar', 'recurso_revogar',
         'chave_api_criar', 'aviso_destino_definir', 'aviso_destino_desligar', 'desfazer', 'sair_todos', 'aparelho_esquecer',
@@ -234,7 +235,7 @@ for (const arq of ['painel/index.html']) {
 // a 4: as páginas públicas, os Termos v1 a v7 e a 404, que também precisam da prévia de compartilhamento; a 5: a Central,
 // com manifest branco).
 {
-  const PUBLICAS = ['index.html', 'contratar.html', 'onboarding.html', 'conectar.html', 'teste.html', 'conta-excluir.html', 'privacidade.html', '404.html', 'assistente-whatsapp-clinica/index.html', 'painel-da-clinica/index.html', 'precos/index.html',
+  const PUBLICAS = ['index.html', 'contratar.html', 'onboarding.html', 'conectar.html', 'teste.html', 'conta-excluir.html', 'parar-de-receber.html', 'privacidade.html', '404.html', 'assistente-whatsapp-clinica/index.html', 'painel-da-clinica/index.html', 'precos/index.html',
     ...[1, 2, 3, 4, 5, 6, 7].map(v => `termos/2026-10-v${v}.html`)];
   // Os guias (guias/, scripts/guias_montar.mjs) também, inclusive os rascunhos.
   const { paginasExistentes } = await import('./guias_montar.mjs');
@@ -429,6 +430,20 @@ for (const arq of ['painel/index.html']) {
     if (/localStorage|sessionStorage|indexedDB|document\.cookie/.test(s)) erro(`${arq}: nada pode ficar guardado no navegador`);
     if (!/conta_exclusao_ver/.test(s) || !/conta_exclusao_confirmar/.test(s)) erro(`${arq}: precisa de conta_exclusao_ver (ao abrir) e conta_exclusao_confirmar (no botão)`);
   }
+  // O "não quero receber" da retomada (rxsync-sistema DEC-303): as mesmas regras, e abrir não muda nada (só o botão chama
+  // o n8n), para um leitor de e-mail que abre o link sozinho não tirar ninguém da lista.
+  {
+    const arq2 = 'parar-de-receber.html';
+    if (!fs.existsSync(arq2)) erro(`${arq2}: não existe`);
+    else {
+      const s = fs.readFileSync(arq2, 'utf8');
+      if (!/<meta name="robots" content="noindex, nofollow">/.test(s)) erro(`${arq2}: falta noindex`);
+      if (/consentimento\.js|googletagmanager|gtag\(|chatwoot/i.test(s)) erro(`${arq2}: sem Google Analytics e sem chat`);
+      for (const m of s.matchAll(/<script[^>]*\bsrc="([^"]+)"/g)) erro(`${arq2}: script de fora não pode (${m[1]})`);
+      if (/localStorage|sessionStorage|indexedDB|document\.cookie/.test(s)) erro(`${arq2}: nada pode ficar guardado no navegador`);
+      if (!/addEventListener\("click"[\s\S]*webhook\/retomada\/parar|PARAR[\s\S]*addEventListener\("click"[\s\S]*fetch\(PARAR/.test(s)) erro(`${arq2}: o pedido só sai no botão (fetch dentro do clique)`);
+    }
+  }
   for (const f of ['conectar.html', 'onboarding.html', 'teste.html']) if (fs.existsSync(f) && !/<meta name="robots" content="noindex/.test(fs.readFileSync(f, 'utf8'))) erro(`${f}: falta noindex (página de cliente, DEC-117)`);
 }
 // Termos vigentes (rxsync-sistema#103): a Política e as outras páginas citam a versão mais nova dos Termos (o maior
@@ -529,8 +544,9 @@ if (avisosTermos) console.log(`⚠️ ${avisosTermos} citação(ões) de Termos 
     if (sec && !/<a href="\/painel-da-clinica\/"[^>]*data-cta="painel_ver_por_dentro"/.test(sec)) erro('index.html: falta o link "Ver o painel por dentro" (data-cta="painel_ver_por_dentro") na seção do painel');
   }
   // As páginas de venda com Google Analytics têm o botão "Preferências de cookies" (data-cookies), que o consentimento.js
-  // abre (rxsync-sistema DEC-200; o contratar.html e o onboarding.html desde a nota de 04/11/2026 na mesma decisão).
-  for (const f of ['index.html', 'painel-da-clinica/index.html', 'precos/index.html', 'assistente-whatsapp-clinica/index.html', 'contratar.html', 'onboarding.html'])
+  // abre (rxsync-sistema DEC-200; o contratar.html desde a nota de 04/11/2026 na mesma decisão; o onboarding.html saiu da
+  // lista com o CP-5, rxsync-sistema DEC-301: virou uma página que só leva ao painel, sem Google Analytics).
+  for (const f of ['index.html', 'painel-da-clinica/index.html', 'precos/index.html', 'assistente-whatsapp-clinica/index.html', 'contratar.html'])
     if (fs.existsSync(f) && !/<button type="button"[^>]*data-cookies[^>]*>Preferências de cookies<\/button>/.test(fs.readFileSync(f, 'utf8'))) erro(`${f}: falta o botão "Preferências de cookies" (data-cookies) no rodapé`);
   if (fs.existsSync('assistente-whatsapp-clinica/index.html') && !/<meta name="robots" content="noindex/.test(fs.readFileSync('assistente-whatsapp-clinica/index.html', 'utf8'))) erro('assistente-whatsapp-clinica/index.html: a página do anúncio precisa do noindex');
   // O lastmod do sitemap acompanha a página (rxsync-sistema DEC-210; antes só avisava). Bloqueia: a página mudou depois do
@@ -593,7 +609,7 @@ if (avisosTermos) console.log(`⚠️ ${avisosTermos} citação(ões) de Termos 
     }
     if (!/^Disallow:\s*\/\s*$/m.test(grupoDe('Bytespider'))) erro('robots.txt: o Bytespider fica barrado (Disallow: /)');
     const fora = [...grupoDe('*').matchAll(/^Disallow:\s*(\S+)/gm)].map(m => m[1]);
-    for (const p of ['/painel/', '/central/', '/onboarding.html', '/conectar.html', '/contratar.html', '/conta-excluir.html', '/teste.html'])
+    for (const p of ['/painel/', '/central/', '/onboarding.html', '/conectar.html', '/contratar.html', '/conta-excluir.html', '/parar-de-receber.html', '/teste.html'])
       if (!fora.includes(p)) erro(`robots.txt: ${p} (página de uso) fica fora (Disallow) para todos`);
     for (const p of fora) {   // tudo o que fica fora também tem noindex (vale para quem chega por um link de fora)
       const arq = p.endsWith('/') ? p.slice(1) + (fs.existsSync(p.slice(1) + 'index.html') ? 'index.html' : '') : p.slice(1);
@@ -659,7 +675,7 @@ if (avisosTermos) console.log(`⚠️ ${avisosTermos} citação(ões) de Termos 
       + '\n' + [...h.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]).join('\n');
   };
   const fontes = [];
-  for (const f of ['index.html', 'contratar.html', 'onboarding.html', 'conectar.html', 'teste.html', 'conta-excluir.html', '404.html', 'assistente-whatsapp-clinica/index.html', 'painel-da-clinica/index.html', 'precos/index.html'])
+  for (const f of ['index.html', 'contratar.html', 'onboarding.html', 'conectar.html', 'teste.html', 'conta-excluir.html', 'parar-de-receber.html', '404.html', 'assistente-whatsapp-clinica/index.html', 'painel-da-clinica/index.html', 'precos/index.html'])
     if (fs.existsSync(f)) fontes.push([f, textoHtml(fs.readFileSync(f, 'utf8'))]);
   for (const d of ['painel/fonte'])
     if (fs.existsSync(d)) for (const f of fs.readdirSync(d).filter(x => x.endsWith('.js'))) fontes.push([d + '/' + f, strings(fs.readFileSync(path.join(d, f), 'utf8'))]);

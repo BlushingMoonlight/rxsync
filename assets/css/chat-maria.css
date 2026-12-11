@@ -1,4 +1,4 @@
-/* A janela do chat da Maria (assets/chat-maria.js; rxsync-sistema DEC-266, o desenho em docs/front/chat-maria.md lá).
+/* A janela do chat do site (assets/chat-maria.js; rxsync-sistema DEC-266 e DEC-291, o desenho em docs/front/chat-maria.md lá).
    Num arquivo, e não na página, por causa da regra de segurança (CSP). Cores, tamanhos e tempos só do
    assets/ancora/tokens.css, que toda página com o chat já carrega. Folha cheia no celular; janela no canto do iPad em
    diante, com a página usável atrás. Sombra só na janela que flutua; sem degradê. */
@@ -16,11 +16,9 @@ html.rxm-aberta .rxc-chat, html.rxm-aberta .rxc-dica { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .rxm-janela { animation: none; } }
 
 .rxm-topo { display: flex; align-items: center; gap: var(--e-3); padding: var(--e-2) var(--e-2) var(--e-2) var(--e-4); border-bottom: 1px solid var(--borda); padding-top: calc(var(--e-2) + env(safe-area-inset-top)); }
-.rxm-avatar { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--r-capsula); background: var(--primaria-suave); color: var(--primaria); font-weight: 600; }
 .rxm-quem { flex: 1; min-width: 0; }
 .rxm-topo h2 { margin: 0; font-size: var(--t-corpo); line-height: var(--l-corpo); font-weight: 600; }
-.rxm-papel { margin: 0; font-size: var(--t-2); line-height: var(--l-2); color: var(--texto-2); }
-.rxm-selo { display: inline-flex; align-items: center; padding: 0 var(--e-2); border-radius: var(--r-marcar); background: var(--primaria-suave); color: var(--primaria); font-size: var(--t-peq); line-height: var(--l-peq); font-weight: 600; vertical-align: 1px; }
+.rxm-papel { margin: 0; font-size: var(--t-peq); line-height: var(--l-peq); color: var(--texto-2); } /* o aviso de IA, discreto (DEC-291) */
 .rxm-ic { flex: none; display: grid; place-items: center; width: var(--alvo); height: var(--alvo); padding: 0; border: 0; border-radius: var(--r-botao); background: none; color: var(--texto-2); cursor: pointer; }
 .rxm-ic svg { width: 24px; height: 24px; }
 
@@ -49,14 +47,13 @@ textarea.rxm-entrada { resize: none; height: 72px; display: block; }
 .rxm-entrada.rxm-com-erro { border-color: var(--perigo-forte); }
 .rxm-linha { display: flex; gap: var(--e-2); align-items: flex-end; margin: 0; }
 .rxm-campo { flex: 1; min-width: 0; }
-.rxm-caixa { display: flex; gap: var(--e-3); align-items: flex-start; min-height: var(--alvo); font-size: var(--t-2); line-height: var(--l-2); cursor: pointer; }
-.rxm-caixa input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--primaria); }
-.rxm-caixa.rxm-com-erro { color: var(--perigo-texto); }
+.rxm-frase { margin: 0; font-size: var(--t-2); line-height: var(--l-2); } /* no lugar da caixa (DEC-291) */
 .rxm-erro { display: flex; gap: var(--e-2); align-items: flex-start; margin: 0; font-size: var(--t-2); line-height: var(--l-2); color: var(--perigo-texto); }
 .rxm-erro svg { flex: none; width: 20px; height: 20px; }
 .rxm-erro a { color: inherit; font-weight: 600; }
 .rxm-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--e-2); min-height: var(--alvo-principal); padding: 0 var(--e-5); border-radius: var(--r-botao); font-weight: 600; cursor: pointer; text-decoration: none; }
-.rxm-pri { background: var(--primaria); color: var(--botao-texto); border: 1px solid var(--primaria); }
+/* .rxm-janela na frente: a base "color: inherit" dos botões não vence a cor do texto do botão principal */
+.rxm-janela .rxm-pri { background: var(--primaria); color: var(--botao-texto); border: 1px solid var(--primaria); }
 .rxm-pri:hover { background: var(--primaria-forte); border-color: var(--primaria-forte); }
 .rxm-pri[disabled] { cursor: progress; }
 .rxm-cheio { width: 100%; }

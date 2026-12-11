@@ -4,15 +4,17 @@ const VOLTA_CONTA = ['conta', 'Conta'];
 tela('conta', {
   montar: () => [cabTela('Conta'), el('div', { id: 'listaConta' },
     el('div', { class: 'bloco' }, el('h2', { text: 'Assinatura e WhatsApp' }), el('div', { class: 'lista' }, ehDono() ? linhaLink('Plano e pagamento', 'Sua assinatura RXSync', 'conta/assinatura', 'cartao', RO.plano || null) : null,
-      linhaLink('WhatsApp da clínica', 'O número que a assistente atende', 'conta/whatsapp', 'zap', foneBonito(RO.numero_whatsapp) || null))),
+      linhaLink('WhatsApp da clínica', 'O número que a assistente atende', 'conta/whatsapp', 'zap', foneBonito(RO.numero_whatsapp) || null),
+      // rxsync-sistema DEC-299: o programa de indicação, só o dono e só com o programa aberto (o servidor manda conta.indicacao).
+      ehDono() && CONTA.indicacao ? linhaLink('Indicar uma clínica', '15% para ela, 1 mês grátis para você', 'conta/indicar', 'clinica', CONTA.indicacao.a_usar ? pl(CONTA.indicacao.a_usar, 'mês a usar', 'meses a usar') : null) : null)),
     el('div', { class: 'bloco' }, el('h2', { text: 'Pessoas' }), el('div', { class: 'lista' }, ehDono() ? linhaLink('Equipe', 'Quem mais entra no painel', 'conta/equipe', 'equipe') : null,
       ehDono() ? linhaLink('Acessos recentes', 'Quem entrou no painel e o que fez', 'conta/acessos', 'relogio') : null,
-      linhaLink('Assistente de gestão', 'Seu assistente pessoal e o resumo do dia', 'conta/gestao', 'brilho', sem('assistente_dono') ? 'Plano Gestão' : ligado('assistente_dono_ativa') ? 'Ligado' : 'Desligado'))),
+      linhaLink('Assistente de gestão', sem('assistente_dono') ? 'Seu assistente pessoal, aqui no painel' : 'Seu assistente pessoal e o resumo do dia', 'conta/gestao', 'brilho', sem('assistente_painel') ? null : ligado('assistente_dono_ativa') ? 'Ligado' : 'Desligado'))),
     el('div', { class: 'bloco' }, el('h2', { text: 'Dados e contrato' }), el('div', { class: 'lista' }, linhaLink('Contato e responsável técnico', 'E-mail, telefones e quem responde pelo conteúdo', 'conta/contato', 'conta'),
       linhaLink('Dados do contrato', 'Razão social, CNPJ e representante', 'conta/contrato', 'escudo'), ehDono() ? linhaLink('Baixar meus dados', 'A agenda e os pacientes em planilha', 'conta/dados', 'baixar') : null)),
     el('div', { class: 'bloco' }, el('h2', { text: 'Ajuda' }), el('div', { class: 'lista' },
       linhaLink('O que mudou no painel', 'Onde ficou cada coisa', 'conta/mudou', 'info'),
-      el('button', { class: 'linha', type: 'button', id: 'btnReverTour', onclick: () => { if (window.rxTour) window.rxTour.rever(); else rapida('Tente de novo em instantes.'); } }, el('span', { class: 'ic' }, icone('info')), el('span', { class: 'tx' }, el('span', { class: 't1', text: 'Rever o tour' }), el('span', { class: 't2', text: 'As dicas de cada tela, de novo' }))),
+      el('button', { class: 'linha', type: 'button', id: 'btnReverTour', onclick: () => { CHAT.apres = null; if (window.rxTour) window.rxTour.rever(); else rapida('Tente de novo em instantes.'); } }, el('span', { class: 'ic' }, icone('info')), el('span', { class: 'tx' }, el('span', { class: 't1', text: 'Rever o tour' }), el('span', { class: 't2', text: 'As dicas de cada tela, de novo' }))),
       el('a', { class: 'linha', href: 'mailto:contato@rxsync.com.br' }, el('span', { class: 'ic' }, icone('chat')), el('span', { class: 'tx' }, el('span', { class: 't1', text: 'Falar com a RXSync' }), el('span', { class: 't2', text: 'contato@rxsync.com.br' })), el('span', { class: 'seta' }, icone('seta'))),
       el('a', { class: 'linha', href: '/termos/' + VERSAO_TERMOS + '.html', target: '_blank', rel: 'noopener' }, el('span', { class: 'ic' }, icone('documento')), el('span', { class: 'tx' }, el('span', { class: 't1', text: 'Termos de Uso' })), el('span', { class: 'seta' }, icone('seta'))),
       el('a', { class: 'linha', href: '/privacidade.html', target: '_blank', rel: 'noopener' }, el('span', { class: 'ic' }, icone('escudo')), el('span', { class: 'tx' }, el('span', { class: 't1', text: 'Política de Privacidade' })), el('span', { class: 'seta' }, icone('seta')))))),
@@ -20,6 +22,57 @@ tela('conta', {
       el('p', { class: 'legenda pilha', text: 'Sair encerra a sessão e esquece este aparelho: na próxima vez, o painel pede o e-mail, a senha e o código.' })),
     ehDono() ? el('div', { class: 'perigo-zona' }, btn('Cancelar e excluir a conta', () => ir('conta/assinatura'), 'perigo-sec plena')) : null]
 });
+// ---------------------------------------------------------------- Indicar uma clínica (rxsync-sistema DEC-299, sql/149)
+// Molde D, uma página de um assunto só: o link (a ação principal é "Compartilhar o link"), os meses grátis, as indicações e
+// as regras. Só o dono; o servidor manda tudo pronto (rx_indicacao_painel): o nome da indicada só depois do pagamento
+// dela e o motivo do "Não valeu" nunca (Q-IND-7).
+const IND_ESTADO = { em_teste: ['Em teste', ''], aguardando: ['Aguardando', 'atencao'], mes_ganho: ['Mês ganho', 'ok'], nao_valeu: ['Não valeu', ''] };
+const IND_REGRAS = ['A clínica entra pelo seu link e faz os 7 dias grátis, como qualquer clínica.', 'Se continuar, a primeira mensalidade dela sai com 15% de desconto.',
+  'Quando ela pagar e passarem os 7 dias para desistir, você ganha 1 mês grátis: a sua próxima cobrança não sai.', 'Os meses grátis se somam, sem limite. Não valem para a própria clínica nem viram dinheiro.'];
+tela('conta/indicar', {
+  montar: () => [cabTela('Indicar uma clínica', { voltar: VOLTA_CONTA, sub: 'A clínica que você indicar ganha 15% de desconto na primeira mensalidade. Você ganha 1 mês grátis quando ela pagar.' }),
+    el('div', { id: 'indConteudo' }, el('div', { class: 'cartao' }, esqueleto()))],
+  entrar: () => indCarregar()
+});
+function indCarregar() {
+  const box = $('indConteudo');
+  if (!ehDono()) { trocar(box, aviso('', 'A indicação fica só com o dono da conta.')); return; }
+  c24('assinatura_indicacao', {}).then(r => { if (!r || !r.ok || !r.indicacao) throw new Error(r && r.mensagem ? r.mensagem : ''); indRender(r.indicacao); })
+    .catch(e => trocar(box, el('div', { class: 'cartao' }, vazio('Não deu para carregar', (e && e.message) || 'A página não carregou agora.', btn('Tentar de novo', indCarregar, 'sec')))));
+}
+async function indCopiar(link) {
+  try { await navigator.clipboard.writeText(link); rapida('Link copiado.'); } catch (e) { rapida('Não deu para copiar. Toque no link e copie.'); }
+}
+function indCompartilhar(link) {
+  if (navigator.share) navigator.share({ title: 'RXSync', text: 'Conheça a RXSync: pelo meu link, a primeira mensalidade sai com 15% de desconto.', url: link }).catch(() => {});
+  else indCopiar(link);
+}
+const indDiaBr = v => { const m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[3] + '/' + m[2] : String(v || ''); };
+function indRender(d) {
+  const regras = [el('h2', { class: 'tit-bloco', text: 'Como funciona' }), el('div', { class: 'cartao pad bloco' }, el('ul', { class: 'mudo' }, IND_REGRAS.map(t => el('li', { text: t }))),
+    el('p', { class: 'dica' }, 'As regras completas estão nos ', el('a', { href: '/termos/' + VERSAO_TERMOS + '.html#anexo-v-programa-de-indicação', target: '_blank', rel: 'noopener', text: 'Termos de Uso' }), '.'))];
+  if (!d.pode) {
+    trocar($('indConteudo'), [aviso('', 'A indicação abre depois do primeiro pagamento.'),
+      el('p', { class: 'dica bloco', text: (d.trial_fim ? 'Seu teste grátis vai até ' + indDiaBr(d.trial_fim) + '. ' : '') + 'Quando a sua primeira mensalidade for paga, o seu link aparece aqui.' }), ...regras]);
+    return;
+  }
+  const m = d.meses || {}, gratis = comoLista(d.gratis), lista = comoLista(d.lista);
+  const blocos = [el('h2', { class: 'tit-bloco', text: 'Seu link de indicação' }), el('div', { class: 'cartao pad bloco' },
+    el('dl', { class: 'dados' }, el('dt', { text: 'Link' }), el('dd', { text: String(d.link || '').replace(/^https:\/\//, '') }), el('dt', { text: 'Código' }), el('dd', { text: d.codigo || '' })),
+    el('div', { class: 'pilha' }, btn('Compartilhar o link', () => indCompartilhar(d.link), 'pri plena', 'link'), btn('Copiar o link', () => indCopiar(d.link), 'sec plena')))];
+  if (m.ganhos) blocos.push(el('h2', { class: 'tit-bloco', text: 'Seus meses grátis' }), el('div', { class: 'cartao pad bloco' }, el('dl', { class: 'dados' },
+    el('dt', { text: 'Ganhos' }), el('dd', { text: fmtNum(m.ganhos) }), el('dt', { text: 'Já usados' }), el('dd', { text: fmtNum(m.usados) }),
+    el('dt', { text: 'A usar' }), el('dd', { text: fmtNum(m.a_usar) + (gratis.length ? ': ' + gratis.map(v => 'a cobrança de ' + v + ' não vai sair').join('; ') : '') }))));
+  blocos.push(el('h2', { class: 'tit-bloco', text: 'Suas indicações' }), lista.length ? el('div', { class: 'lista bloco' }, lista.map(i => {
+    const e = IND_ESTADO[i.estado] || IND_ESTADO.em_teste;
+    const t1 = i.nome || (i.estado === 'em_teste' ? 'Uma clínica em teste' : 'Uma clínica');
+    const t2 = i.estado === 'em_teste' ? 'O nome aparece quando ela pagar.' : i.estado === 'nao_valeu' ? 'Esta indicação não valeu.'
+      : i.estado === 'mes_ganho' ? 'Pagou em ' + i.pago_em + '. O mês grátis entrou em ' + (i.ganho_em || i.libera_em) + '.'
+      : 'Pagou em ' + i.pago_em + '. O mês grátis entra em ' + i.libera_em + ', depois dos 7 dias para desistir.';
+    return el('div', { class: 'linha' }, el('span', { class: 'tx' }, el('span', { class: 't1', text: t1 }), el('span', { class: 't2', text: t2 })), el('span', { class: 'valor' }, etq(e[0], e[1])));
+  })) : el('div', { class: 'cartao bloco' }, vazio('Nenhuma indicação ainda', 'Quando uma clínica criar a conta pelo seu link, ela aparece aqui, com o estado.')), ...regras);
+  trocar($('indConteudo'), blocos);
+}
 const foneBonito = n => { const d = String(n || '').replace(/\D/g, ''); return d.length === 13 || d.length === 12 ? '+' + d.slice(0, 2) + ' (' + d.slice(2, 4) + ') ' + d.slice(4, -4) + '-' + d.slice(-4) : n; };
 
 // ---------------------------------------------------------------- Plano e pagamento (o servidor cita "Conta › Plano e pagamento")
@@ -80,7 +133,11 @@ function assinRender(a) {
     a.cancelar_em ? aviso('atencao', 'Cancelamento agendado para ' + a.cancelar_em + '. Até lá tudo funciona normalmente.') : null,
     a.situacao === 'teste' ? el('p', { class: 'dica', text: a.trial_fim ? 'O teste grátis vai até ' + a.trial_fim + '. Nada é cobrado sem você confirmar.' : 'Os 7 dias grátis começam quando a assistente entrar no ar, depois que você conectar o WhatsApp.' }) : null,
     a.situacao === 'teste_encerrado' ? el('p', { class: 'dica', text: 'O teste terminou e a assistente está parada. Pague abaixo para ela voltar ao ar.' }) : null,
-    a.situacao === 'pix_combinado' ? el('p', { class: 'dica', text: 'As mensalidades são pagas por Pix, como combinado com a RXSync. Não há nada para pagar por aqui.' }) : null)];
+    a.situacao === 'pix_combinado' ? el('p', { class: 'dica', text: 'As mensalidades são pagas por Pix, como combinado com a RXSync. Não há nada para pagar por aqui.' }) : null,
+    // rxsync-sistema DEC-299: o mês grátis por indicação (as cobranças que não vão sair).
+    a.indicacao && comoLista(a.indicacao.gratis).length ? el('p', { class: 'dica', text: pl(comoLista(a.indicacao.gratis).length, 'mês grátis', 'meses grátis') + ' por indicação. '
+      + comoLista(a.indicacao.gratis).map(v => 'A cobrança de ' + v + ' não vai sair.').join(' ') }) : null)];
+  if (a.indicacao) blocos.push(el('div', { class: 'lista bloco' }, linhaLink('Indicar uma clínica', 'Ganhe mais meses grátis', 'conta/indicar', 'clinica')));
   abertas.forEach(p => blocos.push(el('div', { class: 'cartao pad bloco' }, el('p', { class: 'legenda', text: p.vencida ? 'Cobrança vencida' : 'Cobrança em aberto' }),
     el('p', { class: 'tit-bloco', text: 'R$\u00a0' + p.valor + ' · ' + (p.vencida ? 'venceu em ' : 'vence em ') + p.vencimento }), p.descricao ? el('p', { class: 'mudo peq', text: p.descricao }) : null,
     p.link ? el('div', { class: 'pilha' }, el('a', { class: 'btn pri plena', href: p.link, target: '_blank', rel: 'noopener', text: 'Pagar agora' }), el('p', { class: 'dica', text: 'Pix, boleto ou cartão, na página segura do Asaas.' })) : null)));
@@ -142,14 +199,24 @@ async function contaExcluirPedir(b) {
 tela('conta/whatsapp', {
   montar: () => [cabTela('WhatsApp da clínica', { voltar: VOLTA_CONTA, sub: 'É o número em que a assistente atende os pacientes.' }),
     el('div', { class: 'cartao bloco' }, el('dl', { class: 'dados' }, el('dt', { text: 'Número' }), el('dd', { class: 'num', id: 'zapNumero', text: foneBonito(RO.numero_whatsapp) || 'Ainda não conectado' }))),
+    // rxsync-sistema DEC-317 e DEC-334: parada, a parada em palavra (sem botão: a pausa é da Central).
+    el('div', { class: 'cartao pad bloco', id: 'zapPausa', hidden: true }),
     ehDono() ? el('div', { class: 'molde-f', id: 'reconectarWrap' }, el('button', { class: 'btn sec plena', type: 'button', id: 'btnReconectar', onclick: reconectar }, icone('qr', 'p'), 'Reconectar ou trocar o número'),
       el('p', { class: 'dica', text: 'Use se a assistente parou de responder ou se a clínica trocou de número. O código aparece aqui mesmo, só com o WhatsApp desconectado. No celular da clínica, abra o WhatsApp › Aparelhos conectados › Conectar um aparelho e aponte a câmera para o código. Com o painel aberto no próprio celular da clínica, aparece um código de 8 letras e números para digitar.' }),
       el('div', { class: 'cartao pad pilha', id: 'zapQrBox', hidden: true }, el('img', { class: 'qr', id: 'zapQrImg', alt: 'Código para conectar o WhatsApp', hidden: true }),
         el('p', { class: 'codigo-numeros num', id: 'zapNumeros', hidden: true }), el('p', { class: 'mudo', id: 'zapQrMsg', role: 'status', 'aria-live': 'polite' }),
         btn('Mostrar o código QR', () => { ZAP_MODO = 'qr'; zapParar(); reconectar(); }, 'sec', null, { id: 'zapTrocarQr', hidden: true }))) : null],
   // rxsync-sistema DEC-251: o "Reconectar" da faixa abre esta tela já pedindo o código (1 toque).
-  entrar: () => { if (!ZAP_COMECAR) return; ZAP_COMECAR = false; const b = $('btnReconectar'); if (ehDono() && b && !b.disabled && !zapEspera) reconectar(); }
+  entrar: () => { zapPausaRender(); if (!ZAP_COMECAR) return; ZAP_COMECAR = false; const b = $('btnReconectar'); if (ehDono() && b && !b.disabled && !zapEspera) reconectar(); }
 });
+// rxsync-sistema DEC-317: o mesmo cartão da pausa de Hoje, aqui, onde a clínica vem quando "a assistente parou de responder".
+function zapPausaRender() {
+  const box = $('zapPausa'); if (!box) return;
+  box.hidden = !pausada() && !desconectada();
+  if (box.hidden) { trocar(box); return; }
+  const e = estadoAssistente();
+  trocar(box, el('p', { class: 'tit-bloco' }, el('span', { class: 'ponto ' + e.ponto }), e.t1), el('p', { class: 'mudo', text: e.t2 }));
+}
 let zapEspera = null;
 // rxsync-sistema DEC-251: no celular da clínica (tela estreita), o código de números, porque o WhatsApp do próprio celular
 // não lê o QR da tela dele; "Mostrar o código QR" troca para o QR (para ler de outro aparelho). Vale só para o número do
@@ -162,10 +229,19 @@ const zapPedir = acao => c23(acao, ZAP_MODO === 'numeros' ? { numeros: true } : 
 // O que a página diz quando o código não vem (rxsync-sistema DEC-243): nunca só "tente de novo"; diz o que fazer.
 const ZAP_ENQUANTO = ' Enquanto isso, as mensagens dos pacientes continuam chegando no WhatsApp da clínica: responda por lá.';
 function zapParar() { clearInterval(zapEspera); zapEspera = null; const b = $('btnReconectar'); if (b) b.disabled = false; }
+// O texto do "WhatsApp conectado" (rxsync-sistema DEC-317): com a pausa da Central, nunca "volta a responder"; a volta é
+// falando com a RXSync.
+function zapConectadoTexto() {
+  // rxsync-sistema DEC-331: conectou, responde (a vigia religa em até 5 minutos); a pausa de propósito diz o que já dizia.
+  if (!pausada()) return 'Conectado, a assistente está respondendo.';
+  return 'WhatsApp conectado. ' + pausaTexto();
+}
 function zapQr(r) {
   const img = $('zapQrImg'), msg = $('zapQrMsg'), nums = $('zapNumeros'), trocar = $('zapTrocarQr');
   if (!img || !msg) { zapParar(); return; }   // a clínica saiu da tela: a espera para
-  if (r && r.ok && r.status === 'conectado') { zapParar(); if (CONTA && CONTA.whatsapp_desconectado) { CONTA.whatsapp_desconectado = false; CONTA.whatsapp_precisa_ler = false; faixasAtualizar(); } img.hidden = true; img.removeAttribute('src'); if (nums) nums.hidden = true; if (trocar) trocar.hidden = true; msg.textContent = 'WhatsApp conectado. A assistente volta a responder em instantes.'; return; }
+  if (r && r.ok && r.status === 'conectado') { zapParar(); if (CONTA && CONTA.whatsapp_desconectado) { CONTA.whatsapp_desconectado = false; CONTA.whatsapp_precisa_ler = false; faixasAtualizar(); } img.hidden = true; img.removeAttribute('src'); if (nums) nums.hidden = true; if (trocar) trocar.hidden = true; msg.textContent = r.no_ar === false ? 'WhatsApp conectado. A assistente ainda não está no ar: a RXSync termina de ligá-la em alguns minutos e avisa pelo e-mail da clínica.' : zapConectadoTexto();
+    if (r.no_ar !== false) pausaPerguntarAoConectar();   // rxsync-sistema DEC-331: só relê o estado (nada a perguntar)
+    return; }
   if (r && r.ok && r.codigo_numeros && nums) {
     nums.textContent = zapCodigoBonito(r.codigo_numeros); nums.hidden = false; img.hidden = true; if (trocar) trocar.hidden = false;
     msg.textContent = 'No WhatsApp da clínica, toque em Aparelhos conectados, depois em Conectar um aparelho e em Conectar com número de telefone, e digite este código.' + (r.final_numero ? ' Vale para o número terminado em ' + r.final_numero + '.' : '') + ' O código muda a cada poucos segundos: se o WhatsApp recusar, volte aqui e digite o novo.';
@@ -225,9 +301,9 @@ function reconectar() {
 tela('conta/contato', { montar: () => [cabTela('Contato e responsável técnico', { voltar: VOLTA_CONTA, sub: 'Quem responde pela clínica na RXSync e pelo conteúdo da assistente. Mudar o e-mail atualiza o cliente no Asaas.' }),
   blocoCampos(CAMPOS_DA('contato'), { oQue: 'o e-mail, os telefones e o responsável técnico' })] });
 tela('conta/gestao', {
-  montar: () => [cabTela('Assistente de gestão', { voltar: VOLTA_CONTA, sub: 'Pergunte sobre a agenda, os resultados e os documentos. Se você permitir, ele também marca, remarca, bloqueia horários ("dia 20 não vou atender"), muda a grade ("quarta não atendo mais de manhã"), atualiza o que a assistente diz aos pacientes ("a consulta agora custa R$\u00a0380") e avisa os pacientes do dia ("vou atrasar 30 minutos").' }),
-    blocoCampos(CAMPOS_DA('gestao'), { oQue: 'o assistente de gestão e os números autorizados', beneficio: 'Pergunte sobre a clínica e peça mudanças por aqui ou pelo seu WhatsApp, sem abrir o painel.' }),
-    el('p', { class: 'legenda pilha', text: 'Até 60 perguntas por dia. Elas não contam na franquia de mensagens.' })],
+  montar: () => [cabTela('Assistente de gestão', { voltar: VOLTA_CONTA, sub: 'Converse com ele pelo balão, no canto de baixo: pergunte sobre a agenda e os resultados. Se você permitir, ele também marca, remarca, bloqueia horários ("dia 20 não vou atender"), muda a grade ("quarta não atendo mais de manhã"), atualiza o que a assistente diz aos pacientes ("a consulta agora custa R$\u00a0380")' + (sem('assistente_dono') ? '.' : ' e avisa os pacientes do dia ("vou atrasar 30 minutos").') }),
+    blocoCampos(CAMPOS_DA('gestao'), { oQue: 'o assistente de gestão e os números autorizados', beneficio: 'Pergunte e peça mudanças também pelo seu WhatsApp, sem abrir o painel, e receba o resumo do dia.' }),
+    el('p', { class: 'legenda pilha', text: 'Até ' + (Number(REC && REC.assistente_limite_dia) || 20) + ' perguntas por dia. Elas não contam na franquia de mensagens.' })],
   entrar: () => dependenciasAplicar()
 });
 const READONLY = [['razao_social', 'Razão social'], ['cnpj', 'CNPJ'], ['representante_nome', 'Representante'], ['representante_cpf', 'CPF do representante'], ['endereco_faturamento', 'Endereço de faturamento'], ['plano', 'Plano'], ['valor_mensal', 'Valor'], ['numero_whatsapp', 'WhatsApp que a assistente atende']];
@@ -253,7 +329,7 @@ const MUDOU = [['Agenda › Horários', 'Agenda › Ajustes da agenda', 'agenda/
 tela('conta/mudou', { montar: () => [cabTela('O que mudou no painel', { voltar: VOLTA_CONTA, sub: 'O painel ganhou um visual novo e cada assunto ganhou a sua página. Nada mudou no que a assistente faz, nos dados nem nas senhas.' }),
   el('div', { class: 'bloco' }, el('h2', { text: 'Para andar no painel' }), el('div', { class: 'cartao pad' }, el('ul', { class: 'lista-texto' },
     el('li', { text: 'No celular, as abas de baixo são Hoje, Agenda, Pacientes e Assistente; a Conta fica no ícone de pessoa, no alto. No iPad e no computador, o menu fica na lateral.' }),
-    el('li', { text: 'O estado da assistente fica sempre no alto ("Atendendo"). Tocar nele mostra o que está acontecendo e os botões de pausar e testar.' }),
+    el('li', { text: 'O estado da assistente fica sempre no alto ("Atendendo"). Tocar nele mostra o que está acontecendo e o botão de testar.' }),
     el('li', { text: 'A lupa, no alto, acha qualquer tela pelo nome novo ou pelo antigo, e também pacientes e consultas.' }),
     el('li', { text: 'O assistente de gestão abre pelo ícone de conversa, no alto.' })))),
   el('div', { class: 'bloco' }, el('h2', { text: 'Onde ficou cada coisa' }), el('div', { class: 'lista', id: 'mudouLista' }, MUDOU.map(([antes, agora, rota]) => linhaLink(agora, 'Antes: ' + antes, rota))))] });
