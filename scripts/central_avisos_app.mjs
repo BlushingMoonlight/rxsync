@@ -3,6 +3,7 @@
 //      de 6 dígitos vai só com números; nenhum "Usar um código de recuperação";
 //   2. Avisos: o texto de cada aviso, o não lido em destaque, "Marcar todos como lidos" (avisos_lidos), "Apagar"
 //      (aviso_apagar com o id) e "Mandar alerta de teste" (aviso_teste);
+//   2b. Avisos › Falhas: o estado de cada falha em palavra ("Aberta", "Resolvida sozinha"), as vezes e o "Já vi" (DEC-346);
 //   3. Mais › Segurança: sem o cartão do app autenticador; o cartão das notificações explica como instalar (no navegador);
 //   4. Hoje: o cartão "Instale a Central no iPad", com "Agora não".
 // Uso (precisa do Playwright): node scripts/central_avisos_app.mjs
@@ -10,7 +11,10 @@ import { abrirNavegador, servirSite, CHAVES_LIGADAS, servidor, N8N, DADOS } from
 // Os tipos que o workflow 02 grava e que a Central não sabia nomear (auditoria de 01/11/2026, FD-25): cada um tem rótulo.
 const TIPOS_02 = ['deploy_recusado', 'github_recusado', 'deploy_sem_prova', 'limpeza_falhou', 'coleta_recusada', 'lembrete_nao_saiu', 'link_conexao_nao_saiu', 'reenvio_sem_ip', 'encerramento_adiado',
   'contrato_sem_pagamento', 'contrato_parado', 'valor_nao_atualizado', 'recancelado', 'recancelamento_falhou', 'pedido_asaas_falhou', 'conversas_falhou', 'conversas_enviadas', 'pago_em_dobro',
-  'contatos_chatwoot_ficaram', 'contatos_antigos', 'taxa_recebida', 'chat_teto', 'chat_fora'];
+  'contatos_chatwoot_ficaram', 'contatos_antigos', 'taxa_recebida', 'chat_teto', 'chat_fora', 'falha_nova', 'falha_continua', 'falha_voltou'];
+// rxsync-sistema DEC-346 (sql/189): as falhas com o estado em palavra ("Aberta", "Resolvida sozinha") e as vezes.
+const FALHAS = [{ id: 901, recebido_em: new Date(Date.now() - 3600000).toISOString(), categoria: 'falhas', tipo: 'falha_continua', cliente_id: '', texto: 'A falha continua: 20 - Clientes - Exemplo (erro), 4 vezes desde que abriu.', lido: true, estado: 'aberta', vezes: 4 },
+  { id: 902, recebido_em: new Date(Date.now() - 7200000).toISOString(), categoria: 'falhas', tipo: 'falha_voltou', cliente_id: '', texto: 'Voltou a funcionar: 30 - Financeiro - Exemplo (erro).', lido: true, estado: 'resolvida', vezes: 1 }];
 const MAIS = Array.from({ length: 60 }, (_, i) => ({ id: 1000 + i, recebido_em: new Date(Date.now() - (3 + i) * 86400000).toISOString(), categoria: 'sistema', tipo: TIPOS_02[i % TIPOS_02.length], cliente_id: '', texto: 'Aviso antigo ' + (i + 1), lido: true }));
 let falhas = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) falhas++; return c; };
 const site = await servirSite(); const browser = await abrirNavegador();
@@ -18,7 +22,7 @@ const chamadas = [];
 const respostas = {
   entrar: { ok: true, desafio: 'd', mensagem: 'Mandei um código de 6 dígitos para o e-mail de cadastro da Central. Ele vale 10 minutos.' },
   aviso_teste: { ok: true, mensagem: 'Alerta de teste enviado. Ele chega em Avisos, como notificação e por e-mail.' },
-  avisos_ver: () => ({ ok: true, ...DADOS.avisos_ver, avisos: [...DADOS.avisos_ver.avisos, ...MAIS] }),
+  avisos_ver: () => ({ ok: true, ...DADOS.avisos_ver, avisos: [...DADOS.avisos_ver.avisos, ...FALHAS, ...MAIS] }),
 };
 const ctx = await browser.newContext({ viewport: { width: 1024, height: 900 } }); const page = await ctx.newPage(); page.setDefaultTimeout(8000);
 const erros = []; page.on('pageerror', e => erros.push(String(e)));
@@ -53,6 +57,14 @@ await page.getByRole('button', { name: 'Mostrar mais 50' }).click(); await page.
 ok(await page.locator('.aviso-linha').count() > 50, 'Avisos: "Mostrar mais 50" mostra os seguintes');
 ok(await page.evaluate(() => [...document.querySelectorAll('.aviso-linha .t1')].every(x => !/_/.test(x.textContent))), 'Avisos: nenhum aviso com o nome técnico do tipo (FD-25)');
 ok(!(await page.getByRole('button', { name: 'Mandar alerta de teste' }).count()), 'Avisos: o "Mandar alerta de teste" não fica mais no fim da lista (FD-23)');
+// 2b. Avisos › Falhas (rxsync-sistema DEC-346): o estado em palavra, as vezes e o "Já vi" no lugar do "Marcar todos como lidos"
+await page.goto(site.base + '/central/#avisos/falhas'); await page.getByRole('button', { name: 'Já vi' }).waitFor();
+ok(await page.locator('.aviso-linha', { hasText: '20 - Clientes - Exemplo' }).getByText('Aberta', { exact: true }).count() === 1
+  && await page.locator('.aviso-linha', { hasText: '30 - Financeiro - Exemplo' }).getByText('Resolvida sozinha', { exact: true }).count() === 1
+  && await page.locator('.aviso-linha', { hasText: '20 - Clientes - Exemplo' }).locator('.t2', { hasText: '· 4 vezes' }).count() === 1, 'Falhas: o estado em palavra ("Aberta", "Resolvida sozinha") e as vezes');
+ok(!(await page.getByRole('button', { name: 'Marcar todos como lidos' }).count()), 'Falhas: o "lido" é só "Já vi"');
+await page.getByRole('button', { name: 'Já vi' }).click();
+await page.waitForTimeout(300); ok(chamadas.some(c => c.acao === 'avisos_lidos' && c.dados.categoria === 'falhas'), 'Falhas: "Já vi" marca as falhas como vistas (avisos_lidos)');
 // 3. Segurança: sem o app autenticador
 await page.goto(site.base + '/central/#seguranca'); await page.getByRole('heading', { name: 'Aparelhos conectados' }).waitFor();
 ok(!(await page.getByText('app autenticador').count()) && !chamadas.some(c => /^totp_/.test(c.acao)), 'Segurança: sem o cartão do app autenticador (DEC-186)');

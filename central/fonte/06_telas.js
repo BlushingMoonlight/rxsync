@@ -153,14 +153,20 @@ TELAS.avisos = async (c, [cat]) => {
   const soNaoLidos = el('button', { type: 'button', class: 'btn sec', 'aria-pressed': String(!!filtro.nao_lidos), onclick: () => { est.avisos.nao_lidos = !est.avisos.nao_lidos; rotear(); } }, 'Só os não lidos');
   const linha = a => el('li', { class: a.lido ? '' : 'nao-lido' }, el('div', { class: 'linha aviso-linha' },
     el('div', { class: 'cresce' },
-      el('div', { class: 't1' }, a.lido ? null : el('span', { class: 'ponto-novo', 'aria-label': 'não lido' }), rotuloTipo(a.tipo)),
-      el('div', { class: 't2', text: fmtHora(a.recebido_em) + ' · ' + (NOME_ASSUNTO[a.categoria] || a.categoria) + (a.cliente_id ? ' · ' + (a.nome || a.cliente_id) : '') }),
+      el('div', { class: 't1' }, a.lido ? null : el('span', { class: 'ponto-novo', 'aria-label': a.categoria === 'falhas' ? 'não vista' : 'não lido' }), rotuloTipo(a.tipo)),
+      el('div', { class: 't2', text: fmtHora(a.recebido_em) + ' · ' + (NOME_ASSUNTO[a.categoria] || a.categoria) + (a.cliente_id ? ' · ' + (a.nome || a.cliente_id) : '')
+        + (a.estado && Number(a.vezes) > 1 ? ' · ' + pl(Number(a.vezes), 'vez', 'vezes') : '') }),
+      // rxsync-sistema DEC-346 (sql/189): a falha tem estado, em palavra além da cor; ela se resolve sozinha (6 horas sem repetir).
+      a.estado ? etq(a.estado === 'aberta' ? 'Aberta' : 'Resolvida sozinha', a.estado === 'aberta' ? 'perigo' : 'ok') : null,
       a.texto ? el('p', { class: 'aviso-texto', text: a.texto }) : null),
     el('div', { class: 'direita pilha-peq' },
       a.cliente_id && /^CLI-/.test(a.cliente_id) ? btn('Abrir a clínica', () => irCliente(a.cliente_id), 'fant') : null,
       btn('Apagar', async () => { const x = await chamar('aviso_apagar', { id: a.id }); rapida(x.mensagem || (x.ok ? 'Aviso apagado.' : 'Não consegui.')); rotear(); }, 'fant'))));
+  // Em Falhas, o "lido" é só "Já vi": não resolve a falha, que se resolve sozinha (rxsync-sistema DEC-346).
+  const jaVi = cat === 'falhas';
   trocar(c, cabecalho('Avisos', total ? (total === 1 ? '1 aviso não lido' : total + ' avisos não lidos') : 'tudo lido',
-      btn('Marcar todos como lidos', async () => { const x = await chamar('avisos_lidos', { categoria: cat }); rapida(x.ok ? (x.marcados === 1 ? '1 aviso marcado como lido.' : (x.marcados || 0) + ' avisos marcados como lidos.') : 'Não consegui.'); rotear(); }, 'sec')),
+      btn(jaVi ? 'Já vi' : 'Marcar todos como lidos', async () => { const x = await chamar('avisos_lidos', { categoria: cat }); const m = x.marcados || 0;
+        rapida(!x.ok ? 'Não consegui.' : jaVi ? (m === 1 ? '1 falha marcada como vista.' : m + ' falhas marcadas como vistas.') : (m === 1 ? '1 aviso marcado como lido.' : m + ' avisos marcados como lidos.')); rotear(); }, 'sec')),
     el('div', { class: 'pilha' },
       el('div', { class: 'filtros', role: 'toolbar', 'aria-label': 'Assunto' }, ['', ...CATEGORIAS].map(k => el('button', { type: 'button', 'aria-pressed': String(k === cat), onclick: () => ir('avisos' + (k ? '/' + k : '')) },
         k ? (NOME_ASSUNTO[k] || k) : 'Todos', nl[k] ? el('span', { class: 'n', text: nl[k] }) : null))),
@@ -169,7 +175,7 @@ TELAS.avisos = async (c, [cat]) => {
       lista.length > (est.avisos.ver || 50) ? el('div', { class: 'acoes' }, btn('Mostrar mais 50', () => { est.avisos.ver = (est.avisos.ver || 50) + 50; rotear(); }, 'sec')) : null,
       el('div', { class: 'acoes-fim' },
         btn('Apagar os lidos', () => fazer('avisos_apagar_lidos', {}, { nivel: 2, titulo: 'Apagar os avisos lidos', texto: 'Os avisos já lidos saem da Central de vez. Os não lidos ficam.', botao: 'Apagar os lidos', perigo: true }), 'perigo-sec')),
-      el('p', { class: 'mudo peq', text: 'Os avisos ficam 90 dias. Alertas e falhas também chegam por e-mail. Para testar o e-mail e a notificação: Mais › Segurança, "Mandar alerta de teste".' })));
+      el('p', { class: 'mudo peq', text: 'Os avisos ficam 90 dias. Alertas e falhas também chegam por e-mail. A falha avisa uma vez, de novo a cada 6 horas se continuar, e se resolve sozinha depois de 6 horas sem repetir. Para testar o e-mail e a notificação: Mais › Segurança, "Mandar alerta de teste".' })));
 };
 // Um título por dia (Hoje, Ontem, quarta-feira, 29/10), o mais novo no alto.
 function avisosPorDia(lista, linha) {
