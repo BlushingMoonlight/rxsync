@@ -1,12 +1,12 @@
 ---
 titulo: Lista de espera e encaixe de consultas: como organizar
-titulo-busca: Lista de espera e encaixe de consultas
-descricao: Lista de espera e encaixe de consultas: a diferença, como montar a lista, como oferecer a vaga que abriu e o que se sabe sobre marcar a mais.
+titulo-busca: Lista de espera de consultas: como encaixar a vaga
+descricao: Como montar a lista de espera da clínica e oferecer a vaga que abriu, sem deixar o horário vazio. Veja a diferença entre lista e encaixe.
 endereco: lista-de-espera-e-encaixe
 tema: agenda
 pesquisa-alvo: lista de espera de consultas e encaixe
 publicado-em: 2026-12-05
-revisado-em: 2026-12-05
+revisado-em: 2026-12-11
 rascunho: não
 relacionados: reduzir-faltas-consultorio, agendamento-pelo-whatsapp, mensagens-prontas-recepcao
 perguntas:
