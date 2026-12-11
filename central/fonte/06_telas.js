@@ -157,13 +157,13 @@ TELAS.avisos = async (c, [cat]) => {
       el('div', { class: 't2', text: fmtHora(a.recebido_em) + ' · ' + (NOME_ASSUNTO[a.categoria] || a.categoria) + (a.cliente_id ? ' · ' + (a.nome || a.cliente_id) : '')
         + (a.estado && Number(a.vezes) > 1 ? ' · ' + pl(Number(a.vezes), 'vez', 'vezes') : '') }),
       // rxsync-sistema DEC-346 e DEC-349 (sql/189 e sql/192): a falha tem estado, em palavra além da cor; ela só volta a funcionar
-      // quando o mesmo workflow roda de novo com sucesso, nunca por silêncio.
+      // depois de 3 rodadas com sucesso seguidas do mesmo workflow, nunca por silêncio.
       a.estado ? etq(a.estado === 'aberta' ? 'Aberta' : 'Voltou a funcionar', a.estado === 'aberta' ? 'perigo' : 'ok') : null,
       a.texto ? el('p', { class: 'aviso-texto', text: a.texto }) : null),
     el('div', { class: 'direita pilha-peq' },
       a.cliente_id && /^CLI-/.test(a.cliente_id) ? btn('Abrir a clínica', () => irCliente(a.cliente_id), 'fant') : null,
       btn('Apagar', async () => { const x = await chamar('aviso_apagar', { id: a.id }); rapida(x.mensagem || (x.ok ? 'Aviso apagado.' : 'Não consegui.')); rotear(); }, 'fant'))));
-  // Em Falhas, o "lido" é só "Já vi": não resolve a falha, que só volta a funcionar com uma rodada com sucesso (rxsync-sistema DEC-349).
+  // Em Falhas, o "lido" é só "Já vi": não resolve a falha, que só volta a funcionar com 3 rodadas com sucesso seguidas (rxsync-sistema DEC-349).
   const jaVi = cat === 'falhas';
   trocar(c, cabecalho('Avisos', total ? (total === 1 ? '1 aviso não lido' : total + ' avisos não lidos') : 'tudo lido',
       btn(jaVi ? 'Já vi' : 'Marcar todos como lidos', async () => { const x = await chamar('avisos_lidos', { categoria: cat }); const m = x.marcados || 0;
@@ -176,7 +176,7 @@ TELAS.avisos = async (c, [cat]) => {
       lista.length > (est.avisos.ver || 50) ? el('div', { class: 'acoes' }, btn('Mostrar mais 50', () => { est.avisos.ver = (est.avisos.ver || 50) + 50; rotear(); }, 'sec')) : null,
       el('div', { class: 'acoes-fim' },
         btn('Apagar os lidos', () => fazer('avisos_apagar_lidos', {}, { nivel: 2, titulo: 'Apagar os avisos lidos', texto: 'Os avisos já lidos saem da Central de vez. Os não lidos ficam.', botao: 'Apagar os lidos', perigo: true }), 'perigo-sec')),
-      el('p', { class: 'mudo peq', text: 'Os avisos ficam 90 dias. Alertas e falhas também chegam por e-mail. A falha avisa uma vez, de novo a cada 6 horas se continuar, e avisa que voltou a funcionar quando o workflow roda de novo com sucesso. Para testar o e-mail e a notificação: Mais › Segurança, "Mandar alerta de teste".' })));
+      el('p', { class: 'mudo peq', text: 'Os avisos ficam 90 dias. Alertas e falhas também chegam por e-mail. A falha avisa uma vez, de novo a cada 6 horas se continuar, e avisa que voltou a funcionar quando o workflow roda 3 vezes seguidas com sucesso. Para testar o e-mail e a notificação: Mais › Segurança, "Mandar alerta de teste".' })));
 };
 // Um título por dia (Hoje, Ontem, quarta-feira, 29/10), o mais novo no alto.
 function avisosPorDia(lista, linha) {
