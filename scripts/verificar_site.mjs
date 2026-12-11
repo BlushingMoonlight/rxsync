@@ -408,7 +408,7 @@ for (const arq of ['painel/index.html']) {
 // que libere o Chatwoot em outra página.
 {
   const WIDGET = /chatwootSDK|\$chatwoot|chatwoot:ready|chatwootSettings|\/packs\/js\/sdk\.js|woot-widget|umo8eLwQSe9QsAzdQAMKAQVu|rxsync-chatwoot-/i;
-  const EQUIPE = /rxChat\.equipe|Abrir o chat da equipe|data-chat-fora/;
+  const EQUIPE = /rxChat\.equipe|Abrir o chat da equipe/;
   for (const f of todos.map(t => t.split(path.sep).join('/'))) {
     if (f === 'teste.html' || /(^|\/)_/.test(f) || !/\.(html|js|css|json|xml|txt|webmanifest)$/.test(f)) continue;
     const s = fs.readFileSync(f, 'utf8');
