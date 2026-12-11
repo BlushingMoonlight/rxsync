@@ -239,7 +239,9 @@ function zapConectadoTexto() {
 function zapQr(r) {
   const img = $('zapQrImg'), msg = $('zapQrMsg'), nums = $('zapNumeros'), trocar = $('zapTrocarQr');
   if (!img || !msg) { zapParar(); return; }   // a clínica saiu da tela: a espera para
-  if (r && r.ok && r.status === 'conectado') { zapParar(); if (CONTA && CONTA.whatsapp_desconectado) { CONTA.whatsapp_desconectado = false; CONTA.whatsapp_precisa_ler = false; faixasAtualizar(); } img.hidden = true; img.removeAttribute('src'); if (nums) nums.hidden = true; if (trocar) trocar.hidden = true; msg.textContent = r.no_ar === false ? 'WhatsApp conectado. A assistente ainda não está no ar: a RXSync termina de ligá-la em alguns minutos e avisa pelo e-mail da clínica.' : zapConectadoTexto();
+  if (r && r.ok && r.status === 'conectado') { zapParar(); if (CONTA && CONTA.whatsapp_desconectado) { CONTA.whatsapp_desconectado = false; CONTA.whatsapp_precisa_ler = false; faixasAtualizar(); }
+    if (r.teste_fechado && TESTE.aberto) { TESTE.aberto = false; estadoMostrar(); }   // rxsync-sistema DEC-351: conectou, o teste aberto fechou (sem clique)
+    img.hidden = true; img.removeAttribute('src'); if (nums) nums.hidden = true; if (trocar) trocar.hidden = true; msg.textContent = r.no_ar === false ? 'WhatsApp conectado. A assistente ainda não está no ar: a RXSync termina de ligá-la em alguns minutos e avisa pelo e-mail da clínica.' : zapConectadoTexto();
     if (r.no_ar !== false) pausaPerguntarAoConectar();   // rxsync-sistema DEC-331: só relê o estado (nada a perguntar)
     return; }
   if (r && r.ok && r.codigo_numeros && nums) {

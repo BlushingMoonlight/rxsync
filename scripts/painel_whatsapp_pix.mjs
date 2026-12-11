@@ -3,6 +3,8 @@
 //      desconectado: a assistente não está respondendo." aparece no alto de todas as telas, e o "Reconectar" leva a
 //      Conta › Assinatura e WhatsApp › WhatsApp da clínica; sem a queda, a faixa não aparece; ao reconectar pela tela, ela some;
 //   1b. o código que não vem (DEC-243): a página espera, avisa a RXSync e diz à clínica o que fazer;
+//   1d. DEC-351: conectar com o teste aberto fecha o teste (sem clique); o "Voltar" com o WhatsApp desconectado liga a faixa
+//      e diz o que fazer (o dono reconecta, a equipe pede ao dono);
 //   1c. DEC-251: o "Reconectar" da faixa já pede o código (1 toque); no celular da clínica (390 px), o código de números,
 //      com "Mostrar o código QR" para trocar; no computador (1280 px), o QR; sem o número no cadastro, o QR e a explicação;
 //   2. Pix combinado: em Conta › Assinatura e WhatsApp › Plano e pagamento, a clínica que paga por Pix fora do Asaas vê
@@ -18,10 +20,12 @@ function responder(caminho, b, op) {
     if (b.acao === 'assistente_estado') return { ok: true, ativo: true, status: 'Ativo', pode_pausar: true };
     return { ok: true, pendente: false, versao: '2026-10-v7' };
   }
+  // rxsync-sistema DEC-351: o "Voltar a atender no WhatsApp" com o WhatsApp desconectado (o texto vem do 23).
+  if (caminho === 'conectar' && b.acao === 'whatsapp') return { ok: false, desconectado: true, mensagem: op.equipe ? 'O WhatsApp da clínica está desconectado, por isso a assistente não voltou a atender nele. Só o dono da conta reconecta: peça a ele para reconectar em Conta › WhatsApp da clínica, no botão “Reconectar ou trocar o número”.' : 'O WhatsApp da clínica está desconectado, por isso a assistente não voltou a atender nele. Reconecte em Conta › WhatsApp da clínica, no botão “Reconectar ou trocar o número”: ao conectar, ela volta a atender sozinha.' };
   if (caminho === 'conectar' && op.semCodigo) { (op.chamadas = op.chamadas || []).push(b.acao); return b.acao === 'qr_nao_veio' ? { ok: true, avisado: true } : { ok: true, status: 'gerando' }; }
   if (caminho === 'conectar') {
     (op.pedidos = op.pedidos || []).push({ acao: b.acao, numeros: b.numeros === true });
-    if (op.conectado) return { ok: true, status: 'conectado' };
+    if (op.conectado) return { ok: true, status: 'conectado', teste_fechado: !!op.teste };
     if (b.numeros && op.soQr) return { ok: true, status: 'pendente', qr: 'data:image/png;base64,iVBORw0KGgo=' };
     if (b.numeros && op.semNumero) return { ok: true, status: 'pendente', qr: 'data:image/png;base64,iVBORw0KGgo=', sem_numero: true };
     if (b.numeros) return { ok: true, status: 'pendente', codigo_numeros: 'ABCD1234', final_numero: '0000' };
@@ -30,7 +34,7 @@ function responder(caminho, b, op) {
   if (caminho === 'autoedicao') {
     if (b.acao === 'abrir') return { ok: true, papel: op.equipe ? 'equipe' : 'dono', editaveis: { nome_exibicao: 'Clínica Sorriso', fuso_horario: 'America/Sao_Paulo' },
       somenteLeitura: { plano: 'Essencial', numero_whatsapp: '5548999990000', razao_social: 'Sorriso Ltda' }, recursos: {}, limite_catalogo: 2000,
-      conta: { situacao: 'ativo', no_ar: true, whatsapp_desconectado: !!op.caiu, whatsapp_precisa_ler: !!op.ler } };
+      conta: { situacao: 'ativo', no_ar: true, whatsapp_desconectado: !!op.caiu, whatsapp_precisa_ler: !!op.ler, atendendo_teste: !!op.teste } };
     if (b.acao === 'assinatura_ver') return { ok: true, assinatura: op.pix
       ? { situacao: 'pix_combinado', pix_combinado: true, plano_chave: 'essencial', plano: 'Essencial', forma: 'mensal', valor: '299', abertas: [], proxima: null, historico: [], proximo_vencimento: '' }
       : { situacao: 'atrasada', plano_chave: 'essencial', plano: 'Essencial', forma: 'mensal', valor: '299',
@@ -109,6 +113,32 @@ const faixa = page => page.locator('#faixaWhatsapp');
   ok((op.chamadas || []).filter(a => a === 'qr_nao_veio').length === 1, 'sem código: o aviso à RXSync sai uma vez só');
   ok(await page.locator('#btnReconectar').isEnabled(), 'sem código: o "Reconectar ou trocar o número" volta a funcionar');
   ok(!erros.length, 'sem erro de JavaScript (código que não vem)' + (erros.length ? ': ' + erros.join(' | ') : ''));
+  await ctx.close();
+}
+// 1d. rxsync-sistema DEC-351 (o caso de 11/12/2026): o teste aberto e o WhatsApp caiu
+{
+  // DEC-351: conectou pelo "Reconectar ou trocar o número" com o teste aberto: o teste fecha sozinho (o servidor diz teste_fechado)
+  const { ctx, page, erros } = await abrir({ caiu: true, teste: true, conectado: true });
+  await ir(page, 'conta/whatsapp');
+  await page.locator('#btnReconectar').click();
+  await page.locator('#zapQrMsg').filter({ hasText: 'Conectado' }).waitFor();
+  await page.waitForTimeout(200);
+  ok(await page.locator('#faixaTeste').isHidden() && await faixa(page).isHidden(), 'DEC-351: conectou com o teste aberto: a faixa do teste e a Desconectado somem, sem clique');
+  ok(!erros.length, 'sem erro de JavaScript (conectou com o teste aberto)' + (erros.length ? ': ' + erros.join(' | ') : ''));
+  await ctx.close();
+}
+for (const equipe of [false, true]) {
+  // DEC-351: a vigia ainda não confirmou a queda; o "Voltar" da faixa do teste encontra o WhatsApp desconectado
+  const { ctx, page, erros } = await abrir({ caiu: false, teste: true, equipe });
+  await ir(page, 'hoje');
+  await page.locator('#faixaTeste').getByRole('button', { name: 'Voltar' }).click();
+  await page.locator('#toast').filter({ hasText: 'O WhatsApp da clínica está desconectado' }).waitFor();
+  const toast = await page.locator('#toast').innerText();
+  ok(equipe ? toast.includes('peça a ele') : toast.includes('Reconecte em Conta › WhatsApp da clínica'), `DEC-351: o "Voltar" com o WhatsApp desconectado diz o que fazer (${equipe ? 'a equipe pede ao dono' : 'o dono reconecta'})`);
+  await faixa(page).waitFor({ state: 'visible' });
+  const tf = await faixa(page).innerText();
+  ok(tf.includes('Desconectado, a assistente parou.') && (equipe ? tf.includes('Avise o dono da conta.') && !(await faixa(page).getByRole('button', { name: 'Reconectar' }).count()) : await faixa(page).getByRole('button', { name: 'Reconectar' }).isVisible()), `DEC-351: a faixa Desconectado liga na hora (${equipe ? 'equipe: avise o dono, sem botão' : 'dono: com o Reconectar'})`);
+  ok(!erros.length, 'sem erro de JavaScript (Voltar com o WhatsApp desconectado)' + (erros.length ? ': ' + erros.join(' | ') : ''));
   await ctx.close();
 }
 {
