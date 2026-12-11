@@ -1,9 +1,8 @@
-// Painel (painel/, DEC-156): testa pela tela o "Pausar a assistente" e os "Acessos recentes" (rxsync-sistema DEC-136,
-// #183 e #184), com o n8n SIMULADO aqui (nada sai para a internet):
-//   1. dono, assistente atendendo: Assistente mostra "Pausar a assistente"; pausar pede confirmação, vai ao 29 com a
-//      sessão, a faixa "Assistente pausada" aparece no alto de todas as telas com "Retomar"; retomar tira a faixa;
-//   2. pausa feita pela RXSync: a faixa aparece sem "Retomar" e o cartão diz que só a RXSync desfaz;
-//   3. equipe: pausa e retoma também; não vê "Acessos recentes" em Conta;
+// Painel (painel/, DEC-156): testa pela tela que o painel não pausa nem retoma (rxsync-sistema DEC-334; antes, DEC-136) e
+// os "Acessos recentes" (#183 e #184), com o n8n SIMULADO aqui (nada sai para a internet):
+//   1. dono, assistente atendendo: Assistente sem "Pausar a assistente" e sem a faixa; nada de pausar vai ao 29;
+//   2. pausa feita pela RXSync: a faixa aparece em todas as telas, sem "Retomar", e o cartão diz que só a RXSync desfaz;
+//   3. equipe: também sem pausar nem retomar; não vê "Acessos recentes" em Conta;
 //   4. dono: Conta › Acessos recentes lista o que o 29 devolve (sem IP), pela sessão;
 //   5. sem sessão (um link de antes, com ?t=; rxsync-sistema DEC-212): o painel não abre e nada de pausa vai ao 29.
 // Uso (precisa do Playwright): node scripts/painel_pausa_acessos.mjs
@@ -52,40 +51,33 @@ async function abrir(rota, comSessao = true) {
   return { ctx, p, dialogos };
 }
 
-// 1. dono pausa e retoma
+const semBotao = async p => (await p.locator('button', { hasText: /Pausar a assistente|Retomar a assistente/ }).count()) === 0 && (await p.locator('#btnPausa, #btnFaixaRetomar').count()) === 0;
+// 1. dono, atendendo: sem pausar (DEC-334)
 let { ctx, p, dialogos } = await abrir('assistente');
-await p.locator('#btnPausa').waitFor();
-ok(await p.locator('#btnPausa').textContent() === 'Pausar a assistente', 'dono: Assistente mostra "Pausar a assistente"');
+await p.locator('#pausaTxt').waitFor();
+await p.waitForFunction(() => document.getElementById('pausaTxt').textContent !== 'Carregando…');
+ok(await semBotao(p), 'dono: Assistente sem "Pausar a assistente" (DEC-334)');
 ok(await p.locator('#faixaPausa').isHidden(), 'atendendo: sem a faixa');
-await p.click('#btnPausa');
-dialogos.push(await p.locator('#confJanela').textContent()); await p.click('#confOk');
-await p.locator('#faixaPausa').waitFor();
-const pz = chamadas.filter(c => c.acao === 'assistente_pausar').pop();
-ok(dialogos.some(d => /mensalidade continua/.test(d)), 'pausar: pede confirmação e diz que a mensalidade continua');
-ok(pz && pz.caminho === 'painel-entrada' && pz.sessao === SESSAO, 'pausar: vai ao 29 com a sessão');
-ok(/23\/10 às 09:15/.test(await p.locator('#faixaPausaTxt').textContent()) && await p.locator('#btnFaixaRetomar').isVisible(), 'pausada pelo painel: a faixa diz desde quando e tem "Retomar"');
-ok(await p.locator('[data-estado-curto]').first().textContent() === 'Assistente pausada', 'o topo diz "Assistente pausada"');
-await p.goto(site.base + '/painel/#agenda');
-ok(await p.locator('#faixaPausa').isVisible(), 'a faixa aparece também em outra tela (Agenda)');
-await p.click('#btnFaixaRetomar');
-await p.locator('#faixaPausa').waitFor({ state: 'hidden' });
-ok(chamadas.some(c => c.acao === 'assistente_retomar' && c.sessao === SESSAO), 'Retomar pela faixa: vai ao 29 e a faixa some');
+ok(!chamadas.some(c => /^assistente_(pausar|retomar)$/.test(c.acao)) && !dialogos.length, 'nada de pausar ou retomar vai ao 29, nenhum confirm()');
 await ctx.close();
 
 // 2. pausa da RXSync
 estado.ativo = false; estado.peloPainel = false;
 ({ ctx, p } = await abrir('assistente'));
 await p.locator('#faixaPausa').waitFor();
-ok(await p.locator('#btnFaixaRetomar').isHidden() && await p.locator('#btnPausa').isHidden(), 'pausa da RXSync: sem "Retomar" no painel');
+ok(await semBotao(p), 'pausa da RXSync: sem "Retomar" no painel');
 ok(/Pausada pela RXSync/.test(await p.locator('#pausaTxt').textContent()), 'pausa da RXSync: o cartão diz que só a RXSync desfaz');
+ok(await p.locator('[data-estado-curto]').first().textContent() === 'Assistente pausada', 'o topo diz "Assistente pausada"');
+await p.goto(site.base + '/painel/#agenda');
+ok(await p.locator('#faixaPausa').isVisible() && await semBotao(p), 'a faixa aparece também em outra tela (Agenda), sem botão');
 await ctx.close();
 
 // 3. equipe
 estado.ativo = true; estado.papel = 'equipe';
 ({ ctx, p } = await abrir('assistente'));
-await p.locator('#btnPausa').waitFor();
-await p.click('#btnPausa'); await p.click('#confOk'); await p.locator('#faixaPausa').waitFor();
-ok(true, 'equipe: pausa pelo painel');
+await p.locator('#pausaTxt').waitFor();
+await p.waitForFunction(() => document.getElementById('pausaTxt').textContent !== 'Carregando…');
+ok(await semBotao(p), 'equipe: sem pausar nem retomar');
 await p.goto(site.base + '/painel/#conta');
 ok(await p.locator('#listaConta').getByText('Acessos recentes').isHidden(), 'equipe: Conta não mostra "Acessos recentes"');
 await ctx.close();
