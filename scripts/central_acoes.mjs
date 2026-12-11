@@ -285,6 +285,8 @@ await page.fill('input.codigo', '123456'); await page.click('button[type=submit]
   await abrir('leads');
   const item = page.locator('#conteudo ul.lista li', { hasText: 'Clínica Mar Azul · Paulo Reis' });
   ok(/Sem resposta há mais de 24 horas/.test(await item.innerText()) && await item.getByRole('link', { name: 'WhatsApp' }).getAttribute('href') === 'https://wa.me/5548999990010', 'leads: o item com o estado e o WhatsApp');
+  // O que a Maria fez com o lead (rxsync-sistema sql/182, DEC-341): a situação mais nova no item, sem trocar o estado.
+  ok(/Pediu o link à Maria/.test(await item.innerText()) && await page.locator('#conteudo ul.lista li', { hasText: 'Pequenos Passos' }).getByText(/Maria/).count() === 0, 'leads: a situação da Maria no item (e nada no lead sem a Maria)');
   respostas.lead_marcar = { ok: true, registro_id: 91, pode_desfazer: true, mensagem: 'Marcado como em conversa.' };
   respostas.desfazer = { ok: true, mensagem: 'Desfeito.' };
   await item.getByRole('button', { name: 'Já respondi' }).click();
@@ -293,6 +295,8 @@ await page.fill('input.codigo', '123456'); await page.click('button[type=submit]
   ok(chamadas.some(x => x.acao === 'lead_marcar' && x.dados.id === 'a'.repeat(32)) && chamadas.some(x => x.acao === 'desfazer' && x.dados.registro_id === 91), 'leads: "Já respondi" num toque, sem janela, e o "Desfazer"');
   await abrir('leads/' + 'a'.repeat(32));
   ok(/Linha do tempo/.test(await page.locator('#conteudo').innerText()) && /\(48\) 9••••-0010/.test(await page.locator('#conteudo').innerText()) && await botao('Abrir a ficha').count() === 1, 'lead: quem, a linha do tempo e "Abrir a ficha"');
+  const linhaMaria = await page.locator('#conteudo').innerText();
+  ok(await page.locator('#conteudo .etqs').getByText('Pediu o link à Maria', { exact: true }).count() === 1 && /A Maria abriu a conversa/.test(linhaMaria) && /Respondeu à Maria/.test(linhaMaria) && !/maria_/.test(linhaMaria), 'lead: a situação da Maria no alto e na linha do tempo, sem código cru');
   ok(await page.locator('#conteudo .etqs').getByText('Aceitou o WhatsApp', { exact: true }).count() === 1 && await page.locator('#conteudo').getByText('Pediu resposta').count() === 0, 'lead com a caixa marcada: "Aceitou o WhatsApp"');
   // O pedido do chat sem a caixa (rxsync-sistema DEC-291, sql/143): "Pediu resposta", nunca "Aceitou o WhatsApp".
   respostas.lead = { ok: true, dados: { id: 'c'.repeat(32), nome: 'Marta Inventada', telefone: '48999990012', origem: 'direto', fontes: ['chat'], horas: 1,

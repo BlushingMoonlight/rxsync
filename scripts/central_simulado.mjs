@@ -119,13 +119,17 @@ export const DADOS = {
     pode_desfazer: false, registro_id: null, linha: [{ quando: '2026-12-03T17:20:00Z', tipo: 'conta' }] } },
   // sql/124 (DEC-264): os leads, um por pessoa (nomes e telefones inventados)
   leads: { dados: { visao: 'sem_resposta', contagem: { sem_resposta: 3, sem_resposta_24h: 1, conversa: 2, encerrados: 1 }, leads: [
-    { id: 'a'.repeat(32), nome: 'Paulo Reis', clinica: 'Clínica Mar Azul', telefone: '48999990010', email: 'paulo@exemplo.com.br', origem: 'campanha frente-b', fontes: ['pedido'], horas: 26, estado: 'sem_resposta' },
+    { id: 'a'.repeat(32), nome: 'Paulo Reis', clinica: 'Clínica Mar Azul', telefone: '48999990010', email: 'paulo@exemplo.com.br', origem: 'campanha frente-b', fontes: ['pedido'], horas: 26, estado: 'sem_resposta',
+      maria: { situacao: 'pediu_link', quando: '2026-12-04T15:00:00Z' } },
     { id: 'b'.repeat(32), nome: null, clinica: 'Clínica Pequenos Passos', telefone: '48999990011', email: null, origem: 'campanha frente-a', fontes: ['teste', 'cadastro'], horas: 2, estado: 'sem_resposta' }] } },
   lead: { dados: { id: 'a'.repeat(32), nome: 'Paulo Reis', clinica: 'Clínica Mar Azul', telefone: '48999990010', email: 'paulo@exemplo.com.br', origem: 'campanha frente-b', fontes: ['pedido', 'cadastro'], horas: 26,
     primeiro: '2026-12-04T13:12:00Z', ultimo: '2026-12-04T13:12:00Z', estado: 'sem_resposta', aceite_whatsapp: true,
+    // rxsync-sistema sql/182 (DEC-341): o que a Maria fez com o lead
+    maria: { situacao: 'pediu_link', quando: '2026-12-04T15:00:00Z' },
     fontes_detalhe: [{ fonte: 'pedido', ref: '7', criado_em: '2026-12-04T13:12:00Z', detalhe: { plano_interesse: 'Gestão', sistema_atual: 'planilha' } },
       { fonte: 'cadastro', ref: 'CLI-001', criado_em: '2026-12-04T12:00:00Z', detalhe: { cliente_id: 'CLI-001', plano: 'Essencial', ciclo: 'mensal' } }],
-    linha: [{ quando: '2026-12-04T13:13:00Z', tipo: 'maria_recebeu' }, { quando: '2026-12-04T13:12:30Z', tipo: 'maria_avisada' }, { quando: '2026-12-04T13:12:00Z', tipo: 'pedido' }] } },
+    linha: [{ quando: '2026-12-04T15:00:00Z', tipo: 'maria_pediu_link' }, { quando: '2026-12-04T14:10:00Z', tipo: 'maria_respondeu' }, { quando: '2026-12-04T14:00:00Z', tipo: 'maria_conversa_abriu' },
+      { quando: '2026-12-04T13:13:00Z', tipo: 'maria_recebeu' }, { quando: '2026-12-04T13:12:30Z', tipo: 'maria_avisada' }, { quando: '2026-12-04T13:12:00Z', tipo: 'pedido' }] } },
   // sql/060 (DEC-136): ficha › Histórico do painel, com o IP e o e-mail
   cliente_painel_historico: { dados: { acessos: [{ quando: '2026-10-15T12:00:00Z', evento: 'assistente_pausada', o_que: 'Pausou a assistente', quem: 'equipe · s•••@exemplo.com', quem_email: 'sec@exemplo.com', aparelho: 'iPad · Safari', ip: '10.0.0.5' },
     { quando: '2026-10-15T09:00:00Z', evento: 'entrada', o_que: 'Entrou', quem: 'dono · a•••@exemplo.com', quem_email: 'ana@exemplo.com', aparelho: 'iPhone · Safari', ip: '10.0.0.4' }] } },
