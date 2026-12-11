@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Prancheta: o WhatsApp da clínica em Hoje e o teste em paralelo | RXSync</title>
+<!--
+  Prancheta (ADR 0004 do saas-standards; rxsync-sistema docs/front/whatsapp-hoje.md e DEC-352): o estado do WhatsApp da
+  clínica e o "Reconectar" na primeira tela (Hoje), e o "Testar a assistente" que roda em paralelo, sem tirar a
+  assistente do WhatsApp. É para o Jean aprovar pelas fotos antes de qualquer código. Não é código do painel e não é
+  publicada (a pasta começa com "_"). Usa só o tokens.css e o estilo do painel: nenhuma cor, tamanho ou componente novo.
+  Tudo é simulado e inventado (a "Clínica Exemplo", nomes abreviados, o número mascarado, o código de números).
+  Sem parâmetro: todas as telas lado a lado (cada uma num quadro de 390 px). Com ?tela=ID: só aquela tela, na largura
+  da janela (é o que o scripts/prancheta_fotos.mjs fotografa, a 390, 820 e 1024 px).
+-->
+<link rel="stylesheet" href="../assets/ancora/tokens.css">
+<link rel="stylesheet" href="../painel/fonte/estilo.css">
+<style>
+  body { background: var(--fundo); }
+  .prancheta { display: flex; flex-wrap: wrap; gap: var(--e-6); padding: var(--e-6); }
+  .prancheta figure { margin: 0; width: 390px; }
+  .prancheta figcaption { font-size: var(--t-2); line-height: var(--l-2); color: var(--texto-2); margin-bottom: var(--e-2); }
+  .prancheta iframe { width: 390px; height: 844px; border: 1px solid var(--borda); border-radius: var(--r-janela); background: var(--superficie); }
+  .tela-p { display: none; }
+  .so-uma .tela-p.ativa { display: block; }
+  .so-uma .veu { position: fixed; }
+  /* Hoje no molde A: uma coluna no celular e no iPad em pé; duas no iPad deitado e no computador (o que precisa de ação à esquerda). */
+  @media (min-width: 1024px) { .hoje-cols { display: grid; grid-template-columns: 2fr 1fr; gap: var(--e-6); align-items: start; } }
+  .zap-passos { margin: var(--e-3) 0 0; padding-left: var(--e-5); display: flex; flex-direction: column; gap: var(--e-2); }
+  .qr-falso { display: block; width: 200px; height: 200px; margin: var(--e-4) auto var(--e-2); color: var(--texto); background: var(--superficie); }
+  .zap-acoes { display: flex; flex-direction: column; gap: var(--e-2); margin-top: var(--e-3); }
+  @media (min-width: 768px) { .zap-acoes { flex-direction: row; flex-wrap: wrap; } }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ H1. Hoje, conectado (o estado em uma linha, sem ação) -->
+<section class="tela-p" id="h1" data-area="hoje" data-titulo="H1 · Hoje, conectado: o WhatsApp da clínica em uma linha, no lugar do estado (molde A); um toque leva ao número">
+  <header class="topo"><span class="estado-ia"><span class="ponto on"></span><span>Atendendo</span></span><span class="clinica">Clínica Exemplo</span><span class="espaco"></span></header>
+  <main class="conteudo">
+    <div class="cab-tela"><h1>Hoje</h1></div>
+    <div class="hoje-cols"><div>
+      <div class="bloco"><h2>WhatsApp da clínica</h2>
+        <div class="lista"><button class="linha" type="button"><span class="ponto on"></span><span class="tx"><span class="t1">Conectado, a assistente está respondendo</span><span class="t2">(41) 9••••-0000 · conferido há 2 minutos</span></span><span class="seta"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button></div>
+      </div>
+      <div class="bloco"><h2>Precisa de você</h2>
+        <div class="lista"><button class="linha" type="button"><span class="tx"><span class="t1">2 consultas novas</span><span class="t2">Marcadas pela assistente, ainda não vistas</span></span><span class="seta"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button></div>
+      </div>
+      <div class="bloco"><h2>Consultas de hoje</h2>
+        <div class="lista"><div class="linha"><span class="hora">09:00</span><span class="tx"><span class="t1">Rita S.</span><span class="t2">Consulta · Dra. Ana Lima</span></span></div><div class="linha"><span class="hora">10:30</span><span class="tx"><span class="t1">Paulo M.</span><span class="t2">Retorno · Dra. Ana Lima</span></span></div></div>
+      </div>
+    </div><div>
+      <div class="bloco"><h2>Últimos 30 dias</h2><div class="cartao pad"><p class="mudo">48 consultas marcadas · 3 faltas</p></div></div>
+    </div></div>
+  </main>
+</section>
+
+<!-- ============================================================ H2. Hoje, caiu (dono) -->
+<section class="tela-p" id="h2" data-area="hoje" data-titulo="H2 · Hoje, o WhatsApp caiu (dono): o bloco sobe para o alto, com a única ação principal da tela, &quot;Reconectar&quot;">
+  <header class="topo"><span class="estado-ia"><span class="ponto off"></span><span>Desconectado</span></span><span class="clinica">Clínica Exemplo</span><span class="espaco"></span></header>
+  <main class="conteudo">
+    <div class="cab-tela"><h1>Hoje</h1></div>
+    <div class="hoje-cols"><div>
+      <div class="bloco"><h2>WhatsApp da clínica</h2>
+        <div class="cartao pad">
+          <p class="tit-bloco"><span class="ponto off"></span> Desconectado, a assistente parou <span class="etq perigo">Desconectado</span></p>
+          <p class="mudo">Desde hoje, 14:32. Os pacientes que escreverem agora ficam sem resposta. Reconecte com o celular da clínica: ela volta a responder sozinha.</p>
+          <div class="zap-acoes"><button class="btn pri" type="button">Reconectar</button></div>
+        </div>
+      </div>
+      <div class="bloco"><h2>Precisa de você</h2>
+        <div class="lista"><button class="linha" type="button"><span class="tx"><span class="t1">2 consultas novas</span><span class="t2">Marcadas pela assistente, ainda não vistas</span></span><span class="seta"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button></div>
+      </div>
+      <div class="bloco"><h2>Consultas de hoje</h2>
+        <div class="lista"><div class="linha"><span class="hora">09:00</span><span class="tx"><span class="t1">Rita S.</span><span class="t2">Consulta · Dra. Ana Lima</span></span></div></div>
+      </div>
+    </div><div>
+      <div class="bloco"><h2>Últimos 30 dias</h2><div class="cartao pad"><p class="mudo">48 consultas marcadas · 3 faltas</p></div></div>
+    </div></div>
+  </main>
+</section>
+
+<!-- ============================================================ H3. Hoje, caiu (equipe) -->
+<section class="tela-p" id="h3" data-area="hoje" data-titulo="H3 · Hoje, o WhatsApp caiu (equipe): a sugestão da questão 1, a equipe reconecta o mesmo número; trocar o número é do dono">
+  <header class="topo"><span class="estado-ia"><span class="ponto off"></span><span>Desconectado</span></span><span class="clinica">Clínica Exemplo</span><span class="espaco"></span></header>
+  <main class="conteudo">
+    <div class="cab-tela"><h1>Hoje</h1></div>
+    <div class="hoje-cols"><div>
+      <div class="bloco"><h2>WhatsApp da clínica</h2>
+        <div class="cartao pad">
+          <p class="tit-bloco"><span class="ponto off"></span> Desconectado, a assistente parou <span class="etq perigo">Desconectado</span></p>
+          <p class="mudo">Desde hoje, 14:32. Os pacientes que escreverem agora ficam sem resposta. Reconecte com o celular da clínica, o do número (41) 9••••-0000: ela volta a responder sozinha.</p>
+          <div class="zap-acoes"><button class="btn pri" type="button">Reconectar</button></div>
+          <p class="dica">Trocar o número é com o dono da conta.</p>
+        </div>
+      </div>
+      <div class="bloco"><h2>Consultas de hoje</h2>
+        <div class="lista"><div class="linha"><span class="hora">09:00</span><span class="tx"><span class="t1">Rita S.</span><span class="t2">Consulta · Dra. Ana Lima</span></span></div></div>
+      </div>
+    </div><div></div></div>
+  </main>
+</section>
+
+<!-- ============================================================ H4. Hoje, reconectando (o código no mesmo lugar) -->
+<section class="tela-p" id="h4" data-area="hoje" data-titulo="H4 · Hoje, reconectando: o código abre no próprio bloco, sem trocar de tela; no celular da clínica, o código de números">
+  <header class="topo"><span class="estado-ia"><span class="ponto alerta"></span><span>Reconectando</span></span><span class="clinica">Clínica Exemplo</span><span class="espaco"></span></header>
+  <main class="conteudo">
+    <div class="cab-tela"><h1>Hoje</h1></div>
+    <div class="hoje-cols"><div>
+      <div class="bloco"><h2>WhatsApp da clínica</h2>
+        <div class="cartao pad">
+          <p class="tit-bloco"><span class="ponto alerta"></span> Reconectando <span class="etq atencao">Esperando o código</span></p>
+          <ol class="zap-passos">
+            <li>No celular da clínica, abra o WhatsApp.</li>
+            <li>Toque em "Mais opções" ou "Configurações", depois em "Aparelhos conectados" e em "Conectar um aparelho".</li>
+            <li>Aponte a câmera para o código.</li>
+          </ol>
+          <svg class="qr-falso" viewBox="0 0 21 21" role="img" aria-label="Código para o WhatsApp ler (de exemplo)" shape-rendering="crispEdges"><g fill="currentColor"><path d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0z"/></g><g fill="var(--superficie)"><path d="M1 1h5v5H1zM15 1h5v5h-5zM1 15h5v5H1z"/></g><g fill="currentColor"><path d="M2 2h3v3H2zM16 2h3v3h-3zM2 16h3v3H2zM8 1h1v2H8zM10 2h2v1h-2zM9 4h3v1H9zM8 6h1v2H8zM10 8h3v1h-3zM1 8h2v1H1zM4 9h2v2H4zM8 10h2v2H8zM12 11h3v1h-3zM16 9h2v2h-2zM19 8h1v3h-1zM9 13h1v3H9zM11 14h2v2h-2zM14 13h2v1h-2zM15 15h3v1h-3zM17 17h3v1h-3zM14 18h2v2h-2zM8 18h3v1H8zM11 19h2v1h-2zM19 13h1v2h-1z"/></g></svg>
+          <p class="mudo" role="status">Esperando o WhatsApp ler o código…</p>
+          <div class="zap-acoes"><button class="btn sec" type="button">Estou no celular da clínica</button><button class="btn fant" type="button">Pedir um código novo</button></div>
+        </div>
+      </div>
+    </div><div></div></div>
+  </main>
+</section>
+
+<!-- ============================================================ H5. Hoje, conectou (volta sozinha) -->
+<section class="tela-p" id="h5" data-area="hoje" data-titulo="H5 · Hoje, conectou: a mensagem diz que ela volta sozinha (até 5 minutos); sem botão de voltar">
+  <header class="topo"><span class="estado-ia"><span class="ponto alerta"></span><span>Voltando</span></span><span class="clinica">Clínica Exemplo</span><span class="espaco"></span></header>
+  <main class="conteudo">
+    <div class="cab-tela"><h1>Hoje</h1></div>
+    <div class="hoje-cols"><div>
+      <div class="bloco"><h2>WhatsApp da clínica</h2>
+        <div class="aviso ok"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div class="tx"><strong>Conectado.</strong> A assistente volta a responder sozinha em até 5 minutos. Não precisa tocar em mais nada.</div></div>
+      </div>
+      <div class="bloco"><h2>Precisa de você</h2>
+        <div class="lista"><button class="linha" type="button"><span class="tx"><span class="t1">2 consultas novas</span><span class="t2">Marcadas pela assistente, ainda não vistas</span></span><span class="seta"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button></div>
+      </div>
+    </div><div></div></div>
+  </main>
+</section>
+
+<!-- ============================================================ H6. Hoje, nunca conectou -->
+<section class="tela-p" id="h6" data-area="hoje" data-titulo="H6 · Hoje, nunca conectou: &quot;Conectar o WhatsApp&quot; é a ação principal; testar é secundário e não tira nada do ar">
+  <header class="topo"><span class="estado-ia"><span class="ponto"></span><span>Ainda não está no ar</span></span><span class="clinica">Clínica Exemplo</span><span class="espaco"></span></header>
+  <main class="conteudo">
+    <div class="cab-tela"><h1>Hoje</h1></div>
+    <div class="hoje-cols"><div>
+      <div class="bloco"><h2>WhatsApp da clínica</h2>
+        <div class="cartao pad">
+          <p class="tit-bloco"><span class="ponto"></span> Falta conectar o WhatsApp <span class="etq">Não conectado</span></p>
+          <p class="mudo">A assistente começa a responder os pacientes assim que o WhatsApp da clínica conectar. Enquanto isso, dá para conversar com ela no teste.</p>
+          <div class="zap-acoes"><button class="btn pri" type="button">Conectar o WhatsApp</button><button class="btn sec" type="button">Testar a assistente</button></div>
+        </div>
+      </div>
+      <div class="bloco"><h2>Consultas de hoje</h2>
+        <div class="cartao"><div class="vazio"><p class="t1">Nenhuma consulta hoje</p><p class="mudo">Quando a assistente ou a equipe marcar, a consulta aparece aqui.</p></div></div>
+      </div>
+    </div><div></div></div>
+  </main>
+</section>
+
+<!-- ============================================================ A1. Assistente, teste em paralelo -->
+<section class="tela-p" id="a1" data-area="assistente" data-titulo="A1 · Assistente (molde D): o estado no topo e &quot;Testar a assistente&quot;, que roda à parte; sem &quot;Voltar a atender no WhatsApp&quot;">
+  <header class="topo"><span class="estado-ia"><span class="ponto on"></span><span>Atendendo</span></span><span class="clinica">Clínica Exemplo</span><span class="espaco"></span></header>
+  <main class="conteudo">
+    <div class="cab-tela"><h1>Assistente</h1></div>
+    <div class="bloco">
+      <div class="chave-linha"><div class="tx"><div class="t1">Respondendo no WhatsApp <span class="etq ok">Conectado</span></div><p class="dica">O teste roda à parte: os pacientes continuam sendo atendidos enquanto você testa.</p></div><button class="btn sec" type="button">Testar a assistente</button></div>
+    </div>
+    <h2 class="tit-bloco">O que ela sabe</h2>
+    <div class="lista bloco">
+      <button class="linha" type="button"><span class="tx"><span class="t1">Sua clínica</span><span class="t2">Endereço, horários e quem atende</span></span><span class="seta"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+      <button class="linha" type="button"><span class="tx"><span class="t1">Valores</span><span class="t2">3 tipos de consulta</span></span><span class="seta"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+      <button class="linha" type="button"><span class="tx"><span class="t1">Perguntas frequentes</span><span class="t2">12 perguntas</span></span><span class="seta"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+    </div>
+    <h2 class="tit-bloco">Como ela fala</h2>
+    <div class="lista bloco">
+      <button class="linha" type="button"><span class="tx"><span class="t1">Jeito de conversar</span><span class="t2">Próximo e direto</span></span><span class="seta"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+      <button class="linha" type="button"><span class="tx"><span class="t1">Mensagens automáticas</span><span class="t2">Lembretes ligados</span></span><span class="seta"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+    </div>
+  </main>
+</section>
+
+<!-- ============================================================ A2. A folha do teste -->
+<section class="tela-p" id="a2" data-area="assistente" data-titulo="A2 · &quot;Testar a assistente&quot; (molde H): diz que nada sai do ar; confirmação nível 0, sem janela de aviso">
+  <header class="topo"><span class="estado-ia"><span class="ponto on"></span><span>Atendendo</span></span><span class="clinica">Clínica Exemplo</span><span class="espaco"></span></header>
+  <main class="conteudo"><div class="cab-tela"><h1>Assistente</h1></div></main>
+  <div class="veu"><div class="janela" role="dialog" aria-label="Testar a assistente">
+    <div class="cab"><h2>Testar a assistente</h2><button class="btn-ic" type="button" aria-label="Fechar"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="corpo">
+      <p>Converse com ela como se fosse um paciente. É a mesma assistente, com o que está salvo agora.</p>
+      <div class="aviso ok bloco"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div class="tx">Os pacientes continuam sendo atendidos no WhatsApp enquanto você testa.</div></div>
+      <p class="dica">As conversas do teste não entram em Resultados. Pode fechar o teste quando quiser: nada fica ligado.</p>
+    </div>
+    <div class="pe"><button class="btn sec" type="button">Fechar</button><button class="btn pri" type="button">Abrir o teste</button></div>
+  </div></div>
+</section>
+
+<!-- ============================================================ A3. Assistente com o WhatsApp caído (a faixa nas outras telas) -->
+<section class="tela-p" id="a3" data-area="assistente" data-titulo="A3 · Fora de Hoje, o WhatsApp caiu: a faixa no alto, com &quot;Reconectar&quot; (leva ao bloco de Hoje); o teste continua funcionando">
+  <header class="topo"><span class="estado-ia"><span class="ponto off"></span><span>Desconectado</span></span><span class="clinica">Clínica Exemplo</span><span class="espaco"></span></header>
+  <main class="conteudo">
+    <div class="faixa erro" role="status"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M12 8v4M12 16h.01"/></svg><span class="txt"><strong>WhatsApp desconectado:</strong> a assistente parou.</span><span class="acoes"><button class="btn sec" type="button">Reconectar</button></span></div>
+    <div class="cab-tela"><h1>Assistente</h1></div>
+    <div class="bloco">
+      <div class="chave-linha"><div class="tx"><div class="t1">Parada no WhatsApp <span class="etq perigo">Desconectado</span></div><p class="dica">Ela volta sozinha quando o WhatsApp conectar. O teste funciona mesmo assim.</p></div><button class="btn sec" type="button">Testar a assistente</button></div>
+    </div>
+    <h2 class="tit-bloco">O que ela sabe</h2>
+    <div class="lista bloco">
+      <button class="linha" type="button"><span class="tx"><span class="t1">Sua clínica</span><span class="t2">Endereço, horários e quem atende</span></span><span class="seta"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+    </div>
+  </main>
+</section>
+
+<div class="prancheta" id="prancheta"></div>
+<script>
+  // A navegação de cada tela (barra no celular, trilho no iPad em pé, lateral a partir de 1024 px), igual à do painel.
+  const AREAS = [['hoje', 'Hoje'], ['agenda', 'Agenda'], ['pacientes', 'Pacientes'], ['assistente', 'Assistente']];
+  for (const t of document.querySelectorAll('.tela-p')) {
+    const bt = a => `<button type="button"${a[0] === t.dataset.area ? ' aria-current="page"' : ''}><span>${a[1]}</span></button>`;
+    t.insertAdjacentHTML('beforeend', `<nav class="barra">${AREAS.map(bt).join('')}</nav><nav class="trilho">${AREAS.map(bt).join('')}${bt(['conta', 'Conta'])}</nav>` +
+      `<aside class="lateral"><div class="marca-l"><span><span class="nome">Clínica Exemplo</span><br><span class="sub">Painel da clínica</span></span></div><nav>${AREAS.map(bt).join('')}</nav><div class="pe-l"><nav>${bt(['conta', 'Conta'])}</nav></div></aside>`);
+    t.classList.add('casca');
+  }
+  // Com ?tela=ID mostra só aquela tela; sem, todas lado a lado, cada uma num quadro de 390 px.
+  const id = new URLSearchParams(location.search).get('tela');
+  const telas = [...document.querySelectorAll('.tela-p')];
+  if (id) { document.body.classList.add('so-uma'); const t = document.getElementById(id); if (t) t.classList.add('ativa'); document.getElementById('prancheta').remove(); }
+  else for (const t of telas) {
+    const f = document.createElement('figure'), c = document.createElement('figcaption'), q = document.createElement('iframe');
+    c.textContent = t.dataset.titulo; q.src = location.pathname + '?tela=' + t.id; q.title = t.dataset.titulo; f.append(c, q);
+    document.getElementById('prancheta').append(f);
+  }
+</script>
+</body>
+</html>
