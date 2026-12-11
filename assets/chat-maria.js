@@ -89,6 +89,8 @@
       website: (janela.querySelector('[name="website"]') || {}).value || '' };
     ['utm_source', 'utm_medium', 'utm_campaign'].forEach(function (k) { if (o[k]) corpo[k] = o[k]; });
     var ref = typeof window.rxReferencia === 'function' ? window.rxReferencia() : ''; if (ref) corpo.referencia = ref;
+    // O "Fale com o suporte" da teste.html (?suporte=1, rxsync-sistema DEC-344): a clínica cliente pedindo suporte; a Maria atende como suporte.
+    if (/[?&]suporte=1\b/.test(location.search)) corpo.origem = 'suporte';
     pedir(corpo, 10000).then(function (r) {
       s.enviando = false;
       if (r && r.ok === true) { s.resultado = { rota: r.rota === 'maria' ? 'maria' : 'equipe', final: r.final || final4(s.tel) }; s.passo = 'enviado'; evento('enviar_chat'); }
