@@ -28,8 +28,8 @@ function assistenteEstadoRender() {
   else if (desconectada()) t = e.t1 + '. ' + e.t2;   // rxsync-sistema DEC-331 (DEC-317: quem pausou, quando e o que fazer)
   txt.textContent = t;
   const l = [];
-  if (TESTE.aberto) l.push(el('button', { class: 'btn pri', type: 'button', id: 'btnVoltarWhats', text: 'Voltar a atender no WhatsApp', onclick: () => voltarWhats() }));
-  else l.push(el('button', { class: 'btn sec', type: 'button', id: 'btnTeste', onclick: () => testar(false) }, icone('frasco', 'p'), 'Testar a assistente'));
+  // rxsync-sistema DEC-352: o teste roda em paralelo; não existe mais o "Voltar a atender no WhatsApp".
+  l.push(el('button', { class: 'btn sec', type: 'button', id: 'btnTeste', onclick: () => testar() }, icone('frasco', 'p'), 'Testar a assistente'));
   trocar(acoes, l);
 }
 function assistenteResumos() {
@@ -57,34 +57,19 @@ async function pausaPerguntarAoConectar() {
   const msg = document.getElementById('zapQrMsg');
   if (msg && /^WhatsApp conectado\./.test(msg.textContent)) msg.textContent = zapConectadoTexto();
 }
-// Testar a assistente: salva o que estiver pendente; com o WhatsApp no ar, pede a confirmação (tira a assistente do WhatsApp até "Voltar").
-async function testar(confirmado) {
+// Testar a assistente (rxsync-sistema DEC-352): salva o que estiver pendente e abre a folha do teste. O teste roda em
+// paralelo, no link do teste, com a mesma configuração: nada sai do ar, então não há confirmação nem "Voltar".
+async function testar() {
   if (!(await salvarPendentes())) { rapida('Não consegui salvar o que você escreveu. Tente de novo.'); return; }
   let r;
-  try { r = await c23('testar', { confirmar: !!confirmado }); } catch (e) { rapida('Erro ao abrir o teste. Tente de novo.'); return; }
-  if (r.ok && r.link) {
-    TESTE.aberto = true; estadoMostrar();
-    // Antes de conectar o WhatsApp (#225, item 22): o teste não tira nada do ar; o próximo passo é conectar.
-    if (semWhats()) { const g = folha('Testar a assistente', el('div', {}, el('p', { class: 'bloco', text: r.mensagem || 'Pronto! Também enviamos por e-mail.' }),
-      el('a', { class: 'btn pri plena', href: r.link, target: '_blank', rel: 'noopener', id: 'testeLink' }, 'Conversar com a assistente'),
-      el('p', { class: 'dica', text: 'Converse com ela como se fosse um paciente; as mensagens do teste não chegam a ninguém. Ela começa a atender os pacientes quando você conectar o WhatsApp.' })),
-      { pe: [btn('Conectar o WhatsApp', () => { g.fechar(); ir('conta/whatsapp'); }, 'sec'), btn('Fechar', () => g.fechar(), 'fant')] }); return; }
-    const f = folha('Testar a assistente', el('div', {}, el('p', { class: 'bloco', text: r.mensagem || 'Pronto! Também enviamos por e-mail.' }),
-      el('a', { class: 'btn pri plena', href: r.link, target: '_blank', rel: 'noopener', id: 'testeLink' }, 'Conversar com a assistente'),
-      el('p', { class: 'dica', text: 'Converse com ela como se fosse um paciente; as mensagens do teste não chegam a ninguém. Enquanto o teste estiver aberto, a assistente não responde no WhatsApp da clínica. Quando terminar, toque em "Voltar a atender no WhatsApp".' })),
-      { pe: [btn('Voltar a atender no WhatsApp', () => { f.fechar(); voltarWhats(); }, 'sec'), btn('Fechar', () => f.fechar(), 'fant')] });
-    return;
-  }
-  if (r.precisa_confirmar) {
-    if (await confirmar({ titulo: 'Abrir o teste?', texto: ['Seu WhatsApp está conectado. Ao abrir o teste, a assistente para de responder no WhatsApp da clínica até você tocar em "Voltar a atender no WhatsApp".'], botao: 'Abrir o teste' })) testar(true);
-    return;
-  }
-  rapida(r.mensagem || 'Não consegui gerar o teste.');
-}
-function voltarWhats() {
-  // rxsync-sistema DEC-351: o WhatsApp da clínica está desconectado: liga a faixa "Desconectado" (o dono reconecta, a equipe avisa o dono).
-  c23('whatsapp').then(r => { if (r.ok || r.sem_whatsapp) { TESTE.aberto = false; estadoMostrar(); } else if (r.desconectado && CONTA) { CONTA.whatsapp_desconectado = true; estadoMostrar(); } rapida(r.mensagem || (r.ok ? 'A assistente voltou a atender no WhatsApp.' : 'Não consegui voltar ao WhatsApp.'), r.desconectado ? { ms: 9000 } : undefined); })
-    .catch(() => rapida('Erro de conexão. Tente de novo.'));
+  try { r = await c23('testar'); } catch (e) { rapida('Erro ao abrir o teste. Tente de novo.'); return; }
+  if (!(r && r.ok && r.link)) { rapida((r && r.mensagem) || 'Não consegui gerar o teste.'); return; }
+  const f = folha('Testar a assistente', el('div', {},
+    el('p', { class: 'bloco', text: 'Converse com ela como se fosse um paciente. É a mesma assistente, com o que está salvo agora.' }),
+    semWhats() ? el('p', { class: 'dica bloco', text: 'Ela começa a responder os pacientes quando o WhatsApp da clínica conectar.' })
+      : aviso('ok', 'Os pacientes continuam sendo atendidos no WhatsApp enquanto você testa.'),
+    el('p', { class: 'dica', text: 'As conversas do teste não entram em Resultados. Pode fechar o teste quando quiser: nada fica ligado.' })),
+    { pe: [btn('Fechar', () => f.fechar(), 'sec'), el('a', { class: 'btn pri', href: r.link, target: '_blank', rel: 'noopener', id: 'testeLink', onclick: () => f.fechar() }, 'Abrir o teste')] });
 }
 // ---------------------------------------------------------------- as páginas de cada assunto (molde E): salvo ao sair de cada campo
 const VOLTA_IA = ['assistente', 'Assistente'];

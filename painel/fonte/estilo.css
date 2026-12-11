@@ -515,3 +515,7 @@ body.teclado .balao-ia, .painel-chat:not([hidden]) ~ .balao-ia { display: none; 
 .lista-texto { margin: 0; padding-left: var(--e-5); display: flex; flex-direction: column; gap: var(--e-2); }
 .passos-instalar { margin: var(--e-3) 0; padding-left: 1.25rem; display: grid; gap: var(--e-2); }
 #agConversa .pilha { align-items: flex-start; }
+/* rxsync-sistema DEC-352: o bloco "WhatsApp da clínica" de Hoje (os passos do código e as ações; da prancheta whatsapp-hoje). */
+.zap-passos { margin: var(--e-3) 0 0; padding-left: var(--e-5); display: flex; flex-direction: column; gap: var(--e-2); }
+.zap-acoes { display: flex; flex-direction: column; gap: var(--e-2); margin-top: var(--e-3); }
+@media (min-width: 768px) { .zap-acoes { flex-direction: row; flex-wrap: wrap; } }
