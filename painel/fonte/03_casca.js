@@ -120,7 +120,6 @@ function pausada() { const c = CONTA || {}; return !!(PAUSA && PAUSA.ativo === f
 // rxsync-sistema DEC-331: conectou, responde. A parada pela desconexão do WhatsApp volta sozinha ao reconectar, sem botão.
 // A suspensa e a do teste encerrado não voltam com a reconexão: com elas, o texto é o da situação, nunca "volta sozinha".
 function desconectada() { return !!((PAUSA && PAUSA.ativo === false && PAUSA.pausa_motivo === 'desconectado') || (CONTA && CONTA.whatsapp_desconectado && !['suspenso', 'teste_encerrado'].includes(CONTA.situacao))); }
-const DESC_TESTE = 'O teste está aberto: depois de reconectar o WhatsApp da clínica, toque em "Voltar a atender no WhatsApp".';
 function pausaQuando(t) { const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(t || ''); return m ? m[3] + '/' + m[2] + ' às ' + m[4] : ''; }
 // rxsync-sistema DEC-317 e DEC-334: quem pausou, quando e o que fazer. O painel não pausa nem retoma: toda pausa é da
 // RXSync (a pedido da clínica ou pela RXSync), e a volta é falando com a RXSync.
@@ -138,8 +137,7 @@ function estadoAssistente() {
   // rxsync-sistema DEC-317 e DEC-334: a pausa em palavra, com quem pausou e quando, sem botão (Hoje e Conta › WhatsApp da clínica).
   if (pausada()) return { ponto: 'off', curto: 'Assistente pausada', t1: 'A assistente está pausada', t2: pausaTexto(), cartao: true };
   // rxsync-sistema DEC-331: desconectou, parou; conectou de novo, volta sozinha.
-  // rxsync-sistema DEC-351: com o teste aberto, a reconexão não fecha o teste: depois de reconectar, "Voltar a atender no WhatsApp".
-  if (desconectada() && !semWhats()) return { ponto: 'off', curto: 'Desconectado', t1: 'Desconectado, a assistente parou', t2: TESTE.aberto ? DESC_TESTE : 'Ela volta a responder sozinha quando o WhatsApp da clínica conectar de novo.', cartao: true, acao: ['Reconectar', 'conta/whatsapp'] };
+  if (desconectada() && !semWhats()) return { ponto: 'off', curto: 'Desconectado', t1: 'Desconectado, a assistente parou', t2: 'Ela volta a responder sozinha quando o WhatsApp da clínica conectar de novo.', cartao: true, acao: ['Reconectar', 'conta/whatsapp'] };
   if (TESTE.aberto && !semWhats()) return { ponto: 'alerta', curto: 'Atendendo só no teste', t1: 'Atendendo só no teste', t2: 'A assistente não está respondendo no WhatsApp da clínica enquanto o teste estiver aberto.' };
   if (s === 'em_teste') { const d = c.dias_restantes; return { ponto: 'on', curto: 'Em teste grátis', t1: 'Teste grátis: ' + (d === 0 ? 'termina hoje' : d === 1 ? 'termina amanhã' : d == null ? 'em andamento' : 'faltam ' + d + ' dias'), t2: 'A assistente está atendendo no WhatsApp da clínica.' + gestaoNoTeste, cartao: true, acao: ['Pagar', 'conta/assinatura'] }; }
   // rxsync-sistema DEC-315: o WhatsApp conectou, mas o go-live não aconteceu (o 23 não achou a caixa); a RXSync foi avisada.
@@ -204,7 +202,7 @@ function faixaMontar(id, f) {
   if (id === 'faixaConexao') trocar(f, icone('alerta'), el('div', { class: 'txt' }, el('strong', { text: 'Sem conexão. ' }), 'O que você mudar agora não é salvo até a internet voltar.'),
     el('div', { class: 'acoes' }, btn('Tentar de novo', () => location.reload(), 'sec')));
   // Só o dono reconecta (o código aparece em Conta › Assinatura e WhatsApp › WhatsApp da clínica); a equipe avisa o dono.
-  if (id === 'faixaWhatsapp') trocar(f, icone('alerta'), el('div', { class: 'txt' }, ...((CONTA || {}).whatsapp_precisa_ler ? [el('strong', { text: 'Desconectado, a assistente parou. ' }), 'O WhatsApp desfez a conexão: reconecte e ela volta a responder sozinha.'] : [el('strong', { text: 'Desconectado, a assistente parou. ' }), TESTE.aberto ? DESC_TESTE : 'Ela volta a responder sozinha quando o WhatsApp conectar de novo.']), (ehDono() ? '' : ' Avise o dono da conta.')),
+  if (id === 'faixaWhatsapp') trocar(f, icone('alerta'), el('div', { class: 'txt' }, ...((CONTA || {}).whatsapp_precisa_ler ? [el('strong', { text: 'Desconectado, a assistente parou. ' }), 'O WhatsApp desfez a conexão: reconecte e ela volta a responder sozinha.'] : [el('strong', { text: 'Desconectado, a assistente parou. ' }), 'Ela volta a responder sozinha quando o WhatsApp conectar de novo.']), (ehDono() ? '' : ' Avise o dono da conta.')),
     ehDono() ? el('div', { class: 'acoes' }, btn('Reconectar', () => { ZAP_COMECAR = true; ir('conta/whatsapp'); }, 'sec')) : null);   // rxsync-sistema DEC-251: 1 toque, a tela já pede o código
   if (id === 'faixaConta') trocar(f, icone('alerta'), el('div', { class: 'txt' }, el('strong', { text: 'Assistente suspensa. ' }), 'As mensagens chegam para a equipe. Para ela voltar, pague a mensalidade em aberto ou fale com a RXSync respondendo um e-mail nosso.'),
     ehDono() ? el('div', { class: 'acoes' }, btn('Pagar', () => ir('conta/assinatura'), 'sec')) : null);
