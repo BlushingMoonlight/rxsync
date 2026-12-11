@@ -10,6 +10,7 @@
 //      segunda a sexta, das 08:00 às 18:00, só na primeira vez;
 //   4. o que não conectou: "Não conectou.", o motivo e "Pedir um código novo", que pede de novo;
 //   4b. no Hoje, o "Próximo passo": o primeiro assunto que falta, um por vez (DEC-301);
+//   4c. a declaração do responsável técnico marcada pede o nome e o registro; sem ela, nada é pedido (DEC-335);
 //   5. o painel de sempre não muda: o passo vazio e a equipe abrem o painel com o menu;
 //   6. a entrada só com o código no e-mail (a conta nova não tem senha): "Entrar só com um código no e-mail" chama o
 //      entrar_email e depois o entrar_codigo com o desafio; o /painel/#codigo (o e-mail do 21 e as páginas antigas) abre
@@ -225,6 +226,35 @@ for (const largura of [390, 820, 1024]) {
     && await page.locator('#primDias button[data-dia="dom"]').getAttribute('aria-pressed') === 'true' && await page.inputValue('#primDas') === '10:00' && await page.inputValue('#primAte') === '20:00',
     'depois de salvar, "‹ Sobre a clínica" mostra os dias e os horários salvos');
   ok(!erros.length, 'sem erro de script' + (erros.length ? ': ' + erros.join(' | ') : ''));
+  await ctx.close();
+}
+
+// 4c. A declaração marcada pede o nome e o registro (sem eles, a aprovação não seria registrada, cláusula 9.2; DEC-335).
+for (const largura of [390, 1024]) {
+  const op = { passo: 'clinica', largura };
+  const { ctx, page, erros } = await abrir(op);
+  const L = ' (' + largura + ')';
+  await page.locator('#primDas').waitFor();
+  await page.fill('#primOque', 'Psicologia'); await page.fill('#primEnd', 'Rua Inventada, 100');
+  await page.check('#primDecl');
+  await page.click('#primContinuar');
+  await page.waitForTimeout(200);
+  ok(!op.c29.some(x => x.acao === 'conta_minimo') && await page.locator('#primRt[aria-invalid="true"]').count() === 1 && await page.locator('#primRtc[aria-invalid="true"]').count() === 1
+    && (await page.locator('#primMsg').textContent()).includes('o nome do responsável técnico') && await page.locator('#primTela h1', { hasText: 'Conectar o WhatsApp' }).count() === 0,
+    'declaração marcada, sem o nome nem o registro: não continua, nada vai ao servidor e os dois campos ficam marcados' + L);
+  await page.fill('#primRt', 'Dra. Inventada da Silva');
+  await page.click('#primContinuar');
+  await page.waitForTimeout(200);
+  ok(!op.c29.some(x => x.acao === 'conta_minimo') && await page.locator('#primRt[aria-invalid="true"]').count() === 0 && await page.locator('#primRtc[aria-invalid="true"]').count() === 1
+    && (await page.locator('#primMsg').textContent()).includes('Falta 1 resposta: o registro no conselho.'),
+    'declaração marcada, com o nome e sem o registro: não continua e marca só o registro' + L);
+  await page.fill('#primRtc', 'CRP/PR 00000');
+  await page.click('#primContinuar');
+  await page.locator('#primTela h1', { hasText: 'Conectar o WhatsApp' }).waitFor();
+  const min = op.c29.find(x => x.acao === 'conta_minimo');
+  ok(min && min.dados.declaracao_rt === true && min.dados.resp_tecnico_nome === 'Dra. Inventada da Silva' && min.dados.resp_tecnico_conselho === 'CRP/PR 00000',
+    'com o nome e o registro, continua e o conta_minimo leva a declaração' + L);
+  ok(!erros.length, 'sem erro de script' + (erros.length ? ': ' + erros.join(' | ') : '') + L);
   await ctx.close();
 }
 

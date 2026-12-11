@@ -7,6 +7,8 @@
 //   2. atendendo: Assistente e o estado do alto sem "Pausar a assistente" (DEC-334);
 //   3. parada pela RXSync (suspensão, cobrança, congelamento, cancelamento ou fim do teste) e a clínica "Em teste"
 //      pausada pela Central: "A assistente está pausada", nunca "atendendo" (DEC-334);
+//   3c. a conta nova "Em teste" sem go-live, com a assistente ainda parada: "Falta conectar o WhatsApp", nunca "A
+//      assistente está pausada" (a revisão do rxsync#224; falha com o pausada() do fa30761);
 //   4. reconectar (DEC-331): nenhuma pergunta e nenhum toque; parada pela desconexão, Hoje diz "Desconectado, a
 //      assistente parou" (com as fotos em 390, 820 e 1024 px) e, conectado, "Conectado, a assistente está respondendo";
 //      a pausa da Central continua pausada, sem janela;
@@ -38,7 +40,7 @@ function responder(caminho, h, b, op) {
   if (caminho === 'autoedicao') {
     if (b.acao === 'abrir') return { ok: true, papel: op.papel, editaveis: { nome_exibicao: 'Clínica Inventada', fuso_horario: 'America/Sao_Paulo' },
       somenteLeitura: { plano: 'Essencial', numero_whatsapp: '41999990101' }, recursos: {}, limite_catalogo: 500,
-      conta: { situacao: op.situacao || 'ativo', dias_restantes: 5, no_ar: true, whatsapp_desconectado: !!op.desconectado } };
+      conta: { situacao: op.situacao || 'ativo', dias_restantes: 5, no_ar: op.no_ar !== false, whatsapp_desconectado: !!op.desconectado } };
     if (b.acao === 'indicadores') return { ok: true, data: { atual: { conversas: 10, agendadas_ia: 4, agendadas_manual: 2 }, serie: [] } };
     return { ok: true, data: [] };
   }
@@ -125,6 +127,19 @@ await p.locator('#hojePausa').waitFor();
 ok(/A assistente está pausada/.test(await p.locator('#hojePausa').textContent()) && !/está atendendo/.test(await p.locator('main, #app').first().textContent()) && (await p.locator('[data-estado-curto]').first().textContent()) === 'Assistente pausada',
   '"Em teste" pausada pela Central: "A assistente está pausada" no Hoje e no alto, nunca "atendendo"');
 await ctx.close();
+// 3c. a conta nova "Em teste" sem go-live (a assistente ainda parada, motivo "rxsync" no servidor): mostra o que falta,
+// nunca "A assistente está pausada" (a revisão do rxsync#224)
+for (const conta of [{ situacao: 'teste_aguardando', no_ar: false }]) {
+  op = { papel: 'dono', motivo: 'rxsync', status: 'Em teste', ...conta };
+  ({ ctx, p } = await abrir('hoje', op, 390));
+  await p.locator('[data-estado-curto]').first().waitFor();
+  await p.waitForTimeout(300);
+  const curto = (await p.locator('[data-estado-curto]').first().textContent()).trim();
+  const tudo = await p.locator('body').innerText();   // só o que aparece
+  ok(curto === 'Falta conectar o WhatsApp' && !/A assistente está pausada/.test(tudo) && !/Assistente pausada/.test(tudo),
+    'conta nova "Em teste" sem go-live (' + conta.situacao + '): "Falta conectar o WhatsApp", nunca "A assistente está pausada" (veio: ' + curto + ')');
+  await ctx.close();
+}
 
 // 4. reconectar (DEC-331): sem pergunta; a parada pela desconexão volta sozinha
 for (const larg of [390, 820, 1024]) {
