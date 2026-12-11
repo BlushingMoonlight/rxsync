@@ -211,6 +211,10 @@ async function leadMarcar(l) {
   const r = await fazer('lead_marcar', { id: l.id }, { nivel: 1, silencioso: true });
   if (r) rapida(leadNome(l) + ' marcado como em conversa.', leadDesfazer(r));
 }
+// O que a Maria fez com o lead (rxsync-sistema sql/182, DEC-341): só a situação e a hora, nada da conversa.
+const LEAD_MARIA = { conversa_abriu: 'A Maria abriu a conversa', respondeu: 'Respondeu à Maria', pediu_link: 'Pediu o link à Maria', virou_teste: 'Criou a conta de teste',
+  sem_interesse: 'Disse à Maria que não quer', saiu: 'Pediu para a Maria parar' };
+const leadMaria = m => m && LEAD_MARIA[m.situacao] ? etq(LEAD_MARIA[m.situacao], ['sem_interesse', 'saiu'].includes(m.situacao) ? '' : 'info') : null;
 const LEAD_VISOES = [['', 'Sem resposta', 'sem_resposta'], ['conversa', 'Em conversa', 'conversa'], ['encerrados', 'Encerrados', 'encerrados']];
 
 TELAS.leads = async (c, [visao]) => {
@@ -226,7 +230,7 @@ TELAS.leads = async (c, [visao]) => {
     el('button', { class: 'cresce', type: 'button', onclick: () => ir('leads/' + l.id) },
       el('span', { class: 't1 bloco', text: leadNome(l) }),
       el('span', { class: 't2 bloco', text: [leadTipo(l), leadIdade(l.horas), l.origem || 'direto'].join(' · ') })),
-    el('div', { class: 'etqs' }, leadEstado(l)),
+    el('div', { class: 'etqs' }, leadEstado(l), leadMaria(l.maria)),
     l.estado !== 'encerrado' ? el('div', { class: 'direita' },
       leadWa(l.telefone) ? el('a', { class: 'btn sec', href: leadWa(l.telefone), target: '_blank', rel: 'noopener noreferrer', text: 'WhatsApp' }) : null,
       l.estado === 'sem_resposta' ? btn('Já respondi', () => leadMarcar(l), 'fant') : null) : null));
@@ -245,7 +249,8 @@ async function telaLead(c, id) {
   const de = tipo => f.find(x => x.fonte === tipo);
   const ped = de('pedido'), tst = de('teste'), cad = de('cadastro'), cht = de('chat');
   const ROT = { pedido: 'Pedido de demonstração', teste: 'Teste ao vivo', cadastro: 'Cadastro começado', chat: 'Pedido do chat', maria_avisada: 'Maria: avisada', maria_recebeu: 'Maria: recebeu',
-    maria_nao_recebeu: 'Maria: não recebeu', marca_conversa: 'Você marcou: em conversa' };
+    maria_nao_recebeu: 'Maria: não recebeu', marca_conversa: 'Você marcou: em conversa',
+    ...Object.fromEntries(Object.entries(LEAD_MARIA).map(([k, v]) => ['maria_' + k, v])) };
   const linhaTxt = x => x.tipo === 'marca_encerrado' ? (x.motivo === 'parou' && x.por === 'maria' ? 'Pediu para parar (pela Maria). Não escreva de novo.' : 'Encerrado: ' + (LEAD_MOTIVO[x.motivo] || '')) :
     x.tipo === 'maria_nao_recebeu' ? 'Maria: não recebeu' + (x.codigo ? ' (' + x.codigo + ')' : '') : ROT[x.tipo] || x.tipo;
   const aberto = l.estado !== 'encerrado';
@@ -265,7 +270,7 @@ async function telaLead(c, id) {
     el('div', { class: 'pilha' },
       // A caixa marcada (no cadastro, no teste ou num pedido do chat de antes) é "Aceitou o WhatsApp"; o pedido do chat sem a
       // caixa (rxsync-sistema DEC-291, sql/143) é "Pediu resposta": a base é o pedido da pessoa, não uma autorização.
-      el('div', { class: 'etqs' }, leadEstado(l), l.aceite_whatsapp ? etq('Aceitou o WhatsApp', 'ok')
+      el('div', { class: 'etqs' }, leadEstado(l), leadMaria(l.maria), l.aceite_whatsapp ? etq('Aceitou o WhatsApp', 'ok')
         : f.some(x => x.fonte === 'chat' && (x.detalhe || {}).base_legal === 'pedido_do_titular') ? etq('Pediu resposta', 'ok') : null),
       el('div', { class: 'grade-2 iguais' },
         cartao('Quem', null, corpo(dados([['Nome', l.nome], ['Clínica', l.clinica], ['WhatsApp', leadTel(l.telefone)], ['E-mail', l.email],
