@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-adlPSJqdQ/CCWTMxFboeV8Vpguo9ajmal7nhFAaJ6bM=' 'self' https://*.googletagmanager.com; style-src 'sha256-3UN6iKSwG0rdiqjWOH5MU0hWCDm9cVyhSrK/xcCJkf4=' 'sha256-rkEGPq5HkTxsgnoLirISlTknticN3ODUfBPbcIKD6u4=' 'self'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-adlPSJqdQ/CCWTMxFboeV8Vpguo9ajmal7nhFAaJ6bM=' 'self' https://*.googletagmanager.com; style-src 'sha256-SJYLEqsm8VZN22lhglsrQUeE0NcCsdnTMygKYiXxhWQ=' 'sha256-rkEGPq5HkTxsgnoLirISlTknticN3ODUfBPbcIKD6u4=' 'self'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="only light">
     <meta name="theme-color" content="#FFFFFF">
@@ -44,10 +44,12 @@
 
     <!-- Google Analytics só depois de "Aceitar" e chat só no toque (rxsync-sistema DEC-112) -->
     <script src="/assets/consentimento.js" defer></script>
+    <script src="/assets/inicio-tour.js" defer></script>
 
     <!-- Fonte (a mesma do painel) -->
     <link rel="stylesheet" href="/assets/fontes/fontes.css">
     <link rel="stylesheet" href="/assets/ancora/moldura.css">
+    <link rel="stylesheet" href="/assets/css/inicio.css">
 
     <style>
 :root {
@@ -548,9 +550,7 @@ h1, h2, h3, h4, .h2, .marca { font-family: 'Figtree', 'Inter', -apple-system, 'S
 .hero h1 em .l { opacity: 0; transition: opacity .12s; }
 .hero h1 em .l.vis { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
-/* O painel da clínica (#gestao): o print da tela Resultados (rxsync-sistema DEC-201) */
-.print-painel { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.print-painel figcaption { font-size: 13px; color: var(--ink-3); }
+/* O painel da clínica (#gestao): o tour de 4 telas fica no assets/css/inicio.css (rxsync-sistema DEC-350) */
 #gestao .link-demo { margin-top: 20px; }
 
 /* o topo e a seção do painel com a moldura comum (assets/ancora/moldura.css, DEC-203): a coluna do celular do tamanho da
@@ -559,7 +559,7 @@ h1, h2, h3, h4, .h2, .marca { font-family: 'Figtree', 'Inter', -apple-system, 'S
 .palco .cf-2 { top: -12px; }   /* o cartão "Resposta em segundos" no canto, fora do cabeçalho da conversa */
 @media (min-width: 1024px) {
   .hero-grid, #gestao .dono { grid-template-columns: minmax(0, 1fr) auto; gap: 72px; }
-  .hero-grid > :last-child, #gestao .print-painel { padding-right: 24px; }
+  .hero-grid > :last-child { padding-right: 24px; }
 }
     </style>
 
@@ -1104,6 +1104,7 @@ h1, h2, h3, h4, .h2, .marca { font-family: 'Figtree', 'Inter', -apple-system, 'S
       <h2 class="h2" id="titulo-como">Pronta em 3 passos, sem precisar entender de tecnologia.</h2>
       <p class="lead">Você conta como a clínica funciona e a assistente sai configurada. Nossa equipe acompanha cada passo.</p>
     </div>
+    <div class="como-duas">
     <ol class="passos sem-marca">
       <li class="passo">
         <span class="n">1</span>
@@ -1124,6 +1125,11 @@ h1, h2, h3, h4, .h2, .marca { font-family: 'Figtree', 'Inter', -apple-system, 'S
         <span class="tempo"><svg class="ic-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg>Com o número da clínica</span>
       </li>
     </ol>
+      <figure class="como-print">
+        <div class="moldura"><div class="moldura-tela"><img src="/assets/painel-da-clinica/assistente-valores-1x.webp" srcset="/assets/painel-da-clinica/assistente-valores-1x.webp 1x, /assets/painel-da-clinica/assistente-valores-2x.webp 2x" width="390" height="844" loading="lazy" decoding="async" alt="Tela Assistente, Valores, convênios e regras: os preços, as formas de pagamento e os convênios que a assistente usa nas respostas"></div></div>
+        <figcaption>O passo 2 no painel de uma clínica de exemplo.</figcaption>
+      </figure>
+    </div>
     <div class="passos-rodape">
       <a href="/contratar.html" class="btn btn-prim" data-teste="gestao" data-origem="como_funciona">Começar 7 dias grátis <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
       <p>Prefere ver antes? <a href="#contato" data-form-plano="" data-parar>Peça uma demonstração.</a></p>
@@ -1180,10 +1186,32 @@ h1, h2, h3, h4, .h2, .marca { font-family: 'Figtree', 'Inter', -apple-system, 'S
       </ul>
       <a href="/painel-da-clinica/" class="link-demo" data-cta="painel_ver_por_dentro">Ver o painel por dentro <svg class="ic-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
     </div>
-    <figure class="print-painel">
-      <div class="moldura"><div class="moldura-tela"><img src="/assets/painel-da-clinica/resultados-1x.webp" srcset="/assets/painel-da-clinica/resultados-1x.webp 1x, /assets/painel-da-clinica/resultados-2x.webp 2x" width="390" height="844" loading="lazy" decoding="async" alt="Tela Resultados do painel: conversas, consultas marcadas pela assistente e pela equipe e a comparação com o período anterior"></div></div>
-      <figcaption>A tela Resultados de uma clínica de exemplo.</figcaption>
-    </figure>
+    <div class="tour" data-tour>
+      <div class="tour-abas" role="tablist" aria-label="Telas do painel">
+        <button class="tour-aba" role="tab" type="button" id="aba-hoje" aria-controls="tela-hoje" aria-selected="true" tabindex="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Hoje</button>
+        <button class="tour-aba" role="tab" type="button" id="aba-agenda" aria-controls="tela-agenda" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>Agenda</button>
+        <button class="tour-aba" role="tab" type="button" id="aba-pacientes" aria-controls="tela-pacientes" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Pacientes</button>
+        <button class="tour-aba" role="tab" type="button" id="aba-resultados" aria-controls="tela-resultados" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-7"/></svg>Resultados</button>
+      </div>
+      <div class="tour-tela">
+        <figure role="tabpanel" id="tela-hoje" aria-labelledby="aba-hoje" tabindex="0">
+          <div class="moldura"><div class="moldura-tela"><img src="/assets/painel-da-clinica/hoje-celular-1x.webp" srcset="/assets/painel-da-clinica/hoje-celular-1x.webp 1x, /assets/painel-da-clinica/hoje-celular-2x.webp 2x" width="390" height="844" loading="lazy" decoding="async" alt="Tela Hoje do painel no celular: Precisa de você, com um pedido de pessoa, e as consultas do dia"></div></div>
+          <figcaption>Hoje abre em “Precisa de você”: quem pediu uma pessoa, antes das consultas do dia. Clínica de exemplo, com dados inventados.</figcaption>
+        </figure>
+        <figure role="tabpanel" id="tela-agenda" aria-labelledby="aba-agenda" tabindex="0">
+          <div class="moldura"><div class="moldura-tela"><img src="/assets/painel-da-clinica/agenda-celular-1x.webp" srcset="/assets/painel-da-clinica/agenda-celular-1x.webp 1x, /assets/painel-da-clinica/agenda-celular-2x.webp 2x" width="390" height="844" loading="lazy" decoding="async" alt="Agenda do painel no celular: as consultas do dia, de quem a assistente marcou e de quem a equipe marcou"></div></div>
+          <figcaption>Agenda: as consultas do dia, com quem a assistente marcou e quem a equipe marcou. Clínica de exemplo, com dados inventados.</figcaption>
+        </figure>
+        <figure role="tabpanel" id="tela-pacientes" aria-labelledby="aba-pacientes" tabindex="0">
+          <div class="moldura"><div class="moldura-tela"><img src="/assets/painel-da-clinica/pacientes-1x.webp" srcset="/assets/painel-da-clinica/pacientes-1x.webp 1x, /assets/painel-da-clinica/pacientes-2x.webp 2x" width="390" height="844" loading="lazy" decoding="async" alt="Tela Pacientes: a busca e a lista de pacientes com a próxima consulta, com os telefones escondidos"></div></div>
+          <figcaption>Pacientes: a busca e a lista, com a próxima consulta de cada um. Clínica de exemplo, com dados inventados.</figcaption>
+        </figure>
+        <figure role="tabpanel" id="tela-resultados" aria-labelledby="aba-resultados" tabindex="0">
+          <div class="moldura"><div class="moldura-tela"><img src="/assets/painel-da-clinica/resultados-1x.webp" srcset="/assets/painel-da-clinica/resultados-1x.webp 1x, /assets/painel-da-clinica/resultados-2x.webp 2x" width="390" height="844" loading="lazy" decoding="async" alt="Tela Resultados do painel: conversas, consultas marcadas pela assistente e pela equipe e a comparação com o período anterior"></div></div>
+          <figcaption>Resultados: conversas e consultas marcadas, com a comparação com o período anterior. Clínica de exemplo, com dados inventados.</figcaption>
+        </figure>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -1347,6 +1375,7 @@ h1, h2, h3, h4, .h2, .marca { font-family: 'Figtree', 'Inter', -apple-system, 'S
       <span class="eyebrow">Dúvidas</span>
       <h2 class="h2" id="titulo-faq">Perguntas frequentes</h2>
     </div>
+    <div class="faq-duas">
     <div class="faq-wrap">
       <div class="faq-tabs" role="tablist" aria-label="Categorias de perguntas">
         <button type="button" role="tab" class="faq-tab" id="faq-tab-0" data-faq-tab="0" aria-controls="faq-panel-0" aria-selected="true" tabindex="0">A RXSync</button>
@@ -1446,6 +1475,11 @@ h1, h2, h3, h4, .h2, .marca { font-family: 'Figtree', 'Inter', -apple-system, 'S
       </div>
       <p class="faq-mais">Não achou sua pergunta? <button type="button" data-cta="faq_perguntar_chat" data-abre-chat>Pergunte no chat.</button></p>
     </div>
+      <figure class="foto faq-foto">
+        <img src="/assets/fotos/recepcao-balcao-1x.webp" srcset="/assets/fotos/recepcao-balcao-1x.webp 1x, /assets/fotos/recepcao-balcao-2x.webp 2x" width="320" height="240" loading="lazy" decoding="async" alt="Balcão de recepção vazio, claro e organizado, com um vaso de flores secas e papéis num suporte de madeira">
+        <figcaption>Imagem ilustrativa</figcaption>
+      </figure>
+    </div>
   </div>
 </section>
 
@@ -1455,6 +1489,10 @@ h1, h2, h3, h4, .h2, .marca { font-family: 'Figtree', 'Inter', -apple-system, 'S
     <div>
       <h2 id="titulo-final">Teste no WhatsApp da sua clínica por 7 dias, de graça.</h2>
       <p class="lead">A assistente atende seus pacientes de verdade, com os seus horários, valores e convênios. Se não fizer diferença, você não paga nada.</p>
+      <figure class="foto final-foto">
+        <img src="/assets/fotos/celular-balcao-1x.webp" srcset="/assets/fotos/celular-balcao-1x.webp 1x, /assets/fotos/celular-balcao-2x.webp 2x" width="560" height="315" loading="lazy" decoding="async" alt="Celular sobre a mesa de madeira de um consultório, com um estetoscópio apoiado na tela">
+        <figcaption>Imagem ilustrativa</figcaption>
+      </figure>
       <ul class="lista-check">
         <li><span class="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span><strong>Sem cartão de crédito</strong> para começar.</span></li>
         <li><span class="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span><strong>Suporte da nossa equipe</strong> pelo WhatsApp, de segunda a sexta, das 9h às 18h.</span></li>
