@@ -23,7 +23,9 @@ const TIPOS = {
   conversas_falhou: 'Envio das conversas falhou', conversas_enviadas: 'Conversas enviadas', pago_em_dobro: 'Consulta paga duas vezes',
   contatos_chatwoot_ficaram: 'Contatos do Chatwoot não apagados', contatos_antigos: 'Contatos antigos do Chatwoot',
   // O programa de indicação (rxsync-sistema sql/148, DEC-298): os avisos que o banco grava.
-  indicacao_conferir: 'Indicação para conferir', indicacao_volume: 'Muitas indicações em 30 dias'
+  indicacao_conferir: 'Indicação para conferir', indicacao_volume: 'Muitas indicações em 30 dias',
+  // As falhas como as da Maria (rxsync-sistema sql/189, DEC-346): a nova, a que continua (a cada 6 horas) e a que voltou.
+  falha_nova: 'Falha nova num workflow', falha_continua: 'A falha continua', falha_voltou: 'Voltou a funcionar'
 };
 const CATEGORIAS = ['alertas', 'falhas', 'clientes', 'financeiro', 'vendas', 'suporte', 'painel', 'sistema', 'entradas'];
 const NOME_ASSUNTO = { alertas: 'Alertas', falhas: 'Falhas', clientes: 'Clientes', financeiro: 'Financeiro', vendas: 'Vendas', suporte: 'Suporte', painel: 'Painel', sistema: 'Sistema', entradas: 'Entradas', painel_chamado: 'Precisa de você' };
