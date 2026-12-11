@@ -104,8 +104,8 @@ for (const w of [390, 820, 1024]) {
   ok(marcos.join() === '25,50,75,90', `scroll_depth vai ao Google depois do "Aceitar" (${marcos.join(', ') || 'nenhum'})`);
   await ctx.close();
 }
-// 9. A seção "O painel da clínica" (#gestao) da página inicial (DEC-201): em 390, 820 e 1280 px, o rótulo, o print da tela
-//    Resultados só ao chegar na seção (a abertura não pesa mais), nada rola para o lado, sem o desenho de WhatsApp e sem o
+// 9. A seção "O painel da clínica" (#gestao) da página inicial (DEC-201; o tour desde a DEC-350): em 390, 820 e 1280 px,
+//    o rótulo, o tour (Hoje ao chegar na seção, Resultados pela aba) (a abertura não pesa mais), nada rola para o lado, sem o desenho de WhatsApp e sem o
 //    "sempre pede"; o link "Ver o painel por dentro" dispara o click_cta; o scroll_depth da página inicial continua igual.
 for (const w of [390, 820, 1280]) {
   const ctx = await browser.newContext({ viewport: { width: w, height: w < 500 ? 844 : 1000 }, reducedMotion: 'reduce' });
@@ -113,10 +113,17 @@ for (const w of [390, 820, 1280]) {
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
   const p = await ctx.newPage(); const baixados = []; p.on('requestfinished', q => baixados.push(q.url()));
   await p.goto(site.base + '/', { waitUntil: 'networkidle' });
-  ok(!baixados.some(u => u.includes('/assets/painel-da-clinica/')), `página inicial, ${w} px: o print do painel não é baixado na abertura`);
+  // Os prints do tour (#gestao) só ao chegar na seção; o do passo 2 ("Como funciona", DEC-350) fica fora desta conta,
+  // porque no computador o "loading=lazy" do navegador já o baixa perto da abertura.
+  ok(!baixados.some(u => /\/assets\/painel-da-clinica\/(hoje-celular|agenda-celular|pacientes|resultados)-/.test(u)), `página inicial, ${w} px: os prints do tour do painel não são baixados na abertura`);
   ok(await p.evaluate(() => document.documentElement.scrollWidth) <= w, `página inicial, ${w} px: nada rola para o lado`);
   await p.locator('#gestao').scrollIntoViewIfNeeded(); await p.waitForTimeout(800);
-  ok(await p.evaluate(() => { const i = document.querySelector('#gestao .print-painel img'); return !!i && i.complete && i.naturalWidth > 0; }), `página inicial, ${w} px: o print da tela Resultados carrega ao chegar na seção`);
+  // O tour de 4 telas (DEC-350): abre em Hoje; só a tela escolhida fica à mostra; a aba Resultados mostra o print dela.
+  const carregou = id => p.evaluate(id => { const f = document.getElementById(id), i = f && f.querySelector('img'); return !!i && !f.hidden && i.complete && i.naturalWidth > 0; }, id);
+  ok(await carregou('tela-hoje') && await p.evaluate(() => ['agenda', 'pacientes', 'resultados'].every(k => document.getElementById('tela-' + k).hidden)), `página inicial, ${w} px: o tour abre em Hoje, e o print dela carrega ao chegar na seção`);
+  ok(await p.evaluate(() => { const f = document.getElementById('tela-hoje'); return f.getAttribute('role') === 'tabpanel' && f.getAttribute('aria-labelledby') === 'aba-hoje' && f.tabIndex === 0; }), `página inicial, ${w} px: com JavaScript, as telas do tour têm o papel de aba`);
+  await p.locator('#aba-resultados').click(); await p.waitForTimeout(800);
+  ok(await carregou('tela-resultados') && await p.evaluate(() => document.getElementById('tela-hoje').hidden && document.getElementById('aba-resultados').getAttribute('aria-selected') === 'true'), `página inicial, ${w} px: a aba Resultados mostra o print da tela Resultados`);
   const sec = await p.locator('#gestao').innerText();
   ok(/^O painel da clínica/.test(sec.trim()) && !/sempre pede/.test(sec) && !(await p.locator('#gestao .zap-dono, #gestao .painel-mock').count()), `página inicial, ${w} px: o rótulo "O painel da clínica", sem o desenho de WhatsApp nem o "sempre pede"`);
   await ctx.close();
@@ -135,6 +142,16 @@ for (const w of [390, 820, 1280]) {
   await p.evaluate(() => document.querySelector('#gestao a[href="/painel-da-clinica/"]').addEventListener('click', e => e.preventDefault()));
   await p.locator('#gestao a[href="/painel-da-clinica/"]').click();
   ok((await ev()).some(e => e[0] === 'click_cta' && e[1] === 'painel_ver_por_dentro'), 'página inicial: "Ver o painel por dentro" manda o click_cta (painel_ver_por_dentro)');
+  await ctx.close();
+}
+// Sem JavaScript (DEC-350): as 4 telas do tour empilhadas, sem as abas e sem o papel de aba.
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', javaScriptEnabled: false });
+  await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
+  const p = await ctx.newPage(); await p.goto(site.base + '/', { waitUntil: 'load' });
+  const visiveis = await p.locator('#gestao .tour-tela figure:visible').count();
+  const papeis = await p.locator('#gestao [role="tabpanel"], #gestao .tour-tela figure[tabindex]').count();
+  ok(visiveis === 4 && papeis === 0 && !(await p.locator('#gestao [role="tab"]:visible').count()), `página inicial sem JavaScript: as 4 telas do tour empilhadas, sem abas nem papel de aba (${visiveis} à mostra)`);
   await ctx.close();
 }
 await browser.close(); site.fechar();
