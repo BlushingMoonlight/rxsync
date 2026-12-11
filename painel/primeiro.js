@@ -103,7 +103,10 @@
       const he = $('primDiasErro');
       if (semHora) { falta.push('os horários'); he.textContent = !Object.keys(hor).length ? 'Marque pelo menos um dia de atendimento.' : 'O horário de fim vem depois do de início.'; he.hidden = false; } else he.hidden = true;
       // rxsync-sistema DEC-335: o responsável técnico e a declaração são opcionais; nada aqui impede o continuar.
-      marcar(rt, ''); marcar(rtc, ''); $('primDeclErro').hidden = true;
+      // Com a declaração marcada, o nome e o registro são pedidos (sem eles, a aprovação não seria registrada, cláusula 9.2).
+      if (decl.checked && rt.value.trim().length < 3) { falta.push('o nome do responsável técnico'); marcar(rt, 'Para registrar a aprovação, escreva o nome do responsável técnico.'); } else marcar(rt, '');
+      if (decl.checked && rtc.value.trim().length < 3) { falta.push('o registro no conselho'); marcar(rtc, 'Para registrar a aprovação, escreva o registro no conselho (o conselho, a UF e o número).'); } else marcar(rtc, '');
+      $('primDeclErro').hidden = true;
       if (falta.length) {
         avisar((falta.length === 1 ? 'Falta 1 resposta: ' : 'Faltam ' + falta.length + ' respostas: ') + juntar(falta) + '.');
         const prim = document.querySelector('#primTela .com-erro'); if (prim) try { prim.focus(); } catch (e) {}
