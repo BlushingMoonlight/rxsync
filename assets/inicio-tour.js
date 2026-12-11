@@ -1,5 +1,5 @@
 // Página inicial, o painel da clínica (#gestao): o tour de 4 telas (rxsync-sistema DEC-350). Sem JavaScript, as 4 telas
-// ficam uma embaixo da outra, cada uma com a frase dela. Com JavaScript, as abas aparecem, abre em Hoje e só a tela
+// ficam uma embaixo da outra, cada uma com a frase dela, sem o papel de aba (role, aria-labelledby e tabindex vêm daqui). Com JavaScript, as abas aparecem, abre em Hoje e só a tela
 // escolhida fica à mostra (e por isso só ela carrega: as imagens têm loading="lazy"). Setas do teclado mudam de aba.
 (function () {
   var tour = document.querySelector('[data-tour]');
@@ -25,6 +25,13 @@
       e.preventDefault();
       escolher(abas[(j + abas.length) % abas.length], true);
     });
+  });
+  // Os papéis de aba só existem com o JavaScript: sem ele, as figuras são só figuras empilhadas.
+  abas.forEach(function (a) {
+    var tela = document.getElementById(a.getAttribute('aria-controls'));
+    tela.setAttribute('role', 'tabpanel');
+    tela.setAttribute('aria-labelledby', a.id);
+    tela.tabIndex = 0;
   });
   tour.classList.add('tour-js');
   escolher(abas[0]);
