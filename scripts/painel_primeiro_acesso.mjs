@@ -31,7 +31,7 @@ const QR = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAA
 function responder(caminho, b, op) {
   if (caminho === 'painel-entrada') {
     op.c29.push(b);
-    if (b.acao === 'termos_estado') return Object.assign({ ok: true, pendente: false, versao: '2026-12-v15', papel: op.papel || 'dono', primeiro_acesso: op.passo }, op.extra || {});
+    if (b.acao === 'termos_estado') return Object.assign({ ok: true, pendente: false, versao: '2026-12-v16', papel: op.papel || 'dono', primeiro_acesso: op.passo }, op.extra || {});
     if (b.acao === 'conta_minimo') { op.passo = 'whatsapp'; return { ok: true, proximo: 'conectar', faixas: 6 }; }
     if (b.acao === 'entrar_email') return { ok: true, desafio: 'd'.repeat(48), mensagem: 'Se o e-mail for de uma clínica com painel, o código chega em instantes. Ele vale 10 minutos.' };
     if (b.acao === 'entrar_codigo') return { ok: false, mensagem: 'O código não conferiu.' };

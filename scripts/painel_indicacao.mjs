@@ -23,7 +23,7 @@ const FECHADA = { pode: false, trial_fim: '2026-12-12' };
 function responder(caminho, b, op) {
   if (caminho === 'painel-entrada') {
     if (b.acao === 'assistente_estado') return { ok: true, ativo: true, status: 'Ativo', pode_pausar: true };
-    return { ok: true, pendente: false, versao: '2026-12-v15' };
+    return { ok: true, pendente: false, versao: '2026-12-v16' };
   }
   if (caminho === 'autoedicao') {
     if (b.acao === 'abrir') return { ok: true, papel: op.papel || 'dono', editaveis: { nome_exibicao: 'Clínica Inventada', fuso_horario: 'America/Sao_Paulo' },
@@ -70,7 +70,7 @@ const texto = p => p.locator('section.ativa, [data-tela].ativa, main').first().i
   ok(t.includes('a cobrança de 15/01/2027 não vai sair'), 'os meses grátis: a cobrança que não vai sair');
   ok(t.includes('Clínica Bem Viver') && t.includes('Mês ganho') && t.includes('Odonto Exemplo') && t.includes('Aguardando'), 'as indicações pagas, com o nome e o estado');
   ok(t.includes('Uma clínica em teste') && t.includes('O nome aparece quando ela pagar.') && t.includes('Não valeu') && !/teste acabou/.test(t), 'a em teste sem o nome; o Não valeu sem o motivo');
-  ok(await page.locator('#indConteudo a[href*="/termos/2026-12-v15.html#anexo-v"]').count() === 1, 'as regras com o link do Anexo V dos Termos');
+  ok(await page.locator('#indConteudo a[href*="/termos/2026-12-v16.html#anexo-v"]').count() === 1, 'as regras com o link do Anexo V dos Termos');
   ok(!erros.length, 'sem erro de página' + (erros.length ? ': ' + erros.join('; ') : ''));
   await ctx.close();
 }
