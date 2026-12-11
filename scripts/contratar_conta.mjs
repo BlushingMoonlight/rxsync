@@ -95,10 +95,10 @@ for (const largura of [390, 820, 1024]) {
     await foto(page, 'd1-ja', largura);
     await page.click('#btnOutroNumero');
     ok(await page.locator('#d1').isVisible(), '"‹ Usar outro número" volta ao D1');
-    // 6. o link de indicação (rxsync-sistema DEC-299): o código vai no pedido; a linha dos 15% fica escondida até ligar
+    // 6. o link de indicação (rxsync-sistema DEC-299 e DEC-342): o código vai no pedido e a linha dos 15% aparece
     modo = 'ok';
     await page.goto(site.base + '/contratar.html?indicacao=abc234');
-    ok(await page.locator('#indicacaoLinha').isHidden(), 'o link de indicação: a linha dos 15% fica escondida com o programa desligado');
+    ok(await page.locator('#indicacaoLinha').isVisible(), 'o link de indicação: a linha dos 15% aparece com o programa ligado (rxsync-sistema DEC-342)');
     await page.fill('#nome', 'Caio Inventado'); await page.fill('#email', 'caio@clinica-inventada.test'); await page.fill('#whatsapp', '41999990303'); await page.check('#aceite');
     await page.click('#btnCriar'); await page.locator('#d2:visible').waitFor();
     const pInd = chamadas.filter(c => c.corpo.acao === 'conta_pedir').pop();
