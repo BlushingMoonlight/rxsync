@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Prancheta: imagens e o painel na página inicial | RXSync</title>
+<!--
+  Prancheta (ADR 0004 do saas-standards; decisão do Jean de 11/12/2026, seção 7.3 do brainstorm do saas-standards):
+  as imagens da página inicial e o painel da clínica mostrado como software, para o Jean aprovar pelas fotos antes do
+  código. Não é a página inicial e não é publicada (a pasta começa com "_"). Só os tokens do Âncora
+  (assets/ancora/tokens.css) e a moldura comum (assets/ancora/moldura.css). Os prints são os de
+  assets/painel-da-clinica/ (scripts/painel_prints.mjs, clínica de exemplo, dados inventados).
+  Os títulos e textos citados aqui são os do index.html de hoje, copiados sem mudar uma palavra: nada do que conta para o
+  SEO e o GEO sai.
+-->
+<link rel="stylesheet" href="../assets/ancora/tokens.css">
+<link rel="stylesheet" href="../assets/fontes/fontes.css">
+<link rel="stylesheet" href="../assets/ancora/moldura.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--fonte); font-size: var(--t-corpo); line-height: var(--l-corpo); color: var(--texto); background: var(--fundo); font-variant-numeric: tabular-nums; }
+  h1, h2, h3 { font-family: 'Figtree', var(--fonte); font-weight: 600; margin: 0; }
+  p { margin: 0; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 var(--e-4); }
+  @media (min-width: 640px) { .wrap { padding: 0 var(--e-6); } }
+
+  /* o cabeçalho da prancheta */
+  .cab { padding: var(--e-8) 0; border-bottom: 1px solid var(--borda); }
+  .cab h1 { font-size: var(--t-titulo); line-height: var(--l-titulo); }
+  .cab p { margin-top: var(--e-3); color: var(--texto-2); max-width: 760px; }
+  .legenda { display: flex; flex-wrap: wrap; gap: var(--e-2); margin-top: var(--e-4); }
+  .tag { display: inline-flex; align-items: center; gap: var(--e-1); padding: var(--e-1) var(--e-3); border-radius: var(--r-capsula); font-size: var(--t-2); line-height: var(--l-2); font-weight: 500; }
+  .tag svg { width: 16px; height: 16px; }
+  .tag-entra { background: var(--ok-fundo); color: var(--ok-texto); }
+  .tag-igual { background: var(--superficie-2); color: var(--texto-2); border: 1px solid var(--borda); }
+
+  /* cada parte da página de venda */
+  .parte { padding: var(--e-10) 0; border-bottom: 1px solid var(--borda); }
+  .parte:nth-of-type(even) { background: var(--superficie-2); }
+  .rotulo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-3); margin-bottom: var(--e-4); }
+  .rotulo b { font-size: var(--t-2); line-height: var(--l-2); font-weight: 600; color: var(--primaria); }
+  .titulo-real { font-size: var(--t-titulo); line-height: var(--l-titulo); max-width: 760px; }
+  .titulo-real + .lead { margin-top: var(--e-3); color: var(--texto-2); max-width: 680px; }
+  .porque { margin-top: var(--e-6); padding: var(--e-4); border-left: 2px solid var(--primaria); background: var(--superficie); max-width: 760px; }
+  .porque h3 { font-size: var(--t-2); line-height: var(--l-2); color: var(--primaria); }
+  .porque p, .porque li { font-size: var(--t-2); line-height: var(--l-2); color: var(--texto-2); }
+  .porque p { margin-top: var(--e-1); }
+  .porque ul { margin: var(--e-1) 0 0; padding-left: var(--e-5); }
+  .so-texto { margin-top: var(--e-4); padding: var(--e-3) var(--e-4); border: 1px dashed var(--borda-campo); border-radius: var(--r-cartao); color: var(--texto-2); font-size: var(--t-2); line-height: var(--l-2); max-width: 760px; }
+
+  /* duas colunas: texto e imagem (só a partir do iPad deitado) */
+  .duas { display: grid; gap: var(--e-8); margin-top: var(--e-6); }
+  @media (min-width: 1024px) { .duas { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--e-12); } }
+  .passos { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e-4); }
+  .passos li { display: grid; grid-template-columns: var(--alvo) 1fr; gap: var(--e-3); align-items: start; }
+  .passos .n { width: var(--alvo); height: var(--alvo); border-radius: var(--r-capsula); background: var(--primaria-suave); color: var(--primaria); display: grid; place-items: center; font-weight: 600; }
+  .passos h3 { font-size: var(--t-bloco); line-height: var(--l-bloco); }
+  .passos p { color: var(--texto-2); }
+  .passos .aqui { border: 1px solid var(--primaria); border-radius: var(--r-cartao); padding: var(--e-3); margin: calc(var(--e-3) * -1); }
+
+  figure { margin: 0; }
+  figcaption { margin-top: var(--e-2); font-size: var(--t-peq); line-height: var(--l-peq); color: var(--texto-2); text-align: center; }
+
+  /* o painel como software: um tour sem servidor, com os prints reais da clínica de exemplo */
+  .tour { display: grid; gap: var(--e-6); margin-top: var(--e-6); }
+  @media (min-width: 1024px) { .tour { grid-template-columns: minmax(0, 1fr) auto; gap: var(--e-12); align-items: center; } }
+  .tour-abas { display: grid; gap: var(--e-2); }
+  @media (max-width: 1023px) { .tour-abas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 640px) and (max-width: 1023px) { .tour-abas { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .tour-aba { min-height: var(--alvo); text-align: left; font: inherit; color: var(--texto); background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--r-cartao); padding: var(--e-3) var(--e-4); cursor: pointer; transition: border-color var(--mov), background var(--mov); }
+  .tour-aba:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+  .tour-aba .t1 { display: flex; align-items: center; gap: var(--e-2); font-weight: 600; }
+  .tour-aba .t1 svg { width: 20px; height: 20px; flex: none; }
+  .tour-aba .t2 { display: none; margin-top: var(--e-1); font-size: var(--t-2); line-height: var(--l-2); color: var(--texto-2); }
+  @media (min-width: 1024px) { .tour-aba .t2 { display: block; } }
+  .tour-aba[aria-selected="true"] { border-color: var(--primaria); background: var(--primaria-suave); }
+  .tour-aba[aria-selected="true"] .t1 { color: var(--primaria); }
+  .tour-frase { font-size: var(--t-2); line-height: var(--l-2); color: var(--texto-2); }
+  @media (min-width: 1024px) { .tour-frase { display: none; } }
+  .tour-tela [role="tabpanel"][hidden] { display: none; }
+  .tour-mais { margin-top: var(--e-2); display: inline-flex; align-items: center; gap: var(--e-1); min-height: var(--alvo); color: var(--primaria); font-weight: 500; text-decoration: none; }
+
+  /* vaga de foto de banco de imagens (a foto escolhida entra no PR do código) */
+  .foto-vaga { width: 100%; aspect-ratio: 4 / 3; border: 1px dashed var(--borda-campo); border-radius: var(--r-cartao); background: var(--superficie-2); display: grid; place-items: center; text-align: center; padding: var(--e-6); color: var(--texto-2); font-size: var(--t-2); line-height: var(--l-2); }
+  .foto-vaga svg { width: 32px; height: 32px; margin: 0 auto var(--e-2); display: block; }
+  .so-grande { display: none; }
+  @media (min-width: 1024px) { .so-grande { display: block; width: 320px; } }
+  .final-foto { margin-top: var(--e-6); max-width: 560px; }
+  .final-foto .foto-vaga { aspect-ratio: 16 / 9; }
+
+  .fontes { padding: var(--e-10) 0 var(--e-12); }
+  .fontes h2 { font-size: var(--t-bloco); line-height: var(--l-bloco); }
+  .fontes ol { margin: var(--e-3) 0 0; padding-left: var(--e-5); color: var(--texto-2); font-size: var(--t-2); line-height: var(--l-2); }
+  .fontes li + li { margin-top: var(--e-2); }
+  .fontes a { color: var(--primaria); overflow-wrap: anywhere; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="cab">
+  <div class="wrap">
+    <h1>Prancheta: imagens e o painel na página inicial</h1>
+    <p>A página inicial na ordem de venda de hoje (promessa, prova, como funciona, preço, perguntas e chamada final), com o que entra em cada parte e o porquê. Nada sai: os títulos e textos abaixo são os de hoje, sem mudar uma palavra. Prints da clínica de exemplo, com dados inventados.</p>
+    <div class="legenda">
+      <span class="tag tag-entra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Entra</span>
+      <span class="tag tag-igual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h14M5 15h14"/></svg>Fica igual</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- 1. Promessa -->
+<section class="parte" aria-labelledby="p1">
+  <div class="wrap">
+    <div class="rotulo"><b>1 · Promessa (o topo)</b><span class="tag tag-igual">Fica igual</span></div>
+    <h2 class="titulo-real" id="p1">Sua clínica responde e marca consultas no WhatsApp, mesmo quando a recepção está ocupada.</h2>
+    <p class="so-texto">O título (h1), o texto de apoio, o botão "Testar 7 dias grátis, sem cartão" e a conversa ilustrativa no celular ficam como estão.</p>
+    <div class="porque">
+      <h3>Por quê</h3>
+      <p>A conversa no celular já é a imagem do produto, no lugar onde a pessoa decide se continua lendo (fonte 1). Trocar ou somar uma foto aqui mexeria no que carrega primeiro (a velocidade da página conta para o Google) e seria a mudança drástica que o Jean não quer.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Prova -->
+<section class="parte" aria-labelledby="p2">
+  <div class="wrap">
+    <div class="rotulo"><b>2 · Prova (o teste ao vivo e a calculadora)</b><span class="tag tag-igual">Fica igual</span></div>
+    <h2 class="titulo-real" id="p2">Converse com a assistente como se fosse um paciente da sua clínica.</h2>
+    <p class="so-texto">O teste ao vivo e "Quanto custa deixar mensagem sem resposta?" ficam como estão.</p>
+    <div class="porque">
+      <h3>Por quê</h3>
+      <p>A prova mais forte é conversar com a assistente de verdade (a demonstração interativa, fonte 1). Uma foto ao lado disputaria a atenção com ela, e foto que só enfeita é ignorada (fonte 2).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Como funciona -->
+<section class="parte" aria-labelledby="p3">
+  <div class="wrap">
+    <div class="rotulo"><b>3 · Como funciona</b><span class="tag tag-entra">Entra: o print do passo 2</span></div>
+    <h2 class="titulo-real" id="p3">Pronta em 3 passos, sem precisar entender de tecnologia.</h2>
+    <p class="lead">Você conta como a clínica funciona e a assistente sai configurada. Nossa equipe acompanha cada passo.</p>
+    <div class="duas">
+      <ol class="passos">
+        <li><span class="n">1</span><div><h3>Escolha o plano e comece o teste</h3><p>Preencha os dados da clínica e aceite os Termos. Sem cartão.</p></div></li>
+        <li><span class="n">2</span><div class="aqui"><h3>Conte como a clínica funciona</h3><p>Um formulário guiado sobre serviços, valores, convênios, horários e jeito de falar. O responsável técnico aprova. Se preferir, preenchemos com você.</p></div></li>
+        <li><span class="n">3</span><div><h3>Conecte o WhatsApp da clínica</h3><p>Leia um QR Code com o celular da clínica. Antes, se quiser, converse com ela num ambiente de teste.</p></div></li>
+      </ol>
+      <figure>
+        <div class="moldura"><div class="moldura-tela"><img src="../assets/painel-da-clinica/assistente-valores-1x.webp" srcset="../assets/painel-da-clinica/assistente-valores-1x.webp 1x, ../assets/painel-da-clinica/assistente-valores-2x.webp 2x" width="390" height="844" loading="lazy" decoding="async" alt="Tela Assistente, Valores, convênios e regras: os preços, as formas de pagamento e os convênios que a assistente usa nas respostas"></div></div>
+        <figcaption>O passo 2 no painel de uma clínica de exemplo.</figcaption>
+      </figure>
+    </div>
+    <div class="porque">
+      <h3>Por quê</h3>
+      <p>O passo 2 é o que mais assusta quem não é de tecnologia ("vou ter de configurar uma IA?"). Mostrar a tela real, simples, responde sem texto a mais. Print de verdade funciona mais do que ilustração (fonte 1). No celular, o print vem depois dos passos e só carrega quando chega perto (cerca de 34 KB).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4. O painel da clínica (#gestao) -->
+<section class="parte" aria-labelledby="p4">
+  <div class="wrap">
+    <div class="rotulo"><b>4 · O painel da clínica (entre "como funciona" e o preço)</b><span class="tag tag-entra">Entra: o tour de 4 telas</span></div>
+    <h2 class="titulo-real" id="p4">Você acompanha tudo sem abrir conversa por conversa.</h2>
+    <p class="lead">O painel, um site incluso em todos os planos, mostra a agenda e os resultados e deixa você mudar na hora o que a assistente responde.</p>
+    <p class="so-texto">A lista de 4 itens com o "✓" e o link "Ver o painel por dentro" ficam como estão, acima do tour no celular e à esquerda dele no computador. O tour entra no lugar do print único de Resultados, que vira uma das 4 telas.</p>
+
+    <div class="tour">
+      <div>
+        <div class="tour-abas" role="tablist" aria-label="Telas do painel">
+          <button class="tour-aba" role="tab" type="button" id="aba-hoje" aria-controls="tela-hoje" aria-selected="true" tabindex="0">
+            <span class="t1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Hoje</span>
+            <span class="t2">Abre em "Precisa de você": quem pediu uma pessoa, antes das consultas do dia.</span>
+          </button>
+          <button class="tour-aba" role="tab" type="button" id="aba-agenda" aria-controls="tela-agenda" aria-selected="false" tabindex="-1">
+            <span class="t1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>Agenda</span>
+            <span class="t2">As consultas do dia, com quem a assistente marcou e quem a equipe marcou.</span>
+          </button>
+          <button class="tour-aba" role="tab" type="button" id="aba-pacientes" aria-controls="tela-pacientes" aria-selected="false" tabindex="-1">
+            <span class="t1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Pacientes</span>
+            <span class="t2">A busca e a lista, com a próxima consulta de cada um.</span>
+          </button>
+          <button class="tour-aba" role="tab" type="button" id="aba-resultados" aria-controls="tela-resultados" aria-selected="false" tabindex="-1">
+            <span class="t1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-7"/></svg>Resultados</span>
+            <span class="t2">Conversas e consultas marcadas, com a comparação com o período anterior.</span>
+          </button>
+        </div>
+        <p class="tour-frase" id="tour-frase" aria-live="polite">Abre em "Precisa de você": quem pediu uma pessoa, antes das consultas do dia.</p>
+        <a class="tour-mais" href="#p4">Ver o painel por dentro <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+      </div>
+      <div class="tour-tela">
+        <figure role="tabpanel" id="tela-hoje" aria-labelledby="aba-hoje">
+          <div class="moldura"><div class="moldura-tela"><img src="../assets/painel-da-clinica/hoje-celular-1x.webp" srcset="../assets/painel-da-clinica/hoje-celular-1x.webp 1x, ../assets/painel-da-clinica/hoje-celular-2x.webp 2x" width="390" height="844" loading="lazy" decoding="async" alt="Tela Hoje do painel no celular: Precisa de você, com um pedido de pessoa, e as consultas do dia"></div></div>
+          <figcaption>A tela Hoje de uma clínica de exemplo.</figcaption>
+        </figure>
+        <figure role="tabpanel" id="tela-agenda" aria-labelledby="aba-agenda" hidden>
+          <div class="moldura"><div class="moldura-tela"><img src="../assets/painel-da-clinica/agenda-celular-1x.webp" srcset="../assets/painel-da-clinica/agenda-celular-1x.webp 1x, ../assets/painel-da-clinica/agenda-celular-2x.webp 2x" width="390" height="844" loading="lazy" decoding="async" alt="Agenda do painel no celular: as consultas do dia, de quem a assistente marcou e de quem a equipe marcou"></div></div>
+          <figcaption>A Agenda de uma clínica de exemplo.</figcaption>
+        </figure>
+        <figure role="tabpanel" id="tela-pacientes" aria-labelledby="aba-pacientes" hidden>
+          <div class="moldura"><div class="moldura-tela"><img src="../assets/painel-da-clinica/pacientes-1x.webp" srcset="../assets/painel-da-clinica/pacientes-1x.webp 1x, ../assets/painel-da-clinica/pacientes-2x.webp 2x" width="390" height="844" loading="lazy" decoding="async" alt="Tela Pacientes: a busca e a lista de pacientes com a próxima consulta, com os telefones escondidos"></div></div>
+          <figcaption>Pacientes de uma clínica de exemplo, com dados inventados.</figcaption>
+        </figure>
+        <figure role="tabpanel" id="tela-resultados" aria-labelledby="aba-resultados" hidden>
+          <div class="moldura"><div class="moldura-tela"><img src="../assets/painel-da-clinica/resultados-1x.webp" srcset="../assets/painel-da-clinica/resultados-1x.webp 1x, ../assets/painel-da-clinica/resultados-2x.webp 2x" width="390" height="844" loading="lazy" decoding="async" alt="Tela Resultados do painel: conversas, consultas marcadas pela assistente e pela equipe e a comparação com o período anterior"></div></div>
+          <figcaption>A tela Resultados de uma clínica de exemplo.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="porque">
+      <h3>Por quê</h3>
+      <ul>
+        <li>Quem compra software quer ver a tela antes: os sites com poucas telas perdem gente para o concorrente, e o print real é a base (fonte 1). Na pesquisa de design, 3 dos 8 concorrentes abertos mostram a agenda do dia como prova, e nenhum mostra o painel por dentro no celular; ela já sugeria Hoje ou a Agenda no lugar de só Resultados (fonte 4).</li>
+        <li>Tour sem servidor: os prints que já existem (assets/painel-da-clinica/), trocados por 4 botões. Só a tela escolhida carrega: no celular, o mesmo peso de hoje (um print de cerca de 25 KB).</li>
+        <li>As abas são visões do mesmo painel (regra 14 do método). Abre em Hoje porque "Precisa de você" é o que a dona da clínica olha primeiro.</li>
+        <li>Para o Google e as IAs de busca, cada print tem o texto alternativo e as 4 frases ficam escritas na página (não dentro da imagem). No código, sem JavaScript, as 4 telas aparecem uma embaixo da outra.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Preço -->
+<section class="parte" aria-labelledby="p5">
+  <div class="wrap">
+    <div class="rotulo"><b>5 · Preço</b><span class="tag tag-igual">Fica igual</span></div>
+    <h2 class="titulo-real" id="p5">Preço fixo por mês, sem cobrança por mensagem.</h2>
+    <p class="so-texto">Os planos, o Mensal e Anual e o "Ver tudo o que inclui" ficam como estão.</p>
+    <div class="porque">
+      <h3>Por quê</h3>
+      <p>Na hora de comparar planos, a pessoa precisa dos números lado a lado; imagem ali só empurra os preços para baixo no celular (fonte 2). O painel já apareceu logo antes, no tour.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Perguntas -->
+<section class="parte" aria-labelledby="p6">
+  <div class="wrap">
+    <div class="rotulo"><b>6 · Perguntas</b><span class="tag tag-entra">Entra: uma foto, só no iPad deitado e no computador</span></div>
+    <div class="duas">
+      <div>
+        <h2 class="titulo-real" id="p6">Perguntas frequentes</h2>
+        <p class="so-texto">As abas e as respostas ficam como estão (saem do faq.json, nunca à mão). Nada muda no celular.</p>
+      </div>
+      <figure class="so-grande">
+        <div class="foto-vaga" role="img" aria-label="Vaga da foto: a recepção de uma clínica, com o balcão e um celular, sem rosto de pessoa">
+          <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg>Foto de banco de imagens, com licença: a recepção de uma clínica, o balcão e um celular, sem rosto.</div>
+        </div>
+        <figcaption>Imagem ilustrativa</figcaption>
+      </figure>
+    </div>
+    <div class="porque">
+      <h3>Por quê</h3>
+      <p>As perguntas são o trecho mais longo de texto. Na tela grande sobra uma coluna vazia ao lado, e uma foto calma do lugar de trabalho da clínica descansa a leitura sem tirar espaço. No celular ela não entra: ali, cada pixel é da resposta e o peso não muda. Sem rosto, para não usar a imagem de uma pessoa como se fosse cliente (fonte 2: foto genérica de gente é a mais ignorada).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Chamada final -->
+<section class="parte" aria-labelledby="p7">
+  <div class="wrap">
+    <div class="rotulo"><b>7 · Chamada final</b><span class="tag tag-entra">Entra: uma foto acima do formulário</span></div>
+    <h2 class="titulo-real" id="p7">Teste no WhatsApp da sua clínica por 7 dias, de graça.</h2>
+    <p class="lead">A assistente atende seus pacientes de verdade, com os seus horários, valores e convênios. Se não fizer diferença, você não paga nada.</p>
+    <figure class="final-foto">
+      <div class="foto-vaga" role="img" aria-label="Vaga da foto: um celular com o WhatsApp aberto no balcão de uma clínica, sem rosto de pessoa">
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg>Foto de banco de imagens, com licença: um celular no balcão de uma clínica, com a mensagem chegando, sem rosto. Até 40 KB (WebP), com largura e altura escritas.</div>
+      </div>
+      <figcaption>Imagem ilustrativa</figcaption>
+    </figure>
+    <p class="so-texto">A lista "Sem cartão de crédito…", o botão "Começar 7 dias grátis" e o formulário "Prefere ver uma demonstração antes?" ficam como estão. Uma chamada só, a mesma de hoje.</p>
+    <div class="porque">
+      <h3>Por quê</h3>
+      <p>No fim, a pessoa decide se testa na clínica dela. A foto põe o produto no lugar real (o balcão, o celular da clínica), o que um print não faz, e fecha a página com a mesma cena do topo. Fica abaixo do título, para o título continuar a primeira coisa lida, e só carrega quando chega perto.</p>
+    </div>
+  </div>
+</section>
+
+<section class="fontes" aria-labelledby="fontes">
+  <div class="wrap">
+    <h2 id="fontes">Fontes da pesquisa</h2>
+    <ol>
+      <li>Baymard Institute, "Highlight the SaaS UI": print real como base, pelo menos 3 na página inicial, perto do topo e espalhados; ilustração no lugar da tela foi pior nos testes; demonstração interativa depois dos prints. <a href="https://baymard.com/blog/highlight-saas-ui">baymard.com/blog/highlight-saas-ui</a></li>
+      <li>Nielsen Norman Group, "Photos as Web Content": as pessoas olham fotos com informação (o produto, gente real) e ignoram as decorativas e as de banco com pessoas genéricas. <a href="https://www.nngroup.com/articles/photos-as-web-content/">nngroup.com/articles/photos-as-web-content</a></li>
+      <li>Google Search Central, "Google image SEO best practices": texto alternativo, imagem perto do texto que ela ilustra, texto importante fora da imagem, largura e altura, imagens responsivas. <a href="https://developers.google.com/search/docs/appearance/google-images">developers.google.com/search/docs/appearance/google-images</a></li>
+      <li>A pesquisa de design da RXSync (rxsync-sistema, docs/front/pesquisa-design.md, seção 1): os concorrentes e o que se repete nas páginas deles.</li>
+    </ol>
+  </div>
+</section>
+
+</main>
+
+<script>
+  // O tour: 4 abas, setas do teclado, só a tela escolhida à mostra (e por isso só ela carrega).
+  (function () {
+    var abas = Array.prototype.slice.call(document.querySelectorAll('.tour-aba'));
+    var frase = document.getElementById('tour-frase');
+    function escolher(aba, foco) {
+      abas.forEach(function (a) {
+        var sim = a === aba;
+        a.setAttribute('aria-selected', sim ? 'true' : 'false');
+        a.tabIndex = sim ? 0 : -1;
+        document.getElementById(a.getAttribute('aria-controls')).hidden = !sim;
+      });
+      frase.textContent = aba.querySelector('.t2').textContent;
+      if (foco) aba.focus();
+    }
+    abas.forEach(function (a, i) {
+      a.addEventListener('click', function () { escolher(a); });
+      a.addEventListener('keydown', function (e) {
+        var j = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? i - 1 : null;
+        if (j === null) return;
+        e.preventDefault();
+        escolher(abas[(j + abas.length) % abas.length], true);
+      });
+    });
+  })();
+</script>
+</body>
+</html>
