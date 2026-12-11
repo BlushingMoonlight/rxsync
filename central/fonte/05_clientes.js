@@ -234,12 +234,23 @@ function abaCobranca(c, x, pode) {
     const partes = [Number(ic.pagaram) ? pl(ic.pagaram, 'pagou', 'pagaram') : null, Number(ic.em_teste) ? fmtNum(ic.em_teste) + ' em teste' : null,
       Number(ic.conferir) ? fmtNum(ic.conferir) + ' para conferir' : null, Number(ic.nao_valeram) ? pl(ic.nao_valeram, 'não valeu', 'não valeram') : null].filter(Boolean);
     const usados = (im.usados || []).filter(u => u && u.vencimento);
+    // Tirar do programa (rxsync-sistema sql/198, DEC-354): o caso de abuso. Nível 2, com o motivo; o estado em palavra na
+    // linha "Programa". Fora, o link dela não vale e ela não ganha meses novos; o que já ganhou fica.
+    const fora = ind.fora;
+    const tirar = () => fazer('indicacao_marcar', { cliente_id: x.cliente_id, valor: 'fora' }, { nivel: 2, titulo: 'Tirar ' + x.nome + ' do programa de indicação?', nome: x.nome,
+      botao: 'Tirar do programa', perigo: true, rotuloNivel: 'afeta a clínica',
+      texto: 'O link dela deixa de valer e ela não ganha meses novos: a indicação que ainda espera o mês não vale mais. O que ela já ganhou fica. A clínica que ela indicou e está em teste continua com os 15%.',
+      campos: [{ k: 'motivo', rot: 'Por que sai do programa', longo: true, obrig: true, minimo: 5, max: 300, erro: 'Escreva o motivo (fica no registro).' }] });
+    const devolver = () => fazer('indicacao_marcar', { cliente_id: x.cliente_id, valor: 'volta' }, { nivel: 2, titulo: 'Devolver ' + x.nome + ' ao programa de indicação?', nome: x.nome,
+      botao: 'Devolver ao programa', texto: 'O mesmo link volta a valer. As indicações que não valeram enquanto ela estava fora continuam sem valer.' });
     anexar(c, cartao('Indicação', btn('Ver as indicações', () => ir('financeiro/indicacoes/clinica/' + encodeURIComponent(x.cliente_id)), 'fant'), corpo(dados([
+      ['Programa', fora ? 'Fora do programa desde ' + fmtData(fora.desde) + (fora.motivo ? ': ' + fora.motivo : '') : 'Participa'],
       ['Foi indicada por', ip ? (ip.nome || ip.cliente_id) + ' · ' + (ip.estado === 'conferir' ? 'para conferir' : ip.estado === 'nao_valeu' ? 'não valeu' : ip.desconto_valor ? '15% na primeira mensalidade' : 'sem desconto ainda') : 'ninguém'],
-      ['Código dela', ind.codigo || (ind.pode_indicar ? '—' : 'ainda não pode indicar (só depois da primeira mensalidade paga)')],
+      ['Código dela', ind.codigo && fora ? ind.codigo + ' (não vale enquanto ela estiver fora)' : ind.codigo || (ind.pode_indicar ? '—' : 'ainda não pode indicar (só depois da primeira mensalidade paga)')],
       ['Indicou', Number(ic.total) ? pl(ic.total, 'clínica', 'clínicas') + (partes.length ? ': ' + partes.join(', ') : '') : 'ninguém'],
       ['Meses grátis', Number(im.ganhos) ? [pl(im.ganhos, 'ganho', 'ganhos'), usados.length ? pl(usados.length, 'usado', 'usados') + ' (' + usados.map(u => fmtData(u.vencimento)).join(', ') + ')' : null,
-        Number(im.a_usar) ? fmtNum(im.a_usar) + ' a usar' : null].filter(Boolean).join(' · ') : 'nenhum']]))));
+        Number(im.a_usar) ? fmtNum(im.a_usar) + ' a usar' : null].filter(Boolean).join(' · ') : 'nenhum']]),
+      el('div', { class: 'acoes mt' }, fora ? btn('Devolver ao programa', devolver, 'sec') : btn('Tirar do programa de indicação', tirar, 'perigo-sec')))));
   }
   // Cobranças (foto diária do Asaas; a Central só mexe em cobrança que está na foto).
   const verAsaas = pode('tela_cliente_asaas'), editar = pode('editar_cobranca');
