@@ -21,7 +21,7 @@ function responder(caminho, b, op) {
     return { ok: true, pendente: false, versao: '2026-10-v7' };
   }
   // rxsync-sistema DEC-351: o "Voltar a atender no WhatsApp" com o WhatsApp desconectado (o texto vem do 23).
-  if (caminho === 'conectar' && b.acao === 'whatsapp') return { ok: false, desconectado: true, mensagem: op.equipe ? 'O WhatsApp da clínica está desconectado, por isso a assistente não voltou a atender nele. Só o dono da conta reconecta: peça a ele para reconectar em Conta › WhatsApp da clínica, no botão “Reconectar ou trocar o número”.' : 'O WhatsApp da clínica está desconectado, por isso a assistente não voltou a atender nele. Reconecte em Conta › WhatsApp da clínica, no botão “Reconectar ou trocar o número”, e depois toque em “Voltar a atender no WhatsApp”.' };
+  if (caminho === 'conectar' && b.acao === 'whatsapp') return { ok: false, desconectado: true, mensagem: op.equipe ? 'O WhatsApp da clínica está desconectado, por isso a assistente não voltou a atender nele. Só o dono da conta reconecta: peça a ele para reconectar em Conta › WhatsApp da clínica, no botão “Reconectar ou trocar o número”.' : 'O WhatsApp da clínica está desconectado, por isso a assistente não voltou a atender nele. Reconecte em Conta › WhatsApp da clínica, no botão “Reconectar ou trocar o número”: ao conectar, ela volta a atender sozinha.' };
   if (caminho === 'conectar' && op.semCodigo) { (op.chamadas = op.chamadas || []).push(b.acao); return b.acao === 'qr_nao_veio' ? { ok: true, avisado: true } : { ok: true, status: 'gerando' }; }
   if (caminho === 'conectar') {
     (op.pedidos = op.pedidos || []).push({ acao: b.acao, numeros: b.numeros === true });
