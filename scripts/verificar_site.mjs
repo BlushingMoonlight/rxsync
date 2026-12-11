@@ -1,7 +1,7 @@
 // Conferência do site em todo pull request: links e imagens internos existem, JSON válido,
 // todas as páginas apontam para o mesmo n8n e nenhuma aponta para endereço de teste.
 import fs from 'node:fs'; import path from 'node:path';
-import { CHAT } from './csp.mjs';
+import { CHATWOOT, PAGINAS as PAGINAS_CSP } from './csp.mjs';
 const N8N = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io';
 const LIMITE_PAINEL_KB = 400;
 let erros = 0; const erro = m => { erros++; console.log('::error::' + m); };
@@ -27,8 +27,9 @@ for (const f of htmls) {
     if (fs.existsSync(alvo) && fs.statSync(alvo).isDirectory()) alvo = path.join(alvo, 'index.html');
     if (!fs.existsSync(alvo) && !fs.existsSync(alvo + '.html')) erro(`${f}: link para "${m[1]}", que não existe no repositório`);
   }
-  // Fase 4 (rxsync-sistema DEC-235): o chat do site também mora num endereço sslip.io, o do CHAT de scripts/csp.mjs.
-  for (const m of s.matchAll(/https?:\/\/[a-z0-9.-]*sslip\.io/gi)) if (m[0] !== N8N && m[0] !== CHAT) erro(`${f}: aponta para outro n8n (${m[0]})`);
+  // Fase 4 (rxsync-sistema DEC-235): o Chatwoot das clínicas também mora num endereço sslip.io (o CHATWOOT de
+  // scripts/csp.mjs), e só a teste.html (o chat de teste da clínica) aponta para ele desde o passo 16 (DEC-288).
+  for (const m of s.matchAll(/https?:\/\/[a-z0-9.-]*sslip\.io/gi)) if (m[0] !== N8N && !(m[0] === CHATWOOT && f === 'teste.html')) erro(`${f}: aponta para outro n8n (${m[0]})`);
   if (/https?:\/\/(localhost|127\.0\.0\.1)/i.test(s)) erro(`${f}: tem endereço de teste (localhost)`);
 }
 // Regras da P12 que dá para conferir lendo o estilo (rxsync-sistema docs/mapa/painel-novo.md, seção 11): valem para o
@@ -138,7 +139,7 @@ function conferirP12(nome, css, pagina) {
 {
   const { PAGINAS, cspPagina, META_CSP, N8N: N8N_CSP } = await import('./csp.mjs');
   if (N8N_CSP !== N8N) erro('scripts/csp.mjs: endereço do n8n diferente do verificar_site.mjs');
-  const ESTILO_LIVRE = /^(index\.html|teste\.html|termos\/2026-10-v[1-6]\.html)$/;
+  const ESTILO_LIVRE = /^(teste\.html|termos\/2026-10-v[1-6]\.html)$/;
   for (const [arq, p] of Object.entries(PAGINAS)) {
     const s = fs.readFileSync(arq, 'utf8');
     const csp = (s.match(META_CSP) || [])[1];
@@ -156,8 +157,9 @@ function conferirP12(nome, css, pagina) {
         if (/<[a-z][^<>]*\son[a-z]+\s*=\s*\\?["']/i.test(js)) erro(`${src} (usado em ${arq}): monta marca com on…=, que a regra de segurança bloqueia; use addEventListener`);
       }
     }
-    // Estilo livre ('unsafe-inline'): só nas páginas com o chat dentro e nos Termos antigos (v1 a v6), que não mudam.
-    if (p.estiloLivre && !ESTILO_LIVRE.test(arq)) erro(`${arq}: estilo livre ('unsafe-inline') só no index.html, no teste.html e nos Termos v1 a v6`);
+    // Estilo livre ('unsafe-inline'): só no chat de teste da clínica (teste.html) e nos Termos antigos (v1 a v6), que não
+    // mudam. A página inicial perdeu o dela com o Chatwoot, no passo 16 (rxsync-sistema DEC-288).
+    if (p.estiloLivre && !ESTILO_LIVRE.test(arq)) erro(`${arq}: estilo livre ('unsafe-inline') só no teste.html e nos Termos v1 a v6`);
     if (p.atributoEstilo && !/^termos\/2026-10-v[1-6]\.html$/.test(arq)) erro(`${arq}: style= no HTML só nos Termos v1 a v6, que não mudam`);
     if (/script-src[^;]*'unsafe-(inline|eval)'/.test(csp || '')) erro(`${arq}: script nunca com 'unsafe-inline' nem 'unsafe-eval'`);
     if (!p.atributoEstilo && /\sstyle\s*=\s*["']/.test(s)) erro(`${arq}: atributo style= é bloqueado pela regra de segurança; use uma classe`);
@@ -398,6 +400,22 @@ for (const arq of ['painel/index.html']) {
   for (const frase of ['cópias de segurança criptografadas', 'sem exposição à rede pública', 'separado do de testes', 'termo de confidencialidade', 'Cópias de segurança (backup)', 'Quero conversar',
     'menor privilégio', 'Expurgados automaticamente após a resolução do atendimento', 'backup diário', 'atualização periódica'])
     if (corpoPol.includes(frase)) erro(`privacidade.html: "${frase}" voltou ao texto (sem prova ou fora do produto; rxsync-sistema#101, DEC-143)`);
+}
+// O chat da equipe do site (a caixa "RXSync" do Chatwoot) saiu no passo 16 do plano da Maria (rxsync-sistema DEC-288): o
+// chat do site é só a janela da Maria. O Chatwoot fica só na teste.html, o chat de teste da assistente da clínica (o
+// Chatwoot das clínicas). Acusa a volta do widget, do endereço ou do código público da caixa do site em qualquer outro
+// arquivo publicado (as pastas que começam com "_" não são publicadas), a volta do chat da equipe e a regra de segurança
+// que libere o Chatwoot em outra página.
+{
+  const WIDGET = /chatwootSDK|\$chatwoot|chatwoot:ready|chatwootSettings|\/packs\/js\/sdk\.js|woot-widget|umo8eLwQSe9QsAzdQAMKAQVu|rxsync-chatwoot-/i;
+  const EQUIPE = /rxChat\.equipe|Abrir o chat da equipe/;
+  for (const f of todos.map(t => t.split(path.sep).join('/'))) {
+    if (f === 'teste.html' || /(^|\/)_/.test(f) || !/\.(html|js|css|json|xml|txt|webmanifest)$/.test(f)) continue;
+    const s = fs.readFileSync(f, 'utf8');
+    if (WIDGET.test(s)) erro(`${f}: o widget do Chatwoot saiu do site (rxsync-sistema DEC-288); o chat do site é a janela da Maria (o Chatwoot só no teste.html)`);
+    if (EQUIPE.test(s)) erro(`${f}: o chat da equipe saiu do site (rxsync-sistema DEC-288); o pedido de uma pessoa segue pela janela da Maria`);
+  }
+  for (const [arq, p] of Object.entries(PAGINAS_CSP)) if (arq !== 'teste.html' && JSON.stringify(p).includes(CHATWOOT)) erro(`scripts/csp.mjs: ${arq} libera o Chatwoot na regra de segurança; só o teste.html (DEC-288)`);
 }
 // Página da exclusão da conta (rxsync-sistema DEC-114): noindex, nada de fora além do n8n, sem Google Analytics nem
 // chat, e nada guardado no navegador (o link do e-mail fica só na memória da página).

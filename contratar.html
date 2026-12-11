@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fLZPG8q7AxIpMj7SGyKgLHKq/WfMFT1x7AKMtDB6LW0=' 'self' https://*.googletagmanager.com; style-src 'sha256-gF6NxZm3Sg7jctjD9ViEwidK8X8mNxdimoh3cnYLw4c=' 'self'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aQcnXGKmkHS6qE8oH35BeexRNnF7qJqZYaKnWYT35fg=' 'self' https://*.googletagmanager.com; style-src 'sha256-gF6NxZm3Sg7jctjD9ViEwidK8X8mNxdimoh3cnYLw4c=' 'self'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icones/rxsync-32.png">
@@ -153,7 +153,7 @@
 const WEBHOOK = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/cadastro';
 const ORIGEM_CHAVE = 'rxsync-site-2026';
 const VERSAO_TERMOS = '2026-12-v16';
-const VERSAO_POLITICA = '2026-12-v37';
+const VERSAO_POLITICA = '2026-12-v38';
 const $ = id => document.getElementById(id);
 // rxsync-sistema DEC-299: o código de indicação do link (6 letras e números, sem 0, O, 1 e I); o servidor confere.
 const INDICACAO = (s => /^[A-HJ-NP-Z2-9]{6}$/.test(s) ? s : '')(String(new URLSearchParams(location.search).get('indicacao') || '').toUpperCase().replace(/[^A-Z0-9]/g, ''));

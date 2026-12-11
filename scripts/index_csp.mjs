@@ -7,7 +7,8 @@
 //      à contratação, com o plano e o ciclo);
 //   4. o teste ao vivo (começar, mandar uma mensagem, marcar uma consulta só na conversa, sem a agenda de exemplo
 //      que saiu em 10/11/2026) e o formulário de demonstração;
-//   5. o chat: abre ao toque (no botão e no "Pergunte no chat") e sozinho com ?suporte=1;
+//   5. o chat da Maria: abre ao toque (no botão e no "Pergunte no chat") e sozinho com ?suporte=1; o Chatwoot nunca
+//      carrega (saiu do site no passo 16, rxsync-sistema DEC-288);
 //   em todos, nenhum bloqueio da regra.
 // Uso (precisa do Playwright): node scripts/index_csp.mjs
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
@@ -103,8 +104,8 @@ ok(chamadas.some(c => c.caminho === 'formulario-site' && c.corpo.aceite_whatsapp
 await semBloqueio(page, 'o formulário de demonstração');
 
 // 5. O chat: "Pergunte no chat" abre a janela (rxsync-sistema DEC-266). O n8n simulado não diz que o atendimento está no
-//    ar: a janela mostra o formulário de contato e leva a ele (DEC-291). O chat da equipe (Chatwoot) não tem mais atalho
-//    na janela; abre só pelo ?suporte=1 (window.rxChat.equipe()), até a faxina dele.
+//    ar: a janela mostra o formulário de contato e leva a ele (DEC-291). O chat da equipe (Chatwoot) saiu do site
+//    (DEC-288): nem atalho, nem window.rxChat.equipe().
 await page.locator('[data-abre-chat]').click();
 await page.locator('.rxm-janela').waitFor();
 await page.getByText('Para falar com a RXSync agora,').waitFor();
@@ -114,10 +115,8 @@ await page.getByRole('button', { name: 'Abrir o formulário de contato' }).click
 // O formulário de demonstração já foi enviado acima (só a confirmação no lugar): o foco vai ao próprio formulário.
 await page.waitForFunction(() => document.activeElement && document.activeElement.id === 'formDemo');
 ok(await page.locator('.rxm-janela').isHidden() && new URL(page.url()).hash === '#contato', '"Abrir o formulário de contato": a janela fecha e leva ao formulário de contato');
-await page.evaluate(() => window.rxChat.equipe());
-await page.waitForFunction(() => window.$chatwoot && window.$chatwoot.aberto);
-ok(await page.locator('iframe.woot-widget-holder').count() === 1, 'o chat da equipe (o ?suporte=1): o Chatwoot (simulado) carrega e abre');
-await semBloqueio(page, 'o chat do site e o chat da equipe (janela, <style> e style= que o Chatwoot põe na página)');
+ok(await page.evaluate(() => typeof window.rxChat.equipe === 'undefined' && !window.chatwootSDK && !window.$chatwoot), 'o chat da equipe saiu (DEC-288): sem window.rxChat.equipe() e sem o Chatwoot');
+await semBloqueio(page, 'o chat do site (a janela da Maria)');
 
 // 3 (fim). Os botões que levam à contratação
 await page.locator('[data-contratar="gestao"]').click();
@@ -136,11 +135,11 @@ await page.goto(INICIO);
 await semBloqueio(page, 'os botões que levam à contratação');
 await ctx.close();
 
-// 5 (fim). O chat abre sozinho com ?suporte=1 (o link de suporte das outras páginas)
+// 5 (fim). A janela da Maria abre sozinha com ?suporte=1 (o link de suporte da teste.html), sem o Chatwoot
 ({ ctx, page, erros: erros } = await contextoCsp(browser, { responder }));
 await page.goto(INICIO + '?suporte=1');
-await page.waitForFunction(() => window.$chatwoot && window.$chatwoot.aberto);
-ok(true, '?suporte=1: o chat abre sozinho');
+await page.locator('.rxm-janela').waitFor();
+ok(await page.locator('script[src*="rxsync-chatwoot-7680ea-187-127-49-110.sslip.io"]').count() === 0, '?suporte=1: a janela do chat abre sozinha, sem o Chatwoot');
 await semBloqueio(page, '?suporte=1');
 ok(!erros.length, 'sem erro de script nem aviso da regra no console' + (erros.length ? ': ' + erros.join(' | ') : ''));
 await browser.close(); site.fechar();
