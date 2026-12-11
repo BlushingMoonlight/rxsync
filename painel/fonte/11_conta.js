@@ -199,7 +199,7 @@ async function contaExcluirPedir(b) {
 tela('conta/whatsapp', {
   montar: () => [cabTela('WhatsApp da clínica', { voltar: VOLTA_CONTA, sub: 'É o número em que a assistente atende os pacientes.' }),
     el('div', { class: 'cartao bloco' }, el('dl', { class: 'dados' }, el('dt', { text: 'Número' }), el('dd', { class: 'num', id: 'zapNumero', text: foneBonito(RO.numero_whatsapp) || 'Ainda não conectado' }))),
-    // rxsync-sistema DEC-317: com a assistente pausada, a pausa em palavra e o "Retomar a assistente" (dono e equipe).
+    // rxsync-sistema DEC-317 e DEC-334: parada, a parada em palavra (sem botão: a pausa é da Central).
     el('div', { class: 'cartao pad bloco', id: 'zapPausa', hidden: true }),
     ehDono() ? el('div', { class: 'molde-f', id: 'reconectarWrap' }, el('button', { class: 'btn sec plena', type: 'button', id: 'btnReconectar', onclick: reconectar }, icone('qr', 'p'), 'Reconectar ou trocar o número'),
       el('p', { class: 'dica', text: 'Use se a assistente parou de responder ou se a clínica trocou de número. O código aparece aqui mesmo, só com o WhatsApp desconectado. No celular da clínica, abra o WhatsApp › Aparelhos conectados › Conectar um aparelho e aponte a câmera para o código. Com o painel aberto no próprio celular da clínica, aparece um código de 8 letras e números para digitar.' }),
@@ -215,8 +215,7 @@ function zapPausaRender() {
   box.hidden = !pausada() && !desconectada();
   if (box.hidden) { trocar(box); return; }
   const e = estadoAssistente();
-  trocar(box, el('p', { class: 'tit-bloco' }, el('span', { class: 'ponto ' + e.ponto }), e.t1), el('p', { class: 'mudo', text: e.t2 }),
-    e.retomar ? el('div', { class: 'pilha' }, btn('Retomar a assistente', () => pausaAgir('assistente_retomar'), 'pri', 'play', { id: 'zapRetomar' })) : null);
+  trocar(box, el('p', { class: 'tit-bloco' }, el('span', { class: 'ponto ' + e.ponto }), e.t1), el('p', { class: 'mudo', text: e.t2 }));
 }
 let zapEspera = null;
 // rxsync-sistema DEC-251: no celular da clínica (tela estreita), o código de números, porque o WhatsApp do próprio celular
@@ -230,8 +229,8 @@ const zapPedir = acao => c23(acao, ZAP_MODO === 'numeros' ? { numeros: true } : 
 // O que a página diz quando o código não vem (rxsync-sistema DEC-243): nunca só "tente de novo"; diz o que fazer.
 const ZAP_ENQUANTO = ' Enquanto isso, as mensagens dos pacientes continuam chegando no WhatsApp da clínica: responda por lá.';
 function zapParar() { clearInterval(zapEspera); zapEspera = null; const b = $('btnReconectar'); if (b) b.disabled = false; }
-// O texto do "WhatsApp conectado" (rxsync-sistema DEC-317): com a pausa, nunca "volta a responder"; o botão só é citado
-// quando o painel pode retomar; parada pela RXSync, a volta é falando com a RXSync.
+// O texto do "WhatsApp conectado" (rxsync-sistema DEC-317): com a pausa da Central, nunca "volta a responder"; a volta é
+// falando com a RXSync.
 function zapConectadoTexto() {
   // rxsync-sistema DEC-331: conectou, responde (a vigia religa em até 5 minutos); a pausa de propósito diz o que já dizia.
   if (!pausada()) return 'Conectado, a assistente está respondendo.';
@@ -241,7 +240,7 @@ function zapQr(r) {
   const img = $('zapQrImg'), msg = $('zapQrMsg'), nums = $('zapNumeros'), trocar = $('zapTrocarQr');
   if (!img || !msg) { zapParar(); return; }   // a clínica saiu da tela: a espera para
   if (r && r.ok && r.status === 'conectado') { zapParar(); if (CONTA && CONTA.whatsapp_desconectado) { CONTA.whatsapp_desconectado = false; CONTA.whatsapp_precisa_ler = false; faixasAtualizar(); } img.hidden = true; img.removeAttribute('src'); if (nums) nums.hidden = true; if (trocar) trocar.hidden = true; msg.textContent = r.no_ar === false ? 'WhatsApp conectado. A assistente ainda não está no ar: a RXSync termina de ligá-la em alguns minutos e avisa pelo e-mail da clínica.' : zapConectadoTexto();
-    if (r.no_ar !== false) pausaPerguntarAoConectar();   // rxsync-sistema DEC-317: reconectar não religa; com a pausa, a pergunta
+    if (r.no_ar !== false) pausaPerguntarAoConectar();   // rxsync-sistema DEC-331: só relê o estado (nada a perguntar)
     return; }
   if (r && r.ok && r.codigo_numeros && nums) {
     nums.textContent = zapCodigoBonito(r.codigo_numeros); nums.hidden = false; img.hidden = true; if (trocar) trocar.hidden = false;
@@ -330,7 +329,7 @@ const MUDOU = [['Agenda › Horários', 'Agenda › Ajustes da agenda', 'agenda/
 tela('conta/mudou', { montar: () => [cabTela('O que mudou no painel', { voltar: VOLTA_CONTA, sub: 'O painel ganhou um visual novo e cada assunto ganhou a sua página. Nada mudou no que a assistente faz, nos dados nem nas senhas.' }),
   el('div', { class: 'bloco' }, el('h2', { text: 'Para andar no painel' }), el('div', { class: 'cartao pad' }, el('ul', { class: 'lista-texto' },
     el('li', { text: 'No celular, as abas de baixo são Hoje, Agenda, Pacientes e Assistente; a Conta fica no ícone de pessoa, no alto. No iPad e no computador, o menu fica na lateral.' }),
-    el('li', { text: 'O estado da assistente fica sempre no alto ("Atendendo"). Tocar nele mostra o que está acontecendo e os botões de pausar e testar.' }),
+    el('li', { text: 'O estado da assistente fica sempre no alto ("Atendendo"). Tocar nele mostra o que está acontecendo e o botão de testar.' }),
     el('li', { text: 'A lupa, no alto, acha qualquer tela pelo nome novo ou pelo antigo, e também pacientes e consultas.' }),
     el('li', { text: 'O assistente de gestão abre pelo ícone de conversa, no alto.' })))),
   el('div', { class: 'bloco' }, el('h2', { text: 'Onde ficou cada coisa' }), el('div', { class: 'lista', id: 'mudouLista' }, MUDOU.map(([antes, agora, rota]) => linhaLink(agora, 'Antes: ' + antes, rota))))] });

@@ -1,8 +1,8 @@
 // Painel: o primeiro acesso, o D3 "Sobre a clínica" e o D4 "Conectar o WhatsApp" do cadastro progressivo
 // (rxsync-sistema DEC-285, docs/front/cadastro-progressivo.md). Desde a DEC-301 (o CP-5), também de quem estava no meio do
-// cadastro antigo (o onboarding.html e o conectar.html saíram): cada um entra no passo em que parou, e o D3 pede a
-// aprovação do responsável técnico (cláusula 9.2 dos Termos: sem ela, não há go-live) e, só ao cadastro antigo sem ele, o
-// WhatsApp da clínica.
+// cadastro antigo (o onboarding.html e o conectar.html saíram): cada um entra no passo em que parou, e o D3 oferece a
+// aprovação do responsável técnico (opcional desde a DEC-335 do rxsync-sistema: a assistente começa sem ela) e, só ao
+// cadastro antigo sem ele, pede o WhatsApp da clínica.
 // Arquivo à parte (como o plano.js: o painel fica abaixo de 400 KB), carregado só quando o termos_estado do 29 diz que a
 // conta nova ainda não tem a assistente no ar (primeiro_acesso "clinica" ou "whatsapp", sql/138). Usa só o que o painel
 // expõe em window.rxPainel. Molde F, uma coisa por tela, os passos Conta, Clínica e WhatsApp no alto.
@@ -65,7 +65,8 @@
     soOnline.addEventListener('change', () => { end.disabled = soOnline.checked; if (soOnline.checked) marcar(end, ''); });
     // O WhatsApp da clínica: só o cadastro antigo que não tem (o contratar antigo pedia o celular pessoal).
     const zap = EXTRA.numero ? el('input', { class: 'entrada', id: 'primZap', type: 'tel', inputmode: 'tel', maxlength: '20', autocomplete: 'tel', placeholder: '(00) 00000-0000' }) : null;
-    // A aprovação do responsável técnico (cláusula 9.2 dos Termos): o nome, o registro no conselho e a declaração.
+    // A aprovação do responsável técnico: o nome, o registro no conselho e a declaração, todos opcionais (rxsync-sistema
+    // DEC-335: a assistente começa sem a aprovação; o que for dado fica registrado).
     const rt = el('input', { class: 'entrada', id: 'primRt', type: 'text', maxlength: '120', autocomplete: 'name', value: v.resp_tecnico_nome || '' });
     const rtc = el('input', { class: 'entrada', id: 'primRtc', type: 'text', maxlength: '60', placeholder: 'CRM/UF 00000', value: v.resp_tecnico_conselho || '' });
     const decl = el('input', { type: 'checkbox', id: 'primDecl' });
@@ -101,10 +102,8 @@
       const semHora = !Object.keys(hor).length || das.value >= ate.value;
       const he = $('primDiasErro');
       if (semHora) { falta.push('os horários'); he.textContent = !Object.keys(hor).length ? 'Marque pelo menos um dia de atendimento.' : 'O horário de fim vem depois do de início.'; he.hidden = false; } else he.hidden = true;
-      if (rt.value.trim().length < 3) { falta.push('o responsável técnico'); marcar(rt, 'Escreva o nome do responsável técnico.'); } else marcar(rt, '');
-      if (rtc.value.trim().length < 3) { falta.push('o registro no conselho'); marcar(rtc, 'Escreva o conselho, a UF e o número de inscrição.'); } else marcar(rtc, '');
-      const de = $('primDeclErro');
-      if (!decl.checked) { falta.push('a aprovação do responsável técnico'); de.textContent = 'Para continuar, o responsável técnico precisa aprovar o conteúdo.'; de.hidden = false; } else de.hidden = true;
+      // rxsync-sistema DEC-335: o responsável técnico e a declaração são opcionais; nada aqui impede o continuar.
+      marcar(rt, ''); marcar(rtc, ''); $('primDeclErro').hidden = true;
       if (falta.length) {
         avisar((falta.length === 1 ? 'Falta 1 resposta: ' : 'Faltam ' + falta.length + ' respostas: ') + juntar(falta) + '.');
         const prim = document.querySelector('#primTela .com-erro'); if (prim) try { prim.focus(); } catch (e) {}
@@ -136,9 +135,9 @@
         el('div', { class: 'campo' }, el('span', { class: 'rot', id: 'primDiasRot', text: 'Horários de atendimento' }), dias,
           el('div', { class: 'horas' }, das, el('span', { class: 'mudo', text: 'às' }), ate), erroDe('primDias'),
           el('p', { class: 'dica', text: 'Horário diferente em algum dia? Ajuste depois em Agenda › Ajustes da agenda.' })),
-        el('div', { class: 'campo' }, el('label', { for: 'primRt', text: 'Responsável técnico' }), rt, erroDe('primRt'), el('p', { class: 'dica', text: 'O profissional de saúde que aprova o que a assistente diz.' })),
-        el('div', { class: 'campo' }, el('label', { for: 'primRtc', text: 'Registro no conselho' }), rtc, erroDe('primRtc'), el('p', { class: 'dica', text: 'O conselho, a UF e o número de inscrição.' })),
-        el('div', { class: 'campo' }, el('label', { class: 'marcar' }, decl, el('span', { text: 'Declaro, como responsável técnico (ou em nome dele, com a autorização dele), que revisei e aprovo o conteúdo acima para uso pela assistente virtual, conforme a cláusula 9 dos Termos de Uso. A aprovação fica registrada com o nome, o registro no conselho, a data e a hora.' })),
+        el('div', { class: 'campo' }, el('label', { for: 'primRt', text: 'Responsável técnico (opcional)' }), rt, erroDe('primRt'), el('p', { class: 'dica', text: 'O profissional de saúde que aprova o que a assistente diz.' })),
+        el('div', { class: 'campo' }, el('label', { for: 'primRtc', text: 'Registro no conselho (opcional)' }), rtc, erroDe('primRtc'), el('p', { class: 'dica', text: 'O conselho, a UF e o número de inscrição.' })),
+        el('div', { class: 'campo' }, el('label', { class: 'marcar' }, decl, el('span', { text: 'Declaro, como responsável técnico (ou em nome dele, com a autorização dele), que revisei e aprovo o conteúdo acima para uso pela assistente virtual, conforme a cláusula 9 dos Termos de Uso. A aprovação fica registrada com o nome, o registro no conselho, a data e a hora. Opcional: a assistente começa sem ela.' })),
           el('p', { class: 'erro-txt', id: 'primDeclErro', hidden: true })),
         msg, continuar,
         el('p', { class: 'legenda', text: 'Já vem ligado: a assistente não dá orientação de saúde, indica o atendimento de emergência em urgência e diz que é uma assistente virtual quando perguntam.' })));

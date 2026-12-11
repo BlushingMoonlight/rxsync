@@ -91,10 +91,12 @@ for (const largura of [390, 820, 1024]) {
   ok(await page.locator('#primDias button[aria-pressed="true"]').count() === 5, 'de segunda a sexta já vêm marcados' + L);
   await foto(page, 'd3', largura);
   await page.click('#primContinuar');
-  ok((await page.locator('#primMsg').textContent()).includes('Faltam 5 respostas: o que a clínica atende, o endereço, o responsável técnico, o registro no conselho e a aprovação do responsável técnico.')
+  // rxsync-sistema DEC-335: o responsável técnico e a aprovação são opcionais; não entram no que falta.
+  ok((await page.locator('#primMsg').textContent()).includes('Faltam 2 respostas: o que a clínica atende e o endereço.')
     && await page.locator('#primOque[aria-invalid="true"]').count() === 1 && await page.locator('#primEnd[aria-invalid="true"]').count() === 1
-    && await page.locator('#primRt[aria-invalid="true"]').count() === 1 && await page.locator('#primRtc[aria-invalid="true"]').count() === 1 && await page.locator('#primDeclErro').isVisible(),
-    'o que falta: um aviso só e cada campo marcado, com o responsável técnico e a aprovação' + L);
+    && await page.locator('#primRt[aria-invalid="true"]').count() === 0 && await page.locator('#primRtc[aria-invalid="true"]').count() === 0 && await page.locator('#primDeclErro').isHidden()
+    && (await page.locator('label[for="primRt"]').textContent()).includes('(opcional)'),
+    'o que falta: um aviso só e cada campo marcado; o responsável técnico e a aprovação são opcionais (DEC-335)' + L);
   ok(await page.locator('#primZap').count() === 0, 'a conta nova não pede o WhatsApp de novo' + L);
   ok(!op.c29.some(x => x.acao === 'conta_minimo'), 'com o que falta, nada vai ao servidor' + L);
   await foto(page, 'd3-erro', largura);
@@ -210,11 +212,13 @@ for (const largura of [390, 820, 1024]) {
   ok(op.grades === 1 && await page.locator('#primDias button[aria-pressed="true"]').count() === 5 && await page.inputValue('#primDas') === '08:00' && await page.inputValue('#primAte') === '18:00',
     'a primeira vez, sem grade salva: segunda a sexta, das 08:00 às 18:00');
   await page.fill('#primOque', 'Psicologia'); await page.fill('#primEnd', 'Rua Inventada, 100');
-  await page.fill('#primRt', 'Dr. Inventado'); await page.fill('#primRtc', 'CRP/PR 00000'); await page.check('#primDecl');
+  // rxsync-sistema DEC-335: sem o responsável técnico e sem a aprovação, segue para "Conectar o WhatsApp".
   await page.click('#primDias button[data-dia="seg"]'); await page.click('#primDias button[data-dia="dom"]');
   await page.selectOption('#primDas', '10:00'); await page.selectOption('#primAte', '20:00');
   await page.click('#primContinuar');
   await page.locator('#primTela h1', { hasText: 'Conectar o WhatsApp' }).waitFor();
+  const semRt = op.c29.find(x => x.acao === 'conta_minimo');
+  ok(semRt && semRt.dados.declaracao_rt === false && semRt.dados.resp_tecnico_nome === '', 'sem marcar a aprovação nem dar o responsável técnico, o conta_minimo vai e a tela segue (DEC-335)');
   await page.locator('#primTela .voltar').click();
   await page.locator('#primDas').waitFor();
   ok(await page.locator('#primDias button[aria-pressed="true"]').count() === 5 && await page.locator('#primDias button[data-dia="seg"]').getAttribute('aria-pressed') === 'false'
