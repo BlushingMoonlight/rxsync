@@ -82,7 +82,8 @@ async function testar(confirmado) {
   rapida(r.mensagem || 'Não consegui gerar o teste.');
 }
 function voltarWhats() {
-  c23('whatsapp').then(r => { if (r.ok || r.sem_whatsapp) { TESTE.aberto = false; estadoMostrar(); } rapida(r.mensagem || (r.ok ? 'A assistente voltou a atender no WhatsApp.' : 'Não consegui voltar ao WhatsApp.')); })
+  // rxsync-sistema DEC-351: o WhatsApp da clínica está desconectado: liga a faixa "Desconectado" (o dono reconecta, a equipe avisa o dono).
+  c23('whatsapp').then(r => { if (r.ok || r.sem_whatsapp) { TESTE.aberto = false; estadoMostrar(); } else if (r.desconectado && CONTA) { CONTA.whatsapp_desconectado = true; estadoMostrar(); } rapida(r.mensagem || (r.ok ? 'A assistente voltou a atender no WhatsApp.' : 'Não consegui voltar ao WhatsApp.'), r.desconectado ? { ms: 9000 } : undefined); })
     .catch(() => rapida('Erro de conexão. Tente de novo.'));
 }
 // ---------------------------------------------------------------- as páginas de cada assunto (molde E): salvo ao sair de cada campo

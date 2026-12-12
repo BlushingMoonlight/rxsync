@@ -1,12 +1,12 @@
 ---
 titulo: Mensagem de confirmação de consulta: modelos e o que fazer com a resposta
-titulo-busca: Confirmação de consulta: modelos de mensagem
-descricao: Mensagem de confirmação de consulta para copiar, logo depois de marcar e na véspera, e o que fazer quando o paciente responde não ou não responde.
+titulo-busca: Mensagem de confirmação de consulta: modelos
+descricao: Modelos de mensagem de confirmação de consulta para copiar, após marcar e na véspera. Veja o que fazer se o paciente diz não ou não responde.
 endereco: confirmacao-de-consulta
 tema: agenda
 pesquisa-alvo: mensagem de confirmação de consulta
 publicado-em: 2026-12-05
-revisado-em: 2026-12-05
+revisado-em: 2026-12-11
 rascunho: não
 relacionados: lembrete-de-consulta, mensagens-prontas-recepcao, reduzir-faltas-consultorio, lista-de-espera-e-encaixe
 perguntas:
