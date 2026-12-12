@@ -5,7 +5,7 @@ const VAL = {}, RO = {};
 let REC = null, PAPEL = 'dono', CONTA = {}, PAUSA = null, TERMOS = null, LIMITE_CATALOGO = 500;
 // rxsync-sistema DEC-352: o WhatsApp da clínica em Hoje. fase: '' (o que o servidor diz), 'reconectando' (entre o
 // "Reconectar" e o status conectado; só da tela) ou 'voltou' (conectou; a vigia religa a assistente em até 5 minutos).
-const ZAPH = { fase: '' };
+const ZAPH = { fase: '', msg: '' };
 const sem = k => !!REC && REC[k] !== true;
 const ehDono = () => PAPEL !== 'equipe';
 const ligado = k => String(VAL[k] || '').trim().toUpperCase() === 'SIM';

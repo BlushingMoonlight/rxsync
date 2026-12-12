@@ -3,8 +3,7 @@
 //      desconectado: a assistente não está respondendo." aparece no alto de todas as telas, e o "Reconectar" leva a
 //      Conta › Assinatura e WhatsApp › WhatsApp da clínica; sem a queda, a faixa não aparece; ao reconectar pela tela, ela some;
 //   1b. o código que não vem (DEC-243): a página espera, avisa a RXSync e diz à clínica o que fazer;
-//   1d. DEC-351: conectar com o teste aberto fecha o teste (sem clique); o "Voltar" com o WhatsApp desconectado liga a faixa
-//      e diz o que fazer (o dono reconecta, a equipe pede ao dono);
+//   1d. DEC-352: a equipe com outro número: o painel sai de "Reconectando" e diz o que houve;
 //   1c. DEC-251: o "Reconectar" da faixa já pede o código (1 toque); no celular da clínica (390 px), o código de números,
 //      com "Mostrar o código QR" para trocar; no computador (1280 px), o QR; sem o número no cadastro, o QR e a explicação;
 //   2. Pix combinado: em Conta › Assinatura e WhatsApp › Plano e pagamento, a clínica que paga por Pix fora do Asaas vê
@@ -21,12 +20,11 @@ function responder(caminho, b, op) {
     if (b.acao === 'assistente_estado') return op.parado ? { ok: true, ativo: false, status: 'Ativo', pausa_motivo: 'desconectado' } : { ok: true, ativo: true, status: 'Ativo', pode_pausar: true };
     return { ok: true, pendente: false, versao: '2026-10-v7' };
   }
-  // rxsync-sistema DEC-351: o "Voltar a atender no WhatsApp" com o WhatsApp desconectado (o texto vem do 23).
-  if (caminho === 'conectar' && b.acao === 'whatsapp') return { ok: false, desconectado: true, mensagem: op.equipe ? 'O WhatsApp da clínica está desconectado, por isso a assistente não voltou a atender nele. Só o dono da conta reconecta: peça a ele para reconectar em Conta › WhatsApp da clínica, no botão “Reconectar ou trocar o número”.' : 'O WhatsApp da clínica está desconectado, por isso a assistente não voltou a atender nele. Reconecte em Conta › WhatsApp da clínica, no botão “Reconectar ou trocar o número”: ao conectar, ela volta a atender sozinha.' };
   if (caminho === 'conectar' && op.semCodigo) { (op.chamadas = op.chamadas || []).push(b.acao); return b.acao === 'qr_nao_veio' ? { ok: true, avisado: true } : { ok: true, status: 'gerando' }; }
   if (caminho === 'conectar') {
     (op.pedidos = op.pedidos || []).push({ acao: b.acao, numeros: b.numeros === true });
-    if (op.conectado) return { ok: true, status: 'conectado', teste_fechado: !!op.teste };
+    if (op.trocado && b.acao === 'status') return { ok: false, numero_trocado: true, mensagem: 'O código foi lido por outro número. A equipe reconecta só o WhatsApp da clínica, o do número terminado em 0000. Trocar o número é só com o dono da conta. O outro número foi desconectado e o dono foi avisado.' };
+    if (op.conectado) return { ok: true, status: 'conectado' };
     if (b.numeros && op.soQr) return { ok: true, status: 'pendente', qr: 'data:image/png;base64,iVBORw0KGgo=' };
     if (b.numeros && op.semNumero) return { ok: true, status: 'pendente', qr: 'data:image/png;base64,iVBORw0KGgo=', sem_numero: true };
     if (b.numeros) return { ok: true, status: 'pendente', codigo_numeros: 'ABCD1234', final_numero: '0000' };
@@ -117,8 +115,20 @@ const faixa = page => page.locator('#faixaWhatsapp');
   const txt = await page.locator('#zapQrMsg').innerText();
   ok(txt.includes('A RXSync já recebeu um aviso') && txt.includes('responda por lá') && !/^Tente de novo/.test(txt), 'sem código: a página diz o que fazer (a RXSync avisada, responder pelo WhatsApp da clínica)');
   ok((op.chamadas || []).filter(a => a === 'qr_nao_veio').length === 1, 'sem código: o aviso à RXSync sai uma vez só');
-  ok(await page.locator('#btnReconectar').isEnabled(), 'sem código: o "Pedir um código novo" volta a funcionar');
+  ok(await page.locator('#btnZapReconectar').isEnabled() && (await page.locator('[data-estado-curto]').first().innerText()) === 'Desconectado', 'sem código: sai de "Reconectando" e o "Reconectar" volta a funcionar');
   ok(!erros.length, 'sem erro de JavaScript (código que não vem)' + (erros.length ? ': ' + erros.join(' | ') : ''));
+  await ctx.close();
+}
+{
+  // DEC-352: a equipe leu o código com outro número: o servidor desconecta e responde numero_trocado; o painel sai de
+  // "Reconectando", mostra o que houve no bloco e volta ao "Reconectar"
+  const { ctx, page, erros } = await abrir({ caiu: true, equipe: true, trocado: true });
+  await ir(page, 'hoje');
+  await page.locator('#btnZapReconectar').click();
+  await page.locator('#hojeZap').getByText('Trocar o número é só com o dono da conta').waitFor({ timeout: 20000 });
+  ok(await page.locator('#btnZapReconectar').isVisible() && (await page.locator('[data-estado-curto]').first().innerText()) === 'Desconectado' && !(await page.locator('#zapQrImg').count()),
+    'número trocado: sai de "Reconectando", diz o que houve no bloco e mostra o "Reconectar" de novo');
+  ok(!erros.length, 'sem erro de JavaScript (número trocado)' + (erros.length ? ': ' + erros.join(' | ') : ''));
   await ctx.close();
 }
 {
