@@ -16,7 +16,7 @@
 //   6. a tarefa "conferir" (rxsync-sistema DEC-311): o lembrete que não saiu porque o Reservio não respondeu aparece com o
 //      texto próprio, nunca com o nome interno do tipo.
 // Uso (precisa do Playwright): node scripts/painel_reservio.mjs   (NAVEGADOR=webkit roda no motor do Safari)
-import { abrirNavegador, servirSite } from './central_simulado.mjs';
+import { abrirNavegador, servirSite, errosDaPagina } from './central_simulado.mjs';
 let falhas = 0; const ok = (c, m) => { if (!c) { console.log('✗ ' + m); falhas++; } else console.log('✓ ' + m); return c; };
 const N8N = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/';
 const SESSAO = 'b'.repeat(64);
@@ -68,7 +68,7 @@ await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => {
   return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(responder(q.url(), q.headers(), b)) });
 });
 const erros = [];
-const page = await ctx.newPage(); page.setDefaultTimeout(8000); page.on('pageerror', e => erros.push(String(e)));
+const page = await ctx.newPage(); page.setDefaultTimeout(8000); const conferirErros = errosDaPagina(page, erros, N8N);   // o cancelado do Safari na recarga não conta (o porquê, no central_simulado.mjs)
 const ultima = acao => chamadas.filter(c => c.acao === acao).pop();
 
 // 1. Hoje e a Agenda (DEC-248)
@@ -215,6 +215,7 @@ await page.locator('#agReservio').getByText('Confira no Reservio (o lembrete nã
 ok(await page.locator('#agReservio').getByText('conferir:').count() === 0 && await page.locator('#agReservio').getByText('feito pela RXSync').count() === 1,
   'a tarefa "conferir" aparece com o texto próprio, sem o nome interno do tipo');
 
+await conferirErros();
 ok(!erros.length, 'nenhum erro de JavaScript na página' + (erros.length ? ': ' + erros.join(' | ') : ''));
 await browser.close(); site.fechar();
 console.log(falhas ? `${falhas} falha(s).` : 'Tudo certo.');
