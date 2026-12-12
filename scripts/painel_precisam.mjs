@@ -1,7 +1,6 @@
 // Painel (painel/, DEC-156): testa pela tela o S1 e o S3 da rxsync-sistema#203, com o n8n SIMULADO aqui (nada sai para a
 // internet):
-//   1. S1: com conta.atendendo_teste no "abrir", a faixa "Atendendo só no teste" aparece já ao abrir (sem tocar em
-//      "Testar"); sem ele, não aparece;
+//   1. DEC-352: o "Atendendo só no teste" saiu (o teste roda em paralelo); nem um atendendo_teste antigo o traz de volta;
 //   2. S3: Hoje › Precisa de você mostra no alto quem pediu uma pessoa ou teve urgência (a urgência com o selo, o motivo,
 //      "Abrir no WhatsApp" com o número certo; P4: a hora em que a assistente volta a responder, ou que ela continua
 //      respondendo); "Resolvido" manda agenda_chamado_resolver só com o id e tira a linha;
@@ -42,12 +41,11 @@ const abrir = async () => { const p = await ctx.newPage(); p.setDefaultTimeout(8
 
 // 1. S1
 let page = await abrir();
-await page.locator('#faixaTeste', { hasText: 'Atendendo só no teste' }).waitFor();
-ok(true, 'S1: com atendendo_teste, a faixa "Atendendo só no teste" aparece já ao abrir');
+await page.locator('#hojeAtencao').waitFor();
+ok(!(await page.locator('#faixaTeste').count()) && !/Atendendo só no teste/.test(await page.locator('body').innerText()), 'DEC-352: o "Atendendo só no teste" saiu; nem um servidor antigo com atendendo_teste o traz de volta');
 await page.close(); estado.teste = false;
 page = await abrir();
 await page.locator('#hojeAtencao').waitFor();
-ok(!(await page.locator('#faixaTeste').isVisible()), 'S1: sem atendendo_teste, a faixa não aparece');
 
 // 2. S3
 await page.locator('#hojeAtencao .linha.chamado').first().waitFor();
@@ -75,5 +73,5 @@ await page.locator('#hojeEstado').waitFor();
 ok(!(await page.locator('#hojeEstado').textContent()).includes('Gestão'), 'teste de antes do sql/068: o cartão não fala do Gestão');
 ok(!erros.length, 'sem erro de script na página' + (erros.length ? ': ' + erros.join(' | ') : ''));
 await browser.close(); site.fechar();
-console.log(falhas ? `${falhas} falha(s).` : 'Tudo certo: "Atendendo só no teste" ao abrir e "Precisa de você" com os chamados.');
+console.log(falhas ? `${falhas} falha(s).` : 'Tudo certo: sem "Atendendo só no teste" e "Precisa de você" com os chamados.');
 process.exit(falhas ? 1 : 0);

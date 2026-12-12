@@ -80,12 +80,13 @@ const semSessao = chamadas.filter(c => c.caminho !== 'painel-entrada' && c.sessa
 ok(!semSessao.length, 'todos os pedidos do painel levam a sessão' + (semSessao.length ? ': ' + semSessao.map(c => c.caminho + ' ' + c.acao).join(', ') : ''));
 
 // 5. Reconectar com o código na tela
+// rxsync-sistema DEC-352: o código abre no bloco "WhatsApp da clínica" de Hoje ("Trocar o número", da Conta, leva até lá)
 await page.evaluate(() => { location.hash = 'conta/whatsapp'; });
-await page.click('#btnReconectar');
+await page.click('#btnTrocarNumero');
 await page.locator('#zapQrImg').waitFor({ state: 'visible' });
-ok(true, 'Reconectar: o código aparece na própria tela');
-await page.getByText('Conectado, a assistente está respondendo.').waitFor();
-ok(await page.locator('#zapQrImg').isHidden() && chamadas.some(c => c.caminho === 'conectar' && c.acao === 'status' && c.sessao === SESSAO), 'Reconectar: confere a situação pela sessão e o código some ao conectar');
+ok(true, 'Reconectar: o código aparece no bloco de Hoje');
+await page.locator('#hojeZap').getByText('volta a responder sozinha em até 5 minutos').or(page.locator('#hojeZap').getByText('Conectado, a assistente está respondendo')).first().waitFor();
+ok(!(await page.locator('#zapQrImg').count()) && chamadas.some(c => c.caminho === 'conectar' && c.acao === 'status' && c.sessao === SESSAO), 'Reconectar: confere a situação pela sessão e o código some ao conectar');
 await page.close();
 
 // 2. aba nova: o aparelho lembrado entra sem senha
