@@ -10,6 +10,31 @@ export async function abrirNavegador() {
   if (process.env.NAVEGADOR === 'webkit') return pw.webkit.launch();
   return pw.chromium.launch().catch(() => pw.chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }));
 }
+// Os erros de script da página, para o "nenhum erro de script" dos testes. O WebKit (o motor do Safari), ao recarregar
+// ou fechar a página, cancela os pedidos ainda no ar e registra cada um como erro de script ("Fetch API cannot load
+// <endereço> due to access control checks"), mesmo com o .catch do painel; o Playwright o entrega como "pageerror". O
+// Chrome não registra nada numa página que está saindo. Por isso o teste falhava às vezes, só no Safari, conforme a
+// recarga pegava um pedido no ar. Como o n8n simulado sempre responde, esse erro de um pedido a ele só pode ser o do
+// cancelamento: ele não conta quando uma página nova carrega (ou a aba fecha) em até 5 segundos; sem isso, conta.
+// Qualquer outro erro (outro texto, outro endereço) conta na hora.
+// Uso: const conferir = errosDaPagina(page, erros, N8N); ... ok(!(await conferir()).length, ...)
+export function errosDaPagina(page, erros, n8n) {
+  const host = new URL(n8n).host.replace(/\./g, '\\.');
+  const cancelado = new RegExp(`^Fetch API cannot load https://${host}/webhook/\\S+ due to access control checks\\.?$`);
+  const pendentes = [];
+  page.on('pageerror', e => {
+    // o texto inteiro está na 1ª linha do stack: o Playwright corta a mensagem do WebKit no ": " do "https://" (o name
+    // fica "Fetch API cannot load https" e o message, "//host/...")
+    const m = String((e && e.stack) || e).split('\n')[0];
+    if (!cancelado.test(m)) { erros.push(m); return; }
+    pendentes.push(new Promise(fim => {
+      const saiu = () => { clearTimeout(t); page.off('load', saiu); page.off('close', saiu); fim(); };
+      const t = setTimeout(() => { page.off('load', saiu); page.off('close', saiu); erros.push(m); fim(); }, 5000);
+      page.on('load', saiu); page.on('close', saiu);
+    }));
+  });
+  return async () => { await Promise.all(pendentes); return erros; };
+}
 // Servidor local só com os arquivos do site (127.0.0.1).
 const TIPOS = { '.webp': 'image/webp', '.json': 'application/json', '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png', '.PNG': 'image/png', '.webmanifest': 'application/manifest+json' };
 export async function servirSite() {

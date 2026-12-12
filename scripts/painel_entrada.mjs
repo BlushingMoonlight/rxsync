@@ -9,7 +9,7 @@
 //   7. Termos atualizados (rxsync-sistema DEC-113): o painel pergunta (termos_estado) e mostra a faixa; aceitar pede a caixa.
 // No navegador, só 'painel_sessao' (sessionStorage) e 'painel_lembranca' (localStorage).
 // Uso (precisa do Playwright): node scripts/painel_entrada.mjs
-import { abrirNavegador, servirSite, qrDeMentira } from './central_simulado.mjs';
+import { abrirNavegador, servirSite, qrDeMentira, errosDaPagina } from './central_simulado.mjs';
 let falhas = 0; const ok = (c, m) => { if (!c) { console.log('✗ ' + m); falhas++; } else console.log('✓ ' + m); return c; };
 const N8N = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/';
 const SESSAO = 'a'.repeat(64), LEMBRANCA = 'c'.repeat(64), LEMBRANCA2 = 'd'.repeat(64), TOKEN = 'PnlAabcdefghijkmnopqrstuvwxy';
@@ -52,7 +52,9 @@ await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => {
 // é só o teto de cada espera, para um computador ocupado não virar falha.
 const LIMITE = 30000;
 const chegou = async f => { for (const fim = Date.now() + LIMITE; Date.now() < fim; await new Promise(r => setTimeout(r, 50))) if (chamadas.some(f)) return true; return false; };
-const nova = async () => { const p = await ctx.newPage(); p.setDefaultTimeout(LIMITE); p.on('pageerror', e => erros.push(String(e))); return p; };
+// os erros de script de cada aba (o cancelado do Safari na recarga não conta; o porquê, no central_simulado.mjs)
+const conferirAbas = [];
+const nova = async () => { const p = await ctx.newPage(); p.setDefaultTimeout(LIMITE); conferirAbas.push(errosDaPagina(p, erros, N8N)); return p; };
 const guardado = p => p.evaluate(() => ({ local: Object.keys(localStorage), sessao: Object.keys(sessionStorage) }));
 const PAINEL = site.base + '/painel/';
 
@@ -155,6 +157,7 @@ await page.reload();
 await page.locator('#entrada').waitFor({ state: 'visible' });
 await page.getByText('Sua entrada venceu').waitFor();
 ok(!(await guardado(page)).sessao.length, 'sessão vencida: volta para a entrada com o aviso');
+for (const conferir of conferirAbas) await conferir();
 ok(!erros.length, 'sem erro de script na página' + (erros.length ? ': ' + erros.join(' | ') : ''));
 await browser.close(); site.fechar();
 console.log(falhas ? `${falhas} falha(s).` : 'Tudo certo: entrada com e-mail, senha e código, aparelho lembrado, sair, link com ?t= recusado, Reconectar, Termos atualizados e sessão vencida.');
