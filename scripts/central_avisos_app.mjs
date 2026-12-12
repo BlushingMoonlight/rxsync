@@ -3,7 +3,7 @@
 //      de 6 dígitos vai só com números; nenhum "Usar um código de recuperação";
 //   2. Avisos: o texto de cada aviso, o não lido em destaque, "Marcar todos como lidos" (avisos_lidos), "Apagar"
 //      (aviso_apagar com o id) e "Mandar alerta de teste" (aviso_teste);
-//   2b. Avisos › Falhas: o estado de cada falha em palavra ("Aberta", "Resolvida sozinha"), as vezes e o "Já vi" (DEC-346);
+//   2b. Avisos › Falhas: o estado de cada falha em palavra ("Aberta", "Voltou a funcionar"), as vezes e o "Já vi" (DEC-346);
 //   3. Mais › Segurança: sem o cartão do app autenticador; o cartão das notificações explica como instalar (no navegador);
 //   4. Hoje: o cartão "Instale a Central no iPad", com "Agora não".
 // Uso (precisa do Playwright): node scripts/central_avisos_app.mjs
@@ -12,9 +12,10 @@ import { abrirNavegador, servirSite, CHAVES_LIGADAS, servidor, N8N, DADOS } from
 const TIPOS_02 = ['deploy_recusado', 'github_recusado', 'deploy_sem_prova', 'limpeza_falhou', 'coleta_recusada', 'lembrete_nao_saiu', 'link_conexao_nao_saiu', 'reenvio_sem_ip', 'encerramento_adiado',
   'contrato_sem_pagamento', 'contrato_parado', 'valor_nao_atualizado', 'recancelado', 'recancelamento_falhou', 'pedido_asaas_falhou', 'conversas_falhou', 'conversas_enviadas', 'pago_em_dobro',
   'contatos_chatwoot_ficaram', 'contatos_antigos', 'taxa_recebida', 'chat_teto', 'chat_fora', 'falha_nova', 'falha_continua', 'falha_voltou'];
-// rxsync-sistema DEC-346 (sql/189): as falhas com o estado em palavra ("Aberta", "Resolvida sozinha") e as vezes.
+// rxsync-sistema DEC-346 e DEC-349 (sql/189 e sql/192): as falhas com o estado em palavra ("Aberta", "Voltou a funcionar") e as vezes.
 const FALHAS = [{ id: 901, recebido_em: new Date(Date.now() - 3600000).toISOString(), categoria: 'falhas', tipo: 'falha_continua', cliente_id: '', texto: 'A falha continua: 20 - Clientes - Exemplo (erro), 4 vezes desde que abriu.', lido: true, estado: 'aberta', vezes: 4 },
-  { id: 902, recebido_em: new Date(Date.now() - 7200000).toISOString(), categoria: 'falhas', tipo: 'falha_voltou', cliente_id: '', texto: 'Voltou a funcionar: 30 - Financeiro - Exemplo (erro).', lido: true, estado: 'resolvida', vezes: 1 }];
+  { id: 902, recebido_em: new Date(Date.now() - 7200000).toISOString(), categoria: 'falhas', tipo: 'falha_voltou', cliente_id: '', texto: 'Voltou a funcionar: 30 - Financeiro - Exemplo (erro).', lido: true, estado: 'voltou', vezes: 1 },
+  { id: 903, recebido_em: new Date(Date.now() - 10800000).toISOString(), categoria: 'falhas', tipo: 'falha_voltou', cliente_id: '', texto: 'Voltou a funcionar: 41 - Site - Exemplo (erro).', lido: true, estado: 'resolvida', vezes: 1 }];
 const MAIS = Array.from({ length: 60 }, (_, i) => ({ id: 1000 + i, recebido_em: new Date(Date.now() - (3 + i) * 86400000).toISOString(), categoria: 'sistema', tipo: TIPOS_02[i % TIPOS_02.length], cliente_id: '', texto: 'Aviso antigo ' + (i + 1), lido: true }));
 let falhas = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) falhas++; return c; };
 const site = await servirSite(); const browser = await abrirNavegador();
@@ -60,8 +61,9 @@ ok(!(await page.getByRole('button', { name: 'Mandar alerta de teste' }).count())
 // 2b. Avisos › Falhas (rxsync-sistema DEC-346): o estado em palavra, as vezes e o "Já vi" no lugar do "Marcar todos como lidos"
 await page.goto(site.base + '/central/#avisos/falhas'); await page.getByRole('button', { name: 'Já vi' }).waitFor();
 ok(await page.locator('.aviso-linha', { hasText: '20 - Clientes - Exemplo' }).getByText('Aberta', { exact: true }).count() === 1
-  && await page.locator('.aviso-linha', { hasText: '30 - Financeiro - Exemplo' }).getByText('Resolvida sozinha', { exact: true }).count() === 1
-  && await page.locator('.aviso-linha', { hasText: '20 - Clientes - Exemplo' }).locator('.t2', { hasText: '· 4 vezes' }).count() === 1, 'Falhas: o estado em palavra ("Aberta", "Resolvida sozinha") e as vezes');
+  && await page.locator('.aviso-linha', { hasText: '30 - Financeiro - Exemplo' }).locator('.etq').getByText('Voltou a funcionar', { exact: true }).count() === 1
+  && await page.locator('.aviso-linha', { hasText: '41 - Site - Exemplo' }).locator('.etq').getByText('Fechada', { exact: true }).count() === 1
+  && await page.locator('.aviso-linha', { hasText: '20 - Clientes - Exemplo' }).locator('.t2', { hasText: '· 4 vezes' }).count() === 1, 'Falhas: o estado em palavra ("Aberta", "Voltou a funcionar", "Fechada" na antiga) e as vezes');
 ok(!(await page.getByRole('button', { name: 'Marcar todos como lidos' }).count()), 'Falhas: o "lido" é só "Já vi"');
 await page.getByRole('button', { name: 'Já vi' }).click();
 await page.waitForTimeout(300); ok(chamadas.some(c => c.acao === 'avisos_lidos' && c.dados.categoria === 'falhas'), 'Falhas: "Já vi" marca as falhas como vistas (avisos_lidos)');
