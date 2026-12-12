@@ -300,7 +300,7 @@ const IND_VISOES = [['', 'Para conferir', 'conferir'], ['andamento', 'Em andamen
 const IND_MOTIVO = { mesmo_documento: 'o mesmo CNPJ ou CPF da clínica que indicou', mesmo_whatsapp: 'o mesmo WhatsApp da clínica que indicou', mesmo_email: 'o mesmo e-mail da clínica que indicou',
   mesmo_asaas: 'o mesmo cliente no Asaas da clínica que indicou', desconto_recusado: 'o Asaas recusou o desconto', pago_sem_desconto: 'pagou antes de os 15% entrarem (devolva os 15%)', asaas_sem_resposta: 'o Asaas não respondeu por 3 dias',
   pagamento_nao_confirmado: 'o pagamento não se confirmou', remover_recusado: 'o Asaas recusou tirar a cobrança do mês grátis', pix_combinado: 'a clínica que indicou paga por Pix combinado', anual_a_vista: 'a clínica que indicou paga o anual à vista (adie a próxima anuidade em 1 mês)',
-  teste_sem_pagamento: 'o teste acabou sem pagamento', desistiu: 'a clínica indicada cancelou', estorno: 'a primeira mensalidade foi estornada', jean: 'você disse que não vale' };
+  teste_sem_pagamento: 'o teste acabou sem pagamento', desistiu: 'a clínica indicada cancelou', estorno: 'a primeira mensalidade foi estornada', jean: 'você disse que não vale', fora_do_programa: 'a clínica que indicou está fora do programa' };
 const indMotivo = m => IND_MOTIVO[m] || m || '';
 const indPar = i => ((i.quem || {}).nome || '—') + ' → ' + ((i.indicado || {}).nome || '—');
 const indResumo = i => i.estado === 'em_teste' ? 'em teste' + ((i.indicado || {}).fim_teste ? ' até ' + fmtData(i.indicado.fim_teste) : '')

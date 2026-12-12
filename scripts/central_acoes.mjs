@@ -380,7 +380,26 @@ await page.fill('input.codigo', '123456'); await page.click('button[type=submit]
   ok(/Mês grátis por indicação/.test(await page.locator('#conteudo').innerText()), 'ficha › Cobrança: a cobrança do mês grátis marcada');
   await bloco.getByRole('button', { name: 'Ver as indicações' }).click(); await page.waitForTimeout(400);
   ok(chamadas.some(x => x.acao === 'indicacoes' && x.dados.cliente_id === 'CLI-001' && x.dados.visao === 'todas'), 'ficha › Cobrança: "Ver as indicações" filtrado pela clínica');
-  feitos += 12;
+  // Tirar do programa (rxsync-sistema sql/198, DEC-354): nível 2, com o motivo; o estado em palavra; "Devolver ao programa".
+  respostas.indicacao_marcar = d => ({ ok: true, registro_id: 94, mensagem: d.valor === 'fora' ? 'A clínica saiu do programa de indicação.' : 'A clínica voltou ao programa de indicação.' });
+  await abrir('clientes/CLI-001/cobranca');
+  ok(/Programa\s*Participa/.test(await page.locator('#conteudo').innerText()), 'ficha › Cobrança: o estado em palavra (Participa)');
+  await botao('Tirar do programa de indicação').click(); await page.waitForSelector(janela);
+  ok(/Nível 2/.test(await page.locator(janela).innerText()) && /O que ela já ganhou fica/.test(await page.locator(janela).innerText()), 'indicação: "Tirar do programa" é nível 2 e diz o que acontece');
+  await page.locator(janela).getByRole('button', { name: 'Tirar do programa', exact: true }).click(); await page.waitForTimeout(200);
+  ok(!chamadas.some(x => x.acao === 'indicacao_marcar' && x.dados.valor === 'fora'), 'indicação: sem o motivo, a clínica não sai');
+  await page.fill('#c-motivo', 'Indicações falsas.'); await page.locator(janela).getByRole('button', { name: 'Tirar do programa', exact: true }).click(); await page.waitForTimeout(300);
+  ok(chamadas.some(x => x.acao === 'indicacao_marcar' && x.dados.cliente_id === 'CLI-001' && x.dados.valor === 'fora' && x.dados.motivo === 'Indicações falsas.' && x.dados.confirmacao === 'CONFIRMAR'),
+    'indicação: "Tirar do programa" manda a clínica, o motivo e o CONFIRMAR');
+  respostas.cliente = () => { const f = ficha(); return { ok: true, cliente: { ...f, ...fichaExtra, indicacao: { ...f.indicacao, fora: { desde: '2026-12-11T18:00:00Z', motivo: 'Indicações falsas.' } } } }; };
+  await abrir('clientes/CLI-001/cobranca');
+  ok(/Fora do programa desde 11\/12\/2026: Indicações falsas\./.test(await page.locator('#conteudo').innerText()) && /não vale enquanto ela estiver fora/.test(await page.locator('#conteudo').innerText()),
+    'ficha › Cobrança: o estado em palavra (Fora do programa desde)');
+  await botao('Devolver ao programa').click(); await page.waitForSelector(janela);
+  await page.locator(janela).getByRole('button', { name: 'Devolver ao programa', exact: true }).click(); await page.waitForTimeout(300);
+  ok(chamadas.some(x => x.acao === 'indicacao_marcar' && x.dados.valor === 'volta' && x.dados.confirmacao === 'CONFIRMAR'), 'indicação: "Devolver ao programa" (nível 2)');
+  respostas.cliente = () => ({ ok: true, cliente: { ...ficha(), ...fichaExtra } }); delete respostas.indicacao_marcar;
+  feitos += 15;
 }
 // Nenhuma chamada saiu sem a origem certa: o simulado só responde ao n8n da Central (o resto é bloqueado).
 ok(!erros.length, 'erro no console: ' + erros.join(' | '));
