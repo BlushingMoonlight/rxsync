@@ -377,8 +377,9 @@ if (process.env.ALCANCE_MOSTRAR_CAMPOS) console.log([...lugarDoCampo].map(([k, c
 // Os caminhos de toque, para a conferência dos caminhos escritos (verificar_site.mjs e, no rxsync-sistema, verificar.mjs).
 if (GRAVAR && !SO) {
   const arq = path.join(RAIZ, 'scripts', 'caminhos_validos.json');
-  // Fora da lista: o estado da assistente ("Atendendo", que abre em toda tela) e os avisos do início da Central ("Informação: 3 …").
-  const ruido = c => /(^| › )(Atendendo|Pausada|Em teste)( › |$)/.test(c) || /^[^›]*: \d/.test(c);
+  // Fora da lista: o estado da assistente ("Atendendo", que abre em toda tela), os avisos do início da Central ("Informação: 3 …")
+  // e os dias da folha "Remarcar" ("seg., 14", que mudam todo dia; DEC-369).
+  const ruido = c => /(^| › )(Atendendo|Pausada|Em teste)( › |$)/.test(c) || /^[^›]*: \d/.test(c) || /^(dom|seg|ter|qua|qui|sex|sáb)\., \d{2}$/.test(c);
   const ordenar = s => [...s].filter(c => c && !c.includes('folha:') && !ruido(c)).sort((a, b) => a.localeCompare(b, 'pt-BR'));
   // Os botões de cada caminho (para conferir o nome de botão entre aspas) e o catálogo dos campos do painel com o lugar
   // de cada um (para as assistentes dizerem onde fica cada ajuste; rxsync-sistema, workflows 06 e 13).

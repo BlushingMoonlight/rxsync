@@ -1,16 +1,15 @@
 // ---------------------------------------------------------------- arrastar para remarcar (rxsync-sistema DEC-363, DEC-366; docs/front/arrastar-remarcar.md)
 // Computador: clicar e arrastar; iPad: segurar meio segundo e arrastar. A consulta anda de 15 em 15 minutos; os livres
 // (agenda_livres do 24, ou os do Reservio pelo 12) ficam marcados. Soltar nunca grava: abre a janela de remarcar.
-const ARR = { s: null, fim: 0 };
+const ARR = { s: null, fim: 0, n: 0 };
 const foraTxt = r => r && r.feriado ? 'É feriado (' + r.feriado + ').' : 'Fora dos horários de atendimento.';
 const durMs = a => new Date(a.fim) - new Date(a.inicio);
 const rsvServ = a => rsvConectado() && a.externo_servico_id;
 // O 12 (horarios) devolve os livres de um dia do serviço da consulta no Reservio.
 const rsvDia = (a, dia) => c12('horarios', { servico_id: a.externo_servico_id, dia }).then(r => r.horarios_livres || []).catch(() => []);
-// A dica, só nas primeiras vezes (some depois de 3 remarcações arrastadas).
+// A dica, só nas primeiras vezes (some depois de 3 remarcações nesta aba: o painel não guarda nada no navegador).
 function arrDica() {
-  let n = 0; try { n = +localStorage.getItem('painel_arrastou') || 0; } catch (e) {}
-  return estreito() || n >= 3 ? null : el('p', { class: 'dica', id: 'arrDica', text: 'Arraste a consulta para outro horário. No iPad, segure meio segundo antes de arrastar.' });
+  return estreito() || ARR.n >= 3 ? null : el('p', { class: 'dica', id: 'arrDica', text: 'Arraste a consulta para outro horário. No iPad, segure meio segundo antes de arrastar.' });
 }
 function arrPegar(e, a, b) {
   if (estreito() || e.button > 0 || new Date(a.inicio) <= Date.now()) return;
@@ -62,7 +61,7 @@ async function arrSoltou(s) {
   if (s.livres && !s.livres.some(x => +new Date(x.inicio) === t)) {
     const o = AG.cal.find(x => x.id !== a.id && !ehBloqueio(x) && +new Date(x.inicio) < t + durMs(a) && +new Date(x.fim) > t);
     motivo = o ? ['Esse horário já tem consulta', fmt(novo) + ' já tem ' + o.nome_paciente + (o.medico_id ? ' com ' + medNome(o.medico_id) : '') + '. A consulta de ' + a.nome_paciente + ' continua em ' + fmt(a.inicio) + '.']
-      : ['Esse horário não está livre', foraTxt() + ' A consulta de ' + a.nome_paciente + ' continua em ' + fmt(a.inicio) + '.'];
+      : ['Esse horário não está livre', foraTxt() + ' A consulta de ' + a.nome_paciente + ' continua em ' + fmt(a.inicio) + '.', ' A consulta de ' + a.nome_paciente + ' continua em ' + fmt(a.inicio) + '.'];
   }
   remJanela(a, novo, { motivo });
 }
@@ -73,12 +72,12 @@ function remJanela(a, novo, op) {
   const cx = el('input', { type: 'checkbox', id: 'remAvisar', checked: true }), forca = el('input', { type: 'checkbox', id: 'remEncaixe' });
   const forcaLbl = el('label', { class: 'marcar', hidden: rsv || !op.motivo }, forca, el('span', {}, el('b', { text: 'Permitir encaixe' }), el('br'), el('span', { class: 'dica', text: 'As duas consultas ficam no mesmo horário.' })));
   const avisoBox = el('div', { id: 'remAviso', 'aria-live': 'polite' }, el('p', { class: 'dica', text: 'Preparando o texto do aviso ao paciente…' }));
-  const erro = el('div', { 'aria-live': 'polite' }), ok = btn('Remarcar', () => gravar(), 'pri', null, { id: 'remOk' });
+  const motivoP = op.motivo ? el('p', { class: 'mudo', text: op.motivo[1] }) : null, erro = el('div', { 'aria-live': 'polite' }), ok = btn('Remarcar', () => gravar(), 'pri', null, { id: 'remOk' });
   d24('agenda_aviso_previa', { id: a.id, inicio: novo }).then(p => { pode = !!p.pode_avisar; trocar(avisoBox, pode ? el('label', { class: 'marcar' }, cx, el('span', {}, el('b', { text: 'Avisar o paciente no WhatsApp' }), el('br'), el('span', { class: 'dica', text: 'Sai em 1 minuto: “' + p.texto + '”' })))
     : el('p', { class: 'dica', text: 'O paciente não é avisado: ' + (p.motivo || 'não dá para mandar o aviso agora.') })); }).catch(() => trocar(avisoBox, el('p', { class: 'dica', text: 'Sem o texto do aviso agora: o paciente não é avisado desta vez.' })));
   const j = el('div', { class: 'janela', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'remTit', id: 'remJanela' },
     el('div', { class: 'cab' }, el('h2', { id: 'remTit', text: op.motivo ? op.motivo[0] : 'Remarcar a consulta de ' + a.nome_paciente + '?' })),
-    el('div', { class: 'corpo' }, op.motivo ? el('p', { class: 'mudo', text: op.motivo[1] }) : null,
+    el('div', { class: 'corpo' }, motivoP,
       el('dl', { class: 'dados' }, el('dt', { text: 'De' }), el('dd', { text: fmt(a.inicio) }), el('dt', { text: 'Para' }),
         el('dd', { text: fmt(novo) + ' · ' + (dur % 60 ? dur + ' min' : pl(dur / 60, 'hora', 'horas')) + (a.medico_id ? ' · ' + medNome(a.medico_id) : '') })),
       rsv ? aviso('', 'Livre no Reservio. A reserva nova é feita lá ao remarcar. A antiga você cancela no Reservio: ela entra em “Para fazer no Reservio”. Depois não há “Desfazer”: voltar seria outra reserva lá.') : null,
@@ -94,7 +93,7 @@ function remJanela(a, novo, op) {
       const res = await d24('agenda_editar', d); ok.disabled = false; ok.textContent = 'Remarcar';
       if (res.ok) {
         fechar(); if (op.depois) op.depois(); consultaFechar(); agCarregar();
-        try { localStorage.setItem('painel_arrastou', String((+localStorage.getItem('painel_arrastou') || 0) + 1)); } catch (e) {}
+        ARR.n++;
         const av = res.aviso_paciente || {};
         rapida('Remarcada para ' + fmt(novo) + '.' + (av.agendado ? ' O paciente recebe o aviso em 1 minuto.' : '') + (res.aviso_reservio ? ' ' + res.aviso_reservio : ''),
           { ms: 15000, desfazer: rsv || av.desfazer === false ? null : () => remDesfazer(a, av) });
@@ -102,6 +101,7 @@ function remJanela(a, novo, op) {
       }
       if (res.erro === 'reservio') return trocar(erro, aviso('perigo', res.mensagem || 'O Reservio não aceitou esse horário.'));
       if (res.erro === 'conflito' || res.erro === 'fora_da_grade') forcaLbl.hidden = rsv;
+      if (res.feriado && motivoP && op.motivo[2]) motivoP.textContent = foraTxt(res) + op.motivo[2];
       trocar(erro, aviso('perigo', res.erro === 'conflito' ? 'Esse horário já tem consulta. Para remarcar mesmo assim, marque "Permitir encaixe".'
         : res.erro === 'fora_da_grade' ? foraTxt(res) + ' Para remarcar mesmo assim, marque "Permitir encaixe".' : res.mensagem || 'Não deu para remarcar. Confira o horário e tente de novo.'));
     } catch (e) { ok.disabled = false; ok.textContent = 'Remarcar'; trocar(erro, aviso('perigo', 'Não foi remarcada: sem conexão. Tente de novo.')); }
