@@ -186,6 +186,9 @@ function hojeAberta() { return !!(TELAS.hoje && TELAS.hoje.sec && !TELAS.hoje.se
 function pausaNaTela() { return [...document.querySelectorAll('#hojePausa, #zapPausa')].some(x => !x.hidden && !x.closest('section[hidden]')); }
 function faixasAtualizar() {
   if (!$('faixas')) return;
+  // rxsync-sistema DEC-367 (refino visual, etapa 3): em Hoje, o bloco "WhatsApp da clínica" já diz o estado; o estado do
+  // alto não se repete ali (como a faixa do WhatsApp, DEC-352) e volta nas outras telas.
+  const est = $('btnEstadoIa'); if (est) est.hidden = hojeAberta();
   const fx = {
     faixaConexao: () => CONEXAO.caiu,
     // rxsync-sistema DEC-223: a vigia do 23 confirmou a queda do WhatsApp da clínica; some quando a conexão volta.

@@ -132,7 +132,7 @@ await ctx.close();
 for (const conta of [{ situacao: 'teste_aguardando', no_ar: false }]) {
   op = { papel: 'dono', motivo: 'rxsync', status: 'Em teste', ...conta };
   ({ ctx, p } = await abrir('hoje', op, 390));
-  await p.locator('[data-estado-curto]').first().waitFor();
+  await p.locator('[data-estado-curto]').first().waitFor({ state: 'attached' });
   await p.waitForTimeout(300);
   const curto = (await p.locator('[data-estado-curto]').first().textContent()).trim();
   const tudo = await p.locator('body').innerText();   // só o que aparece
