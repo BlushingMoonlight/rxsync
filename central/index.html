@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JF1Hvr2P0Xn+2NjiHe8+CGBcJd+bTdsq0wDxFsbDPOA='; style-src 'sha256-VSjY2dkYPeqsyYNR1bhH60S3pFPZFQqv6i8w248w344='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JF1Hvr2P0Xn+2NjiHe8+CGBcJd+bTdsq0wDxFsbDPOA='; style-src 'sha256-CiObPOkA90KgOc8+ejHphZNvhSUXiW9874hZHOI2koQ='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -19,8 +19,9 @@
 <style>/* =====================================================================================================
    Âncora: as cores e os tamanhos de todas as telas da RXSync, num arquivo só (rxsync-sistema DEC-156, P12).
    Quem usa: o painel da clínica (painel/, montado por scripts/painel_montar.mjs) e a Central (central/, montada por
-   scripts/central_montar.mjs). Os dois montadores põem este arquivo no começo do <style> da página.
-   A Central só acrescenta, logo depois, os nomes próprios dela apontando para estes (entrega 5 do plano do novo front).
+   scripts/central_montar.mjs), que põem este arquivo no começo do <style> da página, e as páginas do site, pelo <link>
+   (com o assets/ancora/site.css depois do estilo de cada página). Ninguém cria nomes próprios: todos usam só estes
+   (rxsync-sistema DEC-367).
    Regras: branco predominante; a marca só no botão principal, no link, no foco e no item selecionado; o verde só para
    "deu certo"; estado sempre com cor, ícone e palavra. O escuro só vale quando a pessoa escolhe (data-tema="escuro").
    Contraste conferido na WCAG e no APCA (tabela no rxsync-sistema, docs/mapa/painel-novo.md, seção 11).
@@ -59,8 +60,8 @@
   --ls-display: -0.025em; --ls-titulo: -0.015em; --ls-bloco: -0.01em; --ls-peq: 0.01em;
   /* espaços, cantos, medidas e movimento */
   --e-1: 4px; --e-2: 8px; --e-3: 12px; --e-4: 16px; --e-5: 20px; --e-6: 24px; --e-8: 32px; --e-10: 40px; --e-12: 48px;
-  /* cantos: 6 (rótulo e selo de estado), 8 (controle), 12 (cartão), 16 (janela); a cápsula só em avatar, chave,
-     contador, barra de progresso e no estado de conexão */
+  /* cantos: 6 (rótulo e selo de estado), 8 (controle), 12 (cartão e avatar), 16 (janela); a cápsula só na chave, no
+     contador, nas barras, no botão flutuante e no estado de conexão */
   --r-marcar: 6px; --r-botao: 8px; --r-cartao: 12px; --r-janela: 16px; --r-capsula: 999px;
   --alvo: 44px; --alvo-principal: 48px; --barra-h: 64px;
   /* o foco nunca fica coberto (WCAG 2.4.11): a rolagem para o campo deixa a barra fixa de cima e o botão flutuante de baixo
