@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9qnSi3KfUP3SsjbAuTzSC/djozQ88bEkQ7sztUcuSI4=' 'self'; style-src 'sha256-oJfKNkVIbpg7wL7Ssrwm0BjsWf8Z1fdF6yzr47cbffc=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://brasilapi.com.br; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-N7RB4WGWU74Fb722cyoSAIIG9t5P4c71fhgMXmLS3DI=' 'self'; style-src 'sha256-pVfbX95tXfJ1z/nB0IhdTeUfiN2bFaCUtcgqMHQd1IA=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://brasilapi.com.br; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -643,7 +643,12 @@ body.teclado .balao-ia, .painel-chat:not([hidden]) ~ .balao-ia { display: none; 
 /* rxsync-sistema DEC-352: o bloco "WhatsApp da clínica" de Hoje (os passos do código e as ações; da prancheta whatsapp-hoje). */
 .zap-passos { margin: var(--e-3) 0 0; padding-left: var(--e-5); display: flex; flex-direction: column; gap: var(--e-2); }
 .zap-acoes { display: flex; flex-direction: column; gap: var(--e-2); margin-top: var(--e-3); }
-@media (min-width: 768px) { .zap-acoes { flex-direction: row; flex-wrap: wrap; } }</style>
+@media (min-width: 768px) { .zap-acoes { flex-direction: row; flex-wrap: wrap; } }
+/* Arrastar para remarcar (rxsync-sistema DEC-363): os livres marcados, a origem tracejada, a consulta solta por cima. */
+.cal-ev:not(.bloq) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.cal-col .alvo-livre { position: absolute; left: 0; right: 0; background: var(--primaria-suave); pointer-events: none; }
+.cal-ev.origem { border-style: dashed; background: var(--superficie-2); color: var(--texto-2); }
+.cal-ev.fantasma { border: 2px solid var(--primaria); border-left-width: 3px; z-index: 3; pointer-events: none; }</style>
 </head>
 <body>
 <!-- Página montada por scripts/painel_montar.mjs a partir de painel/fonte/. Não edite este arquivo à mão. -->
@@ -1996,7 +2001,7 @@ function consultaItem(a) {
   const rapidas = [], comecou = new Date(a.inicio).getTime() <= Date.now();
   if (podePagar(a)) rapidas.push(btn(a.pago_em ? 'Desmarcar paga' : 'Marcar como paga', () => agPagar(a, !a.pago_em), 'sec', a.pago_em ? 'fechar' : 'dinheiro'));
   if (ativa && !comecou && !a.pago_em && !a.pagamento_link_enviado_em && podeLink(a.medico_id, a.servico)) rapidas.push(btn('Enviar link agora', ev => agEnviarLink(a, ev.currentTarget), 'sec', 'link'));
-  if (ativa && (bloq || !comecou)) rapidas.push(btn(bloq ? 'Editar' : 'Remarcar', () => consultaForm(a), 'sec', 'agenda'));
+  if (ativa && (bloq || !comecou)) rapidas.push(btn(bloq ? 'Editar' : 'Remarcar', () => bloq ? consultaForm(a) : remFolha(a), 'sec', 'agenda'));
   if (!ativa && !bloq && !externa && !a.no_externo && !comecou) rapidas.push(btn('Desfazer o cancelamento', () => agCancelarDesfazer(a), 'sec', 'voltar'));
   if (ativa && !bloq && comecou) {
     if (a.comparecimento) rapidas.push(btn(a.comparecimento === 'chegou' ? 'Desmarcar "Chegou"' : 'Desmarcar "Faltou"', () => agComparecer(a, ''), 'sec', 'fechar'));
@@ -2211,7 +2216,7 @@ function consultaForm(a) {
       if (res.erro === 'reservio_servico') { trocar(erro, aviso('perigo', 'Com o Reservio conectado, escolha o serviço e um dos horários livres dele.')); if (!rsv) intStatus().then(() => trocar(erro, aviso('perigo', 'O Reservio foi conectado agora. Toque em "Cancelar" e abra a folha de novo para escolher o serviço e um dos horários livres dele.'))).catch(() => {}); return; }
       if (res.erro === 'conflito' || res.erro === 'fora_da_grade') forcaLbl.hidden = false;
       trocar(erro, aviso('perigo', res.erro === 'conflito' ? 'Já existe uma consulta nesse horário. Para marcar mesmo assim, marque "Permitir encaixe" e salve de novo.'
-        : res.erro === 'fora_da_grade' ? 'Fora dos horários de atendimento. Para marcar mesmo assim, marque "Permitir encaixe" e salve de novo.'
+        : res.erro === 'fora_da_grade' ? foraTxt(res) + ' Para marcar mesmo assim, marque "Permitir encaixe" e salve de novo.'
           : res.erro === 'medico' ? 'Esse médico foi removido. Escolha outro médico ou "Sem médico".' : res.erro === 'tipo_obrigatorio' ? 'Escolha o tipo de consulta.'
             : res.erro === 'tipo' ? 'Esse tipo de consulta não vale para este médico. Escolha outro tipo.' : res.erro === 'telefone' ? 'Esta consulta tem telefone: ele não pode ficar vazio.' : res.erro === 'plano' ? (res.mensagem || 'Recurso do plano Gestão Inteligente.') : 'Confira o nome, o telefone e o horário.'));
     } catch (e) { salvar.disabled = false; salvar.textContent = rsvHora ? 'Salvar ' + rsvHora : 'Salvar'; trocar(erro, aviso('perigo', 'Não foi salvo: sem conexão. Tente de novo.')); }
@@ -2336,13 +2341,14 @@ function calGrade(dias) {
   const horas = el('div', { class: 'cal-horas' }); horas.style.height = alt + 'px';
   for (let m = ini; m < fim; m += 60) { const s = el('span', { text: hhmm(m) }); s.style.top = ((m - ini) / 60 * PX + 2) + 'px'; horas.append(s); }
   const corpo = el('div', { class: 'cal-corpo' }, horas, dias.map(d => {
-    const col = el('div', { class: 'cal-col' }); col.style.height = alt + 'px';
+    const col = el('div', { class: 'cal-col' }); col.style.height = alt + 'px'; col._d = chave(d); col._ini = ini; col._fim = fim;
     if (!gv.length) col.classList.add('livre-tudo');
     gv.filter(g => g.dia === d.getUTCDay()).forEach(g => { const b = el('div', { class: 'livre' }); b.style.top = px(hm(g.inicio)); b.style.height = ((hm(g.fim) - hm(g.inicio)) / 60 * PX) + 'px'; col.append(b); });
     for (let m = ini; m < fim; m += 60) { const ln = el('div', { class: 'lh' }); ln.style.top = px(m); col.append(ln); }
     calFaixas(AG.cal.filter(a => chaveIso(a.inicio) === chave(d)).sort((x, y) => new Date(x.inicio) - new Date(y.inicio))).forEach(x => {
       const a = x.a, bq = ehBloqueio(a);
-      const b = el('button', { type: 'button', class: 'cal-ev' + (bq ? ' bloq' : a.criado_por === 'ia' ? '' : ' equipe'), onclick: () => consultaAbrir(a) },
+      const b = el('button', { type: 'button', class: 'cal-ev' + (bq ? ' bloq' : a.criado_por === 'ia' ? '' : ' equipe'), onclick: () => { if (Date.now() - ARR.fim > 400) consultaAbrir(a); },
+        onpointerdown: bq ? null : e => arrPegar(e, a, b), ontouchmove: e => { if (ARR.s) e.preventDefault(); } },
         el('b', { text: hhmm(x.s) + ' ' + (bq ? 'Bloqueado' : a.nome_paciente) }), a.servico && !bq ? el('span', { text: a.servico }) : null);
       b.style.top = px(Math.max(x.s, ini)); b.style.height = Math.max((Math.min(x.e, fim) - Math.max(x.s, ini)) / 60 * PX - 2, 22) + 'px';
       b.style.left = (x.lane / x.n * 100) + '%'; b.style.width = (100 / x.n - 1) + '%';
@@ -2350,7 +2356,7 @@ function calGrade(dias) {
     });
     return col;
   }));
-  const cal = el('div', { class: 'cal' }, cab, corpo);
+  const cal = el('div', { class: 'cal' }, arrDica(), cab, corpo);
   if (dias.length > 1) { cab.style.minWidth = '640px'; corpo.style.minWidth = '640px'; }
   return cal;
 }
@@ -2418,6 +2424,139 @@ function docCarregar() {
           d24('agenda_documento_excluir', { id: x.id }).then(() => { rapida('Excluído.'); docCarregar(); }).catch(() => rapida('Não consegui excluir.'));
         }, 'perigo-sec')))));
   }).catch(() => trocar(box, el('div', { class: 'cartao' }, vazio('Não deu para carregar', 'Os documentos não carregaram agora.', btn('Tentar de novo', docCarregar, 'sec')))));
+}
+
+// ==== 07_remarcar.js
+const ARR = { s: null, fim: 0 };
+const foraTxt = r => r && r.feriado ? 'É feriado (' + r.feriado + ').' : 'Fora dos horários de atendimento.';
+const durMs = a => new Date(a.fim) - new Date(a.inicio);
+const rsvServ = a => rsvConectado() && a.externo_servico_id;
+const rsvDia = (a, dia) => c12('horarios', { servico_id: a.externo_servico_id, dia }).then(r => r.horarios_livres || []).catch(() => []);
+function arrDica() {
+  let n = 0; try { n = +localStorage.getItem('painel_arrastou') || 0; } catch (e) {}
+  return estreito() || n >= 3 ? null : el('p', { class: 'dica', id: 'arrDica', text: 'Arraste a consulta para outro horário. No iPad, segure meio segundo antes de arrastar.' });
+}
+function arrPegar(e, a, b) {
+  if (estreito() || e.button > 0 || new Date(a.inicio) <= Date.now()) return;
+  const toque = e.pointerType !== 'mouse', x0 = e.clientX, y0 = e.clientY, dy = y0 - b.getBoundingClientRect().top;
+  const s = { a, b, dy, cols: [...b.closest('.cal-corpo').querySelectorAll('.cal-col')], marcas: [] };
+  const comecar = () => {
+    ARR.s = s; s.f = b.cloneNode(true); s.f.className = 'cal-ev fantasma'; s.f.setAttribute('aria-hidden', 'true'); b.classList.add('origem');
+    const dias = s.cols.map(c => c._d), mostrar = l => { s.livres = l; if (ARR.s !== s) return; l.forEach(x => { const c = s.cols.find(k => k._d === chaveIso(x.inicio)); if (!c) return;
+      const m = el('div', { class: 'alvo-livre' }), i = minDia(x.inicio); m.style.top = ((i - c._ini) / 60 * PX) + 'px'; m.style.height = (durMs(x) / 3600000 * PX) + 'px'; c.insertBefore(m, c.querySelector('.cal-ev')); s.marcas.push(m); }); };
+    d24('agenda_livres', { id: a.id, de: dias[0], ate: dias[dias.length - 1] })
+      .then(r => r.reservio ? (rsvServ(a) ? Promise.all(dias.map(d => rsvDia(a, d))).then(l => { s.rsv = true; mostrar(l.flat()); }) : null) : mostrar(r.livres || [])).catch(() => {});
+  };
+  const t = toque ? setTimeout(comecar, 500) : 0;
+  const mover = ev => {
+    if (!ARR.s) { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > 6) { if (toque) return parar(); comecar(); } else return; }
+    ev.preventDefault();
+    const c = s.cols.find(k => { const r = k.getBoundingClientRect(); return ev.clientX >= r.left && ev.clientX < r.right; }) || s.c;
+    if (!c) return;
+    const r = c.getBoundingClientRect(), dur = durMs(a) / 60000;
+    s.c = c; s.min = Math.max(c._ini, Math.min(c._fim - dur, Math.round(((ev.clientY - s.dy - r.top) / PX * 60 + c._ini) / 15) * 15));
+    if (s.f.parentNode !== c) c.append(s.f);
+    s.f.style.top = ((s.min - c._ini) / 60 * PX) + 'px'; s.f.style.left = '0'; s.f.style.width = '99%'; s.f.firstChild.textContent = hhmm(s.min) + ' ' + a.nome_paciente;
+  };
+  const parar = () => {
+    clearTimeout(t); removeEventListener('pointermove', mover); removeEventListener('pointerup', soltar); removeEventListener('pointercancel', parar);
+    if (ARR.s !== s) return; ARR.s = null; ARR.fim = Date.now(); b.classList.remove('origem'); s.f.remove(); s.marcas.forEach(m => m.remove());
+  };
+  const soltar = () => { const ia = ARR.s === s; parar(); if (ia && s.c) arrSoltou(s); };
+  addEventListener('pointermove', mover); addEventListener('pointerup', soltar); addEventListener('pointercancel', parar);
+}
+async function arrSoltou(s) {
+  const a = s.a, novo = isoLocal(s.c._d + 'T' + hhmm(s.min)), t = +new Date(novo);
+  if (t === +new Date(a.inicio)) return;
+  if (t <= Date.now()) return rapida('Esse horário já passou. A consulta continua onde estava.');
+  if (rsvConectado()) {
+    if (!rsvServ(a)) return consultaForm(a);
+    const l = await rsvDia(a, s.c._d), h = l.find(x => +new Date(x.inicio) === t);
+    if (h) return remJanela(a, novo, { rsv: h });
+    const perto = l.sort((x, y) => Math.abs(new Date(x.inicio) - t) - Math.abs(new Date(y.inicio) - t)).slice(0, 3);
+    let fechar; const j = el('div', { class: 'janela', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Esse horário não está livre no Reservio' },
+      el('div', { class: 'cab' }, el('h2', { text: 'Esse horário não está livre no Reservio' })),
+      el('div', { class: 'corpo' }, el('p', { class: 'mudo', text: fmt(novo) + ' já está ocupado no Reservio.' + (perto.length ? ' Horários livres perto dele, para “' + a.servico + '”:' : ' Escolha outro dia.') }),
+        el('div', { class: 'linha-botoes' }, perto.map(h => btn(fmt(h.inicio), () => { fechar(); remJanela(a, isoLocal(h.inicio.slice(0, 16)), { rsv: h }); })))),
+      el('div', { class: 'pe' }, btn('Deixar como estava', () => fechar(), 'sec', null, { 'data-foco': '' })));
+    fechar = janela(j); return;
+  }
+  let motivo = null;
+  if (s.livres && !s.livres.some(x => +new Date(x.inicio) === t)) {
+    const o = AG.cal.find(x => x.id !== a.id && !ehBloqueio(x) && +new Date(x.inicio) < t + durMs(a) && +new Date(x.fim) > t);
+    motivo = o ? ['Esse horário já tem consulta', fmt(novo) + ' já tem ' + o.nome_paciente + (o.medico_id ? ' com ' + medNome(o.medico_id) : '') + '. A consulta de ' + a.nome_paciente + ' continua em ' + fmt(a.inicio) + '.']
+      : ['Esse horário não está livre', foraTxt() + ' A consulta de ' + a.nome_paciente + ' continua em ' + fmt(a.inicio) + '.'];
+  }
+  remJanela(a, novo, { motivo });
+}
+function remJanela(a, novo, op) {
+  const rsv = !!op.rsv, fim = rsv && op.rsv.fim ? new Date(op.rsv.fim).toISOString() : new Date(+new Date(novo) + durMs(a)).toISOString(), dur = (new Date(fim) - new Date(novo)) / 60000;
+  let pode = false, fechar;
+  const cx = el('input', { type: 'checkbox', id: 'remAvisar', checked: true }), forca = el('input', { type: 'checkbox', id: 'remEncaixe' });
+  const forcaLbl = el('label', { class: 'marcar', hidden: rsv || !op.motivo }, forca, el('span', {}, el('b', { text: 'Permitir encaixe' }), el('br'), el('span', { class: 'dica', text: 'As duas consultas ficam no mesmo horário.' })));
+  const avisoBox = el('div', { id: 'remAviso', 'aria-live': 'polite' }, el('p', { class: 'dica', text: 'Preparando o texto do aviso ao paciente…' }));
+  const erro = el('div', { 'aria-live': 'polite' }), ok = btn('Remarcar', () => gravar(), 'pri', null, { id: 'remOk' });
+  d24('agenda_aviso_previa', { id: a.id, inicio: novo }).then(p => { pode = !!p.pode_avisar; trocar(avisoBox, pode ? el('label', { class: 'marcar' }, cx, el('span', {}, el('b', { text: 'Avisar o paciente no WhatsApp' }), el('br'), el('span', { class: 'dica', text: 'Sai em 1 minuto: “' + p.texto + '”' })))
+    : el('p', { class: 'dica', text: 'O paciente não é avisado: ' + (p.motivo || 'não dá para mandar o aviso agora.') })); }).catch(() => trocar(avisoBox, el('p', { class: 'dica', text: 'Sem o texto do aviso agora: o paciente não é avisado desta vez.' })));
+  const j = el('div', { class: 'janela', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'remTit', id: 'remJanela' },
+    el('div', { class: 'cab' }, el('h2', { id: 'remTit', text: op.motivo ? op.motivo[0] : 'Remarcar a consulta de ' + a.nome_paciente + '?' })),
+    el('div', { class: 'corpo' }, op.motivo ? el('p', { class: 'mudo', text: op.motivo[1] }) : null,
+      el('dl', { class: 'dados' }, el('dt', { text: 'De' }), el('dd', { text: fmt(a.inicio) }), el('dt', { text: 'Para' }),
+        el('dd', { text: fmt(novo) + ' · ' + (dur % 60 ? dur + ' min' : pl(dur / 60, 'hora', 'horas')) + (a.medico_id ? ' · ' + medNome(a.medico_id) : '') })),
+      rsv ? aviso('', 'Livre no Reservio. A reserva nova é feita lá ao remarcar. A antiga você cancela no Reservio: ela entra em “Para fazer no Reservio”. Depois não há “Desfazer”: voltar seria outra reserva lá.') : null,
+      forcaLbl, avisoBox, el('p', { class: 'mudo', text: 'O pagamento fica como estava. Os lembretes passam a valer para o horário novo.' }), erro),
+    el('div', { class: 'pe' }, btn(op.voltar || (op.motivo ? 'Deixar como estava' : 'Voltar ao horário antigo'), () => fechar(), 'sec', null, { 'data-foco': '' }), ok));
+  fechar = janela(j);
+  async function gravar() {
+    const d = remDados(a, novo, fim, forca.checked);
+    if (rsv) Object.assign(d, { reservio_servico_id: a.externo_servico_id, reservio_recurso_id: op.rsv.recurso_id || '', forcar: true });
+    if (pode && cx.checked) d.avisar_paciente = true;
+    trocar(erro); ok.disabled = true; ok.textContent = 'Remarcando…';
+    try {
+      const res = await d24('agenda_editar', d); ok.disabled = false; ok.textContent = 'Remarcar';
+      if (res.ok) {
+        fechar(); if (op.depois) op.depois(); consultaFechar(); agCarregar();
+        try { localStorage.setItem('painel_arrastou', String((+localStorage.getItem('painel_arrastou') || 0) + 1)); } catch (e) {}
+        const av = res.aviso_paciente || {};
+        rapida('Remarcada para ' + fmt(novo) + '.' + (av.agendado ? ' O paciente recebe o aviso em 1 minuto.' : '') + (res.aviso_reservio ? ' ' + res.aviso_reservio : ''),
+          { ms: 15000, desfazer: rsv || av.desfazer === false ? null : () => remDesfazer(a, av) });
+        return;
+      }
+      if (res.erro === 'reservio') return trocar(erro, aviso('perigo', res.mensagem || 'O Reservio não aceitou esse horário.'));
+      if (res.erro === 'conflito' || res.erro === 'fora_da_grade') forcaLbl.hidden = rsv;
+      trocar(erro, aviso('perigo', res.erro === 'conflito' ? 'Esse horário já tem consulta. Para remarcar mesmo assim, marque "Permitir encaixe".'
+        : res.erro === 'fora_da_grade' ? foraTxt(res) + ' Para remarcar mesmo assim, marque "Permitir encaixe".' : res.mensagem || 'Não deu para remarcar. Confira o horário e tente de novo.'));
+    } catch (e) { ok.disabled = false; ok.textContent = 'Remarcar'; trocar(erro, aviso('perigo', 'Não foi remarcada: sem conexão. Tente de novo.')); }
+  }
+}
+const remDados = (a, inicio, fim, forcar) => Object.assign({ id: a.id, nome_paciente: a.nome_paciente, telefone_paciente: a.telefone_paciente, servico: a.servico, inicio, fim, observacoes: a.observacoes || '', forcar },
+  a.medico_id ? { medico_id: a.medico_id } : {}, a.tipo_consulta_id ? { tipo_consulta_id: a.tipo_consulta_id } : {});
+function remDesfazer(a, av) {
+  d24('agenda_editar', Object.assign(remDados(a, a.inicio, a.fim, true), av.id ? { desfazer_aviso: av.id } : {})).then(r => {
+    rapida(r.ok ? 'Voltou para ' + fmt(a.inicio) + '.' + (av.agendado ? (r.aviso_paciente && r.aviso_paciente.desfeito === false ? ' O aviso ao paciente já tinha saído.' : ' Nenhuma mensagem sai.') : '') : 'Não deu para desfazer: ' + (r.mensagem || 'remarque pela consulta.'));
+    agCarregar();
+  }).catch(() => rapida('Não deu para desfazer: sem conexão. Remarque pela consulta.'));
+}
+function remFolha(a) {
+  if (rsvConectado() && !rsvServ(a)) return consultaForm(a);
+  const dias = [0, 1, 2, 3, 4, 5, 6].map(i => chave(somaDias(hojeLocal(), i))), lista = el('div', { id: 'remLivres', 'aria-live': 'polite' });
+  let livres = null, rsv = rsvConectado(), dia = dias[0], f;
+  const diasEl = el('div', { class: 'filtros', role: 'group', 'aria-label': 'Dia' });
+  const mostrar = async () => {
+    [...diasEl.children].forEach(b => b.setAttribute('aria-pressed', String(b._d === dia)));
+    trocar(lista, el('p', { class: 'dica', text: 'Procurando os horários livres…' }));
+    const k = dia, l = rsv ? await rsvDia(a, k) : (livres || []).filter(x => chaveIso(x.inicio) === k);
+    if (k !== dia) return;
+    trocar(lista, el('p', { class: 'rot', text: 'Horários livres ' + fmtD(new Date(k + 'T12:00Z'), { weekday: 'long', day: '2-digit', month: '2-digit' }) }),
+      l.length ? el('div', { class: 'linha-botoes' }, l.map(h => btn(String(h.inicio).slice(11, 16), () => remJanela(a, isoLocal(h.inicio.slice(0, 16)), { rsv: rsv ? h : null, voltar: 'Escolher outro horário', depois: () => f.fechar() }))))
+        : el('p', { class: 'dica', text: 'Nenhum horário livre neste dia. Escolha outro dia.' }));
+  };
+  dias.forEach(k => { const b = el('button', { type: 'button', text: fmtD(new Date(k + 'T12:00Z'), { weekday: 'short', day: '2-digit' }), onclick: () => { dia = k; mostrar(); } }); b._d = k; diasEl.append(b); });
+  f = folha('Remarcar ' + a.nome_paciente, [el('p', { class: 'mudo', text: 'Hoje: ' + fmt(a.inicio) + ' · ' + a.servico }), diasEl, lista,
+    el('div', { class: 'pilha' }, btn('Outro dia ou hora à mão', () => { f.fechar(); consultaForm(a); }, 'fant', null, { id: 'remMao' }))], { id: 'remFolha' });
+  if (rsv) return mostrar();
+  d24('agenda_livres', { id: a.id, de: dias[0], ate: dias[6] }).then(r => { if (r.reservio) rsv = true; else livres = r.livres || []; mostrar(); })
+    .catch(() => trocar(lista, aviso('perigo', 'Os horários livres não carregaram agora.'), btn('Outro dia ou hora à mão', () => { f.fechar(); consultaForm(a); }, 'sec')));
 }
 
 // ==== 08_horarios.js
