@@ -887,6 +887,14 @@ for (const arq of ['painel/app.js', 'painel/sw.js', 'painel/tour.js', 'painel/fa
       if (ms > MOV_MAX) erro(`${f}: animação de ${x[0]} (máximo ${MOV_MAX} ms; use os tempos --mov-* do tokens.css, DEC-367)`);
     }
   }
+  // As páginas de uso (excluir a conta, parar de receber e o teste da assistente) saíram da paleta própria na etapa 4:
+  // o <style> delas só com as variáveis do tokens.css, sem cor, tamanho de letra nem canto à mão (DEC-367).
+  for (const f of ['conta-excluir.html', 'parar-de-receber.html', 'teste.html']) if (fs.existsSync(f)) {
+    const t = semComent((fs.readFileSync(f, 'utf8').match(/<style>([\s\S]*?)<\/style>/) || [])[1] || '');
+    for (const m of t.matchAll(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)/g)) erro(`${f}: cor solta ${m[0]}; use uma variável do assets/ancora/tokens.css (DEC-367)`);
+    for (const m of t.matchAll(/font-size:\s*([^;}]+)/g)) if (!/^var\(--t-[\w-]+\)$/.test(m[1].trim())) erro(`${f}: tamanho de letra ${m[1].trim()} fora dos tokens; use as variáveis --t-* do tokens.css (DEC-367)`);
+    for (const m of t.matchAll(/border-radius:\s*([^;}]+)/g)) if (!/^(0|50%|var\(--r-[\w-]+\))$/.test(m[1].trim())) erro(`${f}: canto ${m[1].trim()} fora dos tokens (DEC-367)`);
+  }
   if (!/--r-marcar:\s*6px;\s*--r-botao:\s*8px;\s*--r-cartao:\s*12px;\s*--r-janela:\s*16px;\s*--r-capsula:\s*999px;/.test(tokens)) erro('assets/ancora/tokens.css: os cantos são 6, 8, 12, 16 e a cápsula (DEC-367)');
   for (const [k, v] of Object.entries(MOV)) if (!(v <= MOV_MAX)) erro(`assets/ancora/tokens.css: ${k} de ${v} ms (máximo ${MOV_MAX}, DEC-367)`);
   // 6) A borda suave das listas: o token nos dois modos e as linhas de lista do painel e da Central com ela.
