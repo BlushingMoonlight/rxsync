@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YKrkLJrE7XyJng6AHKwNkbaCcd7teKOBrquckne18WU=' 'self'; style-src 'sha256-CaD6nWX3Ix5cZrFTDVBhEAQu2JEBtAzm5oeavbi7nLY=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://brasilapi.com.br; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7oHMZgLqZSiRzj588irEwJQH2+OPCd7IR+MvPgAP9GM=' 'self'; style-src 'sha256-CaD6nWX3Ix5cZrFTDVBhEAQu2JEBtAzm5oeavbi7nLY=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://brasilapi.com.br; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -2370,7 +2370,7 @@ fechar = janela(j); return;
 }
 let motivo = null;
 if (s.livres && !s.livres.some(x => +new Date(x.inicio) === t)) {
-const o = AG.cal.find(x => x.id !== a.id && !ehBloqueio(x) && +new Date(x.inicio) < t + durMs(a) && +new Date(x.fim) > t);
+const o = AG.cal.find(x => x.id !== a.id && !ehBloqueio(x) && (!a.medico_id || x.medico_id === a.medico_id) && +new Date(x.inicio) < t + durMs(a) && +new Date(x.fim) > t);
 motivo = o ? ['Esse horário já tem consulta', fmt(novo) + ' já tem ' + o.nome_paciente + (o.medico_id ? ' com ' + medNome(o.medico_id) : '') + '. A consulta de ' + a.nome_paciente + ' continua em ' + fmt(a.inicio) + '.']
 : ['Esse horário não está livre', foraTxt() + ' A consulta de ' + a.nome_paciente + ' continua em ' + fmt(a.inicio) + '.', ' A consulta de ' + a.nome_paciente + ' continua em ' + fmt(a.inicio) + '.'];
 }
@@ -2420,8 +2420,10 @@ trocar(erro, aviso('perigo', res.erro === 'conflito' ? 'Esse horário já tem co
 const remDados = (a, inicio, fim, forcar) => Object.assign({ id: a.id, nome_paciente: a.nome_paciente, telefone_paciente: a.telefone_paciente, servico: a.servico, inicio, fim, observacoes: a.observacoes || '', forcar },
 a.medico_id ? { medico_id: a.medico_id } : {}, a.tipo_consulta_id ? { tipo_consulta_id: a.tipo_consulta_id } : {});
 function remDesfazer(a, av) {
-d24('agenda_editar', Object.assign(remDados(a, a.inicio, a.fim, true), av.id ? { desfazer_aviso: av.id } : {})).then(r => {
-rapida(r.ok ? 'Voltou para ' + fmt(a.inicio) + '.' + (av.agendado ? (r.aviso_paciente && r.aviso_paciente.desfeito === false ? ' O aviso ao paciente já tinha saído.' : ' Nenhuma mensagem sai.') : '') : 'Não deu para desfazer: ' + (r.mensagem || 'remarque pela consulta.'));
+d24('agenda_editar', Object.assign(remDados(a, a.inicio, a.fim, false), av.id ? { desfazer_aviso: av.id } : {})).then(r => {
+const ocupado = r.erro === 'conflito' || r.erro === 'fora_da_grade';
+rapida(r.ok ? 'Voltou para ' + fmt(a.inicio) + '.' + (av.agendado ? (r.aviso_paciente && r.aviso_paciente.desfeito === false ? ' O aviso ao paciente já tinha saído.' : ' Nenhuma mensagem sai.') : '')
+: ocupado ? 'Não deu para desfazer: ' + fmt(a.inicio) + ' não está mais livre. A consulta fica no horário novo.' : 'Não deu para desfazer: ' + (r.mensagem || 'remarque pela consulta.'));
 agCarregar();
 }).catch(() => rapida('Não deu para desfazer: sem conexão. Remarque pela consulta.'));
 }
@@ -2440,7 +2442,7 @@ l.length ? el('div', { class: 'linha-botoes' }, l.map(h => btn(String(h.inicio).
 : el('p', { class: 'dica', text: 'Nenhum horário livre neste dia. Escolha outro dia.' }));
 };
 dias.forEach(k => { const b = el('button', { type: 'button', text: fmtD(new Date(k + 'T12:00Z'), { weekday: 'short', day: '2-digit' }), onclick: () => { dia = k; mostrar(); } }); b._d = k; diasEl.append(b); });
-f = folha('Remarcar ' + a.nome_paciente, [el('p', { class: 'mudo', text: 'Hoje: ' + fmt(a.inicio) + ' · ' + a.servico }), diasEl, lista,
+f = folha('Remarcar ' + a.nome_paciente, [el('p', { class: 'mudo', text: 'Marcada para: ' + fmt(a.inicio) + (a.servico ? ' · ' + a.servico : '') }), diasEl, lista,
 el('div', { class: 'pilha' }, btn('Outro dia ou hora à mão', () => { f.fechar(); consultaForm(a); }, 'fant', null, { id: 'remMao' }))], { id: 'remFolha' });
 if (rsv) return mostrar();
 d24('agenda_livres', { id: a.id, de: dias[0], ate: dias[6] }).then(r => { if (r.reservio) rsv = true; else livres = r.livres || []; mostrar(); })

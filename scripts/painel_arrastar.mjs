@@ -33,6 +33,7 @@ function responder(url, h, b) {
   if (caminho === 'autoedicao' && b.acao === 'agenda_livres') return { ok: true, data: estado.rsv ? { ok: true, reservio: true, livres: [] } : { ok: true, reservio: false, duracao_min: 60, livres: livres() } };
   if (caminho === 'autoedicao' && b.acao === 'agenda_aviso_previa') return { ok: true, data: { pode_avisar: true, texto: 'Sua consulta mudou para ' + d.inicio.slice(11, 16) + '. Se não puder, é só responder aqui.', desfazer: !estado.rsv } };
   if (caminho === 'autoedicao' && b.acao === 'agenda_editar') {
+    if (d.desfazer_aviso && estado.antigoOcupado && !d.forcar) return { ok: true, data: { ok: false, erro: 'conflito' } };
     if (d.desfazer_aviso) return { ok: true, data: { ok: true, aviso_paciente: { desfeito: true } } };
     if (!d.forcar && d.inicio.slice(11, 16) === '14:00') return { ok: true, data: { ok: false, erro: 'conflito' } };
     if (!d.forcar && d.inicio.slice(11, 16) === '16:00') return { ok: true, data: { ok: false, erro: 'fora_da_grade', feriado: 'Dia de Teste' } };
@@ -96,7 +97,15 @@ ok(e && e.dados.id === 31 && e.dados.inicio.slice(11, 16) === '10:30' && e.dados
 await page.locator('#toast').getByRole('button', { name: 'Desfazer' }).click();
 await page.locator('#toast', { hasText: 'Nenhuma mensagem sai' }).waitFor();
 e = editar().pop();
-ok(e && e.dados.desfazer_aviso === 77 && e.dados.inicio === em(9) && e.dados.forcar === true, '"Desfazer" volta ao horário antigo com o número do aviso');
+ok(e && e.dados.desfazer_aviso === 77 && e.dados.inicio === em(9) && e.dados.forcar === false, '"Desfazer" volta ao horário antigo com o número do aviso, sem forçar');
+estado.antigoOcupado = true;
+await arrastar(page, 'Ana Souza', 1.5);
+await page.locator('#remOk').click();
+await page.locator('#toast', { hasText: 'O paciente recebe o aviso em 1 minuto' }).waitFor();
+await page.locator('#toast').getByRole('button', { name: 'Desfazer' }).click();
+await page.locator('#toast', { hasText: 'não está mais livre' }).waitFor();
+ok(/A consulta fica no horário novo/.test(await page.locator('#toast').innerText()), '"Desfazer" com o horário antigo ocupado: diz que não está mais livre e não vira encaixe');
+estado.antigoOcupado = false;
 
 // 2. ocupado, feriado e bloqueio.
 await arrastar(page, 'Ana Souza', 5);

@@ -20,6 +20,14 @@ export function montar() {
   const lista = ext => fs.readdirSync(FONTE).filter(f => f.endsWith(ext)).sort();
   // O peso (rxsync-sistema DEC-363, o arrastar para remarcar): a página não leva os comentários do CSS nem o recuo das
   // linhas; as fontes ficam como estão. Nenhum texto do código nem do CSS passa por várias linhas nem contém "/*".
+  // A montagem para com erro se uma fonte tiver texto de várias linhas (a barra no fim da linha) ou template literal
+  // (a crase): tirar o recuo mudaria esse texto sem aviso.
+  const conferir = (f, t) => t.split('\n').forEach((l, i) => {
+    if (/^\s*\/\//.test(l)) return;
+    if (l.includes('`')) throw new Error(`${f}, linha ${i + 1}: template literal (crase) no painel; use aspas simples numa linha só.`);
+    if (/\\$/.test(l)) throw new Error(`${f}, linha ${i + 1}: texto de várias linhas (barra no fim da linha) no painel; deixe numa linha só.`);
+  });
+  for (const f of [TOKENS, ENTRADA, ...lista('.css'), ...lista('.js')]) conferir(path.basename(f), ler(f));
   const enxuto = t => t.split('\n').map(l => l.trim()).filter(Boolean).join('\n');
   const css = enxuto([ler(TOKENS), ler(ENTRADA), ...lista('.css').map(ler)].join('\n').replace(/\/\*[\s\S]*?\*\//g, ''));
   const semComentario = t => enxuto(t.split('\n').filter(l => !/^\s*\/\//.test(l)).join('\n'));

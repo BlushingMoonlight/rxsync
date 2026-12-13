@@ -59,7 +59,7 @@ async function arrSoltou(s) {
   // Sem o Reservio: fora dos livres, a janela diz o motivo e oferece "Permitir encaixe".
   let motivo = null;
   if (s.livres && !s.livres.some(x => +new Date(x.inicio) === t)) {
-    const o = AG.cal.find(x => x.id !== a.id && !ehBloqueio(x) && +new Date(x.inicio) < t + durMs(a) && +new Date(x.fim) > t);
+    const o = AG.cal.find(x => x.id !== a.id && !ehBloqueio(x) && (!a.medico_id || x.medico_id === a.medico_id) && +new Date(x.inicio) < t + durMs(a) && +new Date(x.fim) > t);
     motivo = o ? ['Esse horário já tem consulta', fmt(novo) + ' já tem ' + o.nome_paciente + (o.medico_id ? ' com ' + medNome(o.medico_id) : '') + '. A consulta de ' + a.nome_paciente + ' continua em ' + fmt(a.inicio) + '.']
       : ['Esse horário não está livre', foraTxt() + ' A consulta de ' + a.nome_paciente + ' continua em ' + fmt(a.inicio) + '.', ' A consulta de ' + a.nome_paciente + ' continua em ' + fmt(a.inicio) + '.'];
   }
@@ -109,10 +109,13 @@ function remJanela(a, novo, op) {
 }
 const remDados = (a, inicio, fim, forcar) => Object.assign({ id: a.id, nome_paciente: a.nome_paciente, telefone_paciente: a.telefone_paciente, servico: a.servico, inicio, fim, observacoes: a.observacoes || '', forcar },
   a.medico_id ? { medico_id: a.medico_id } : {}, a.tipo_consulta_id ? { tipo_consulta_id: a.tipo_consulta_id } : {});
-// "Desfazer" (sem o Reservio): o agenda_editar de volta ao horário antigo, com o número do aviso (que então não sai).
+// "Desfazer" (sem o Reservio): o agenda_editar de volta ao horário antigo, sem forçar, com o número do aviso (que então
+// não sai). Se alguém ocupou o horário antigo nesses segundos, não desfaz (nada de encaixe sem aviso) e diz o motivo.
 function remDesfazer(a, av) {
-  d24('agenda_editar', Object.assign(remDados(a, a.inicio, a.fim, true), av.id ? { desfazer_aviso: av.id } : {})).then(r => {
-    rapida(r.ok ? 'Voltou para ' + fmt(a.inicio) + '.' + (av.agendado ? (r.aviso_paciente && r.aviso_paciente.desfeito === false ? ' O aviso ao paciente já tinha saído.' : ' Nenhuma mensagem sai.') : '') : 'Não deu para desfazer: ' + (r.mensagem || 'remarque pela consulta.'));
+  d24('agenda_editar', Object.assign(remDados(a, a.inicio, a.fim, false), av.id ? { desfazer_aviso: av.id } : {})).then(r => {
+    const ocupado = r.erro === 'conflito' || r.erro === 'fora_da_grade';
+    rapida(r.ok ? 'Voltou para ' + fmt(a.inicio) + '.' + (av.agendado ? (r.aviso_paciente && r.aviso_paciente.desfeito === false ? ' O aviso ao paciente já tinha saído.' : ' Nenhuma mensagem sai.') : '')
+      : ocupado ? 'Não deu para desfazer: ' + fmt(a.inicio) + ' não está mais livre. A consulta fica no horário novo.' : 'Não deu para desfazer: ' + (r.mensagem || 'remarque pela consulta.'));
     agCarregar();
   }).catch(() => rapida('Não deu para desfazer: sem conexão. Remarque pela consulta.'));
 }
@@ -132,7 +135,7 @@ function remFolha(a) {
         : el('p', { class: 'dica', text: 'Nenhum horário livre neste dia. Escolha outro dia.' }));
   };
   dias.forEach(k => { const b = el('button', { type: 'button', text: fmtD(new Date(k + 'T12:00Z'), { weekday: 'short', day: '2-digit' }), onclick: () => { dia = k; mostrar(); } }); b._d = k; diasEl.append(b); });
-  f = folha('Remarcar ' + a.nome_paciente, [el('p', { class: 'mudo', text: 'Hoje: ' + fmt(a.inicio) + ' · ' + a.servico }), diasEl, lista,
+  f = folha('Remarcar ' + a.nome_paciente, [el('p', { class: 'mudo', text: 'Marcada para: ' + fmt(a.inicio) + (a.servico ? ' · ' + a.servico : '') }), diasEl, lista,
     el('div', { class: 'pilha' }, btn('Outro dia ou hora à mão', () => { f.fechar(); consultaForm(a); }, 'fant', null, { id: 'remMao' }))], { id: 'remFolha' });
   if (rsv) return mostrar();
   d24('agenda_livres', { id: a.id, de: dias[0], ate: dias[6] }).then(r => { if (r.reservio) rsv = true; else livres = r.livres || []; mostrar(); })
