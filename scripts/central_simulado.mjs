@@ -37,8 +37,10 @@ export function errosDaPagina(page, erros, n8n) {
 }
 // Servidor local só com os arquivos do site (127.0.0.1).
 const TIPOS = { '.webp': 'image/webp', '.json': 'application/json', '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png', '.PNG': 'image/png', '.webmanifest': 'application/manifest+json' };
-export async function servirSite() {
-  const srv = http.createServer((q, s) => { let f = path.join(RAIZ, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(RAIZ)) { s.writeHead(403); return s.end(); } if (f.endsWith('/')) f += 'index.html';
+// raiz: a pasta servida (por padrão, este repositório; as capturas de antes servem a base do PR, scripts/central_capturas.mjs).
+export async function servirSite(raiz = RAIZ) {
+  raiz = path.resolve(raiz);
+  const srv = http.createServer((q, s) => { let f = path.join(raiz, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(raiz)) { s.writeHead(403); return s.end(); } if (f.endsWith('/')) f += 'index.html';
     if (!fs.existsSync(f)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': TIPOS[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(s); });
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   return { base: 'http://127.0.0.1:' + srv.address().port, fechar: () => srv.close() };
