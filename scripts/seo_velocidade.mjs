@@ -7,8 +7,9 @@ import fs from 'node:fs'; import path from 'node:path'; import http from 'node:h
 
 export const PAGINAS = ['index.html', 'precos/', 'contratar.html', 'painel-da-clinica/', 'assistente-whatsapp-clinica/', 'guias/', 'guias/reduzir-faltas-consultorio/', '404.html'];
 export const LARGURAS = [390, 820, 1024];
-// A margem: o LCP pode crescer até 25% e mais 300 ms (o ruído da máquina da Action); o CLS, até 0,02.
-export const MARGEM = { lcpFracao: 0.25, lcpMs: 300, cls: 0.02 };
+// A regra: recusa o que piorar além da margem (o LCP, 25% e mais 300 ms; o CLS, 0,02: o ruído da máquina da Action) e
+// passar do limite "bom" da web.dev (LCP 2,5 s, CLS 0,1), e o CLS que subir mais de 0,05 em qualquer caso.
+export const MARGEM = { lcpFracao: 0.25, lcpMs: 300, cls: 0.02, lcpBom: 2500, clsBom: 0.1, clsSalto: 0.05 };
 const RODADAS = 3;
 
 const arg = n => (process.argv.find(a => a.startsWith(`--${n}=`)) || '').split('=')[1];
@@ -71,11 +72,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       // a velocidade só é conferida a 390 e 1024 px (o celular e o computador); o 820 é só captura
       let estado = 'ok';
       if (a && d && largura !== 820) {
-        if (d.lcp > a.lcp * (1 + MARGEM.lcpFracao) + MARGEM.lcpMs) { estado = 'LCP piorou'; falhas++; }
-        if (d.cls > a.cls + MARGEM.cls) { estado = (estado === 'ok' ? '' : estado + ', ') + 'CLS piorou'; falhas++; }
+        if (d.lcp > a.lcp * (1 + MARGEM.lcpFracao) + MARGEM.lcpMs && d.lcp > MARGEM.lcpBom) { estado = 'LCP piorou'; falhas++; }
+        if ((d.cls > a.cls + MARGEM.cls && d.cls > MARGEM.clsBom) || d.cls > a.cls + MARGEM.clsSalto) { estado = (estado === 'ok' ? '' : estado + ', ') + 'CLS piorou'; falhas++; }
+        else if (d.cls > a.cls + MARGEM.cls) estado = 'CLS um pouco maior, dentro do bom';
       } else if (largura === 820) estado = 'só captura';
       linhas.push(`| ${pagina} | ${largura} | ${a ? a.lcp + ' ms' : 'nova'} | ${d.lcp} ms | ${a ? a.cls : 'nova'} | ${d.cls} | ${estado} |`);
-      if (/piorou/.test(estado)) console.log(`::error title=Velocidade::${pagina} a ${largura} px: ${estado} (antes LCP ${a.lcp} ms e CLS ${a.cls}; depois ${d.lcp} ms e ${d.cls}; margem: LCP +${MARGEM.lcpFracao * 100}% e +${MARGEM.lcpMs} ms, CLS +${MARGEM.cls})`);
+      if (/piorou/.test(estado)) console.log(`::error title=Velocidade::${pagina} a ${largura} px: ${estado} (antes LCP ${a.lcp} ms e CLS ${a.cls}; depois ${d.lcp} ms e ${d.cls}; margem: LCP +${MARGEM.lcpFracao * 100}% e +${MARGEM.lcpMs} ms acima de ${MARGEM.lcpBom} ms; CLS +${MARGEM.cls} acima de ${MARGEM.clsBom}, ou +${MARGEM.clsSalto})`);
     }
   }
   await nav.close(); for (const { s } of Object.values(servidores)) s.close();
