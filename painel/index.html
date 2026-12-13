@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cUWH+tMSqxHVV//20TS7GvyVXFSGjCHOAJqOqUqUhnE=' 'self'; style-src 'sha256-4ly/Bg0TFuqWeeT1NUCyGYOOthCaM6WjRayO1FhUiiQ=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://brasilapi.com.br; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7oHMZgLqZSiRzj588irEwJQH2+OPCd7IR+MvPgAP9GM=' 'self'; style-src 'sha256-4ly/Bg0TFuqWeeT1NUCyGYOOthCaM6WjRayO1FhUiiQ=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://brasilapi.com.br; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -1127,7 +1127,6 @@ function hojeAberta() { return !!(TELAS.hoje && TELAS.hoje.sec && !TELAS.hoje.se
 function pausaNaTela() { return [...document.querySelectorAll('#hojePausa, #zapPausa')].some(x => !x.hidden && !x.closest('section[hidden]')); }
 function faixasAtualizar() {
 if (!$('faixas')) return;
-const est = $('btnEstadoIa'); if (est) est.hidden = hojeAberta();
 const fx = {
 faixaConexao: () => CONEXAO.caiu,
 faixaWhatsapp: () => desconectada() && !semWhats() && !hojeAberta(),
