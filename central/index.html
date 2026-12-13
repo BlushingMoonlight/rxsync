@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/Jq4hoPqVEHq5dmXZh/hZDG7HFWjcKKVGrq1hAzNcmI='; style-src 'sha256-VSjY2dkYPeqsyYNR1bhH60S3pFPZFQqv6i8w248w344='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-stsz6egabUaQlDP3rmrwVEi3SYdZtX6dlHE8Bwv2yBk='; style-src 'sha256-VSjY2dkYPeqsyYNR1bhH60S3pFPZFQqv6i8w248w344='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -1390,7 +1390,7 @@ function abaCobranca(c, x, pode) {
     const partes = [Number(ic.pagaram) ? pl(ic.pagaram, 'pagou', 'pagaram') : null, Number(ic.em_teste) ? fmtNum(ic.em_teste) + ' em teste' : null,
       Number(ic.conferir) ? fmtNum(ic.conferir) + ' para conferir' : null, Number(ic.nao_valeram) ? pl(ic.nao_valeram, 'não valeu', 'não valeram') : null].filter(Boolean);
     const usados = (im.usados || []).filter(u => u && u.vencimento);
-    // Tirar do programa (rxsync-sistema sql/204, DEC-374): o caso de abuso. Nível 2, com o motivo; o estado em palavra na
+    // Tirar do programa (rxsync-sistema sql/204, DEC-375): o caso de abuso. Nível 2, com o motivo; o estado em palavra na
     // linha "Programa". Fora, o link dela não vale e ela não ganha meses novos; o que já ganhou fica.
     const fora = ind.fora;
     const tirar = () => fazer('indicacao_marcar', { cliente_id: x.cliente_id, valor: 'fora' }, { nivel: 2, titulo: 'Tirar ' + x.nome + ' do programa de indicação?', nome: x.nome,

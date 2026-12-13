@@ -234,7 +234,7 @@ function abaCobranca(c, x, pode) {
     const partes = [Number(ic.pagaram) ? pl(ic.pagaram, 'pagou', 'pagaram') : null, Number(ic.em_teste) ? fmtNum(ic.em_teste) + ' em teste' : null,
       Number(ic.conferir) ? fmtNum(ic.conferir) + ' para conferir' : null, Number(ic.nao_valeram) ? pl(ic.nao_valeram, 'não valeu', 'não valeram') : null].filter(Boolean);
     const usados = (im.usados || []).filter(u => u && u.vencimento);
-    // Tirar do programa (rxsync-sistema sql/204, DEC-374): o caso de abuso. Nível 2, com o motivo; o estado em palavra na
+    // Tirar do programa (rxsync-sistema sql/204, DEC-375): o caso de abuso. Nível 2, com o motivo; o estado em palavra na
     // linha "Programa". Fora, o link dela não vale e ela não ganha meses novos; o que já ganhou fica.
     const fora = ind.fora;
     const tirar = () => fazer('indicacao_marcar', { cliente_id: x.cliente_id, valor: 'fora' }, { nivel: 2, titulo: 'Tirar ' + x.nome + ' do programa de indicação?', nome: x.nome,
