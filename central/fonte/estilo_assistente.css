@@ -3,7 +3,7 @@
    com o nome. Some com a conversa aberta e com o teclado. */
 .balao-ia { position: fixed; z-index: 41; right: calc(var(--e-4) + env(safe-area-inset-right, 0px)); bottom: calc(var(--barra-h) + var(--e-3) + env(safe-area-inset-bottom, 0px));
   display: inline-flex; align-items: center; justify-content: center; gap: var(--e-2); width: calc(var(--alvo-principal) + var(--e-2)); height: calc(var(--alvo-principal) + var(--e-2));
-  padding: 0; border: 0; border-radius: var(--r-capsula); background: var(--primaria); color: var(--botao-texto); box-shadow: var(--sombra-menu); cursor: pointer; font: inherit; font-weight: 600; }
+  padding: 0; border: 0; border-radius: var(--r-capsula); background: var(--primaria); color: var(--botao-texto); box-shadow: var(--sombra-flutua); cursor: pointer; font: inherit; font-weight: 600; }
 .balao-ia:active { background: var(--primaria-forte); }
 .balao-ia:focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; }
 .balao-ia .balao-rotulo { display: none; }

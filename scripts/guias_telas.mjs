@@ -61,7 +61,7 @@ for (const w of [360, 390, 820, 1280]) {
   }
   const tamanhos = await page.evaluate(() => ({ h1: getComputedStyle(document.querySelector('h1')).fontSize, h2: getComputedStyle(document.querySelector('.leitura h2')).fontSize, corpo: getComputedStyle(document.querySelector('.leitura > p')).fontSize, linha: getComputedStyle(document.querySelector('.leitura > p')).lineHeight, fonteH1: getComputedStyle(document.querySelector('h1')).fontFamily, peso: getComputedStyle(document.querySelector('h1')).fontWeight }));
   const [h1, h2] = w < 768 ? ['30px', '24px'] : ['40px', '28px'];
-  ok(tamanhos.h1 === h1 && tamanhos.h2 === h2 && tamanhos.corpo === '17px' && tamanhos.linha === '28px' && /Figtree/.test(tamanhos.fonteH1) && tamanhos.peso === '600', `${w} px: títulos em Figtree 600 de ${h1} e ${h2}, texto de 17 px com linha de 28`);
+  ok(tamanhos.h1 === h1 && tamanhos.h2 === h2 && tamanhos.corpo === '17px' && tamanhos.linha === '28px' && /^"?Inter/.test(tamanhos.fonteH1) && !/Figtree/i.test(tamanhos.fonteH1) && tamanhos.peso === '600', `${w} px: títulos em Inter 600 de ${h1} e ${h2}, texto de 17 px com linha de 28`);
   ok(!erros.length, `${w} px: sem erro no console (nada bloqueado pela regra de segurança)` + (erros.length ? ': ' + erros.join(' | ') : ''));
   await ctx.close();
 }
