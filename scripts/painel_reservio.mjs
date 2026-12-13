@@ -194,6 +194,9 @@ await page.locator('#calViews').getByRole('button', { name: 'Lista' }).click().c
 await page.locator('#agLista .linha', { hasText: 'Rita Reservio' }).first().locator('.linha-abrir').click();
 ok(await page.getByRole('button', { name: 'Remarcar' }).count() === 1 && await page.getByRole('button', { name: 'Cancelar consulta' }).count() === 1, 'a consulta do Reservio tem Remarcar e Cancelar (R-04, R-05)');
 await page.getByRole('button', { name: 'Remarcar' }).click();
+// DEC-369: "Remarcar" abre a folha com os horários livres; o formulário fica em "Outro dia ou hora à mão".
+await page.locator('#agfManter, #remMao').first().waitFor();
+if (await page.locator('#remMao').count()) await page.click('#remMao');
 await page.locator('#agfManter').waitFor();
 ok(await page.locator('#agfManter').getAttribute('aria-pressed') === 'true', 'Remarcar com o Reservio começa em "Manter" o horário');
 await page.fill('#agfTel', '41955554444'); await page.click('#agfSalvar');
