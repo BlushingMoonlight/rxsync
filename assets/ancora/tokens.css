@@ -21,17 +21,33 @@
   --perigo-texto: #962318; --perigo-fundo: #FCEDEB; --perigo-forte: #B42318; --perigo-botao-texto: #FFFFFF;
   --toggle-off: #6B767C; --desativado: #8A9499;
   --foco: #0A5148;
-  --sombra-menu: 0 2px 8px rgba(21, 25, 28, .10); --sombra-janela: 0 12px 32px rgba(21, 25, 28, .18);
+  --borda-suave: #EDF0F1;   /* a divisória das linhas de lista, mais leve que o contorno do cartão (--borda) */
+  /* sombra só no que flutua (menu, janela, folha e botão flutuante), em duas camadas leves; cartão nunca tem sombra */
+  --sombra-menu: 0 1px 2px rgba(21, 25, 28, .06), 0 4px 12px rgba(21, 25, 28, .10);
+  --sombra-janela: 0 2px 4px rgba(21, 25, 28, .06), 0 16px 40px rgba(21, 25, 28, .16);
+  --sombra-flutua: 0 1px 2px rgba(21, 25, 28, .08), 0 8px 24px rgba(21, 25, 28, .12);
   --veu: rgba(21, 25, 28, .45);
-  /* tipografia (tamanho / altura da linha) */
+  /* tipografia: só a Inter (a Figtree saiu, rxsync-sistema DEC-367) e uma escala de 8 tamanhos fixos (12, 14, 16, 18, 20,
+     24, 28 e 32 px; tamanho / altura da linha); o display fluido de 34 a 48 px é só do título do site */
   --fonte: 'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-  --t-titulo: 24px; --l-titulo: 32px; --t-bloco: 18px; --l-bloco: 26px; --t-numero: 28px; --l-numero: 36px;
+  --t-numero: 32px; --l-numero: 40px; --t-titulo: 28px; --l-titulo: 34px; --t-sub: 24px; --l-sub: 32px;
+  --t-destaque: 20px; --l-destaque: 28px; --t-bloco: 18px; --l-bloco: 26px;
   --t-corpo: 16px; --l-corpo: 24px; --t-2: 14px; --l-2: 20px; --t-peq: 12px; --l-peq: 16px;
+  --t-display: clamp(34px, 4.4vw, 48px);
+  /* o espaço entre letras por tamanho: o grande aperta, o pequeno abre */
+  --ls-display: -0.025em; --ls-titulo: -0.015em; --ls-bloco: -0.01em; --ls-peq: 0.01em;
   /* espaços, cantos, medidas e movimento */
   --e-1: 4px; --e-2: 8px; --e-3: 12px; --e-4: 16px; --e-5: 20px; --e-6: 24px; --e-8: 32px; --e-10: 40px; --e-12: 48px;
+  /* cantos: 6 (rótulo e selo de estado), 8 (controle), 12 (cartão), 16 (janela); a cápsula só em avatar, chave,
+     contador, barra de progresso e no estado de conexão */
   --r-marcar: 6px; --r-botao: 8px; --r-cartao: 12px; --r-janela: 16px; --r-capsula: 999px;
   --alvo: 44px; --alvo-principal: 48px; --barra-h: 64px;
-  --mov: 200ms; --mov-salvo: 450ms;
+  /* o foco nunca fica coberto (WCAG 2.4.11): a rolagem para o campo deixa a barra fixa de cima e o botão flutuante de baixo
+     livres */
+  --margem-foco: 104px;
+  /* movimento por função, nada acima de 250 ms: o toque e o passar do mouse, o padrão, o que entra e o que sai */
+  --mov-rapido: 100ms; --mov: 200ms; --mov-entra: 240ms; --mov-sai: 160ms; --mov-salvo: var(--mov-entra);
+  --ease: cubic-bezier(.4, 0, .2, 1); --ease-entra: cubic-bezier(0, 0, .2, 1); --ease-sai: cubic-bezier(.4, 0, 1, 1);
   /* "only": o escurecimento automático do Android (Chrome e Samsung Internet) não escurece a página sozinho */
   color-scheme: only light;
 }
@@ -46,6 +62,9 @@
   --perigo-texto: #FAC2BB; --perigo-fundo: #33181A; --perigo-forte: #FAC2BB; --perigo-botao-texto: #0E1214;
   --toggle-off: #9AA4A9; --desativado: #8A9499;
   --foco: #A8DDD9;
-  --sombra-menu: none; --sombra-janela: none; --veu: rgba(0, 0, 0, .6);
+  --borda-suave: #20272B;
+  --sombra-menu: none; --sombra-janela: none; --sombra-flutua: none; --veu: rgba(0, 0, 0, .6);
   color-scheme: dark;
 }
+/* o foco fica à vista: a rolagem até o campo deixa a margem da barra fixa e do botão flutuante */
+html { scroll-padding-top: calc(var(--barra-h) + var(--e-4)); scroll-padding-bottom: var(--margem-foco); }

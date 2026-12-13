@@ -32,6 +32,11 @@ for (const f of htmls) {
   for (const m of s.matchAll(/https?:\/\/[a-z0-9.-]*sslip\.io/gi)) if (m[0] !== N8N && !(m[0] === CHATWOOT && f === 'teste.html')) erro(`${f}: aponta para outro n8n (${m[0]})`);
   if (/https?:\/\/(localhost|127\.0\.0\.1)/i.test(s)) erro(`${f}: tem endereço de teste (localhost)`);
 }
+// Os tempos do Âncora (assets/ancora/tokens.css), em ms: o var(--mov-*) vale o que o tokens.css diz (DEC-367).
+const MOV_MAX = 250;
+const MOV = (() => { const t = fs.readFileSync('assets/ancora/tokens.css', 'utf8'), r = {};
+  for (let i = 0; i < 3; i++) for (const m of t.matchAll(/(--mov[\w-]*):\s*([^;]+);/g)) { const v = m[2].trim(), n = v.match(/^(\d+)ms$/), ref = v.match(/^var\((--mov[\w-]*)\)$/); r[m[1]] = n ? +n[1] : ref ? r[ref[1]] : undefined; }
+  return r; })();
 // Regras da P12 que dá para conferir lendo o estilo (rxsync-sistema docs/mapa/painel-novo.md, seção 11): valem para o
 // painel (entrega 2) e para a Central (entrega 5 do novo front). css: os arquivos de estilo; pagina: o HTML montado.
 function conferirP12(nome, css, pagina) {
@@ -39,15 +44,14 @@ function conferirP12(nome, css, pagina) {
   const regras = [...estilo.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m => ({ sel: m[1].trim(), dec: m[2] }));
   const p12 = m => erro(`${nome} (estilo): ${m} (P12, rxsync-sistema docs/mapa/painel-novo.md, seção 11)`);
   for (const c of ['#B4741A', '#5E676E']) if (new RegExp(c, 'i').test(estilo + pagina)) p12(`a cor ${c} saiu da paleta`);
-  if (/figtree/i.test(estilo) || /figtree/i.test(pagina.replace(/<style>[\s\S]*?<\/style>/, ''))) p12(`Figtree é a letra do site; o ${nome} usa Inter`);
   for (const r of regras) {
     for (const m of r.dec.matchAll(/font-size:\s*(\d+(?:\.\d+)?)px/g)) if (+m[1] < 12) p12(`${r.sel}: texto de ${m[1]} px (mínimo 12)`);
     for (const m of r.dec.matchAll(/font-weight:\s*(\w+)/g)) if (m[1] === 'bold' || m[1] === 'bolder' || +m[1] > 600) p12(`${r.sel}: peso ${m[1]} (máximo 600)`);
     for (const m of r.dec.matchAll(/(?:^|[;\s])font:\s*(\d{3})\b/g)) if (+m[1] > 600) p12(`${r.sel}: peso ${m[1]} (máximo 600)`);
-    for (const m of r.dec.matchAll(/box-shadow:\s*([^;]+)/g)) if (!/^(none|var\(--sombra-(menu|janela)\))$/.test(m[1].trim())) p12(`${r.sel}: sombra ${m[1].trim()} (só var(--sombra-menu) ou var(--sombra-janela), em menu, janela e folha)`);
+    for (const m of r.dec.matchAll(/box-shadow:\s*([^;]+)/g)) if (!/^(none|var\(--sombra-(menu|janela|flutua)\))$/.test(m[1].trim())) p12(`${r.sel}: sombra ${m[1].trim()} (só no que flutua: var(--sombra-menu), var(--sombra-janela) ou var(--sombra-flutua))`);
     for (const m of r.dec.matchAll(/(?:transition|animation)(?:-duration)?:\s*([^;]+)/g)) for (const t of m[1].matchAll(/(\d+(?:\.\d+)?)(ms|s)\b|var\((--[\w-]+)\)/g)) {
-      const ms = t[3] ? (t[3] === '--mov' ? 200 : t[3] === '--mov-salvo' && /salvo/.test(r.sel) ? 0 : 9999) : t[2] === 's' ? +t[1] * 1000 : +t[1];
-      if (ms > 300 && !/!important/.test(m[1])) p12(`${r.sel}: animação de ${t[0]} (máximo 300 ms; o "Salvo" usa var(--mov-salvo))`);
+      const ms = t[3] ? (MOV[t[3]] ?? 9999) : t[2] === 's' ? +t[1] * 1000 : +t[1];
+      if (ms > MOV_MAX && !/!important/.test(m[1])) p12(`${r.sel}: animação de ${t[0]} (máximo ${MOV_MAX} ms; use os tempos --mov-* do tokens.css)`);
     }
     if (/gradient\(|backdrop-filter/.test(r.dec) && !/^select/.test(r.sel)) p12(`${r.sel}: sem degradê nem vidro`);   // a seta do select é desenhada assim
     if (/\.entrada|input|select|textarea/.test(r.sel) && /var\(--borda\)/.test(r.dec)) p12(`${r.sel}: campo com a borda clara (#E3E7E8); use var(--borda-campo), de 3:1`);
@@ -844,6 +848,62 @@ for (const arq of ['painel/app.js', 'painel/sw.js', 'painel/tour.js', 'painel/fa
     if (fs.existsSync(PAGINA_PRECOS)) { const atual = fs.readFileSync(PAGINA_PRECOS, 'utf8');
       if (montarPrecos(atual) !== atual) erro(`${PAGINA_PRECOS}: as perguntas de preço não batem com o scripts/faq.json; rode node scripts/faq_montar.mjs, nunca edite à mão`); }
   } catch (e) { erro('FAQ da página de preços: ' + e.message); }
+}
+// O Âncora refinado (rxsync-sistema DEC-367, etapa 0 do refino visual): as regras que valem para o site, o painel e a
+// Central. O conferidor de SEO (scripts/seo.mjs) garante que o acabamento não mude o que o Google, o Analytics e o Ads leem.
+{
+  const { conferir } = await import('./seo.mjs');
+  const r = conferir();
+  for (const a of r.avisos) console.log('::warning title=SEO::' + a);
+  for (const e of r.erros) erro('SEO: ' + e);
+  const tokens = fs.readFileSync('assets/ancora/tokens.css', 'utf8');
+  const semComent = t => t.replace(/\/\*[\s\S]*?\*\//g, '');
+  const ANCORA = ['assets/ancora/site.css', 'assets/ancora/entrada.css', 'assets/ancora/moldura.css', 'assets/ancora/guias.css',
+    ...['painel/fonte', 'central/fonte'].flatMap(d => fs.existsSync(d) ? fs.readdirSync(d).filter(x => x.endsWith('.css')).map(x => d + '/' + x) : [])];
+  // 1) Só a Inter: a Figtree saiu com os arquivos dela (nem fonte, nem @font-face, nem font-family).
+  for (const f of todos.filter(f => /\.(html|css|js)$/.test(f) && !f.split(path.sep).includes('_pranchetas'))) if (/figtree/i.test(fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g, ''))) erro(`${f}: a Figtree saiu; só a Inter (DEC-367)`);
+  for (const f of todos) if (/figtree/i.test(path.basename(f)) ) erro(`${f}: a Figtree saiu com os arquivos dela (DEC-367)`);
+  // 2) A escala de 8 tamanhos de letra (12, 14, 16, 18, 20, 24, 28 e 32 px) nos tokens e nos estilos do Âncora. O guias.css
+  //    entra na escala na etapa 2 (o modelo dos guias): até lá, só aviso.
+  const ESCALA = [12, 14, 16, 18, 20, 24, 28, 32];
+  for (const m of semComent(tokens).matchAll(/--t-[\w-]+:\s*(\d+(?:\.\d+)?)px/g)) if (!ESCALA.includes(+m[1])) erro(`assets/ancora/tokens.css: tamanho de letra ${m[1]} px fora da escala (${ESCALA.join(', ')})`);
+  for (const f of ANCORA) {
+    const t = semComent(fs.readFileSync(f, 'utf8'));
+    const fora = [...t.matchAll(/(?:font-size:\s*|--t-[\w-]+:\s*)(\d+(?:\.\d+)?)px/g)].map(m => +m[1]).filter(n => !ESCALA.includes(n));
+    if (fora.length && f === 'assets/ancora/guias.css') console.log(`::warning title=Âncora::${f}: tamanhos fora da escala (${[...new Set(fora)].join(', ')} px); entram na escala na etapa 2 do refino`);
+    else for (const n of new Set(fora)) erro(`${f}: tamanho de letra ${n} px fora da escala (${ESCALA.join(', ')}); use as variáveis --t-* do tokens.css (DEC-367)`);
+    // 3) Os cantos só pelos tokens (6 rótulo e selo, 8 controle, 12 cartão, 16 janela, a cápsula), 0 ou 50% (círculo).
+    //    A moldura.css desenha o aparelho das ilustrações (o canto dele acompanha a largura) e fica de fora.
+    if (f !== 'assets/ancora/moldura.css') for (const m of t.matchAll(/border(?:-(?:top|bottom)-(?:left|right))?-radius:\s*([^;}]+)/g)) for (const v of m[1].trim().split(/\s+/)) if (!/^(0|50%|var\(--r-[\w-]+\))$/.test(v)) erro(`${f}: canto ${m[1].trim()} fora dos tokens; use var(--r-marcar), var(--r-botao), var(--r-cartao), var(--r-janela) ou var(--r-capsula) (DEC-367)`);
+    // 4) Sombra só no que flutua (menu, janela, folha e botão flutuante), nunca no cartão; o anel do foco (0 0 0 3px) fica.
+    for (const m of t.matchAll(/box-shadow:\s*([^;}]+)/g)) if (!/^(none|var\(--sombra-(menu|janela|flutua)\)|0 0 0 \d+px var\(--[\w-]+\))$/.test(m[1].trim())) erro(`${f}: sombra ${m[1].trim()}; só var(--sombra-menu), var(--sombra-janela) ou var(--sombra-flutua), no que flutua (DEC-367)`);
+    // 5) As animações: até 250 ms, pelos tempos --mov-* do tokens.css.
+    for (const m of t.matchAll(/(?:transition|animation)(?:-duration)?:\s*([^;}]+)/g)) for (const x of m[1].matchAll(/(\d+(?:\.\d+)?)(ms|s)\b|var\((--[\w-]+)\)/g)) {
+      const ms = x[3] ? (MOV[x[3]] ?? 9999) : x[2] === 's' ? +x[1] * 1000 : +x[1];
+      if (ms > MOV_MAX) erro(`${f}: animação de ${x[0]} (máximo ${MOV_MAX} ms; use os tempos --mov-* do tokens.css, DEC-367)`);
+    }
+  }
+  if (!/--r-marcar:\s*6px;\s*--r-botao:\s*8px;\s*--r-cartao:\s*12px;\s*--r-janela:\s*16px;\s*--r-capsula:\s*999px;/.test(tokens)) erro('assets/ancora/tokens.css: os cantos são 6, 8, 12, 16 e a cápsula (DEC-367)');
+  for (const [k, v] of Object.entries(MOV)) if (!(v <= MOV_MAX)) erro(`assets/ancora/tokens.css: ${k} de ${v} ms (máximo ${MOV_MAX}, DEC-367)`);
+  // 6) A borda suave das listas: o token nos dois modos e as linhas de lista do painel e da Central com ela.
+  if ((tokens.match(/--borda-suave:\s*#[0-9A-Fa-f]{6};/g) || []).length !== 2) erro('assets/ancora/tokens.css: --borda-suave no claro e no escuro (a divisória das listas, DEC-367)');
+  for (const [f, sel] of [['painel/fonte/estilo.css', '.lista > * + *'], ['central/fonte/estilo.css', '.lista > li']]) if (fs.existsSync(f)) {
+    const regra = (fs.readFileSync(f, 'utf8').split('\n').find(l => l.startsWith(sel + ' {')) || '');
+    if (!/border-top: 1px solid var\(--borda-suave\)/.test(regra)) erro(`${f}: a linha de lista (${sel}) usa a borda suave, var(--borda-suave) (DEC-367)`);
+  }
+  // 7) O foco nunca fica coberto: a margem de rolagem da barra fixa e do botão flutuante.
+  if (!/--margem-foco:\s*\d+px/.test(tokens) || !/html\s*\{[^}]*scroll-padding-bottom:\s*var\(--margem-foco\)/.test(tokens) || !/html\s*\{[^}]*scroll-padding-top:/.test(tokens)) erro('assets/ancora/tokens.css: falta a margem do foco (scroll-padding com --margem-foco, DEC-367)');
+  // 8) O título numa cor só: nada dentro do h1 com outra cor (nem cor, nem letra pintada por degradê).
+  for (const f of htmls.filter(f => !f.split(path.sep).includes('_pranchetas'))) {
+    const s = fs.readFileSync(f, 'utf8');
+    const estilo = semComent([...s.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map(m => m[1]).join('\n'));
+    for (const m of estilo.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      const sels = m[1].split(',').map(x => x.trim()).filter(x => /(^|[\s>])h1\b[^,]*[\s>]+[\w.#:[\]="-]+/.test(x) || /^#titulo-hero\s/.test(x));
+      if (sels.length && /(^|;)\s*(color|-webkit-text-fill-color):\s*(?!\s|inherit|currentColor)/i.test(m[2])) erro(`${f}: ${sels.join(', ')}: o título é de uma cor só (DEC-367)`);
+      if (sels.length && /background-clip:\s*text/i.test(m[2])) erro(`${f}: ${sels.join(', ')}: o título é de uma cor só, sem letra pintada (DEC-367)`);
+    }
+    for (const h of s.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)) if (/style="[^"]*color/i.test(h[0])) erro(`${f}: o h1 tem cor escrita no style; o título é de uma cor só (DEC-367)`);
+  }
 }
 console.log(erros ? `${erros} problema(s).` : `Tudo certo (${htmls.length} páginas).`);
 process.exit(erros ? 1 : 0);
