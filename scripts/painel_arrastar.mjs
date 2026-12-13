@@ -69,7 +69,10 @@ async function diaDeAmanha(page) {
   await page.locator('.cal-ev', { hasText: 'Ana Souza' }).waitFor();
 }
 async function arrastar(page, nome, dh) {
-  const b = await page.locator('.cal-ev', { hasText: nome }).boundingBox();
+  // Espera a consulta à vista: depois do "Desfazer", a agenda é desenhada de novo, e o Safari pode medir no meio disso.
+  const ev = page.locator('.cal-ev', { hasText: nome });
+  await ev.waitFor();
+  const b = await ev.boundingBox();
   const x = b.x + b.width / 2, y = b.y + 10;
   await page.mouse.move(x, y); await page.mouse.down();
   for (let i = 1; i <= 8; i++) await page.mouse.move(x, y + dh * 52 * i / 8);
