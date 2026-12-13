@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-adlPSJqdQ/CCWTMxFboeV8Vpguo9ajmal7nhFAaJ6bM=' 'self' https://*.googletagmanager.com; style-src 'sha256-SJYLEqsm8VZN22lhglsrQUeE0NcCsdnTMygKYiXxhWQ=' 'sha256-rkEGPq5HkTxsgnoLirISlTknticN3ODUfBPbcIKD6u4=' 'self'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-adlPSJqdQ/CCWTMxFboeV8Vpguo9ajmal7nhFAaJ6bM=' 'self' https://*.googletagmanager.com; style-src 'sha256-l+LRANB7hvkIyFyh9xU4CNsBaW9EklytGU0NP6DVSI8=' 'sha256-rkEGPq5HkTxsgnoLirISlTknticN3ODUfBPbcIKD6u4=' 'self'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="only light">
     <meta name="theme-color" content="#FFFFFF">
@@ -65,7 +65,7 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--surface); color: var(--ink); font-family: 'Figtree', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+body { margin: 0; background: var(--surface); color: var(--ink); font-family: 'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 img, svg { display: block; }
 a { color: inherit; }
 button { font: inherit; color: inherit; cursor: pointer; }
@@ -139,7 +139,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .selo { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; border-radius: 999px; background: #fff; border: 1px solid var(--line); font-size: 14px; font-weight: 600; color: var(--ink-2); box-shadow: var(--sh-1); }
 .selo .pt { width: 8px; height: 8px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 4px rgba(5,150,105,.15); }
 .hero h1 { font-size: clamp(34px, 5.2vw, 54px); letter-spacing: -0.03em; margin-top: 20px; }
-.hero h1 em { font-style: normal; color: var(--brand); }
+.hero h1 em { font-style: normal; color: inherit; }   /* o título numa cor só (DEC-367) */
 .hero .lead { max-width: 560px; }
 .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 @media (max-width: 559px) { .hero-ctas .btn { width: 100%; } .btn { white-space: normal; text-align: center; } }
@@ -459,8 +459,8 @@ input[type=range] { width: 100%; margin-top: 12px; accent-color: var(--brand); h
 
 /* ======================== Âncora (rxsync-sistema DEC-156, entrega 4) ========================
    As cores e as letras do novo front: branco predominante, a marca (petróleo) só no botão principal, no link e no
-   selecionado, o verde só para "deu certo", sem degradê nem área escura grande, cartão sem sombra. Figtree só nos
-   títulos, Inter no resto. Os valores são os do assets/ancora/tokens.css. */
+   selecionado, o verde só para "deu certo", sem degradê nem área escura grande, cartão sem sombra. Só a Inter
+   (a Figtree saiu, DEC-367). Os valores são os do assets/ancora/tokens.css. */
 :root {
   --bg: #F7F8F8; --surface: #FFFFFF; --ink: #15191C; --ink-2: #4A545A; --ink-3: #4A545A;
   --line: #E3E7E8; --line-2: #848E93;
@@ -469,7 +469,7 @@ input[type=range] { width: 100%; margin-top: 12px; accent-color: var(--brand); h
   --sh-1: none; --sh-2: none; --sh-3: 0 12px 32px rgba(21, 25, 28, .18);
 }
 body { font-family: 'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; font-variant-numeric: tabular-nums; }
-h1, h2, h3, h4, .h2, .marca { font-family: 'Figtree', 'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; font-weight: 600; }
+h1, h2, h3, h4, .h2, .marca { font-family: 'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; font-weight: 600; }
 .numero .valor, .calc-res .grande, .preco .val, .passo .n, .campo-r label output, .wa-av, .mt-passos li span { font-weight: 600; }
 .eyebrow { text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 600; }
 .btn-prim { box-shadow: none; }
@@ -527,7 +527,7 @@ h1, h2, h3, h4, .h2, .marca { font-family: 'Figtree', 'Inter', -apple-system, 'S
 .inc-det .inc { margin-top: 8px; }
 .comparar { margin-top: 32px; overflow-x: auto; }
 .comparar table { width: 100%; border-collapse: collapse; background: #FFFFFF; border: 1px solid var(--line); border-radius: 12px; font-size: 15px; }
-.comparar caption { text-align: left; font-family: 'Figtree', 'Inter', sans-serif; font-weight: 600; font-size: 20px; padding: 0 0 12px; color: var(--ink); }
+.comparar caption { text-align: left; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 20px; padding: 0 0 12px; color: var(--ink); }
 .comparar th, .comparar td { padding: 12px; border-top: 1px solid var(--line); text-align: center; color: var(--ink); }
 .comparar thead th { border-top: 0; font-size: 14px; color: var(--ink-2); }
 .comparar thead th:first-child { text-align: left; }

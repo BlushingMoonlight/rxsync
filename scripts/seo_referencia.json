@@ -1,0 +1,4513 @@
+{
+ "sobre": "Gerado por node scripts/seo.mjs --gravar (rxsync-sistema DEC-367). Nunca edite à mão.",
+ "sitemap": [
+  "https://rxsync.com.br/",
+  "https://rxsync.com.br/painel-da-clinica/",
+  "https://rxsync.com.br/precos/",
+  "https://rxsync.com.br/privacidade.html",
+  "https://rxsync.com.br/termos/",
+  "https://rxsync.com.br/guias/",
+  "https://rxsync.com.br/guias/agenda-de-pacientes/",
+  "https://rxsync.com.br/guias/agendamento-pelo-whatsapp/",
+  "https://rxsync.com.br/guias/calculadora-faltas/",
+  "https://rxsync.com.br/guias/cfm-whatsapp/",
+  "https://rxsync.com.br/guias/confirmacao-de-consulta/",
+  "https://rxsync.com.br/guias/escolher-sistema-whatsapp/",
+  "https://rxsync.com.br/guias/ia-whatsapp-clinica-cfm/",
+  "https://rxsync.com.br/guias/lembrete-de-consulta/",
+  "https://rxsync.com.br/guias/lgpd-whatsapp-recepcao/",
+  "https://rxsync.com.br/guias/lista-de-espera-e-encaixe/",
+  "https://rxsync.com.br/guias/mensagens-prontas-recepcao/",
+  "https://rxsync.com.br/guias/paciente-manda-audio/",
+  "https://rxsync.com.br/guias/paciente-sem-resposta-whatsapp/",
+  "https://rxsync.com.br/guias/reduzir-faltas-consultorio/",
+  "https://rxsync.com.br/guias/secretaria-virtual/",
+  "https://rxsync.com.br/guias/whatsapp-pessoal-e-da-clinica/"
+ ],
+ "paginas": {
+  "404.html": {
+   "seo": {
+    "titulo": "Página não encontrada | RXSync",
+    "descricao": null,
+    "canonical": null,
+    "robots": "noindex, nofollow",
+    "og": {
+     "og:type": "website",
+     "og:site_name": "RXSync",
+     "og:locale": "pt_BR",
+     "og:url": "https://rxsync.com.br/404.html",
+     "og:title": "Página não encontrada | RXSync",
+     "og:description": "A página que você procurou não existe. Volte para a página inicial da RXSync.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Página não encontrada | RXSync",
+     "twitter:description": "A página que você procurou não existe. Volte para a página inicial da RXSync.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [],
+    "titulos": [
+     "h1: Página não encontrada"
+    ],
+    "marcas": [],
+    "eventos": [],
+    "ids": [],
+    "imagens": [
+     "/assets/icones/rxsync-192.png 32x32 alt=\"\""
+    ]
+   },
+   "pesoKB": 69.6
+  },
+  "assistente-whatsapp-clinica/index.html": {
+   "seo": {
+    "titulo": "Secretária virtual no WhatsApp para clínicas | RXSync",
+    "descricao": "Ela responde os pacientes no WhatsApp a qualquer hora, marca na agenda e manda os lembretes. 7 dias grátis, sem cartão.",
+    "canonical": "https://rxsync.com.br/",
+    "robots": "noindex, follow",
+    "og": {
+     "og:type": "website",
+     "og:site_name": "RXSync",
+     "og:locale": "pt_BR",
+     "og:url": "https://rxsync.com.br/assistente-whatsapp-clinica/",
+     "og:title": "Secretária virtual no WhatsApp para clínicas | RXSync",
+     "og:description": "Ela responde os pacientes no WhatsApp a qualquer hora, marca na agenda e manda os lembretes. 7 dias grátis, sem cartão.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Secretária virtual no WhatsApp para clínicas | RXSync",
+     "twitter:description": "Ela responde os pacientes no WhatsApp a qualquer hora, marca na agenda e manda os lembretes. 7 dias grátis, sem cartão.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [],
+    "titulos": [
+     "h1: Secretária virtual no WhatsApp para clínicas",
+     "h2: Dúvidas"
+    ],
+    "marcas": [],
+    "eventos": [
+     "consent:default",
+     "consent:update",
+     "event:abrir_chat"
+    ],
+    "ids": [
+     "G-G5ZS8DRHNM"
+    ],
+    "imagens": [
+     "/assets/icones/rxsync-192.png 32x32 alt=\"\""
+    ]
+   },
+   "pesoKB": 88.4
+  },
+  "central/fonte/pagina.html": {
+   "seo": {
+    "titulo": "Central RXSync",
+    "descricao": null,
+    "canonical": null,
+    "robots": "noindex, nofollow",
+    "og": {},
+    "dados": [],
+    "titulos": [],
+    "marcas": [],
+    "eventos": [],
+    "ids": [],
+    "imagens": [
+     "/assets/icones/rxsync-192.png 40x40 alt=\"\""
+    ]
+   },
+   "pesoKB": 54.6
+  },
+  "central/index.html": {
+   "seo": {
+    "titulo": "Central RXSync",
+    "descricao": null,
+    "canonical": null,
+    "robots": "noindex, nofollow",
+    "og": {},
+    "dados": [],
+    "titulos": [],
+    "marcas": [],
+    "eventos": [],
+    "ids": [],
+    "imagens": [
+     "/assets/icones/rxsync-192.png 40x40 alt=\"\""
+    ]
+   },
+   "pesoKB": 317.9
+  },
+  "conectar.html": {
+   "seo": {
+    "titulo": "Conectar o WhatsApp pelo painel | RXSync",
+    "descricao": null,
+    "canonical": null,
+    "robots": "noindex, nofollow",
+    "og": {
+     "og:type": "website",
+     "og:site_name": "RXSync",
+     "og:locale": "pt_BR",
+     "og:url": "https://rxsync.com.br/conectar.html",
+     "og:title": "Conectar o WhatsApp pelo painel | RXSync",
+     "og:description": "A conexão do WhatsApp da clínica fica no painel: entre com um código no e-mail do cadastro.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Conectar o WhatsApp pelo painel | RXSync",
+     "twitter:description": "A conexão do WhatsApp da clínica fica no painel: entre com um código no e-mail do cadastro.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [],
+    "titulos": [
+     "h1: Conectar o WhatsApp pelo painel"
+    ],
+    "marcas": [],
+    "eventos": [],
+    "ids": [],
+    "imagens": [
+     "/assets/icones/rxsync-32.png 28x28 alt=\"\""
+    ]
+   },
+   "pesoKB": 58.7
+  },
+  "conta-excluir.html": {
+   "seo": {
+    "titulo": "Cancelar e excluir a conta | RXSync",
+    "descricao": null,
+    "canonical": null,
+    "robots": "noindex, nofollow",
+    "og": {
+     "og:type": "website",
+     "og:site_name": "RXSync",
+     "og:locale": "pt_BR",
+     "og:url": "https://rxsync.com.br/conta-excluir.html",
+     "og:title": "Cancelar e excluir a conta | RXSync",
+     "og:description": "Confirme o pedido de cancelamento e exclusão da conta da clínica na RXSync.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Cancelar e excluir a conta | RXSync",
+     "twitter:description": "Confirme o pedido de cancelamento e exclusão da conta da clínica na RXSync.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [],
+    "titulos": [
+     "h1: Cancelar e excluir a conta"
+    ],
+    "marcas": [],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 51.5
+  },
+  "contratar.html": {
+   "seo": {
+    "titulo": "Comece os 7 dias grátis — RXSync",
+    "descricao": null,
+    "canonical": null,
+    "robots": "noindex, nofollow",
+    "og": {
+     "og:type": "website",
+     "og:site_name": "RXSync",
+     "og:locale": "pt_BR",
+     "og:url": "https://rxsync.com.br/contratar.html",
+     "og:title": "Comece os 7 dias grátis — RXSync",
+     "og:description": "Crie a conta com o seu nome, o e-mail e o WhatsApp da clínica, sem cartão e sem plano para escolher agora: a assistente atende os pacientes da clínica no WhatsApp, 24 horas.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Comece os 7 dias grátis — RXSync",
+     "twitter:description": "Crie a conta com o seu nome, o e-mail e o WhatsApp da clínica, sem cartão e sem plano para escolher agora: a assistente atende os pacientes da clínica no WhatsApp, 24 horas.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [],
+    "titulos": [
+     "h1: Comece os 7 dias grátis",
+     "h1: Este número já tem uma conta",
+     "h1: Confira o seu e-mail",
+     "h1: Conta criada"
+    ],
+    "marcas": [],
+    "eventos": [
+     "consent:default",
+     "consent:update",
+     "event:abrir_chat"
+    ],
+    "ids": [
+     "G-G5ZS8DRHNM"
+    ],
+    "imagens": [
+     "/assets/icones/rxsync-32.png 28x28 alt=\"\""
+    ]
+   },
+   "pesoKB": 91.6
+  },
+  "guias/agenda-de-pacientes/index.html": {
+   "seo": {
+    "titulo": "Agenda de pacientes: como organizar na clínica | RXSync",
+    "descricao": "Como organizar a agenda de pacientes da clínica, com quem atende, tipos de consulta, intervalos, feriados, retorno, lista de espera e a revisão da semana.",
+    "canonical": "https://rxsync.com.br/guias/agenda-de-pacientes/",
+    "robots": "index, follow",
+    "og": {
+     "og:type": "article",
+     "og:site_name": "RXSync",
+     "og:url": "https://rxsync.com.br/guias/agenda-de-pacientes/",
+     "og:title": "Agenda de pacientes: como organizar a agenda da clínica",
+     "og:description": "Como organizar a agenda de pacientes da clínica, com quem atende, tipos de consulta, intervalos, feriados, retorno, lista de espera e a revisão da semana.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "og:locale": "pt_BR",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Agenda de pacientes: como organizar a agenda da clínica",
+     "twitter:description": "Como organizar a agenda de pacientes da clínica, com quem atende, tipos de consulta, intervalos, feriados, retorno, lista de espera e a revisão da semana.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [
+     {
+      "@context": "https://schema.org",
+      "@graph": [
+       {
+        "@type": "Article",
+        "headline": "Agenda de pacientes: como organizar a agenda da clínica",
+        "description": "Como organizar a agenda de pacientes da clínica, com quem atende, tipos de consulta, intervalos, feriados, retorno, lista de espera e a revisão da semana.",
+        "datePublished": "2026-12-05",
+        "dateModified": "2026-12-10",
+        "inLanguage": "pt-BR",
+        "image": "https://rxsync.com.br/assets/og-rxsync.png",
+        "mainEntityOfPage": "https://rxsync.com.br/guias/agenda-de-pacientes/",
+        "author": {
+         "@type": "Organization",
+         "name": "RXSync",
+         "url": "https://rxsync.com.br/"
+        },
+        "publisher": {
+         "@type": "Organization",
+         "name": "RXSync",
+         "url": "https://rxsync.com.br/",
+         "logo": {
+          "@type": "ImageObject",
+          "url": "https://rxsync.com.br/assets/icones/rxsync-512.png"
+         }
+        }
+       },
+       {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+         {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Guias",
+          "item": "https://rxsync.com.br/guias/"
+         },
+         {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Agenda de pacientes: como organizar a agenda da clínica",
+          "item": "https://rxsync.com.br/guias/agenda-de-pacientes/"
+         }
+        ]
+       },
+       {
+        "@type": "FAQPage",
+        "mainEntity": [
+         {
+          "@type": "Question",
+          "name": "Preciso de um sistema para a agenda da clínica?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Não é obrigatório. Papel, planilha e sistema funcionam se as regras da agenda estiverem escritas e todos as seguirem. Compare o que cada um faz no seu dia a dia, como avisar conflito de horário, mandar lembrete, mostrar as faltas e limitar quem vê os dados."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Quanto tempo deixar entre uma consulta e outra?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Não existe um tempo certo para todas as clínicas. Defina com cada médico a duração de cada tipo de consulta e o intervalo entre elas, e ajuste depois de olhar os atrasos de algumas semanas."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Quem define o prazo do retorno?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "O médico. A resolução do CFM sobre consulta e retorno diz que esse prazo fica a critério do médico e não fixa um número de dias; a recepção marca o retorno no prazo que o médico pediu."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Até quantos dias à frente deixar o paciente marcar?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "É uma decisão da clínica. As pesquisas ligam a data muito distante a mais faltas, então vale deixar horários para os próximos dias e mandar lembrete para quem marcou com muita antecedência."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "O que anotar na agenda sobre o paciente?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Só o necessário para a consulta acontecer, como o nome, o contato, o médico, o tipo de consulta e o convênio. Sintoma e motivo detalhado ficam no prontuário, não na agenda."
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "titulos": [
+     "h1: Agenda de pacientes: como organizar a agenda da clínica",
+     "h2: O que a agenda precisa ter",
+     "h2: Papel, planilha ou sistema",
+     "h2: Marcar perto ou longe da data",
+     "h2: Retorno, encaixe e lista de espera",
+     "h3: Retorno",
+     "h3: Encaixe",
+     "h3: Lista de espera",
+     "h2: O lembrete faz parte da agenda",
+     "h2: O que olhar toda semana",
+     "h2: Agenda tem dado de saúde",
+     "h2: Como a RXSync faz",
+     "h2: Perguntas frequentes",
+     "h3: Preciso de um sistema para a agenda da clínica?",
+     "h3: Quanto tempo deixar entre uma consulta e outra?",
+     "h3: Quem define o prazo do retorno?",
+     "h3: Até quantos dias à frente deixar o paciente marcar?",
+     "h3: O que anotar na agenda sobre o paciente?",
+     "h2: Fontes",
+     "h2: Leia também",
+     "h2: Navegação",
+     "h2: Contato e legal"
+    ],
+    "marcas": [
+     "origem=topo",
+     "origem=guia-agenda-de-pacientes",
+     "origem=guia-agenda-de-pacientes"
+    ],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 97.9
+  },
+  "guias/agendamento-pelo-whatsapp/index.html": {
+   "seo": {
+    "titulo": "Agendamento de consultas pelo WhatsApp | RXSync",
+    "descricao": "Como marcar, remarcar e desmarcar consultas pelo WhatsApp sem horário duplicado: o que perguntar, o que confirmar e o que a clínica pode informar.",
+    "canonical": "https://rxsync.com.br/guias/agendamento-pelo-whatsapp/",
+    "robots": "index, follow",
+    "og": {
+     "og:type": "article",
+     "og:site_name": "RXSync",
+     "og:url": "https://rxsync.com.br/guias/agendamento-pelo-whatsapp/",
+     "og:title": "Agendamento de consultas pelo WhatsApp: como organizar na clínica",
+     "og:description": "Como marcar, remarcar e desmarcar consultas pelo WhatsApp sem horário duplicado: o que perguntar, o que confirmar e o que a clínica pode informar.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "og:locale": "pt_BR",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Agendamento de consultas pelo WhatsApp: como organizar na clínica",
+     "twitter:description": "Como marcar, remarcar e desmarcar consultas pelo WhatsApp sem horário duplicado: o que perguntar, o que confirmar e o que a clínica pode informar.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [
+     {
+      "@context": "https://schema.org",
+      "@graph": [
+       {
+        "@type": "Article",
+        "headline": "Agendamento de consultas pelo WhatsApp: como organizar na clínica",
+        "description": "Como marcar, remarcar e desmarcar consultas pelo WhatsApp sem horário duplicado: o que perguntar, o que confirmar e o que a clínica pode informar.",
+        "datePublished": "2026-10-28",
+        "dateModified": "2026-12-10",
+        "inLanguage": "pt-BR",
+        "image": "https://rxsync.com.br/assets/og-rxsync.png",
+        "mainEntityOfPage": "https://rxsync.com.br/guias/agendamento-pelo-whatsapp/",
+        "author": {
+         "@type": "Organization",
+         "name": "RXSync",
+         "url": "https://rxsync.com.br/"
+        },
+        "publisher": {
+         "@type": "Organization",
+         "name": "RXSync",
+         "url": "https://rxsync.com.br/",
+         "logo": {
+          "@type": "ImageObject",
+          "url": "https://rxsync.com.br/assets/icones/rxsync-512.png"
+         }
+        }
+       },
+       {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+         {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Guias",
+          "item": "https://rxsync.com.br/guias/"
+         },
+         {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Agendamento de consultas pelo WhatsApp: como organizar na clínica",
+          "item": "https://rxsync.com.br/guias/agendamento-pelo-whatsapp/"
+         }
+        ]
+       },
+       {
+        "@type": "FAQPage",
+        "mainEntity": [
+         {
+          "@type": "Question",
+          "name": "O que perguntar ao paciente para marcar a consulta pelo WhatsApp?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Nome completo, com qual médico, se é primeira consulta ou retorno, se é particular ou convênio e qual período prefere. Depois, ofereça dois ou três horários livres."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Como evitar marcar duas pessoas no mesmo horário?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Tenha uma agenda só, que todos da recepção usam, e só confirme ao paciente depois de lançar a consulta nela."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "A clínica pode informar o valor da consulta pelo WhatsApp?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Pode. A resolução do CFM sobre publicidade permite informar o valor das consultas, as formas de pagamento, os horários e como marcar."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Dá para o paciente marcar sozinho, fora do horário?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Dá, com uma assistente automática ligada à agenda da clínica. Ela mostra os horários livres, marca e confirma na hora, e passa para a equipe o que não souber resolver."
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "titulos": [
+     "h1: Agendamento de consultas pelo WhatsApp: como organizar na clínica",
+     "h2: Por que o paciente quer marcar por mensagem",
+     "h2: O que perguntar para marcar",
+     "h2: O que a clínica pode informar pelo WhatsApp",
+     "h2: Remarcar e desmarcar sem atrito",
+     "h2: Marcar fora do horário com uma assistente",
+     "h2: Perguntas frequentes",
+     "h3: O que perguntar ao paciente para marcar a consulta pelo WhatsApp?",
+     "h3: Como evitar marcar duas pessoas no mesmo horário?",
+     "h3: A clínica pode informar o valor da consulta pelo WhatsApp?",
+     "h3: Dá para o paciente marcar sozinho, fora do horário?",
+     "h2: Fontes",
+     "h2: Leia também",
+     "h2: Navegação",
+     "h2: Contato e legal"
+    ],
+    "marcas": [
+     "origem=topo",
+     "origem=guia-agendamento-pelo-whatsapp",
+     "origem=guia-agendamento-pelo-whatsapp"
+    ],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 90.6
+  },
+  "guias/calculadora-faltas/index.html": {
+   "seo": {
+    "titulo": "Calculadora de faltas: quanto a agenda perde | RXSync",
+    "descricao": "Calcule a taxa de faltas da sua agenda e quanto a clínica deixa de receber, passo a passo, com os seus números. Veja como fazer a conta.",
+    "canonical": "https://rxsync.com.br/guias/calculadora-faltas/",
+    "robots": "index, follow",
+    "og": {
+     "og:type": "article",
+     "og:site_name": "RXSync",
+     "og:url": "https://rxsync.com.br/guias/calculadora-faltas/",
+     "og:title": "Calculadora de faltas: quanto a agenda deixa de receber",
+     "og:description": "Calcule a taxa de faltas da sua agenda e quanto a clínica deixa de receber, passo a passo, com os seus números. Veja como fazer a conta.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "og:locale": "pt_BR",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Calculadora de faltas: quanto a agenda deixa de receber",
+     "twitter:description": "Calcule a taxa de faltas da sua agenda e quanto a clínica deixa de receber, passo a passo, com os seus números. Veja como fazer a conta.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [
+     {
+      "@context": "https://schema.org",
+      "@graph": [
+       {
+        "@type": "Article",
+        "headline": "Calculadora de faltas: quanto a agenda deixa de receber",
+        "description": "Calcule a taxa de faltas da sua agenda e quanto a clínica deixa de receber, passo a passo, com os seus números. Veja como fazer a conta.",
+        "datePublished": "2026-12-05",
+        "dateModified": "2026-12-11",
+        "inLanguage": "pt-BR",
+        "image": "https://rxsync.com.br/assets/og-rxsync.png",
+        "mainEntityOfPage": "https://rxsync.com.br/guias/calculadora-faltas/",
+        "author": {
+         "@type": "Organization",
+         "name": "RXSync",
+         "url": "https://rxsync.com.br/"
+        },
+        "publisher": {
+         "@type": "Organization",
+         "name": "RXSync",
+         "url": "https://rxsync.com.br/",
+         "logo": {
+          "@type": "ImageObject",
+          "url": "https://rxsync.com.br/assets/icones/rxsync-512.png"
+         }
+        }
+       },
+       {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+         {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Guias",
+          "item": "https://rxsync.com.br/guias/"
+         },
+         {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Calculadora de faltas: quanto a agenda deixa de receber",
+          "item": "https://rxsync.com.br/guias/calculadora-faltas/"
+         }
+        ]
+       },
+       {
+        "@type": "FAQPage",
+        "mainEntity": [
+         {
+          "@type": "Question",
+          "name": "Como calcular a taxa de faltas da agenda?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Divida o número de consultas em que o paciente faltou sem avisar pelo número de consultas marcadas no mesmo período, e multiplique por cem. Use um mês inteiro, para não pegar só uma semana fora do comum."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Existe uma taxa de faltas média do consultório brasileiro?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Não há um estudo que dê esse número para consultórios particulares; os estudos brasileiros são da rede pública. Por isso, a conta usa os números da própria agenda."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Falta avisada entra na conta?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Não como falta. A desmarcação avisada com antecedência dá tempo de oferecer a vaga a outra pessoa. Conte à parte as desmarcações de última hora, que quase não dão tempo."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Por que contar as mensagens sem resposta?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Porque o paciente que tentou marcar e não teve resposta é uma consulta que não entrou na agenda. Ele não aparece na taxa de faltas, mas também é uma vaga que ficou vazia."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Depois da conta, o que fazer?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Comece pelo que tem mais prova, o lembrete antes da consulta com opção de confirmar ou desmarcar, e por uma lista de espera para oferecer a vaga que abrir. Refaça a conta um mês depois e compare."
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "titulos": [
+     "h1: Calculadora de faltas: quanto a agenda deixa de receber",
+     "h2: Os números que você precisa",
+     "h2: A conta, com um exemplo",
+     "h2: O que entra e o que não entra",
+     "h2: Por que usar os números da sua agenda",
+     "h2: Depois da conta",
+     "h2: Perguntas frequentes",
+     "h3: Como calcular a taxa de faltas da agenda?",
+     "h3: Existe uma taxa de faltas média do consultório brasileiro?",
+     "h3: Falta avisada entra na conta?",
+     "h3: Por que contar as mensagens sem resposta?",
+     "h3: Depois da conta, o que fazer?",
+     "h2: Fontes",
+     "h2: Leia também",
+     "h2: Navegação",
+     "h2: Contato e legal"
+    ],
+    "marcas": [
+     "origem=topo",
+     "origem=guia-calculadora-faltas",
+     "origem=guia-calculadora-faltas"
+    ],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 90.2
+  },
+  "guias/cfm-whatsapp/index.html": {
+   "seo": {
+    "titulo": "CFM e WhatsApp: o que o médico pode fazer | RXSync",
+    "descricao": "CFM e WhatsApp: o que o Parecer CFM nº 14/2017 permite entre médico e paciente, o que a mensagem não substitui e o que muda com a resposta automática.",
+    "canonical": "https://rxsync.com.br/guias/cfm-whatsapp/",
+    "robots": "index, follow",
+    "og": {
+     "og:type": "article",
+     "og:site_name": "RXSync",
+     "og:url": "https://rxsync.com.br/guias/cfm-whatsapp/",
+     "og:title": "CFM e WhatsApp: o que o médico pode fazer com o paciente pela mensagem",
+     "og:description": "CFM e WhatsApp: o que o Parecer CFM nº 14/2017 permite entre médico e paciente, o que a mensagem não substitui e o que muda com a resposta automática.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "og:locale": "pt_BR",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "CFM e WhatsApp: o que o médico pode fazer com o paciente pela mensagem",
+     "twitter:description": "CFM e WhatsApp: o que o Parecer CFM nº 14/2017 permite entre médico e paciente, o que a mensagem não substitui e o que muda com a resposta automática.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [
+     {
+      "@context": "https://schema.org",
+      "@graph": [
+       {
+        "@type": "Article",
+        "headline": "CFM e WhatsApp: o que o médico pode fazer com o paciente pela mensagem",
+        "description": "CFM e WhatsApp: o que o Parecer CFM nº 14/2017 permite entre médico e paciente, o que a mensagem não substitui e o que muda com a resposta automática.",
+        "datePublished": "2026-12-05",
+        "dateModified": "2026-12-05",
+        "inLanguage": "pt-BR",
+        "image": "https://rxsync.com.br/assets/og-rxsync.png",
+        "mainEntityOfPage": "https://rxsync.com.br/guias/cfm-whatsapp/",
+        "author": {
+         "@type": "Organization",
+         "name": "RXSync",
+         "url": "https://rxsync.com.br/"
+        },
+        "publisher": {
+         "@type": "Organization",
+         "name": "RXSync",
+         "url": "https://rxsync.com.br/",
+         "logo": {
+          "@type": "ImageObject",
+          "url": "https://rxsync.com.br/assets/icones/rxsync-512.png"
+         }
+        }
+       },
+       {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+         {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Guias",
+          "item": "https://rxsync.com.br/guias/"
+         },
+         {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "CFM e WhatsApp: o que o médico pode fazer com o paciente pela mensagem",
+          "item": "https://rxsync.com.br/guias/cfm-whatsapp/"
+         }
+        ]
+       },
+       {
+        "@type": "FAQPage",
+        "mainEntity": [
+         {
+          "@type": "Question",
+          "name": "O CFM proíbe o médico de usar o WhatsApp com o paciente?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Não. O parecer do CFM sobre o WhatsApp permite o WhatsApp entre médicos e pacientes, em caráter privativo e confidencial. Com quem já está em atendimento, serve para tirar dúvidas e passar orientações, e o que for relevante vai para o prontuário. A mensagem não substitui a consulta presencial."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "A conversa no WhatsApp vale como consulta?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "O parecer do CFM sobre o WhatsApp fala em vedação explícita em substituir as consultas presenciais pelas plataformas de mensagem. A teleconsulta tem regras próprias na resolução do CFM sobre telemedicina, como registro em prontuário, consentimento do paciente e assinatura digital dos documentos. Essa resolução não cita o WhatsApp."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "A clínica pode usar resposta automática no WhatsApp?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Um parecer do CRM-SC, o conselho regional de Santa Catarina, diz que a resposta automática deve se limitar a suporte administrativo, agendamentos e orientações gerais, com orientação clara para a urgência. É um parecer regional, não do CFM. Para a inteligência artificial, vale a resolução do CFM sobre IA na medicina."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "O médico é obrigado a responder o WhatsApp?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Um parecer do CREMERS, o conselho regional do Rio Grande do Sul, diz que não é obrigatório responder, mesmo quando a mensagem aparece como lida, e que o médico não é obrigado a dar o número pessoal. É um parecer regional, não do CFM."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "O que fazer quando a urgência chega pela mensagem?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Deixar escrito no próprio canal o que fazer na urgência, como procurar o pronto-atendimento. O parecer do CRM-SC pede essa orientação de forma expressa e categórica. Na clínica, a recepção também passa a mensagem ao médico na hora."
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "titulos": [
+     "h1: CFM e WhatsApp: o que o médico pode fazer com o paciente pela mensagem",
+     "h2: O que o parecer do CFM permite",
+     "h2: O que a mensagem não substitui",
+     "h2: WhatsApp e teleconsulta",
+     "h2: Resposta automática: o que diz um conselho regional",
+     "h2: O médico precisa responder o WhatsApp?",
+     "h2: A urgência que chega pela mensagem",
+     "h2: E a inteligência artificial no WhatsApp",
+     "h2: Número da clínica ou pessoal, e a LGPD",
+     "h2: Os textos lado a lado",
+     "h2: Perguntas frequentes",
+     "h3: O CFM proíbe o médico de usar o WhatsApp com o paciente?",
+     "h3: A conversa no WhatsApp vale como consulta?",
+     "h3: A clínica pode usar resposta automática no WhatsApp?",
+     "h3: O médico é obrigado a responder o WhatsApp?",
+     "h3: O que fazer quando a urgência chega pela mensagem?",
+     "h2: Fontes",
+     "h2: Leia também",
+     "h2: Navegação",
+     "h2: Contato e legal"
+    ],
+    "marcas": [
+     "origem=topo",
+     "origem=guia-cfm-whatsapp",
+     "origem=guia-cfm-whatsapp"
+    ],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 102.4
+  },
+  "guias/confirmacao-de-consulta/index.html": {
+   "seo": {
+    "titulo": "Mensagem de confirmação de consulta: modelos | RXSync",
+    "descricao": "Modelos de mensagem de confirmação de consulta para copiar, após marcar e na véspera. Veja o que fazer se o paciente diz não ou não responde.",
+    "canonical": "https://rxsync.com.br/guias/confirmacao-de-consulta/",
+    "robots": "index, follow",
+    "og": {
+     "og:type": "article",
+     "og:site_name": "RXSync",
+     "og:url": "https://rxsync.com.br/guias/confirmacao-de-consulta/",
+     "og:title": "Mensagem de confirmação de consulta: modelos e o que fazer com a resposta",
+     "og:description": "Modelos de mensagem de confirmação de consulta para copiar, após marcar e na véspera. Veja o que fazer se o paciente diz não ou não responde.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "og:locale": "pt_BR",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Mensagem de confirmação de consulta: modelos e o que fazer com a resposta",
+     "twitter:description": "Modelos de mensagem de confirmação de consulta para copiar, após marcar e na véspera. Veja o que fazer se o paciente diz não ou não responde.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [
+     {
+      "@context": "https://schema.org",
+      "@graph": [
+       {
+        "@type": "Article",
+        "headline": "Mensagem de confirmação de consulta: modelos e o que fazer com a resposta",
+        "description": "Modelos de mensagem de confirmação de consulta para copiar, após marcar e na véspera. Veja o que fazer se o paciente diz não ou não responde.",
+        "datePublished": "2026-12-05",
+        "dateModified": "2026-12-11",
+        "inLanguage": "pt-BR",
+        "image": "https://rxsync.com.br/assets/og-rxsync.png",
+        "mainEntityOfPage": "https://rxsync.com.br/guias/confirmacao-de-consulta/",
+        "author": {
+         "@type": "Organization",
+         "name": "RXSync",
+         "url": "https://rxsync.com.br/"
+        },
+        "publisher": {
+         "@type": "Organization",
+         "name": "RXSync",
+         "url": "https://rxsync.com.br/",
+         "logo": {
+          "@type": "ImageObject",
+          "url": "https://rxsync.com.br/assets/icones/rxsync-512.png"
+         }
+        }
+       },
+       {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+         {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Guias",
+          "item": "https://rxsync.com.br/guias/"
+         },
+         {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Mensagem de confirmação de consulta: modelos e o que fazer com a resposta",
+          "item": "https://rxsync.com.br/guias/confirmacao-de-consulta/"
+         }
+        ]
+       },
+       {
+        "@type": "FAQPage",
+        "mainEntity": [
+         {
+          "@type": "Question",
+          "name": "Paciente que não respondeu a confirmação vai à consulta?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Não dá para saber. Silêncio não é confirmação. Vale tentar de novo e, perto da hora, ligar para quem não respondeu."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Posso desmarcar quem não respondeu a confirmação?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Nenhuma pesquisa mostra que desmarcar quem ficou em silêncio reduz as faltas. Se a clínica decidir liberar o horário, avise o paciente antes, por mensagem, e dê um prazo para ele responder."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Pedir para o paciente responder \"sim\" faz ele vir mais?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Não há prova disso. O que a confirmação faz é organizar a agenda, porque dá ao paciente um jeito fácil de desmarcar ou remarcar a tempo."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "A mensagem de confirmação pode ter o valor da consulta?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Pode. A resolução do CFM sobre publicidade permite informar o valor das consultas e as formas de pagamento. O que não entra é dado de saúde, como sintoma ou motivo da consulta."
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "titulos": [
+     "h1: Mensagem de confirmação de consulta: modelos e o que fazer com a resposta",
+     "h2: Para que serve a confirmação",
+     "h2: As duas confirmações",
+     "h3: Logo depois de marcar",
+     "h3: Na véspera",
+     "h2: O que a mensagem tem e o que não tem",
+     "h2: O que fazer com cada resposta",
+     "h3: O paciente respondeu &quot;sim&quot;",
+     "h3: O paciente respondeu &quot;não&quot;",
+     "h3: O paciente não respondeu",
+     "h2: Como a RXSync faz",
+     "h2: Perguntas frequentes",
+     "h3: Paciente que não respondeu a confirmação vai à consulta?",
+     "h3: Posso desmarcar quem não respondeu a confirmação?",
+     "h3: Pedir para o paciente responder &quot;sim&quot; faz ele vir mais?",
+     "h3: A mensagem de confirmação pode ter o valor da consulta?",
+     "h2: Fontes",
+     "h2: Leia também",
+     "h2: Navegação",
+     "h2: Contato e legal"
+    ],
+    "marcas": [
+     "origem=topo",
+     "origem=guia-confirmacao-de-consulta",
+     "origem=guia-confirmacao-de-consulta"
+    ],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 95.4
+  },
+  "guias/escolher-sistema-whatsapp/index.html": {
+   "seo": {
+    "titulo": "Sistema de atendimento no WhatsApp: como escolher | RXSync",
+    "descricao": "Lista de conferência para escolher o sistema que atende no WhatsApp da clínica: o que ele faz, o que o CFM não permite e onde ficam os dados.",
+    "canonical": "https://rxsync.com.br/guias/escolher-sistema-whatsapp/",
+    "robots": "index, follow",
+    "og": {
+     "og:type": "article",
+     "og:site_name": "RXSync",
+     "og:url": "https://rxsync.com.br/guias/escolher-sistema-whatsapp/",
+     "og:title": "Como escolher um sistema de atendimento pelo WhatsApp para a clínica",
+     "og:description": "Lista de conferência para escolher o sistema que atende no WhatsApp da clínica: o que ele faz, o que o CFM não permite e onde ficam os dados.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "og:locale": "pt_BR",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Como escolher um sistema de atendimento pelo WhatsApp para a clínica",
+     "twitter:description": "Lista de conferência para escolher o sistema que atende no WhatsApp da clínica: o que ele faz, o que o CFM não permite e onde ficam os dados.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [
+     {
+      "@context": "https://schema.org",
+      "@graph": [
+       {
+        "@type": "Article",
+        "headline": "Como escolher um sistema de atendimento pelo WhatsApp para a clínica",
+        "description": "Lista de conferência para escolher o sistema que atende no WhatsApp da clínica: o que ele faz, o que o CFM não permite e onde ficam os dados.",
+        "datePublished": "2026-12-05",
+        "dateModified": "2026-12-05",
+        "inLanguage": "pt-BR",
+        "image": "https://rxsync.com.br/assets/og-rxsync.png",
+        "mainEntityOfPage": "https://rxsync.com.br/guias/escolher-sistema-whatsapp/",
+        "author": {
+         "@type": "Organization",
+         "name": "RXSync",
+         "url": "https://rxsync.com.br/"
+        },
+        "publisher": {
+         "@type": "Organization",
+         "name": "RXSync",
+         "url": "https://rxsync.com.br/",
+         "logo": {
+          "@type": "ImageObject",
+          "url": "https://rxsync.com.br/assets/icones/rxsync-512.png"
+         }
+        }
+       },
+       {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+         {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Guias",
+          "item": "https://rxsync.com.br/guias/"
+         },
+         {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Como escolher um sistema de atendimento pelo WhatsApp para a clínica",
+          "item": "https://rxsync.com.br/guias/escolher-sistema-whatsapp/"
+         }
+        ]
+       },
+       {
+        "@type": "FAQPage",
+        "mainEntity": [
+         {
+          "@type": "Question",
+          "name": "O que conferir primeiro num sistema de atendimento pelo WhatsApp?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Se ele se apresenta como atendimento automático, se passa a conversa para uma pessoa quando o paciente pede ou fala de urgência e se fica longe de diagnóstico e tratamento. São as regras do CFM para a IA."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "O sistema precisa marcar direto na agenda?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Se ele só anota o pedido e a recepção marca depois, o paciente continua esperando. Confira se ele marca na agenda que a clínica já usa ou numa agenda própria, e como as duas ficam iguais."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "O que o contrato precisa dizer sobre os dados?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Que a clínica é a controladora e o fornecedor, o operador, que segue as instruções dela; que outras empresas tratam os dados; onde eles ficam; e como a clínica leva os dados embora no fim."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Dá para testar antes de assinar?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Peça um teste com mensagens de verdade da sua recepção: valor, convênio, remarcação, paciente que pede uma pessoa e urgência. Veja as respostas antes de ligar para os pacientes."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Cada pessoa da recepção precisa de uma conta?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "É o recomendado. O guia de segurança da ANPD para pequenas empresas sugere não dividir conta nem senha entre funcionários."
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "titulos": [
+     "h1: Como escolher um sistema de atendimento pelo WhatsApp para a clínica",
+     "h2: A lista de conferência",
+     "h2: O que o CFM pede da IA",
+     "h2: A agenda",
+     "h2: Os dados e o contrato",
+     "h2: As contas da equipe",
+     "h2: O teste",
+     "h2: Perguntas frequentes",
+     "h3: O que conferir primeiro num sistema de atendimento pelo WhatsApp?",
+     "h3: O sistema precisa marcar direto na agenda?",
+     "h3: O que o contrato precisa dizer sobre os dados?",
+     "h3: Dá para testar antes de assinar?",
+     "h3: Cada pessoa da recepção precisa de uma conta?",
+     "h2: Fontes",
+     "h2: Leia também",
+     "h2: Navegação",
+     "h2: Contato e legal"
+    ],
+    "marcas": [
+     "origem=topo",
+     "origem=guia-escolher-sistema-whatsapp",
+     "origem=guia-escolher-sistema-whatsapp"
+    ],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 91.7
+  },
+  "guias/ia-whatsapp-clinica-cfm/index.html": {
+   "seo": {
+    "titulo": "IA no WhatsApp da clínica: a resolução do CFM | RXSync",
+    "descricao": "O que a Resolução CFM nº 2.454/2026 pede de quem usa inteligência artificial no atendimento da clínica, desde quando vale e o que a IA não pode fazer.",
+    "canonical": "https://rxsync.com.br/guias/ia-whatsapp-clinica-cfm/",
+    "robots": "index, follow",
+    "og": {
+     "og:type": "article",
+     "og:site_name": "RXSync",
+     "og:url": "https://rxsync.com.br/guias/ia-whatsapp-clinica-cfm/",
+     "og:title": "IA no WhatsApp da clínica: o que diz a resolução do CFM",
+     "og:description": "O que a Resolução CFM nº 2.454/2026 pede de quem usa inteligência artificial no atendimento da clínica, desde quando vale e o que a IA não pode fazer.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "og:locale": "pt_BR",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "IA no WhatsApp da clínica: o que diz a resolução do CFM",
+     "twitter:description": "O que a Resolução CFM nº 2.454/2026 pede de quem usa inteligência artificial no atendimento da clínica, desde quando vale e o que a IA não pode fazer.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [
+     {
+      "@context": "https://schema.org",
+      "@graph": [
+       {
+        "@type": "Article",
+        "headline": "IA no WhatsApp da clínica: o que diz a resolução do CFM",
+        "description": "O que a Resolução CFM nº 2.454/2026 pede de quem usa inteligência artificial no atendimento da clínica, desde quando vale e o que a IA não pode fazer.",
+        "datePublished": "2026-10-28",
+        "dateModified": "2026-12-05",
+        "inLanguage": "pt-BR",
+        "image": "https://rxsync.com.br/assets/og-rxsync.png",
+        "mainEntityOfPage": "https://rxsync.com.br/guias/ia-whatsapp-clinica-cfm/",
+        "author": {
+         "@type": "Organization",
+         "name": "RXSync",
+         "url": "https://rxsync.com.br/"
+        },
+        "publisher": {
+         "@type": "Organization",
+         "name": "RXSync",
+         "url": "https://rxsync.com.br/",
+         "logo": {
+          "@type": "ImageObject",
+          "url": "https://rxsync.com.br/assets/icones/rxsync-512.png"
+         }
+        }
+       },
+       {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+         {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Guias",
+          "item": "https://rxsync.com.br/guias/"
+         },
+         {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "IA no WhatsApp da clínica: o que diz a resolução do CFM",
+          "item": "https://rxsync.com.br/guias/ia-whatsapp-clinica-cfm/"
+         }
+        ]
+       },
+       {
+        "@type": "FAQPage",
+        "mainEntity": [
+         {
+          "@type": "Question",
+          "name": "O CFM permite usar inteligência artificial no WhatsApp da clínica?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Sim. A resolução do CFM sobre IA não proíbe o uso no atendimento; ela pede que o paciente seja informado, que a IA não comunique diagnóstico nem decisão de tratamento e que o médico continue responsável."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "A IA precisa dizer que é IA?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "A resolução diz que o paciente tem direito de ser informado quando a IA é usada como apoio relevante no cuidado e que todo uso deve ser comunicado e explicado. O jeito mais simples é a assistente se apresentar como atendimento automático na primeira mensagem."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Uma IA que só marca consultas é de alto risco?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Não pela resolução. Ela dá os sistemas de IA para agendamento de consultas como exemplo de baixo risco. Mesmo assim, a instituição faz uma avaliação do risco e informa o nível ao usuário."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "A resolução foi suspensa?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Até a revisão deste guia, não havia notícia de suspensão. Houve contestação na Justiça; confira a situação no site do CFM antes de decidir."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "E se o paciente não quiser falar com a IA?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "A resolução pede respeito à recusa do paciente. Na prática, a assistente passa a conversa para uma pessoa da equipe quando o paciente pede."
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "titulos": [
+     "h1: IA no WhatsApp da clínica: o que diz a resolução do CFM",
+     "h2: Desde quando a resolução vale",
+     "h2: O que a resolução pede",
+     "h2: Em que nível de risco fica uma IA que marca consultas",
+     "h2: Como deixar o atendimento de acordo",
+     "h2: E a LGPD",
+     "h2: Perguntas frequentes",
+     "h3: O CFM permite usar inteligência artificial no WhatsApp da clínica?",
+     "h3: A IA precisa dizer que é IA?",
+     "h3: Uma IA que só marca consultas é de alto risco?",
+     "h3: A resolução foi suspensa?",
+     "h3: E se o paciente não quiser falar com a IA?",
+     "h2: Fontes",
+     "h2: Leia também",
+     "h2: Navegação",
+     "h2: Contato e legal"
+    ],
+    "marcas": [
+     "origem=topo",
+     "origem=guia-ia-whatsapp-clinica-cfm",
+     "origem=guia-ia-whatsapp-clinica-cfm"
+    ],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 92.8
+  },
+  "guias/index.html": {
+   "seo": {
+    "titulo": "Guias para a recepção da clínica no WhatsApp | RXSync",
+    "descricao": "Textos curtos e com fonte para a recepção da clínica: WhatsApp, agenda, faltas, lembretes, LGPD e as regras do CFM sobre IA no atendimento.",
+    "canonical": "https://rxsync.com.br/guias/",
+    "robots": "index, follow",
+    "og": {
+     "og:type": "website",
+     "og:site_name": "RXSync",
+     "og:url": "https://rxsync.com.br/guias/",
+     "og:title": "Guias da RXSync",
+     "og:description": "Textos curtos e com fonte para a recepção da clínica: WhatsApp, agenda, faltas, lembretes, LGPD e as regras do CFM sobre IA no atendimento.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "og:locale": "pt_BR",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Guias da RXSync",
+     "twitter:description": "Textos curtos e com fonte para a recepção da clínica: WhatsApp, agenda, faltas, lembretes, LGPD e as regras do CFM sobre IA no atendimento.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [
+     {
+      "@context": "https://schema.org",
+      "@graph": [
+       {
+        "@type": "CollectionPage",
+        "name": "Guias",
+        "url": "https://rxsync.com.br/guias/",
+        "inLanguage": "pt-BR",
+        "description": "Guias da RXSync sobre o atendimento da clínica pelo WhatsApp, a agenda e as regras."
+       },
+       {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+         {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Guias",
+          "item": "https://rxsync.com.br/guias/"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "titulos": [
+     "h1: Guias",
+     "h2: Atendimento",
+     "h2: Agenda e faltas",
+     "h2: Regras e dados",
+     "h2: Navegação",
+     "h2: Contato e legal"
+    ],
+    "marcas": [
+     "origem=topo",
+     "origem=guias"
+    ],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 84.3
+  },
+  "guias/lembrete-de-consulta/index.html": {
+   "seo": {
+    "titulo": "Lembrete de consulta: quando enviar e modelos | RXSync",
+    "descricao": "Lembrete de consulta: quando mandar, quantos enviar e o que escrever, com modelos para o WhatsApp da clínica e o que fazer com quem não responde.",
+    "canonical": "https://rxsync.com.br/guias/lembrete-de-consulta/",
+    "robots": "index, follow",
+    "og": {
+     "og:type": "article",
+     "og:site_name": "RXSync",
+     "og:url": "https://rxsync.com.br/guias/lembrete-de-consulta/",
+     "og:title": "Lembrete de consulta: quando enviar, quantos mandar e modelos para copiar",
+     "og:description": "Lembrete de consulta: quando mandar, quantos enviar e o que escrever, com modelos para o WhatsApp da clínica e o que fazer com quem não responde.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "og:locale": "pt_BR",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Lembrete de consulta: quando enviar, quantos mandar e modelos para copiar",
+     "twitter:description": "Lembrete de consulta: quando mandar, quantos enviar e o que escrever, com modelos para o WhatsApp da clínica e o que fazer com quem não responde.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [
+     {
+      "@context": "https://schema.org",
+      "@graph": [
+       {
+        "@type": "Article",
+        "headline": "Lembrete de consulta: quando enviar, quantos mandar e modelos para copiar",
+        "description": "Lembrete de consulta: quando mandar, quantos enviar e o que escrever, com modelos para o WhatsApp da clínica e o que fazer com quem não responde.",
+        "datePublished": "2026-12-05",
+        "dateModified": "2026-12-05",
+        "inLanguage": "pt-BR",
+        "image": "https://rxsync.com.br/assets/og-rxsync.png",
+        "mainEntityOfPage": "https://rxsync.com.br/guias/lembrete-de-consulta/",
+        "author": {
+         "@type": "Organization",
+         "name": "RXSync",
+         "url": "https://rxsync.com.br/"
+        },
+        "publisher": {
+         "@type": "Organization",
+         "name": "RXSync",
+         "url": "https://rxsync.com.br/",
+         "logo": {
+          "@type": "ImageObject",
+          "url": "https://rxsync.com.br/assets/icones/rxsync-512.png"
+         }
+        }
+       },
+       {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+         {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Guias",
+          "item": "https://rxsync.com.br/guias/"
+         },
+         {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Lembrete de consulta: quando enviar, quantos mandar e modelos para copiar",
+          "item": "https://rxsync.com.br/guias/lembrete-de-consulta/"
+         }
+        ]
+       },
+       {
+        "@type": "FAQPage",
+        "mainEntity": [
+         {
+          "@type": "Question",
+          "name": "Com quanto tempo de antecedência mandar o lembrete da consulta?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Nenhuma pesquisa fecha um horário certo. Uma revisão de estudos não achou diferença entre mandar de um a sete dias antes. Um jeito prático é mandar na véspera e mandar mais um perto da hora, com tempo para o paciente avisar se não puder vir."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Vale mandar mais de um lembrete?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Numa revisão de estudos, mais de um lembrete funcionou mais que um só. Só cuide para não cansar o paciente: quem já confirmou não precisa receber os seguintes."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "O lembrete pode dizer o motivo da consulta ou o exame?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Não é preciso. O lembrete diz dia, hora, profissional, endereço e como responder. Dado de saúde é dado sensível pela LGPD, e a lei pede usar só o necessário."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Lembrete pelo WhatsApp ou ligação?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Os dois reduziram as faltas nos estudos. Num estudo antigo dos Estados Unidos, a ligação de uma pessoa da recepção reduziu mais que a ligação automática. Um jeito comum é mandar a mensagem para todos e ligar para quem não respondeu."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "O que fazer com quem não respondeu o lembrete?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Silêncio não é confirmação. Mande mais um lembrete perto da hora e, se a recepção puder, ligue para quem continuou sem responder."
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "titulos": [
+     "h1: Lembrete de consulta: quando enviar, quantos mandar e modelos para copiar",
+     "h2: Lembrete de consulta funciona?",
+     "h2: Quando mandar o lembrete",
+     "h2: O que o lembrete diz",
+     "h2: Modelos para copiar",
+     "h2: Pelo WhatsApp, por ligação ou por SMS?",
+     "h2: Quem não respondeu ou desmarcou",
+     "h2: Como saber se está funcionando",
+     "h2: Como a RXSync faz",
+     "h2: Perguntas frequentes",
+     "h3: Com quanto tempo de antecedência mandar o lembrete da consulta?",
+     "h3: Vale mandar mais de um lembrete?",
+     "h3: O lembrete pode dizer o motivo da consulta ou o exame?",
+     "h3: Lembrete pelo WhatsApp ou ligação?",
+     "h3: O que fazer com quem não respondeu o lembrete?",
+     "h2: Fontes",
+     "h2: Leia também",
+     "h2: Navegação",
+     "h2: Contato e legal"
+    ],
+    "marcas": [
+     "origem=topo",
+     "origem=guia-lembrete-de-consulta",
+     "origem=guia-lembrete-de-consulta"
+    ],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 96.5
+  },
+  "guias/lgpd-whatsapp-recepcao/index.html": {
+   "seo": {
+    "titulo": "LGPD no WhatsApp da clínica: o que a recepção faz | RXSync",
+    "descricao": "O que a recepção pode pedir ao paciente no WhatsApp, como cuidar do celular e das senhas e o que fazer se os dados vazarem. Veja o passo a passo.",
+    "canonical": "https://rxsync.com.br/guias/lgpd-whatsapp-recepcao/",
+    "robots": "index, follow",
+    "og": {
+     "og:type": "article",
+     "og:site_name": "RXSync",
+     "og:url": "https://rxsync.com.br/guias/lgpd-whatsapp-recepcao/",
+     "og:title": "LGPD no WhatsApp da recepção: dados de pacientes sem descuido",
+     "og:description": "O que a recepção pode pedir ao paciente no WhatsApp, como cuidar do celular e das senhas e o que fazer se os dados vazarem. Veja o passo a passo.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "og:locale": "pt_BR",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "LGPD no WhatsApp da recepção: dados de pacientes sem descuido",
+     "twitter:description": "O que a recepção pode pedir ao paciente no WhatsApp, como cuidar do celular e das senhas e o que fazer se os dados vazarem. Veja o passo a passo.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [
+     {
+      "@context": "https://schema.org",
+      "@graph": [
+       {
+        "@type": "Article",
+        "headline": "LGPD no WhatsApp da recepção: dados de pacientes sem descuido",
+        "description": "O que a recepção pode pedir ao paciente no WhatsApp, como cuidar do celular e das senhas e o que fazer se os dados vazarem. Veja o passo a passo.",
+        "datePublished": "2026-12-05",
+        "dateModified": "2026-12-11",
+        "inLanguage": "pt-BR",
+        "image": "https://rxsync.com.br/assets/og-rxsync.png",
+        "mainEntityOfPage": "https://rxsync.com.br/guias/lgpd-whatsapp-recepcao/",
+        "author": {
+         "@type": "Organization",
+         "name": "RXSync",
+         "url": "https://rxsync.com.br/"
+        },
+        "publisher": {
+         "@type": "Organization",
+         "name": "RXSync",
+         "url": "https://rxsync.com.br/",
+         "logo": {
+          "@type": "ImageObject",
+          "url": "https://rxsync.com.br/assets/icones/rxsync-512.png"
+         }
+        }
+       },
+       {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+         {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Guias",
+          "item": "https://rxsync.com.br/guias/"
+         },
+         {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "LGPD no WhatsApp da recepção: dados de pacientes sem descuido",
+          "item": "https://rxsync.com.br/guias/lgpd-whatsapp-recepcao/"
+         }
+        ]
+       },
+       {
+        "@type": "FAQPage",
+        "mainEntity": [
+         {
+          "@type": "Question",
+          "name": "A clínica pode atender pacientes pelo WhatsApp pela LGPD?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Pode. A lei não proíbe nenhum aplicativo; ela pede que a clínica trate só o necessário, com segurança e com transparência. O CFM também permite o WhatsApp com o paciente, com sigilo."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Precisa pedir consentimento para falar com o paciente pelo WhatsApp?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Nem sempre. A LGPD tem outras bases além do consentimento, inclusive uma para o dado de saúde usado na tutela da saúde por profissionais e serviços de saúde. Qual base vale para cada uso da clínica é uma decisão de quem cuida da LGPD dela."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "A recepção pode usar o celular pessoal para atender os pacientes?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "O guia de segurança da ANPD para pequenas empresas sugere separar os aparelhos de uso pessoal dos de uso da empresa e, se o aparelho não tiver os mesmos cuidados dos outros equipamentos, não usá-lo para a empresa."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "O paciente pediu para apagar os dados. A clínica apaga tudo?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "A LGPD dá ao paciente o direito de pedir a eliminação dos dados desnecessários ou excessivos. O que a clínica precisa guardar por outra regra, como o prontuário, continua guardado. Responda o pedido e explique o que fica e por quê."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Se o celular da recepção for roubado, a clínica precisa avisar alguém?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Se o incidente puder trazer risco ou dano relevante aos pacientes, a clínica comunica a ANPD e os pacientes. Dados de saúde contam para essa avaliação. Veja o caminho na página de comunicação de incidente da ANPD."
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "titulos": [
+     "h1: LGPD no WhatsApp da recepção: dados de pacientes sem descuido",
+     "h2: O que a LGPD diz sobre dado de saúde",
+     "h2: O que pedir e o que não pedir pelo WhatsApp",
+     "h2: O celular, a conta e as senhas da recepção",
+     "h2: Os fornecedores que veem as conversas",
+     "h2: Os pedidos do paciente",
+     "h2: Se algo vazar",
+     "h2: Perguntas frequentes",
+     "h3: A clínica pode atender pacientes pelo WhatsApp pela LGPD?",
+     "h3: Precisa pedir consentimento para falar com o paciente pelo WhatsApp?",
+     "h3: A recepção pode usar o celular pessoal para atender os pacientes?",
+     "h3: O paciente pediu para apagar os dados. A clínica apaga tudo?",
+     "h3: Se o celular da recepção for roubado, a clínica precisa avisar alguém?",
+     "h2: Fontes",
+     "h2: Leia também",
+     "h2: Navegação",
+     "h2: Contato e legal"
+    ],
+    "marcas": [
+     "origem=topo",
+     "origem=guia-lgpd-whatsapp-recepcao",
+     "origem=guia-lgpd-whatsapp-recepcao"
+    ],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 94.3
+  },
+  "guias/lista-de-espera-e-encaixe/index.html": {
+   "seo": {
+    "titulo": "Lista de espera de consultas: como encaixar a vaga | RXSync",
+    "descricao": "Como montar a lista de espera da clínica e oferecer a vaga que abriu, sem deixar o horário vazio. Veja a diferença entre lista e encaixe.",
+    "canonical": "https://rxsync.com.br/guias/lista-de-espera-e-encaixe/",
+    "robots": "index, follow",
+    "og": {
+     "og:type": "article",
+     "og:site_name": "RXSync",
+     "og:url": "https://rxsync.com.br/guias/lista-de-espera-e-encaixe/",
+     "og:title": "Lista de espera e encaixe de consultas: como organizar",
+     "og:description": "Como montar a lista de espera da clínica e oferecer a vaga que abriu, sem deixar o horário vazio. Veja a diferença entre lista e encaixe.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "og:locale": "pt_BR",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Lista de espera e encaixe de consultas: como organizar",
+     "twitter:description": "Como montar a lista de espera da clínica e oferecer a vaga que abriu, sem deixar o horário vazio. Veja a diferença entre lista e encaixe.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [
+     {
+      "@context": "https://schema.org",
+      "@graph": [
+       {
+        "@type": "Article",
+        "headline": "Lista de espera e encaixe de consultas: como organizar",
+        "description": "Como montar a lista de espera da clínica e oferecer a vaga que abriu, sem deixar o horário vazio. Veja a diferença entre lista e encaixe.",
+        "datePublished": "2026-12-05",
+        "dateModified": "2026-12-11",
+        "inLanguage": "pt-BR",
+        "image": "https://rxsync.com.br/assets/og-rxsync.png",
+        "mainEntityOfPage": "https://rxsync.com.br/guias/lista-de-espera-e-encaixe/",
+        "author": {
+         "@type": "Organization",
+         "name": "RXSync",
+         "url": "https://rxsync.com.br/"
+        },
+        "publisher": {
+         "@type": "Organization",
+         "name": "RXSync",
+         "url": "https://rxsync.com.br/",
+         "logo": {
+          "@type": "ImageObject",
+          "url": "https://rxsync.com.br/assets/icones/rxsync-512.png"
+         }
+        }
+       },
+       {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+         {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Guias",
+          "item": "https://rxsync.com.br/guias/"
+         },
+         {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Lista de espera e encaixe de consultas: como organizar",
+          "item": "https://rxsync.com.br/guias/lista-de-espera-e-encaixe/"
+         }
+        ]
+       },
+       {
+        "@type": "FAQPage",
+        "mainEntity": [
+         {
+          "@type": "Question",
+          "name": "Qual a diferença entre lista de espera e encaixe?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Na lista de espera, o paciente aguarda uma vaga que abrir na agenda, por desmarcação ou falta avisada. No encaixe, a clínica põe uma consulta a mais num horário que já está ocupado ou entre dois horários, por decisão do médico."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Quem deve entrar primeiro na lista de espera?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "A ordem é da clínica. O mais comum é a ordem de chegada, com exceções que o médico define. Deixe a regra escrita, para a recepção não decidir caso a caso."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Quanto tempo dar para o paciente aceitar a vaga?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Um prazo curto e dito na mensagem, para a vaga não ficar parada. Se ele não responder no prazo, a vaga vai para o próximo da lista."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Marcar pacientes a mais, contando com a falta, funciona?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "A prova é incerta. Uma revisão sistemática não conseguiu dizer se marcar a mais reduz o problema; a mesma revisão achou mais apoio para o lembrete antes da consulta dirigido a esses pacientes (fonte: Oikonomidi e outros, JAMIA, 2023)."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Que dados guardar na lista de espera?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Só o necessário para oferecer a vaga: o nome, o contato, o médico ou o tipo de consulta e os dias e horários que servem ao paciente."
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "titulos": [
+     "h1: Lista de espera e encaixe de consultas: como organizar",
+     "h2: Lista de espera e encaixe não são a mesma coisa",
+     "h2: Como montar a lista de espera",
+     "h2: Como oferecer a vaga que abriu",
+     "h2: Encaixe: quando faz sentido",
+     "h2: Marcar a mais contando com a falta",
+     "h2: Perguntas frequentes",
+     "h3: Qual a diferença entre lista de espera e encaixe?",
+     "h3: Quem deve entrar primeiro na lista de espera?",
+     "h3: Quanto tempo dar para o paciente aceitar a vaga?",
+     "h3: Marcar pacientes a mais, contando com a falta, funciona?",
+     "h3: Que dados guardar na lista de espera?",
+     "h2: Fontes",
+     "h2: Leia também",
+     "h2: Navegação",
+     "h2: Contato e legal"
+    ],
+    "marcas": [
+     "origem=topo",
+     "origem=guia-lista-de-espera-e-encaixe",
+     "origem=guia-lista-de-espera-e-encaixe"
+    ],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 90.4
+  },
+  "guias/mensagens-prontas-recepcao/index.html": {
+   "seo": {
+    "titulo": "Mensagens prontas para a recepção da clínica | RXSync",
+    "descricao": "Modelos de mensagem para o WhatsApp da recepção, de boas-vindas a lembrete, valor da consulta e urgência, dentro das regras do CFM.",
+    "canonical": "https://rxsync.com.br/guias/mensagens-prontas-recepcao/",
+    "robots": "index, follow",
+    "og": {
+     "og:type": "article",
+     "og:site_name": "RXSync",
+     "og:url": "https://rxsync.com.br/guias/mensagens-prontas-recepcao/",
+     "og:title": "Mensagens prontas para a recepção da clínica: modelos para copiar",
+     "og:description": "Modelos de mensagem para o WhatsApp da recepção, de boas-vindas a lembrete, valor da consulta e urgência, dentro das regras do CFM.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "og:locale": "pt_BR",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Mensagens prontas para a recepção da clínica: modelos para copiar",
+     "twitter:description": "Modelos de mensagem para o WhatsApp da recepção, de boas-vindas a lembrete, valor da consulta e urgência, dentro das regras do CFM.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [
+     {
+      "@context": "https://schema.org",
+      "@graph": [
+       {
+        "@type": "Article",
+        "headline": "Mensagens prontas para a recepção da clínica: modelos para copiar",
+        "description": "Modelos de mensagem para o WhatsApp da recepção, de boas-vindas a lembrete, valor da consulta e urgência, dentro das regras do CFM.",
+        "datePublished": "2026-10-28",
+        "dateModified": "2026-12-05",
+        "inLanguage": "pt-BR",
+        "image": "https://rxsync.com.br/assets/og-rxsync.png",
+        "mainEntityOfPage": "https://rxsync.com.br/guias/mensagens-prontas-recepcao/",
+        "author": {
+         "@type": "Organization",
+         "name": "RXSync",
+         "url": "https://rxsync.com.br/"
+        },
+        "publisher": {
+         "@type": "Organization",
+         "name": "RXSync",
+         "url": "https://rxsync.com.br/",
+         "logo": {
+          "@type": "ImageObject",
+          "url": "https://rxsync.com.br/assets/icones/rxsync-512.png"
+         }
+        }
+       },
+       {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+         {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Guias",
+          "item": "https://rxsync.com.br/guias/"
+         },
+         {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Mensagens prontas para a recepção da clínica: modelos para copiar",
+          "item": "https://rxsync.com.br/guias/mensagens-prontas-recepcao/"
+         }
+        ]
+       },
+       {
+        "@type": "FAQPage",
+        "mainEntity": [
+         {
+          "@type": "Question",
+          "name": "A recepção pode mandar o valor da consulta pelo WhatsApp?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Pode. A resolução do CFM sobre publicidade permite informar o valor das consultas e as formas de pagamento, além dos horários e de como marcar."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "O que uma mensagem da clínica não pode ter?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Promessa de resultado de tratamento, orientação sobre sintoma, remédio ou exame, depoimento de paciente e qualquer texto que cause medo."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Como responder quando o paciente pede orientação médica pela mensagem?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "A recepção não orienta. Ela avisa que passou a dúvida ao médico, diz quando o paciente terá retorno e, se for o caso, oferece uma consulta."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Vale mandar mensagem em áudio?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Para avisos da clínica, o texto é mais prático: o paciente lê quando puder e não precisa ouvir em público. Mas a clínica deve aceitar e ouvir os áudios dos pacientes, porque muita gente prefere mandar assim."
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "titulos": [
+     "h1: Mensagens prontas para a recepção da clínica: modelos para copiar",
+     "h2: As regras antes dos modelos",
+     "h2: Primeiro contato",
+     "h2: Agenda",
+     "h2: Situações delicadas",
+     "h2: Como usar os modelos",
+     "h2: Perguntas frequentes",
+     "h3: A recepção pode mandar o valor da consulta pelo WhatsApp?",
+     "h3: O que uma mensagem da clínica não pode ter?",
+     "h3: Como responder quando o paciente pede orientação médica pela mensagem?",
+     "h3: Vale mandar mensagem em áudio?",
+     "h2: Fontes",
+     "h2: Leia também",
+     "h2: Navegação",
+     "h2: Contato e legal"
+    ],
+    "marcas": [
+     "origem=topo",
+     "origem=guia-mensagens-prontas-recepcao",
+     "origem=guia-mensagens-prontas-recepcao"
+    ],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 91.8
+  },
+  "guias/paciente-manda-audio/index.html": {
+   "seo": {
+    "titulo": "Paciente manda áudio na clínica: como responder | RXSync",
+    "descricao": "O paciente mandou áudio no WhatsApp da clínica? Veja como a recepção responde sem perder informação e quando vale pedir para escrever.",
+    "canonical": "https://rxsync.com.br/guias/paciente-manda-audio/",
+    "robots": "index, follow",
+    "og": {
+     "og:type": "article",
+     "og:site_name": "RXSync",
+     "og:url": "https://rxsync.com.br/guias/paciente-manda-audio/",
+     "og:title": "Paciente que manda áudio no WhatsApp da clínica: como a recepção responde",
+     "og:description": "O paciente mandou áudio no WhatsApp da clínica? Veja como a recepção responde sem perder informação e quando vale pedir para escrever.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "og:locale": "pt_BR",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Paciente que manda áudio no WhatsApp da clínica: como a recepção responde",
+     "twitter:description": "O paciente mandou áudio no WhatsApp da clínica? Veja como a recepção responde sem perder informação e quando vale pedir para escrever.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [
+     {
+      "@context": "https://schema.org",
+      "@graph": [
+       {
+        "@type": "Article",
+        "headline": "Paciente que manda áudio no WhatsApp da clínica: como a recepção responde",
+        "description": "O paciente mandou áudio no WhatsApp da clínica? Veja como a recepção responde sem perder informação e quando vale pedir para escrever.",
+        "datePublished": "2026-12-05",
+        "dateModified": "2026-12-11",
+        "inLanguage": "pt-BR",
+        "image": "https://rxsync.com.br/assets/og-rxsync.png",
+        "mainEntityOfPage": "https://rxsync.com.br/guias/paciente-manda-audio/",
+        "author": {
+         "@type": "Organization",
+         "name": "RXSync",
+         "url": "https://rxsync.com.br/"
+        },
+        "publisher": {
+         "@type": "Organization",
+         "name": "RXSync",
+         "url": "https://rxsync.com.br/",
+         "logo": {
+          "@type": "ImageObject",
+          "url": "https://rxsync.com.br/assets/icones/rxsync-512.png"
+         }
+        }
+       },
+       {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+         {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Guias",
+          "item": "https://rxsync.com.br/guias/"
+         },
+         {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Paciente que manda áudio no WhatsApp da clínica: como a recepção responde",
+          "item": "https://rxsync.com.br/guias/paciente-manda-audio/"
+         }
+        ]
+       },
+       {
+        "@type": "FAQPage",
+        "mainEntity": [
+         {
+          "@type": "Question",
+          "name": "A clínica pode pedir para o paciente escrever em vez de mandar áudio?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Pode pedir com jeito, mas não deve exigir. Há quem não consiga escrever, quem esteja dirigindo ou quem só use áudio. O que funciona é aceitar o áudio e responder por escrito, com o que foi entendido."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "A recepção deve responder em áudio ou por escrito?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Por escrito, na maior parte das vezes. O dia, a hora e o endereço ficam registrados na conversa, e o paciente consegue achar de novo sem ouvir tudo."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "E se o áudio falar de sintoma ou remédio?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "A recepção não responde sobre saúde. Ela diz que vai passar ao médico, registra o pedido e, se for urgência, dá a orientação de urgência que a clínica combinou."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "A transcrição automática de áudio erra?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Pode errar. O próprio artigo do modelo de transcrição Whisper cita trechos cortados e textos que não têm a ver com o áudio. Por isso, a resposta sempre confirma por escrito o que foi entendido."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "O áudio do paciente é dado sensível?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Quando fala de saúde, sim: dado de saúde é dado pessoal sensível pela LGPD. A clínica guarda só o necessário e trata o áudio como trata o resto da conversa."
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "titulos": [
+     "h1: Paciente que manda áudio no WhatsApp da clínica: como a recepção responde",
+     "h2: Por que tanto paciente manda áudio",
+     "h2: Como a recepção responde um áudio",
+     "h2: Quando o áudio fala de saúde",
+     "h2: A transcrição automática ajuda, mas pode errar",
+     "h2: Perguntas frequentes",
+     "h3: A clínica pode pedir para o paciente escrever em vez de mandar áudio?",
+     "h3: A recepção deve responder em áudio ou por escrito?",
+     "h3: E se o áudio falar de sintoma ou remédio?",
+     "h3: A transcrição automática de áudio erra?",
+     "h3: O áudio do paciente é dado sensível?",
+     "h2: Fontes",
+     "h2: Leia também",
+     "h2: Navegação",
+     "h2: Contato e legal"
+    ],
+    "marcas": [
+     "origem=topo",
+     "origem=guia-paciente-manda-audio",
+     "origem=guia-paciente-manda-audio"
+    ],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 90.4
+  },
+  "guias/paciente-sem-resposta-whatsapp/index.html": {
+   "seo": {
+    "titulo": "Paciente sem resposta no WhatsApp da clínica | RXSync",
+    "descricao": "Por que as mensagens dos pacientes ficam sem resposta no WhatsApp da clínica e como organizar a recepção para nenhuma ficar para trás.",
+    "canonical": "https://rxsync.com.br/guias/paciente-sem-resposta-whatsapp/",
+    "robots": "index, follow",
+    "og": {
+     "og:type": "article",
+     "og:site_name": "RXSync",
+     "og:url": "https://rxsync.com.br/guias/paciente-sem-resposta-whatsapp/",
+     "og:title": "Paciente sem resposta no WhatsApp da clínica: por que acontece e como organizar",
+     "og:description": "Por que as mensagens dos pacientes ficam sem resposta no WhatsApp da clínica e como organizar a recepção para nenhuma ficar para trás.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "og:locale": "pt_BR",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Paciente sem resposta no WhatsApp da clínica: por que acontece e como organizar",
+     "twitter:description": "Por que as mensagens dos pacientes ficam sem resposta no WhatsApp da clínica e como organizar a recepção para nenhuma ficar para trás.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [
+     {
+      "@context": "https://schema.org",
+      "@graph": [
+       {
+        "@type": "Article",
+        "headline": "Paciente sem resposta no WhatsApp da clínica: por que acontece e como organizar",
+        "description": "Por que as mensagens dos pacientes ficam sem resposta no WhatsApp da clínica e como organizar a recepção para nenhuma ficar para trás.",
+        "datePublished": "2026-10-28",
+        "dateModified": "2026-12-05",
+        "inLanguage": "pt-BR",
+        "image": "https://rxsync.com.br/assets/og-rxsync.png",
+        "mainEntityOfPage": "https://rxsync.com.br/guias/paciente-sem-resposta-whatsapp/",
+        "author": {
+         "@type": "Organization",
+         "name": "RXSync",
+         "url": "https://rxsync.com.br/"
+        },
+        "publisher": {
+         "@type": "Organization",
+         "name": "RXSync",
+         "url": "https://rxsync.com.br/",
+         "logo": {
+          "@type": "ImageObject",
+          "url": "https://rxsync.com.br/assets/icones/rxsync-512.png"
+         }
+        }
+       },
+       {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+         {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Guias",
+          "item": "https://rxsync.com.br/guias/"
+         },
+         {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Paciente sem resposta no WhatsApp da clínica: por que acontece e como organizar",
+          "item": "https://rxsync.com.br/guias/paciente-sem-resposta-whatsapp/"
+         }
+        ]
+       },
+       {
+        "@type": "FAQPage",
+        "mainEntity": [
+         {
+          "@type": "Question",
+          "name": "Quanto tempo a clínica pode demorar para responder no WhatsApp?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Não existe um prazo oficial. O que funciona é combinar um tempo que a equipe consegue cumprir no horário de atendimento e, fora dele, avisar quando a clínica volta a responder."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "A recepção pode responder dúvida sobre sintoma ou remédio pelo WhatsApp?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Não. A recepção cuida de agenda, valores e informações da clínica. Dúvida clínica vai para o médico, que decide se responde ou se o paciente precisa de consulta."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Resposta automática fora do horário resolve?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Ajuda nas perguntas que se repetem e fora do horário, desde que diga que é automática e passe a conversa para uma pessoa quando o paciente pede ou quando é urgente."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "O que fazer com as mensagens que chegaram à noite e no fim de semana?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Comece o dia pelas conversas mais antigas sem resposta. No que depende do médico, diga ao paciente quando ele vai ter retorno."
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "titulos": [
+     "h1: Paciente sem resposta no WhatsApp da clínica: por que acontece e como organizar",
+     "h2: Por que a mensagem fica sem resposta",
+     "h2: O que se sabe sobre a espera do paciente",
+     "h2: Como organizar a recepção",
+     "h2: O que a recepção pode responder e o que não pode",
+     "h2: Atendimento automático fora do horário",
+     "h2: Perguntas frequentes",
+     "h3: Quanto tempo a clínica pode demorar para responder no WhatsApp?",
+     "h3: A recepção pode responder dúvida sobre sintoma ou remédio pelo WhatsApp?",
+     "h3: Resposta automática fora do horário resolve?",
+     "h3: O que fazer com as mensagens que chegaram à noite e no fim de semana?",
+     "h2: Fontes",
+     "h2: Leia também",
+     "h2: Navegação",
+     "h2: Contato e legal"
+    ],
+    "marcas": [
+     "origem=topo",
+     "origem=guia-paciente-sem-resposta-whatsapp",
+     "origem=guia-paciente-sem-resposta-whatsapp"
+    ],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 92.6
+  },
+  "guias/reduzir-faltas-consultorio/index.html": {
+   "seo": {
+    "titulo": "Como reduzir faltas no consultório | RXSync",
+    "descricao": "Lembrete na véspera, jeito fácil de desmarcar e lista de espera: o que as pesquisas mostram para reduzir as faltas dos pacientes, e como medir a sua.",
+    "canonical": "https://rxsync.com.br/guias/reduzir-faltas-consultorio/",
+    "robots": "index, follow",
+    "og": {
+     "og:type": "article",
+     "og:site_name": "RXSync",
+     "og:url": "https://rxsync.com.br/guias/reduzir-faltas-consultorio/",
+     "og:title": "Como reduzir faltas no consultório: o que tem prova e o que não funciona",
+     "og:description": "Lembrete na véspera, jeito fácil de desmarcar e lista de espera: o que as pesquisas mostram para reduzir as faltas dos pacientes, e como medir a sua.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "og:locale": "pt_BR",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Como reduzir faltas no consultório: o que tem prova e o que não funciona",
+     "twitter:description": "Lembrete na véspera, jeito fácil de desmarcar e lista de espera: o que as pesquisas mostram para reduzir as faltas dos pacientes, e como medir a sua.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [
+     {
+      "@context": "https://schema.org",
+      "@graph": [
+       {
+        "@type": "Article",
+        "headline": "Como reduzir faltas no consultório: o que tem prova e o que não funciona",
+        "description": "Lembrete na véspera, jeito fácil de desmarcar e lista de espera: o que as pesquisas mostram para reduzir as faltas dos pacientes, e como medir a sua.",
+        "datePublished": "2026-10-28",
+        "dateModified": "2026-12-05",
+        "inLanguage": "pt-BR",
+        "image": "https://rxsync.com.br/assets/og-rxsync.png",
+        "mainEntityOfPage": "https://rxsync.com.br/guias/reduzir-faltas-consultorio/",
+        "author": {
+         "@type": "Organization",
+         "name": "RXSync",
+         "url": "https://rxsync.com.br/"
+        },
+        "publisher": {
+         "@type": "Organization",
+         "name": "RXSync",
+         "url": "https://rxsync.com.br/",
+         "logo": {
+          "@type": "ImageObject",
+          "url": "https://rxsync.com.br/assets/icones/rxsync-512.png"
+         }
+        }
+       },
+       {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+         {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Guias",
+          "item": "https://rxsync.com.br/guias/"
+         },
+         {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Como reduzir faltas no consultório: o que tem prova e o que não funciona",
+          "item": "https://rxsync.com.br/guias/reduzir-faltas-consultorio/"
+         }
+        ]
+       },
+       {
+        "@type": "FAQPage",
+        "mainEntity": [
+         {
+          "@type": "Question",
+          "name": "Quando mandar o lembrete da consulta?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "O que tem mais prova é o lembrete por mensagem. Na véspera, cerca de um dia antes, foi o horário que mais reduziu as faltas num estudo grande, ainda sem revisão. O lembrete precisa chegar a tempo de o paciente reorganizar o dia e desmarcar."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Paciente que não respondeu o lembrete confirmou?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Não. Silêncio não é confirmação. Vale tentar de novo e, perto da hora, ligar para quem não respondeu."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Cobrar multa de quem falta resolve?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "A pesquisa mais forte sobre isso não achou diferença: com multa ou sem multa, as faltas ficaram iguais. Explicar a consequência da falta e facilitar o desmarque tem mais prova."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "O que fazer com o horário de quem desmarcou?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Ofereça a vaga para quem está na lista de espera, uma pessoa de cada vez, com um prazo curto para responder."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Como saber a taxa de faltas da minha clínica?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Some as faltas do mês e divida pelo total de consultas marcadas que não foram desmarcadas. Compare mês a mês, sempre do mesmo jeito."
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "titulos": [
+     "h1: Como reduzir faltas no consultório: o que tem prova e o que não funciona",
+     "h2: Primeiro, meça a sua taxa de faltas",
+     "h2: O lembrete é o que mais tem prova",
+     "h2: Como montar os lembretes",
+     "h2: Explique a consequência, sem ameaçar",
+     "h2: Ocupe a vaga que abriu",
+     "h2: Como a RXSync faz",
+     "h2: Perguntas frequentes",
+     "h3: Quando mandar o lembrete da consulta?",
+     "h3: Paciente que não respondeu o lembrete confirmou?",
+     "h3: Cobrar multa de quem falta resolve?",
+     "h3: O que fazer com o horário de quem desmarcou?",
+     "h3: Como saber a taxa de faltas da minha clínica?",
+     "h2: Fontes",
+     "h2: Leia também",
+     "h2: Navegação",
+     "h2: Contato e legal"
+    ],
+    "marcas": [
+     "origem=topo",
+     "origem=guia-reduzir-faltas-consultorio",
+     "origem=guia-reduzir-faltas-consultorio"
+    ],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 93
+  },
+  "guias/secretaria-virtual/index.html": {
+   "seo": {
+    "titulo": "Secretária virtual para consultório: IA ou pessoa? | RXSync",
+    "descricao": "O que muda entre uma pessoa que atende de longe e um atendimento automático no WhatsApp da clínica, no horário, no sigilo, na LGPD e nas regras do CFM.",
+    "canonical": "https://rxsync.com.br/guias/secretaria-virtual/",
+    "robots": "index, follow",
+    "og": {
+     "og:type": "article",
+     "og:site_name": "RXSync",
+     "og:url": "https://rxsync.com.br/guias/secretaria-virtual/",
+     "og:title": "Secretária virtual para consultório: IA ou pessoa remota?",
+     "og:description": "O que muda entre uma pessoa que atende de longe e um atendimento automático no WhatsApp da clínica, no horário, no sigilo, na LGPD e nas regras do CFM.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "og:locale": "pt_BR",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Secretária virtual para consultório: IA ou pessoa remota?",
+     "twitter:description": "O que muda entre uma pessoa que atende de longe e um atendimento automático no WhatsApp da clínica, no horário, no sigilo, na LGPD e nas regras do CFM.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [
+     {
+      "@context": "https://schema.org",
+      "@graph": [
+       {
+        "@type": "Article",
+        "headline": "Secretária virtual para consultório: IA ou pessoa remota?",
+        "description": "O que muda entre uma pessoa que atende de longe e um atendimento automático no WhatsApp da clínica, no horário, no sigilo, na LGPD e nas regras do CFM.",
+        "datePublished": "2026-12-05",
+        "dateModified": "2026-12-05",
+        "inLanguage": "pt-BR",
+        "image": "https://rxsync.com.br/assets/og-rxsync.png",
+        "mainEntityOfPage": "https://rxsync.com.br/guias/secretaria-virtual/",
+        "author": {
+         "@type": "Organization",
+         "name": "RXSync",
+         "url": "https://rxsync.com.br/"
+        },
+        "publisher": {
+         "@type": "Organization",
+         "name": "RXSync",
+         "url": "https://rxsync.com.br/",
+         "logo": {
+          "@type": "ImageObject",
+          "url": "https://rxsync.com.br/assets/icones/rxsync-512.png"
+         }
+        }
+       },
+       {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+         {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Guias",
+          "item": "https://rxsync.com.br/guias/"
+         },
+         {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Secretária virtual para consultório: IA ou pessoa remota?",
+          "item": "https://rxsync.com.br/guias/secretaria-virtual/"
+         }
+        ]
+       },
+       {
+        "@type": "FAQPage",
+        "mainEntity": [
+         {
+          "@type": "Question",
+          "name": "Secretária virtual é uma pessoa ou uma IA?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "As duas coisas são chamadas assim. Pode ser uma pessoa que atende o WhatsApp e o telefone da clínica de longe, ou um atendimento automático, feito por inteligência artificial, que responde e marca consultas."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "A IA pode atender o paciente no WhatsApp?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Pode. A resolução do CFM sobre IA pede que o paciente seja informado, proíbe a IA de comunicar diagnóstico ou decisão de tratamento e dá a IA de agendamento como exemplo de baixo risco."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "A pessoa remota precisa assinar algo sobre sigilo?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "É o recomendado. O Código de Ética proíbe o médico de deixar quem não tem dever de sigilo mexer no prontuário, e a LGPD diz que quem trata dados em nome da clínica segue as instruções dela. Um contrato com sigilo e com as regras de uso dos dados cobre as duas coisas."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Dá para usar as duas juntas?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Dá. A IA responde o que é de rotina a qualquer hora e passa para uma pessoa o que pede conversa: a pessoa da clínica ou a pessoa remota."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Qual das duas custa menos?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Depende do volume de mensagens, do horário que a clínica quer cobrir e do contrato. Compare o valor mensal de cada uma com o que ela faz de fato, e não só o preço."
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "titulos": [
+     "h1: Secretária virtual para consultório: IA ou pessoa remota?",
+     "h2: As duas coisas que se chamam secretária virtual",
+     "h2: O que cada uma faz",
+     "h2: A demora pesa nos dois casos",
+     "h2: O que a IA precisa seguir",
+     "h2: Sigilo e LGPD nos dois casos",
+     "h2: Como decidir",
+     "h2: Perguntas frequentes",
+     "h3: Secretária virtual é uma pessoa ou uma IA?",
+     "h3: A IA pode atender o paciente no WhatsApp?",
+     "h3: A pessoa remota precisa assinar algo sobre sigilo?",
+     "h3: Dá para usar as duas juntas?",
+     "h3: Qual das duas custa menos?",
+     "h2: Fontes",
+     "h2: Leia também",
+     "h2: Navegação",
+     "h2: Contato e legal"
+    ],
+    "marcas": [
+     "origem=topo",
+     "origem=guia-secretaria-virtual",
+     "origem=guia-secretaria-virtual"
+    ],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 92.1
+  },
+  "guias/whatsapp-pessoal-e-da-clinica/index.html": {
+   "seo": {
+    "titulo": "Como separar o WhatsApp pessoal e o da clínica | RXSync",
+    "descricao": "Por que vale ter um número só da clínica, como levar os pacientes do celular pessoal do médico para ele e o que diz o CFM sobre o WhatsApp com o paciente.",
+    "canonical": "https://rxsync.com.br/guias/whatsapp-pessoal-e-da-clinica/",
+    "robots": "index, follow",
+    "og": {
+     "og:type": "article",
+     "og:site_name": "RXSync",
+     "og:url": "https://rxsync.com.br/guias/whatsapp-pessoal-e-da-clinica/",
+     "og:title": "Como separar o WhatsApp pessoal do médico do WhatsApp da clínica",
+     "og:description": "Por que vale ter um número só da clínica, como levar os pacientes do celular pessoal do médico para ele e o que diz o CFM sobre o WhatsApp com o paciente.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "og:locale": "pt_BR",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Como separar o WhatsApp pessoal do médico do WhatsApp da clínica",
+     "twitter:description": "Por que vale ter um número só da clínica, como levar os pacientes do celular pessoal do médico para ele e o que diz o CFM sobre o WhatsApp com o paciente.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [
+     {
+      "@context": "https://schema.org",
+      "@graph": [
+       {
+        "@type": "Article",
+        "headline": "Como separar o WhatsApp pessoal do médico do WhatsApp da clínica",
+        "description": "Por que vale ter um número só da clínica, como levar os pacientes do celular pessoal do médico para ele e o que diz o CFM sobre o WhatsApp com o paciente.",
+        "datePublished": "2026-10-28",
+        "dateModified": "2026-12-05",
+        "inLanguage": "pt-BR",
+        "image": "https://rxsync.com.br/assets/og-rxsync.png",
+        "mainEntityOfPage": "https://rxsync.com.br/guias/whatsapp-pessoal-e-da-clinica/",
+        "author": {
+         "@type": "Organization",
+         "name": "RXSync",
+         "url": "https://rxsync.com.br/"
+        },
+        "publisher": {
+         "@type": "Organization",
+         "name": "RXSync",
+         "url": "https://rxsync.com.br/",
+         "logo": {
+          "@type": "ImageObject",
+          "url": "https://rxsync.com.br/assets/icones/rxsync-512.png"
+         }
+        }
+       },
+       {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+         {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Guias",
+          "item": "https://rxsync.com.br/guias/"
+         },
+         {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Como separar o WhatsApp pessoal do médico do WhatsApp da clínica",
+          "item": "https://rxsync.com.br/guias/whatsapp-pessoal-e-da-clinica/"
+         }
+        ]
+       },
+       {
+        "@type": "FAQPage",
+        "mainEntity": [
+         {
+          "@type": "Question",
+          "name": "O médico pode falar com o paciente pelo WhatsApp?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Pode. O CFM permite o WhatsApp entre médico e paciente, com sigilo. Com quem já é paciente, serve para tirar dúvidas e passar orientações, e o que for relevante vai para o prontuário."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "É proibido usar o número pessoal do médico com os pacientes?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Não há uma proibição com essas palavras. Separar é uma questão de organização, de sigilo e de descanso do médico, e deixa a conversa com a clínica, não com uma pessoa."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Como avisar os pacientes do número novo?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Mande uma mensagem curta do número pessoal com o número da clínica, coloque o número novo na receita, no cartão e no site, e responda quem insistir no pessoal com o mesmo aviso, com educação."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Quem responde o número da clínica?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "A recepção, com horários combinados. O que depende do médico é passado a ele, que responde pela clínica ou chama o paciente para a consulta."
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "titulos": [
+     "h1: Como separar o WhatsApp pessoal do médico do WhatsApp da clínica",
+     "h2: Por que separar",
+     "h2: O que diz o CFM sobre o WhatsApp com o paciente",
+     "h2: Como fazer a mudança",
+     "h2: O WhatsApp da clínica com atendimento automático",
+     "h2: Perguntas frequentes",
+     "h3: O médico pode falar com o paciente pelo WhatsApp?",
+     "h3: É proibido usar o número pessoal do médico com os pacientes?",
+     "h3: Como avisar os pacientes do número novo?",
+     "h3: Quem responde o número da clínica?",
+     "h2: Fontes",
+     "h2: Leia também",
+     "h2: Navegação",
+     "h2: Contato e legal"
+    ],
+    "marcas": [
+     "origem=topo",
+     "origem=guia-whatsapp-pessoal-e-da-clinica",
+     "origem=guia-whatsapp-pessoal-e-da-clinica"
+    ],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 90.2
+  },
+  "index.html": {
+   "seo": {
+    "titulo": "Secretária virtual com IA no WhatsApp para clínicas | RXSync",
+    "descricao": "Assistente virtual com IA que atende pacientes no WhatsApp 24h, marca consultas e manda lembretes. 7 dias grátis, sem cartão. A partir de R$&nbsp;299/mês.",
+    "canonical": "https://rxsync.com.br/",
+    "robots": "index, follow",
+    "og": {
+     "og:type": "website",
+     "og:site_name": "RXSync",
+     "og:url": "https://rxsync.com.br/",
+     "og:title": "Sua clínica responde e marca consultas no WhatsApp, 24 horas",
+     "og:description": "Assistente virtual para clínicas e consultórios. Teste 7 dias grátis no WhatsApp da clínica, sem cartão.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "og:locale": "pt_BR",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Sua clínica responde e marca consultas no WhatsApp, 24 horas",
+     "twitter:description": "Assistente virtual para clínicas e consultórios. Teste 7 dias grátis no WhatsApp da clínica, sem cartão.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [
+     {
+      "@context": "https://schema.org",
+      "@graph": [
+       {
+        "@type": "Organization",
+        "@id": "https://rxsync.com.br/#organizacao",
+        "name": "RXSync",
+        "alternateName": "RXSync Tecnologia e Automação em Saúde",
+        "url": "https://rxsync.com.br/",
+        "logo": "https://rxsync.com.br/assets/logo-rxsync.png",
+        "email": "contato@rxsync.com.br",
+        "taxID": "52.970.673/0001-78",
+        "address": {
+         "@type": "PostalAddress",
+         "addressLocality": "Florianópolis",
+         "addressRegion": "SC",
+         "addressCountry": "BR"
+        },
+        "areaServed": {
+         "@type": "Country",
+         "name": "Brasil"
+        }
+       },
+       {
+        "@type": "WebSite",
+        "@id": "https://rxsync.com.br/#site",
+        "url": "https://rxsync.com.br/",
+        "name": "RXSync",
+        "inLanguage": "pt-BR",
+        "publisher": {
+         "@id": "https://rxsync.com.br/#organizacao"
+        }
+       },
+       {
+        "@type": "SoftwareApplication",
+        "@id": "https://rxsync.com.br/#app",
+        "name": "RXSync",
+        "applicationCategory": "BusinessApplication",
+        "applicationSubCategory": "Assistente virtual de atendimento e agendamento pelo WhatsApp para clínicas",
+        "operatingSystem": "Web",
+        "inLanguage": "pt-BR",
+        "publisher": {
+         "@id": "https://rxsync.com.br/#organizacao"
+        },
+        "description": "Assistente virtual com IA que atende os pacientes da clínica pelo WhatsApp 24 horas, marca e remarca consultas na agenda inclusa e envia lembretes com confirmação de presença.",
+        "offers": [
+         {
+          "@type": "Offer",
+          "name": "Essencial (mensal)",
+          "price": "299.00",
+          "priceCurrency": "BRL",
+          "priceSpecification": {
+           "@type": "UnitPriceSpecification",
+           "price": "299.00",
+           "priceCurrency": "BRL",
+           "unitCode": "MON",
+           "referenceQuantity": {
+            "@type": "QuantitativeValue",
+            "value": 1,
+            "unitCode": "MON"
+           }
+          }
+         },
+         {
+          "@type": "Offer",
+          "name": "Gestão Inteligente (mensal)",
+          "price": "599.00",
+          "priceCurrency": "BRL",
+          "priceSpecification": {
+           "@type": "UnitPriceSpecification",
+           "price": "599.00",
+           "priceCurrency": "BRL",
+           "unitCode": "MON",
+           "referenceQuantity": {
+            "@type": "QuantitativeValue",
+            "value": 1,
+            "unitCode": "MON"
+           }
+          }
+         },
+         {
+          "@type": "Offer",
+          "name": "Essencial (anual parcelado em 12 vezes)",
+          "price": "269.10",
+          "priceCurrency": "BRL",
+          "priceSpecification": {
+           "@type": "UnitPriceSpecification",
+           "price": "269.10",
+           "priceCurrency": "BRL",
+           "unitCode": "MON",
+           "billingDuration": 12,
+           "referenceQuantity": {
+            "@type": "QuantitativeValue",
+            "value": 1,
+            "unitCode": "MON"
+           }
+          }
+         },
+         {
+          "@type": "Offer",
+          "name": "Gestão Inteligente (anual parcelado em 12 vezes)",
+          "price": "539.10",
+          "priceCurrency": "BRL",
+          "priceSpecification": {
+           "@type": "UnitPriceSpecification",
+           "price": "539.10",
+           "priceCurrency": "BRL",
+           "unitCode": "MON",
+           "billingDuration": 12,
+           "referenceQuantity": {
+            "@type": "QuantitativeValue",
+            "value": 1,
+            "unitCode": "MON"
+           }
+          }
+         },
+         {
+          "@type": "Offer",
+          "name": "Essencial (anual à vista)",
+          "price": "2990.00",
+          "priceCurrency": "BRL"
+         },
+         {
+          "@type": "Offer",
+          "name": "Gestão Inteligente (anual à vista)",
+          "price": "5990.00",
+          "priceCurrency": "BRL"
+         },
+         {
+          "@type": "Offer",
+          "name": "Implantação completa (opcional, uma vez só)",
+          "price": "999.00",
+          "priceCurrency": "BRL"
+         }
+        ]
+       },
+       {
+        "@type": "FAQPage",
+        "mainEntity": [
+         {
+          "@type": "Question",
+          "name": "O que é a RXSync?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "A RXSync é uma assistente virtual com inteligência artificial que atende os pacientes da clínica pelo WhatsApp, a qualquer hora. Ela responde valores, convênios e horários, marca e remarca consultas na agenda inclusa, manda lembretes com confirmação de presença e passa para a equipe quem pede uma pessoa."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Para quem é?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "É para clínicas e consultórios com hora marcada que recebem pacientes pelo WhatsApp: médicos, dentistas, psicólogos, fisioterapeutas e clínicas de estética, entre outros. Serve para quem atende sozinho e para clínicas com recepção."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Quanto custa?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "O Essencial custa R$ 299 por mês, e o Gestão Inteligente, R$ 599 por mês. No anual, o Essencial sai por 12x de R$ 269,10 ou R$ 2.990 à vista, e o Gestão Inteligente, por 12x de R$ 539,10 ou R$ 5.990 à vista. A Implantação completa, opcional, custa R$ 999, uma vez só. Os primeiros 7 dias são grátis, sem cartão."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Como funciona?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Você escolhe o plano, conta como a clínica funciona num formulário guiado de cerca de 10 minutos e conecta o WhatsApp da clínica lendo um QR Code. A partir daí, a assistente responde os pacientes com o que você cadastrou, marca na agenda da RXSync e avisa a equipe quando o paciente precisa de uma pessoa. Pelo painel, você acompanha tudo e muda o que ela responde."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "O paciente percebe que fala com uma assistente virtual?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Sim, de propósito: ela se apresenta como assistente virtual na primeira mensagem. O que o paciente nota, na prática, é a resposta rápida, a qualquer hora."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "E se ela responder algo errado para um paciente?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Ela só responde com o que você cadastrou e aprovou. Antes de entrar no ar, você conversa com ela num ambiente de teste. Depois, sua equipe pode assumir qualquer conversa na hora, e você corrige a informação no painel, que vale para a próxima resposta. O que for clínico ou delicado, ela passa para a equipe."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "O que ela faz quando chega uma urgência?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Na configuração, você define o que é urgência para a sua clínica (por exemplo, sangramento ou falta de ar). Quando isso aparece, ela para, manda ao paciente a orientação que você cadastrou e avisa a equipe na hora pelo WhatsApp. Ela não substitui um serviço de emergência."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Ela responde dúvidas médicas?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Não. Ela cuida de agendamento, valores, convênios, horários e pedidos para a equipe. Não interpreta exames, não orienta tratamento e não responde dúvidas clínicas: avisa o paciente que a equipe vai responder."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Minha secretária vai ficar sem função?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Não. A assistente tira da secretária as perguntas que se repetem o dia todo e as mensagens fora do horário. O atendimento de quem está na clínica, os casos delicados e as decisões continuam com a equipe, que assume qualquer conversa quando quiser."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "E quem prefere falar com uma pessoa?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Quando o paciente pede uma pessoa, ou o assunto está na lista que você definiu, ela avisa a equipe e para de responder naquela conversa."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Preciso trocar de sistema?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Não. A agenda da RXSync vem com todos os planos: a assistente marca ali, e a recepção acompanha e marca também. Se a sua agenda online tem integração com a RXSync, ela se conecta a ela. Se não tem, ela pode enviar ao paciente o link de agendamento do seu sistema."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Preciso entender de inteligência artificial?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Não. Você responde um formulário guiado sobre a clínica, de cerca de 10 minutos, e a assistente sai configurada. Se preferir, preenchemos com você."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Posso testar antes de colocar no WhatsApp da clínica?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Sim, de três jeitos: aqui na página, com 5 mensagens; no ambiente de teste, antes de conectar; e por 7 dias no WhatsApp da clínica, sem cartão, contados a partir do dia em que ela entra no ar."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Serve para dentista, psicólogo, fisioterapeuta ou estética?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Serve: ela cuida do atendimento administrativo de qualquer clínica ou consultório com hora marcada. As regras de IA do CFM valem para médicos; nas outras áreas, valem também as regras do seu conselho. Você define o que ela responde, e ela passa para a equipe quando o paciente pede uma pessoa."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "O que acontece no fim dos 7 dias?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Durante o teste, você usa tudo do Gestão Inteligente. No fim, nada é cobrado sozinho: avisamos antes por e-mail, inclusive o que o plano que você escolheu não inclui. Para continuar, você paga a primeira mensalidade (e a Implantação completa, se você a contratou). Se não continuar, a assistente para e o atendimento volta a ser só da equipe; seus dados ficam guardados por 15 dias, para você voltar se quiser, e depois são apagados."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Como cancelo?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "No plano mensal, pelo painel, a qualquer momento e sem multa, com 30 dias de aviso. No mensal, se a assistente ainda não entrou no ar, o contrato termina no dia em que você confirma. No anual, o contrato é de 12 meses; se sair antes, paga a diferença para o preço do mensal nos meses usados. Em qualquer plano, a RXSync dá 7 dias depois do primeiro pagamento para desistir, com devolução do que você pagou: basta pedir por qualquer canal de atendimento."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Como as mensagens são contadas?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Conta cada mensagem enviada ou recebida pela assistente. As 5.000 do mês dão cerca de 166 por dia. O consumo aparece no painel; podemos avisar perto do limite e, se passar, só cobramos a mais com o seu aceite por escrito."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Posso perder o meu número?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Existe risco. A conexão do número à RXSync não é a oficial do WhatsApp, e o WhatsApp pode restringir ou bloquear números conectados assim, mesmo seguindo as boas práticas. Para reduzir o risco, nunca fazemos disparo em massa e as mensagens automáticas vão só para quem já conversou com a clínica, entre 8h e 20h, no fuso da clínica. Recomendamos um número reserva: se houver bloqueio, começamos a reconexão nele em até 1 dia útil depois de termos acesso ao aparelho."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "A assistente segue as regras do CFM?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Ela foi feita para elas: se apresenta na primeira resposta como a assistente virtual da clínica e, se perguntarem, diz que não é uma pessoa; cuida só do administrativo e passa para a equipe tudo o que exige o profissional. A Resolução CFM nº 2.454/2026 cita a IA de agendamento de consultas como exemplo de baixo risco (Anexo II). O que a clínica divulga continua sendo responsabilidade do médico."
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "titulos": [
+     "h1: Sua clínica responde e marca consultas no WhatsApp, mesmo quando a recepção está ocupada.",
+     "h2: Converse com a assistente como se fosse um paciente da sua clínica.",
+     "h3: Monte sua clínica de teste",
+     "h2: Quanto custa deixar mensagem sem resposta?",
+     "h3: consumidores brasileiros preferem falar com empresas por mensagem",
+     "h3: quando o paciente recebe lembrete por mensagem de texto",
+     "h2: Pronta em 3 passos, sem precisar entender de tecnologia.",
+     "h3: Escolha o plano e comece o teste",
+     "h3: Conte como a clínica funciona",
+     "h3: Conecte o WhatsApp da clínica",
+     "h2: O que a assistente faz no WhatsApp da clínica",
+     "h3: Em todos os planos",
+     "h3: Responde na hora, 24 horas",
+     "h3: Marca e remarca no chat",
+     "h3: Lembra e confirma presença",
+     "h3: Entende áudio",
+     "h3: Fala do jeito da clínica",
+     "h3: Urgência vai para a equipe",
+     "h3: Link de pagamento",
+     "h3: A equipe assume quando quiser",
+     "h3: Sua agenda ou a nossa",
+     "h3: No plano Gestão Inteligente",
+     "h3: Lista de espera Gestão",
+     "h3: Avaliação no Google Gestão",
+     "h3: Retornos e quem sumiu Gestão",
+     "h3: Agenda por profissional Gestão",
+     "h3: Perguntas antes de agendar Gestão",
+     "h3: Lê fotos e PDFs Gestão",
+     "h2: Você acompanha tudo sem abrir conversa por conversa.",
+     "h2: Feita para as regras da saúde.",
+     "h3: Só o administrativo",
+     "h3: A resolução do CFM sobre IA",
+     "h3: Os dados são da sua clínica",
+     "h3: IA com transferência informada",
+     "h2: Preço fixo por mês, sem cobrança por mensagem.",
+     "h3: Essencial",
+     "h3: Gestão Inteligente",
+     "h3: Enterprise",
+     "h3: Implantação completa (opcional): R$ 999, uma vez só",
+     "h2: O que dizem as clínicas que já usam.",
+     "h2: Perguntas frequentes",
+     "h2: Teste no WhatsApp da sua clínica por 7 dias, de graça.",
+     "h3: Prefere ver uma demonstração antes?",
+     "h3: Pedido recebido!"
+    ],
+    "marcas": [
+     "teste=gestao",
+     "origem=topo",
+     "teste=gestao",
+     "origem=menu_mobile",
+     "teste=gestao",
+     "origem=hero",
+     "cta=hero_testar_assistente",
+     "teste=gestao",
+     "origem=mini_teste",
+     "teste=essencial",
+     "origem=calculadora",
+     "teste=gestao",
+     "origem=como_funciona",
+     "cta=painel_ver_por_dentro",
+     "cta=faq_perguntar_chat",
+     "teste=gestao",
+     "origem=final"
+    ],
+    "eventos": [
+     "consent:default",
+     "consent:update",
+     "event:abrir_chat",
+     "event:tour_painel"
+    ],
+    "ids": [
+     "G-G5ZS8DRHNM"
+    ],
+    "imagens": [
+     "/assets/painel-da-clinica/assistente-valores-1x.webp 390x844 alt=\"Tela Assistente, Valores, convênios e regras: os preços, as formas de pagamento e os convênios que a assistente usa nas respostas\"",
+     "/assets/painel-da-clinica/hoje-celular-1x.webp 390x844 alt=\"Tela Hoje do painel no celular: Precisa de você, com um pedido de pessoa, e as consultas do dia\"",
+     "/assets/painel-da-clinica/agenda-celular-1x.webp 390x844 alt=\"Agenda do painel no celular: as consultas do dia, de quem a assistente marcou e de quem a equipe marcou\"",
+     "/assets/painel-da-clinica/pacientes-1x.webp 390x844 alt=\"Tela Pacientes: a busca e a lista de pacientes com a próxima consulta, com os telefones escondidos\"",
+     "/assets/painel-da-clinica/resultados-1x.webp 390x844 alt=\"Tela Resultados do painel: conversas, consultas marcadas pela assistente e pela equipe e a comparação com o período anterior\"",
+     "/assets/fotos/recepcao-balcao-1x.webp 320x240 alt=\"Balcão de recepção vazio, claro e organizado, com um vaso de flores secas e papéis num suporte de madeira\"",
+     "/assets/fotos/celular-balcao-1x.webp 560x315 alt=\"Celular sobre a mesa de madeira de um consultório, com um estetoscópio apoiado na tela\""
+    ]
+   },
+   "pesoKB": 743.3
+  },
+  "onboarding.html": {
+   "seo": {
+    "titulo": "O cadastro continua no painel | RXSync",
+    "descricao": null,
+    "canonical": null,
+    "robots": "noindex, nofollow",
+    "og": {
+     "og:type": "website",
+     "og:site_name": "RXSync",
+     "og:locale": "pt_BR",
+     "og:url": "https://rxsync.com.br/onboarding.html",
+     "og:title": "O cadastro continua no painel | RXSync",
+     "og:description": "O formulário da implantação saiu: o cadastro da clínica continua no painel, de onde parou.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "O cadastro continua no painel | RXSync",
+     "twitter:description": "O formulário da implantação saiu: o cadastro da clínica continua no painel, de onde parou.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [],
+    "titulos": [
+     "h1: O cadastro continua no painel"
+    ],
+    "marcas": [],
+    "eventos": [],
+    "ids": [],
+    "imagens": [
+     "/assets/icones/rxsync-32.png 28x28 alt=\"\""
+    ]
+   },
+   "pesoKB": 58.8
+  },
+  "painel-da-clinica/index.html": {
+   "seo": {
+    "titulo": "Painel da clínica: agenda de consultas e pacientes | RXSync",
+    "descricao": "Veja o painel da RXSync por dentro: a agenda de consultas, os pacientes, o que precisa de você hoje e os resultados da assistente. Teste 7 dias grátis.",
+    "canonical": "https://rxsync.com.br/painel-da-clinica/",
+    "robots": "index, follow",
+    "og": {
+     "og:type": "website",
+     "og:site_name": "RXSync",
+     "og:locale": "pt_BR",
+     "og:url": "https://rxsync.com.br/painel-da-clinica/",
+     "og:title": "Painel da clínica: agenda de consultas e pacientes | RXSync",
+     "og:description": "A agenda, os pacientes e a assistente da clínica, num lugar só. Veja o painel por dentro e teste 7 dias grátis.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Painel da clínica: agenda de consultas e pacientes | RXSync",
+     "twitter:description": "A agenda, os pacientes e a assistente da clínica, num lugar só. Veja o painel por dentro e teste 7 dias grátis.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [
+     {
+      "@context": "https://schema.org",
+      "@graph": [
+       {
+        "@type": "Organization",
+        "@id": "https://rxsync.com.br/#organizacao",
+        "name": "RXSync",
+        "alternateName": "RXSync Tecnologia e Automação em Saúde",
+        "url": "https://rxsync.com.br/",
+        "logo": "https://rxsync.com.br/assets/logo-rxsync.png"
+       },
+       {
+        "@type": "WebPage",
+        "@id": "https://rxsync.com.br/painel-da-clinica/",
+        "url": "https://rxsync.com.br/painel-da-clinica/",
+        "name": "Painel da clínica: agenda de consultas e pacientes",
+        "description": "Veja o painel da RXSync por dentro: a agenda de consultas, os pacientes, o que precisa de você hoje e os resultados da assistente. Teste 7 dias grátis.",
+        "inLanguage": "pt-BR",
+        "isPartOf": {
+         "@id": "https://rxsync.com.br/#site"
+        },
+        "publisher": {
+         "@id": "https://rxsync.com.br/#organizacao"
+        },
+        "breadcrumb": {
+         "@id": "https://rxsync.com.br/painel-da-clinica/#caminho"
+        }
+       },
+       {
+        "@type": "BreadcrumbList",
+        "@id": "https://rxsync.com.br/painel-da-clinica/#caminho",
+        "itemListElement": [
+         {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Início",
+          "item": "https://rxsync.com.br/"
+         },
+         {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Painel da clínica",
+          "item": "https://rxsync.com.br/painel-da-clinica/"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "titulos": [
+     "h1: A agenda, os pacientes e a assistente da clínica, num lugar só.",
+     "h2: Peça ao assistente de gestão, em palavras normais.",
+     "h2: Um dia na clínica, pelo painel",
+     "h3: Hoje",
+     "h3: Agenda com a recepção",
+     "h3: O que a assistente responde",
+     "h3: Resultados",
+     "h2: Para a clínica inteira",
+     "h3: Pacientes Gestão",
+     "h3: Equipe",
+     "h3: Receber dos pacientes",
+     "h2: O que vem em cada plano",
+     "h2: Teste o painel com a sua clínica por 7 dias.",
+     "h2: Navegação",
+     "h2: Contato e legal"
+    ],
+    "marcas": [
+     "origem=painel_pagina_menu",
+     "origem=painel_pagina_topo",
+     "origem=painel_pagina_final"
+    ],
+    "eventos": [
+     "consent:default",
+     "consent:update",
+     "event:abrir_chat",
+     "event:iniciar_teste",
+     "event:scroll_depth"
+    ],
+    "ids": [
+     "G-G5ZS8DRHNM"
+    ],
+    "imagens": [
+     "/assets/painel-da-clinica/hoje-celular-1x.webp 390x844 alt=\"Tela Hoje do painel no celular: Precisa de você, com um pedido de pessoa, e as consultas do dia\"",
+     "/assets/painel-da-clinica/agenda-ipad-1x.webp 820x1000 alt=\"Agenda do painel no iPad: a semana com as consultas de dois médicos, o filtro por médico e o botão Nova consulta\"",
+     "/assets/painel-da-clinica/precisa-de-voce-1x.webp 390x844 alt=\"Bloco Precisa de você em Hoje: um paciente que pediu para falar com uma pessoa, com os botões Abrir no WhatsApp e Resolvido\"",
+     "/assets/painel-da-clinica/agenda-celular-1x.webp 390x844 alt=\"Agenda do painel no celular: as consultas do dia, de quem a assistente marcou e de quem a equipe marcou\"",
+     "/assets/painel-da-clinica/assistente-valores-1x.webp 390x844 alt=\"Tela Assistente, Valores, convênios e regras: os preços, as formas de pagamento e os convênios que a assistente usa nas respostas\"",
+     "/assets/painel-da-clinica/resultados-1x.webp 390x844 alt=\"Tela Resultados do painel: conversas, consultas marcadas pela assistente e pela equipe e a comparação com o período anterior\"",
+     "/assets/painel-da-clinica/pacientes-1x.webp 390x844 alt=\"Tela Pacientes: a busca e a lista de pacientes com a próxima consulta, com os telefones escondidos\"",
+     "/assets/painel-da-clinica/equipe-1x.webp 390x844 alt=\"Tela Equipe: o dono e duas pessoas da equipe, cada uma com o próprio e-mail\"",
+     "/assets/painel-da-clinica/receber-1x.webp 390x844 alt=\"Tela Receber dos pacientes: a escolha entre Meus links de pagamento e Asaas da clínica, o link da clínica e o link de cada tipo de consulta\""
+    ]
+   },
+   "pesoKB": 1007.2
+  },
+  "painel/fonte/pagina.html": {
+   "seo": {
+    "titulo": "Painel | RXSync",
+    "descricao": null,
+    "canonical": null,
+    "robots": "noindex, nofollow",
+    "og": {},
+    "dados": [],
+    "titulos": [
+     "h1: Entrar no painel",
+     "h1: O contrato terminou"
+    ],
+    "marcas": [],
+    "eventos": [],
+    "ids": [],
+    "imagens": [
+     "/assets/icones/rxsync-192.png 40x40 alt=\"\""
+    ]
+   },
+   "pesoKB": 27.6
+  },
+  "painel/index.html": {
+   "seo": {
+    "titulo": "Painel | RXSync",
+    "descricao": null,
+    "canonical": null,
+    "robots": "noindex, nofollow",
+    "og": {},
+    "dados": [],
+    "titulos": [
+     "h1: Entrar no painel",
+     "h1: O contrato terminou"
+    ],
+    "marcas": [],
+    "eventos": [],
+    "ids": [],
+    "imagens": [
+     "/assets/icones/rxsync-192.png 40x40 alt=\"\""
+    ]
+   },
+   "pesoKB": 414.4
+  },
+  "parar-de-receber.html": {
+   "seo": {
+    "titulo": "Parar de receber os lembretes | RXSync",
+    "descricao": null,
+    "canonical": null,
+    "robots": "noindex, nofollow",
+    "og": {
+     "og:type": "website",
+     "og:site_name": "RXSync",
+     "og:locale": "pt_BR",
+     "og:url": "https://rxsync.com.br/parar-de-receber.html",
+     "og:title": "Parar de receber os lembretes | RXSync",
+     "og:description": "Pare de receber os e-mails que lembram o cadastro na RXSync.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Parar de receber os lembretes | RXSync",
+     "twitter:description": "Pare de receber os e-mails que lembram o cadastro na RXSync.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [],
+    "titulos": [
+     "h1: Parar de receber os lembretes"
+    ],
+    "marcas": [],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 50.4
+  },
+  "precos/index.html": {
+   "seo": {
+    "titulo": "Preços da RXSync: planos a partir de R$&nbsp;299/mês",
+    "descricao": "Essencial a R$&nbsp;299/mês e Gestão Inteligente a R$&nbsp;599/mês, sem cobrança por mensagem. Veja o que cada plano inclui e teste 7 dias grátis, sem cartão.",
+    "canonical": "https://rxsync.com.br/precos/",
+    "robots": "index, follow",
+    "og": {
+     "og:type": "website",
+     "og:site_name": "RXSync",
+     "og:locale": "pt_BR",
+     "og:url": "https://rxsync.com.br/precos/",
+     "og:title": "Preços da RXSync: planos a partir de R$&nbsp;299/mês",
+     "og:description": "Preço fixo por mês, sem cobrança por mensagem. Veja o que cada plano inclui e teste 7 dias grátis, sem cartão.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Preços da RXSync: planos a partir de R$&nbsp;299/mês",
+     "twitter:description": "Preço fixo por mês, sem cobrança por mensagem. Veja o que cada plano inclui e teste 7 dias grátis, sem cartão.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [
+     {
+      "@context": "https://schema.org",
+      "@graph": [
+       {
+        "@type": "Organization",
+        "@id": "https://rxsync.com.br/#organizacao",
+        "name": "RXSync",
+        "alternateName": "RXSync Tecnologia e Automação em Saúde",
+        "url": "https://rxsync.com.br/",
+        "logo": "https://rxsync.com.br/assets/logo-rxsync.png"
+       },
+       {
+        "@type": "WebPage",
+        "@id": "https://rxsync.com.br/precos/",
+        "url": "https://rxsync.com.br/precos/",
+        "name": "Preços da RXSync",
+        "description": "Os planos da RXSync, o preço de cada um e o que cada plano inclui: Essencial, Gestão Inteligente e Enterprise.",
+        "inLanguage": "pt-BR",
+        "isPartOf": {
+         "@id": "https://rxsync.com.br/#site"
+        },
+        "publisher": {
+         "@id": "https://rxsync.com.br/#organizacao"
+        },
+        "about": {
+         "@id": "https://rxsync.com.br/#app"
+        },
+        "breadcrumb": {
+         "@id": "https://rxsync.com.br/precos/#caminho"
+        }
+       },
+       {
+        "@type": "BreadcrumbList",
+        "@id": "https://rxsync.com.br/precos/#caminho",
+        "itemListElement": [
+         {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Início",
+          "item": "https://rxsync.com.br/"
+         },
+         {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Preços",
+          "item": "https://rxsync.com.br/precos/"
+         }
+        ]
+       },
+       {
+        "@type": "SoftwareApplication",
+        "@id": "https://rxsync.com.br/#app",
+        "name": "RXSync",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "publisher": {
+         "@id": "https://rxsync.com.br/#organizacao"
+        },
+        "offers": [
+         {
+          "@type": "Offer",
+          "name": "Essencial (mensal)",
+          "price": "299.00",
+          "priceCurrency": "BRL",
+          "priceSpecification": {
+           "@type": "UnitPriceSpecification",
+           "price": "299.00",
+           "priceCurrency": "BRL",
+           "unitCode": "MON",
+           "referenceQuantity": {
+            "@type": "QuantitativeValue",
+            "value": 1,
+            "unitCode": "MON"
+           }
+          }
+         },
+         {
+          "@type": "Offer",
+          "name": "Gestão Inteligente (mensal)",
+          "price": "599.00",
+          "priceCurrency": "BRL",
+          "priceSpecification": {
+           "@type": "UnitPriceSpecification",
+           "price": "599.00",
+           "priceCurrency": "BRL",
+           "unitCode": "MON",
+           "referenceQuantity": {
+            "@type": "QuantitativeValue",
+            "value": 1,
+            "unitCode": "MON"
+           }
+          }
+         },
+         {
+          "@type": "Offer",
+          "name": "Essencial (anual parcelado em 12 vezes)",
+          "price": "269.10",
+          "priceCurrency": "BRL",
+          "priceSpecification": {
+           "@type": "UnitPriceSpecification",
+           "price": "269.10",
+           "priceCurrency": "BRL",
+           "unitCode": "MON",
+           "billingDuration": 12,
+           "referenceQuantity": {
+            "@type": "QuantitativeValue",
+            "value": 1,
+            "unitCode": "MON"
+           }
+          }
+         },
+         {
+          "@type": "Offer",
+          "name": "Gestão Inteligente (anual parcelado em 12 vezes)",
+          "price": "539.10",
+          "priceCurrency": "BRL",
+          "priceSpecification": {
+           "@type": "UnitPriceSpecification",
+           "price": "539.10",
+           "priceCurrency": "BRL",
+           "unitCode": "MON",
+           "billingDuration": 12,
+           "referenceQuantity": {
+            "@type": "QuantitativeValue",
+            "value": 1,
+            "unitCode": "MON"
+           }
+          }
+         },
+         {
+          "@type": "Offer",
+          "name": "Essencial (anual à vista)",
+          "price": "2990.00",
+          "priceCurrency": "BRL"
+         },
+         {
+          "@type": "Offer",
+          "name": "Gestão Inteligente (anual à vista)",
+          "price": "5990.00",
+          "priceCurrency": "BRL"
+         },
+         {
+          "@type": "Offer",
+          "name": "Implantação completa (opcional, uma vez só)",
+          "price": "999.00",
+          "priceCurrency": "BRL"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "titulos": [
+     "h1: Preços da RXSync",
+     "h2: Os planos",
+     "h3: Essencial",
+     "h3: Gestão Inteligente",
+     "h3: Enterprise",
+     "h2: Compare os planos",
+     "h2: Implantação completa (opcional): R$ 999, uma vez só",
+     "h2: Condições",
+     "h2: Perguntas sobre preço e contrato",
+     "h2: Teste a RXSync com a sua clínica por 7 dias.",
+     "h2: Navegação",
+     "h2: Contato e legal"
+    ],
+    "marcas": [
+     "origem=precos_pagina_menu",
+     "origem=precos_pagina_topo",
+     "origem=precos_pagina_final"
+    ],
+    "eventos": [
+     "consent:default",
+     "consent:update",
+     "event:abrir_chat",
+     "event:iniciar_teste",
+     "event:scroll_depth"
+    ],
+    "ids": [
+     "G-G5ZS8DRHNM"
+    ],
+    "imagens": []
+   },
+   "pesoKB": 110.8
+  },
+  "privacidade.html": {
+   "seo": {
+    "titulo": "Política de Privacidade — RXSync",
+    "descricao": "Como a RXSync trata dados pessoais: quem somos, quais dados coletamos, para quê, com quem compartilhamos, por quanto tempo guardamos e como exercer seus direitos pela LGPD.",
+    "canonical": "https://rxsync.com.br/privacidade.html",
+    "robots": "index, follow",
+    "og": {
+     "og:type": "website",
+     "og:site_name": "RXSync",
+     "og:locale": "pt_BR",
+     "og:url": "https://rxsync.com.br/privacidade.html",
+     "og:title": "Política de Privacidade — RXSync",
+     "og:description": "Como a RXSync trata dados pessoais: quem somos, quais dados coletamos, para quê, com quem compartilhamos, por quanto tempo guardamos e como exercer seus direitos pela LGPD.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Política de Privacidade — RXSync",
+     "twitter:description": "Como a RXSync trata dados pessoais: quem somos, quais dados coletamos, para quê, com quem compartilhamos, por quanto tempo guardamos e como exercer seus direitos pela LGPD.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [],
+    "titulos": [
+     "h1: Política de Privacidade",
+     "h2: 1. Quem somos e como falar conosco",
+     "h2: 2. Em que papel tratamos os dados",
+     "h2: 3. Dados que tratamos como controladora",
+     "h2: 4. Dados de pacientes (RXSync como operadora)",
+     "h3: 4.1. O que a Plataforma trata",
+     "h3: 4.2. Para que a RXSync os usa",
+     "h3: 4.3. O que a RXSync não faz",
+     "h3: 4.4. Se você é paciente",
+     "h2: 5. Assistente virtual e inteligência artificial",
+     "h2: 6. Com quem compartilhamos",
+     "h2: 7. Transferência internacional de dados",
+     "h2: 8. Por quanto tempo guardamos",
+     "h2: 9. Cookies e tecnologias do site",
+     "h2: 10. Segurança",
+     "h2: 11. Seus direitos",
+     "h2: 12. Crianças e adolescentes",
+     "h2: 13. Alterações desta política"
+    ],
+    "marcas": [],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 151.5
+  },
+  "termos/2026-10-v1.html": {
+   "seo": {
+    "titulo": "Termos de Uso RXSync — versão 2026-10-v1",
+    "descricao": null,
+    "canonical": null,
+    "robots": "noindex, follow",
+    "og": {
+     "og:type": "website",
+     "og:site_name": "RXSync",
+     "og:locale": "pt_BR",
+     "og:url": "https://rxsync.com.br/termos/2026-10-v1.html",
+     "og:title": "Termos de Uso RXSync — versão 2026-10-v1",
+     "og:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Termos de Uso RXSync — versão 2026-10-v1",
+     "twitter:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [],
+    "titulos": [
+     "h1: Termos de Uso e Condições de Contratação",
+     "h1: 1. ACEITE ELETRÔNICO E PROVA DA CONTRATAÇÃO",
+     "h1: 2. DEFINIÇÕES",
+     "h1: 3. OBJETO E NATUREZA DA RELAÇÃO",
+     "h1: 4. PLANOS, PREÇOS E MODALIDADES",
+     "h1: 5. ESCOPO E FASES DE EXECUÇÃO",
+     "h1: 6. OBRIGAÇÕES DA RXSYNC",
+     "h1: 7. OBRIGAÇÕES DO CLIENTE",
+     "h1: 8. LIMITES DE ATUAÇÃO DA INTELIGÊNCIA ARTIFICIAL",
+     "h1: 9. APROVAÇÃO DE CONTEÚDO PELO RESPONSÁVEL TÉCNICO",
+     "h1: 10. CANAL DE MENSAGERIA E RISCO DE BLOQUEIO",
+     "h1: 11. PAGAMENTO, REAJUSTE E INADIMPLEMENTO",
+     "h1: 12. NÍVEL DE SERVIÇO",
+     "h1: 13. PROTEÇÃO DE DADOS PESSOAIS",
+     "h1: 14. CONFIDENCIALIDADE",
+     "h1: 15. PROPRIEDADE INTELECTUAL",
+     "h1: 16. LIMITAÇÃO DE RESPONSABILIDADE",
+     "h1: 17. INDENIDADE",
+     "h1: 18. VIGÊNCIA, CANCELAMENTO E RENOVAÇÃO",
+     "h1: 19. TRANSIÇÃO DE SAÍDA",
+     "h1: 20. ALTERAÇÕES DESTES TERMOS",
+     "h1: 21. DISPOSIÇÕES GERAIS",
+     "h1: ANEXO I — ESCOPO FUNCIONAL POR PLANO",
+     "h1: ANEXO II — ACORDO DE TRATAMENTO DE DADOS PESSOAIS",
+     "h1: ANEXO III — NÍVEL DE SERVIÇO E SUPORTE",
+     "h1: ANEXO IV — INSUMOS E RESPONSABILIDADES DE IMPLANTAÇÃO"
+    ],
+    "marcas": [],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 475.3
+  },
+  "termos/2026-10-v2.html": {
+   "seo": {
+    "titulo": "Termos de Uso RXSync — versão 2026-10-v2",
+    "descricao": null,
+    "canonical": null,
+    "robots": "noindex, follow",
+    "og": {
+     "og:type": "website",
+     "og:site_name": "RXSync",
+     "og:locale": "pt_BR",
+     "og:url": "https://rxsync.com.br/termos/2026-10-v2.html",
+     "og:title": "Termos de Uso RXSync — versão 2026-10-v2",
+     "og:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Termos de Uso RXSync — versão 2026-10-v2",
+     "twitter:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [],
+    "titulos": [
+     "h1: Termos de Uso e Condições de Contratação",
+     "h1: 1. ACEITE ELETRÔNICO E PROVA DA CONTRATAÇÃO",
+     "h1: 2. DEFINIÇÕES",
+     "h1: 3. OBJETO E NATUREZA DA RELAÇÃO",
+     "h1: 4. PLANOS, PREÇOS E MODALIDADES",
+     "h1: 5. ESCOPO E FASES DE EXECUÇÃO",
+     "h1: 6. OBRIGAÇÕES DA RXSYNC",
+     "h1: 7. OBRIGAÇÕES DO CLIENTE",
+     "h1: 8. LIMITES DE ATUAÇÃO DA INTELIGÊNCIA ARTIFICIAL",
+     "h1: 9. APROVAÇÃO DE CONTEÚDO PELO RESPONSÁVEL TÉCNICO",
+     "h1: 10. CANAL DE MENSAGERIA E RISCO DE BLOQUEIO",
+     "h1: 11. PAGAMENTO, REAJUSTE E INADIMPLEMENTO",
+     "h1: 12. NÍVEL DE SERVIÇO",
+     "h1: 13. PROTEÇÃO DE DADOS PESSOAIS",
+     "h1: 14. CONFIDENCIALIDADE",
+     "h1: 15. PROPRIEDADE INTELECTUAL",
+     "h1: 16. LIMITAÇÃO DE RESPONSABILIDADE",
+     "h1: 17. INDENIDADE",
+     "h1: 18. VIGÊNCIA, CANCELAMENTO E RENOVAÇÃO",
+     "h1: 19. TRANSIÇÃO DE SAÍDA",
+     "h1: 20. ALTERAÇÕES DESTES TERMOS",
+     "h1: 21. DISPOSIÇÕES GERAIS",
+     "h1: ANEXO I — ESCOPO FUNCIONAL POR PLANO",
+     "h1: ANEXO II — ACORDO DE TRATAMENTO DE DADOS PESSOAIS",
+     "h1: ANEXO III — NÍVEL DE SERVIÇO E SUPORTE",
+     "h1: ANEXO IV — INSUMOS E RESPONSABILIDADES DE IMPLANTAÇÃO"
+    ],
+    "marcas": [],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 480.2
+  },
+  "termos/2026-10-v3.html": {
+   "seo": {
+    "titulo": "Termos de Uso RXSync — versão 2026-10-v3",
+    "descricao": null,
+    "canonical": null,
+    "robots": "noindex, follow",
+    "og": {
+     "og:type": "website",
+     "og:site_name": "RXSync",
+     "og:locale": "pt_BR",
+     "og:url": "https://rxsync.com.br/termos/2026-10-v3.html",
+     "og:title": "Termos de Uso RXSync — versão 2026-10-v3",
+     "og:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Termos de Uso RXSync — versão 2026-10-v3",
+     "twitter:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [],
+    "titulos": [
+     "h1: Termos de Uso e Condições de Contratação",
+     "h1: 1. ACEITE ELETRÔNICO E PROVA DA CONTRATAÇÃO",
+     "h1: 2. DEFINIÇÕES",
+     "h1: 3. OBJETO E NATUREZA DA RELAÇÃO",
+     "h1: 4. PLANOS, PREÇOS E MODALIDADES",
+     "h1: 5. ESCOPO E FASES DE EXECUÇÃO",
+     "h1: 6. OBRIGAÇÕES DA RXSYNC",
+     "h1: 7. OBRIGAÇÕES DO CLIENTE",
+     "h1: 8. LIMITES DE ATUAÇÃO DA INTELIGÊNCIA ARTIFICIAL",
+     "h1: 9. APROVAÇÃO DE CONTEÚDO PELO RESPONSÁVEL TÉCNICO",
+     "h1: 10. CANAL DE MENSAGERIA E RISCO DE BLOQUEIO",
+     "h1: 11. PAGAMENTO, REAJUSTE E INADIMPLEMENTO",
+     "h1: 12. NÍVEL DE SERVIÇO",
+     "h1: 13. PROTEÇÃO DE DADOS PESSOAIS",
+     "h1: 14. CONFIDENCIALIDADE",
+     "h1: 15. PROPRIEDADE INTELECTUAL",
+     "h1: 16. LIMITAÇÃO DE RESPONSABILIDADE",
+     "h1: 17. INDENIDADE",
+     "h1: 18. VIGÊNCIA, CANCELAMENTO E RENOVAÇÃO",
+     "h1: 19. TRANSIÇÃO DE SAÍDA",
+     "h1: 20. ALTERAÇÕES DESTES TERMOS",
+     "h1: 21. DISPOSIÇÕES GERAIS",
+     "h1: ANEXO I — ESCOPO FUNCIONAL POR PLANO",
+     "h1: ANEXO II — ACORDO DE TRATAMENTO DE DADOS PESSOAIS",
+     "h1: ANEXO III — NÍVEL DE SERVIÇO E SUPORTE",
+     "h1: ANEXO IV — INSUMOS E RESPONSABILIDADES DE IMPLANTAÇÃO"
+    ],
+    "marcas": [],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 481.3
+  },
+  "termos/2026-10-v4.html": {
+   "seo": {
+    "titulo": "Termos de Uso RXSync — versão 2026-10-v4",
+    "descricao": null,
+    "canonical": null,
+    "robots": "noindex, follow",
+    "og": {
+     "og:type": "website",
+     "og:site_name": "RXSync",
+     "og:locale": "pt_BR",
+     "og:url": "https://rxsync.com.br/termos/2026-10-v4.html",
+     "og:title": "Termos de Uso RXSync — versão 2026-10-v4",
+     "og:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Termos de Uso RXSync — versão 2026-10-v4",
+     "twitter:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [],
+    "titulos": [
+     "h1: Termos de Uso e Condições de Contratação",
+     "h1: 1. ACEITE ELETRÔNICO E PROVA DA CONTRATAÇÃO",
+     "h1: 2. DEFINIÇÕES",
+     "h1: 3. OBJETO E NATUREZA DA RELAÇÃO",
+     "h1: 4. PLANOS, PREÇOS E MODALIDADES",
+     "h1: 5. ESCOPO E FASES DE EXECUÇÃO",
+     "h1: 6. OBRIGAÇÕES DA RXSYNC",
+     "h1: 7. OBRIGAÇÕES DO CLIENTE",
+     "h1: 8. LIMITES DE ATUAÇÃO DA INTELIGÊNCIA ARTIFICIAL",
+     "h1: 9. APROVAÇÃO DE CONTEÚDO PELO RESPONSÁVEL TÉCNICO",
+     "h1: 10. CANAL DE MENSAGERIA E RISCO DE BLOQUEIO",
+     "h1: 11. PAGAMENTO, REAJUSTE E INADIMPLEMENTO",
+     "h1: 12. NÍVEL DE SERVIÇO",
+     "h1: 13. PROTEÇÃO DE DADOS PESSOAIS",
+     "h1: 14. CONFIDENCIALIDADE",
+     "h1: 15. PROPRIEDADE INTELECTUAL",
+     "h1: 16. LIMITAÇÃO DE RESPONSABILIDADE",
+     "h1: 17. INDENIDADE",
+     "h1: 18. VIGÊNCIA, CANCELAMENTO E RENOVAÇÃO",
+     "h1: 19. TRANSIÇÃO DE SAÍDA",
+     "h1: 20. ALTERAÇÕES DESTES TERMOS",
+     "h1: 21. DISPOSIÇÕES GERAIS",
+     "h1: ANEXO I — ESCOPO FUNCIONAL POR PLANO",
+     "h1: ANEXO II — ACORDO DE TRATAMENTO DE DADOS PESSOAIS",
+     "h1: ANEXO III — NÍVEL DE SERVIÇO E SUPORTE",
+     "h1: ANEXO IV — INSUMOS E RESPONSABILIDADES DE IMPLANTAÇÃO"
+    ],
+    "marcas": [],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 482.3
+  },
+  "termos/2026-10-v5.html": {
+   "seo": {
+    "titulo": "Termos de Uso RXSync — versão 2026-10-v5",
+    "descricao": null,
+    "canonical": null,
+    "robots": "noindex, follow",
+    "og": {
+     "og:type": "website",
+     "og:site_name": "RXSync",
+     "og:locale": "pt_BR",
+     "og:url": "https://rxsync.com.br/termos/2026-10-v5.html",
+     "og:title": "Termos de Uso RXSync — versão 2026-10-v5",
+     "og:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Termos de Uso RXSync — versão 2026-10-v5",
+     "twitter:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [],
+    "titulos": [
+     "h1: Termos de Uso e Condições de Contratação",
+     "h1: 1. ACEITE ELETRÔNICO E PROVA DA CONTRATAÇÃO",
+     "h1: 2. DEFINIÇÕES",
+     "h1: 3. OBJETO E NATUREZA DA RELAÇÃO",
+     "h1: 4. PLANOS, PREÇOS E MODALIDADES",
+     "h1: 5. ESCOPO E FASES DE EXECUÇÃO",
+     "h1: 6. OBRIGAÇÕES DA RXSYNC",
+     "h1: 7. OBRIGAÇÕES DO CLIENTE",
+     "h1: 8. LIMITES DE ATUAÇÃO DA INTELIGÊNCIA ARTIFICIAL",
+     "h1: 9. APROVAÇÃO DE CONTEÚDO PELO RESPONSÁVEL TÉCNICO",
+     "h1: 10. CANAL DE MENSAGERIA E RISCO DE BLOQUEIO",
+     "h1: 11. PAGAMENTO, REAJUSTE E INADIMPLEMENTO",
+     "h1: 12. NÍVEL DE SERVIÇO",
+     "h1: 13. PROTEÇÃO DE DADOS PESSOAIS",
+     "h1: 14. CONFIDENCIALIDADE",
+     "h1: 15. PROPRIEDADE INTELECTUAL",
+     "h1: 16. LIMITAÇÃO DE RESPONSABILIDADE",
+     "h1: 17. INDENIDADE",
+     "h1: 18. VIGÊNCIA, CANCELAMENTO E RENOVAÇÃO",
+     "h1: 19. TRANSIÇÃO DE SAÍDA",
+     "h1: 20. ALTERAÇÕES DESTES TERMOS",
+     "h1: 21. DISPOSIÇÕES GERAIS",
+     "h1: ANEXO I — ESCOPO FUNCIONAL POR PLANO",
+     "h1: ANEXO II — ACORDO DE TRATAMENTO DE DADOS PESSOAIS",
+     "h1: ANEXO III — NÍVEL DE SERVIÇO E SUPORTE",
+     "h1: ANEXO IV — INSUMOS E RESPONSABILIDADES DE IMPLANTAÇÃO"
+    ],
+    "marcas": [],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 482.6
+  },
+  "termos/2026-10-v6.html": {
+   "seo": {
+    "titulo": "Termos de Uso RXSync — versão 2026-10-v6",
+    "descricao": null,
+    "canonical": null,
+    "robots": "noindex, follow",
+    "og": {
+     "og:type": "website",
+     "og:site_name": "RXSync",
+     "og:locale": "pt_BR",
+     "og:url": "https://rxsync.com.br/termos/2026-10-v6.html",
+     "og:title": "Termos de Uso RXSync — versão 2026-10-v6",
+     "og:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Termos de Uso RXSync — versão 2026-10-v6",
+     "twitter:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [],
+    "titulos": [
+     "h1: Termos de Uso e Condições de Contratação",
+     "h1: 1. ACEITE ELETRÔNICO E PROVA DA CONTRATAÇÃO",
+     "h1: 2. DEFINIÇÕES",
+     "h1: 3. OBJETO E NATUREZA DA RELAÇÃO",
+     "h1: 4. PLANOS, PREÇOS E MODALIDADES",
+     "h1: 5. ESCOPO E FASES DE EXECUÇÃO",
+     "h1: 6. OBRIGAÇÕES DA RXSYNC",
+     "h1: 7. OBRIGAÇÕES DO CLIENTE",
+     "h1: 8. LIMITES DE ATUAÇÃO DA INTELIGÊNCIA ARTIFICIAL",
+     "h1: 9. APROVAÇÃO DE CONTEÚDO PELO RESPONSÁVEL TÉCNICO",
+     "h1: 10. CANAL DE MENSAGERIA E RISCO DE BLOQUEIO",
+     "h1: 11. PAGAMENTO, REAJUSTE E INADIMPLEMENTO",
+     "h1: 12. NÍVEL DE SERVIÇO",
+     "h1: 13. PROTEÇÃO DE DADOS PESSOAIS",
+     "h1: 14. CONFIDENCIALIDADE",
+     "h1: 15. PROPRIEDADE INTELECTUAL",
+     "h1: 16. LIMITAÇÃO DE RESPONSABILIDADE",
+     "h1: 17. INDENIDADE",
+     "h1: 18. VIGÊNCIA, CANCELAMENTO E RENOVAÇÃO",
+     "h1: 19. TRANSIÇÃO DE SAÍDA",
+     "h1: 20. ALTERAÇÕES DESTES TERMOS",
+     "h1: 21. DISPOSIÇÕES GERAIS",
+     "h1: ANEXO I — ESCOPO FUNCIONAL POR PLANO",
+     "h1: ANEXO II — ACORDO DE TRATAMENTO DE DADOS PESSOAIS",
+     "h1: ANEXO III — NÍVEL DE SERVIÇO E SUPORTE",
+     "h1: ANEXO IV — INSUMOS E RESPONSABILIDADES DE IMPLANTAÇÃO"
+    ],
+    "marcas": [],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 483.2
+  },
+  "termos/2026-10-v7.html": {
+   "seo": {
+    "titulo": "Termos de Uso RXSync — versão 2026-10-v7",
+    "descricao": null,
+    "canonical": null,
+    "robots": "noindex, follow",
+    "og": {
+     "og:type": "website",
+     "og:site_name": "RXSync",
+     "og:locale": "pt_BR",
+     "og:url": "https://rxsync.com.br/termos/2026-10-v7.html",
+     "og:title": "Termos de Uso RXSync — versão 2026-10-v7",
+     "og:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Termos de Uso RXSync — versão 2026-10-v7",
+     "twitter:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [],
+    "titulos": [
+     "h1: Termos de Uso e Condições de Contratação",
+     "h1: 1. ACEITE ELETRÔNICO E PROVA DA CONTRATAÇÃO",
+     "h1: 2. DEFINIÇÕES",
+     "h1: 3. OBJETO E NATUREZA DA RELAÇÃO",
+     "h1: 4. PLANOS, PREÇOS E MODALIDADES",
+     "h1: 5. ESCOPO E FASES DE EXECUÇÃO",
+     "h1: 6. OBRIGAÇÕES DA RXSYNC",
+     "h1: 7. OBRIGAÇÕES DO CLIENTE",
+     "h1: 8. LIMITES DE ATUAÇÃO DA INTELIGÊNCIA ARTIFICIAL",
+     "h1: 9. APROVAÇÃO DE CONTEÚDO PELO RESPONSÁVEL TÉCNICO",
+     "h1: 10. CANAL DE MENSAGERIA E RISCO DE BLOQUEIO",
+     "h1: 11. PAGAMENTO, REAJUSTE E INADIMPLEMENTO",
+     "h1: 12. NÍVEL DE SERVIÇO",
+     "h1: 13. PROTEÇÃO DE DADOS PESSOAIS",
+     "h1: 14. CONFIDENCIALIDADE",
+     "h1: 15. PROPRIEDADE INTELECTUAL",
+     "h1: 16. LIMITAÇÃO DE RESPONSABILIDADE",
+     "h1: 17. INDENIDADE",
+     "h1: 18. VIGÊNCIA, CANCELAMENTO E RENOVAÇÃO",
+     "h1: 19. TRANSIÇÃO DE SAÍDA",
+     "h1: 20. ALTERAÇÕES DESTES TERMOS",
+     "h1: 21. DISPOSIÇÕES GERAIS",
+     "h1: ANEXO I — ESCOPO FUNCIONAL POR PLANO",
+     "h1: ANEXO II — ACORDO DE TRATAMENTO DE DADOS PESSOAIS",
+     "h1: ANEXO III — NÍVEL DE SERVIÇO E SUPORTE",
+     "h1: ANEXO IV — INSUMOS E RESPONSABILIDADES DE IMPLANTAÇÃO"
+    ],
+    "marcas": [],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 495.1
+  },
+  "termos/2026-11-v8.html": {
+   "seo": {
+    "titulo": "Termos de Uso RXSync — versão 2026-11-v8",
+    "descricao": null,
+    "canonical": null,
+    "robots": "noindex, follow",
+    "og": {
+     "og:type": "website",
+     "og:site_name": "RXSync",
+     "og:locale": "pt_BR",
+     "og:url": "https://rxsync.com.br/termos/2026-11-v8.html",
+     "og:title": "Termos de Uso RXSync — versão 2026-11-v8",
+     "og:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Termos de Uso RXSync — versão 2026-11-v8",
+     "twitter:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [],
+    "titulos": [
+     "h1: Termos de Uso e Condições de Contratação",
+     "h1: 1. ACEITE ELETRÔNICO E PROVA DA CONTRATAÇÃO",
+     "h1: 2. DEFINIÇÕES",
+     "h1: 3. OBJETO E NATUREZA DA RELAÇÃO",
+     "h1: 4. PLANOS, PREÇOS E MODALIDADES",
+     "h1: 5. ESCOPO E FASES DE EXECUÇÃO",
+     "h1: 6. OBRIGAÇÕES DA RXSYNC",
+     "h1: 7. OBRIGAÇÕES DO CLIENTE",
+     "h1: 8. LIMITES DE ATUAÇÃO DA INTELIGÊNCIA ARTIFICIAL",
+     "h1: 9. APROVAÇÃO DE CONTEÚDO PELO RESPONSÁVEL TÉCNICO",
+     "h1: 10. CANAL DE MENSAGERIA E RISCO DE BLOQUEIO",
+     "h1: 11. PAGAMENTO, REAJUSTE E INADIMPLEMENTO",
+     "h1: 12. NÍVEL DE SERVIÇO",
+     "h1: 13. PROTEÇÃO DE DADOS PESSOAIS",
+     "h1: 14. CONFIDENCIALIDADE",
+     "h1: 15. PROPRIEDADE INTELECTUAL",
+     "h1: 16. LIMITAÇÃO DE RESPONSABILIDADE",
+     "h1: 17. INDENIDADE",
+     "h1: 18. VIGÊNCIA, CANCELAMENTO E RENOVAÇÃO",
+     "h1: 19. TRANSIÇÃO DE SAÍDA",
+     "h1: 20. ALTERAÇÕES DESTES TERMOS",
+     "h1: 21. DISPOSIÇÕES GERAIS",
+     "h1: ANEXO I — ESCOPO FUNCIONAL POR PLANO",
+     "h1: ANEXO II — ACORDO DE TRATAMENTO DE DADOS PESSOAIS",
+     "h1: ANEXO III — NÍVEL DE SERVIÇO E SUPORTE",
+     "h1: ANEXO IV — INSUMOS E RESPONSABILIDADES DE IMPLANTAÇÃO"
+    ],
+    "marcas": [],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 494.5
+  },
+  "termos/2026-11-v9.html": {
+   "seo": {
+    "titulo": "Termos de Uso RXSync — versão 2026-11-v9",
+    "descricao": null,
+    "canonical": null,
+    "robots": "noindex, follow",
+    "og": {
+     "og:type": "website",
+     "og:site_name": "RXSync",
+     "og:locale": "pt_BR",
+     "og:url": "https://rxsync.com.br/termos/2026-11-v9.html",
+     "og:title": "Termos de Uso RXSync — versão 2026-11-v9",
+     "og:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Termos de Uso RXSync — versão 2026-11-v9",
+     "twitter:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [],
+    "titulos": [
+     "h1: Termos de Uso e Condições de Contratação",
+     "h1: 1. ACEITE ELETRÔNICO E PROVA DA CONTRATAÇÃO",
+     "h1: 2. DEFINIÇÕES",
+     "h1: 3. OBJETO E NATUREZA DA RELAÇÃO",
+     "h1: 4. PLANOS, PREÇOS E MODALIDADES",
+     "h1: 5. ESCOPO E FASES DE EXECUÇÃO",
+     "h1: 6. OBRIGAÇÕES DA RXSYNC",
+     "h1: 7. OBRIGAÇÕES DO CLIENTE",
+     "h1: 8. LIMITES DE ATUAÇÃO DA INTELIGÊNCIA ARTIFICIAL",
+     "h1: 9. APROVAÇÃO DE CONTEÚDO PELO RESPONSÁVEL TÉCNICO",
+     "h1: 10. CANAL DE MENSAGERIA E RISCO DE BLOQUEIO",
+     "h1: 11. PAGAMENTO, REAJUSTE E INADIMPLEMENTO",
+     "h1: 12. NÍVEL DE SERVIÇO",
+     "h1: 13. PROTEÇÃO DE DADOS PESSOAIS",
+     "h1: 14. CONFIDENCIALIDADE",
+     "h1: 15. PROPRIEDADE INTELECTUAL",
+     "h1: 16. LIMITAÇÃO DE RESPONSABILIDADE",
+     "h1: 17. INDENIDADE",
+     "h1: 18. VIGÊNCIA, CANCELAMENTO E RENOVAÇÃO",
+     "h1: 19. TRANSIÇÃO DE SAÍDA",
+     "h1: 20. ALTERAÇÕES DESTES TERMOS",
+     "h1: 21. DISPOSIÇÕES GERAIS",
+     "h1: ANEXO I — ESCOPO FUNCIONAL POR PLANO",
+     "h1: ANEXO II — ACORDO DE TRATAMENTO DE DADOS PESSOAIS",
+     "h1: ANEXO III — NÍVEL DE SERVIÇO E SUPORTE",
+     "h1: ANEXO IV — INSUMOS E RESPONSABILIDADES DE IMPLANTAÇÃO"
+    ],
+    "marcas": [],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 495.2
+  },
+  "termos/2026-12-v10.html": {
+   "seo": {
+    "titulo": "Termos de Uso RXSync — versão 2026-12-v10",
+    "descricao": null,
+    "canonical": null,
+    "robots": "noindex, follow",
+    "og": {
+     "og:type": "website",
+     "og:site_name": "RXSync",
+     "og:locale": "pt_BR",
+     "og:url": "https://rxsync.com.br/termos/2026-12-v10.html",
+     "og:title": "Termos de Uso RXSync — versão 2026-12-v10",
+     "og:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Termos de Uso RXSync — versão 2026-12-v10",
+     "twitter:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [],
+    "titulos": [
+     "h1: Termos de Uso e Condições de Contratação",
+     "h1: 1. ACEITE ELETRÔNICO E PROVA DA CONTRATAÇÃO",
+     "h1: 2. DEFINIÇÕES",
+     "h1: 3. OBJETO E NATUREZA DA RELAÇÃO",
+     "h1: 4. PLANOS, PREÇOS E MODALIDADES",
+     "h1: 5. ESCOPO E FASES DE EXECUÇÃO",
+     "h1: 6. OBRIGAÇÕES DA RXSYNC",
+     "h1: 7. OBRIGAÇÕES DO CLIENTE",
+     "h1: 8. LIMITES DE ATUAÇÃO DA INTELIGÊNCIA ARTIFICIAL",
+     "h1: 9. APROVAÇÃO DE CONTEÚDO PELO RESPONSÁVEL TÉCNICO",
+     "h1: 10. CANAL DE MENSAGERIA E RISCO DE BLOQUEIO",
+     "h1: 11. PAGAMENTO, REAJUSTE E INADIMPLEMENTO",
+     "h1: 12. NÍVEL DE SERVIÇO",
+     "h1: 13. PROTEÇÃO DE DADOS PESSOAIS",
+     "h1: 14. CONFIDENCIALIDADE",
+     "h1: 15. PROPRIEDADE INTELECTUAL",
+     "h1: 16. LIMITAÇÃO DE RESPONSABILIDADE",
+     "h1: 17. INDENIDADE",
+     "h1: 18. VIGÊNCIA, CANCELAMENTO E RENOVAÇÃO",
+     "h1: 19. TRANSIÇÃO DE SAÍDA",
+     "h1: 20. ALTERAÇÕES DESTES TERMOS",
+     "h1: 21. DISPOSIÇÕES GERAIS",
+     "h1: ANEXO I — ESCOPO FUNCIONAL POR PLANO",
+     "h1: ANEXO II — ACORDO DE TRATAMENTO DE DADOS PESSOAIS",
+     "h1: ANEXO III — NÍVEL DE SERVIÇO E SUPORTE",
+     "h1: ANEXO IV — INSUMOS E RESPONSABILIDADES DE IMPLANTAÇÃO"
+    ],
+    "marcas": [],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 495.3
+  },
+  "termos/2026-12-v11.html": {
+   "seo": {
+    "titulo": "Termos de Uso RXSync — versão 2026-12-v11",
+    "descricao": null,
+    "canonical": null,
+    "robots": "noindex, follow",
+    "og": {
+     "og:type": "website",
+     "og:site_name": "RXSync",
+     "og:locale": "pt_BR",
+     "og:url": "https://rxsync.com.br/termos/2026-12-v11.html",
+     "og:title": "Termos de Uso RXSync — versão 2026-12-v11",
+     "og:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Termos de Uso RXSync — versão 2026-12-v11",
+     "twitter:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [],
+    "titulos": [
+     "h1: Termos de Uso e Condições de Contratação",
+     "h1: 1. ACEITE ELETRÔNICO E PROVA DA CONTRATAÇÃO",
+     "h1: 2. DEFINIÇÕES",
+     "h1: 3. OBJETO E NATUREZA DA RELAÇÃO",
+     "h1: 4. PLANOS, PREÇOS E MODALIDADES",
+     "h1: 5. ESCOPO E FASES DE EXECUÇÃO",
+     "h1: 6. OBRIGAÇÕES DA RXSYNC",
+     "h1: 7. OBRIGAÇÕES DO CLIENTE",
+     "h1: 8. LIMITES DE ATUAÇÃO DA INTELIGÊNCIA ARTIFICIAL",
+     "h1: 9. APROVAÇÃO DE CONTEÚDO PELO RESPONSÁVEL TÉCNICO",
+     "h1: 10. CANAL DE MENSAGERIA E RISCO DE BLOQUEIO",
+     "h1: 11. PAGAMENTO, REAJUSTE E INADIMPLEMENTO",
+     "h1: 12. NÍVEL DE SERVIÇO",
+     "h1: 13. PROTEÇÃO DE DADOS PESSOAIS",
+     "h1: 14. CONFIDENCIALIDADE",
+     "h1: 15. PROPRIEDADE INTELECTUAL",
+     "h1: 16. LIMITAÇÃO DE RESPONSABILIDADE",
+     "h1: 17. INDENIDADE",
+     "h1: 18. VIGÊNCIA, CANCELAMENTO E RENOVAÇÃO",
+     "h1: 19. TRANSIÇÃO DE SAÍDA",
+     "h1: 20. ALTERAÇÕES DESTES TERMOS",
+     "h1: 21. DISPOSIÇÕES GERAIS",
+     "h1: ANEXO I — ESCOPO FUNCIONAL POR PLANO",
+     "h1: ANEXO II — ACORDO DE TRATAMENTO DE DADOS PESSOAIS",
+     "h1: ANEXO III — NÍVEL DE SERVIÇO E SUPORTE",
+     "h1: ANEXO IV — INSUMOS E RESPONSABILIDADES DE IMPLANTAÇÃO"
+    ],
+    "marcas": [],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 497.7
+  },
+  "termos/2026-12-v12.html": {
+   "seo": {
+    "titulo": "Termos de Uso RXSync — versão 2026-12-v12",
+    "descricao": null,
+    "canonical": null,
+    "robots": "noindex, follow",
+    "og": {
+     "og:type": "website",
+     "og:site_name": "RXSync",
+     "og:locale": "pt_BR",
+     "og:url": "https://rxsync.com.br/termos/2026-12-v12.html",
+     "og:title": "Termos de Uso RXSync — versão 2026-12-v12",
+     "og:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Termos de Uso RXSync — versão 2026-12-v12",
+     "twitter:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [],
+    "titulos": [
+     "h1: Termos de Uso e Condições de Contratação",
+     "h1: 1. ACEITE ELETRÔNICO E PROVA DA CONTRATAÇÃO",
+     "h1: 2. DEFINIÇÕES",
+     "h1: 3. OBJETO E NATUREZA DA RELAÇÃO",
+     "h1: 4. PLANOS, PREÇOS E MODALIDADES",
+     "h1: 5. ESCOPO E FASES DE EXECUÇÃO",
+     "h1: 6. OBRIGAÇÕES DA RXSYNC",
+     "h1: 7. OBRIGAÇÕES DO CLIENTE",
+     "h1: 8. LIMITES DE ATUAÇÃO DA INTELIGÊNCIA ARTIFICIAL",
+     "h1: 9. APROVAÇÃO DE CONTEÚDO PELO RESPONSÁVEL TÉCNICO",
+     "h1: 10. CANAL DE MENSAGERIA E RISCO DE BLOQUEIO",
+     "h1: 11. PAGAMENTO, REAJUSTE E INADIMPLEMENTO",
+     "h1: 12. NÍVEL DE SERVIÇO",
+     "h1: 13. PROTEÇÃO DE DADOS PESSOAIS",
+     "h1: 14. CONFIDENCIALIDADE",
+     "h1: 15. PROPRIEDADE INTELECTUAL",
+     "h1: 16. LIMITAÇÃO DE RESPONSABILIDADE",
+     "h1: 17. INDENIDADE",
+     "h1: 18. VIGÊNCIA, CANCELAMENTO E RENOVAÇÃO",
+     "h1: 19. TRANSIÇÃO DE SAÍDA",
+     "h1: 20. ALTERAÇÕES DESTES TERMOS",
+     "h1: 21. DISPOSIÇÕES GERAIS",
+     "h1: ANEXO I — ESCOPO FUNCIONAL POR PLANO",
+     "h1: ANEXO II — ACORDO DE TRATAMENTO DE DADOS PESSOAIS",
+     "h1: ANEXO III — NÍVEL DE SERVIÇO E SUPORTE",
+     "h1: ANEXO IV — INSUMOS E RESPONSABILIDADES DE IMPLANTAÇÃO"
+    ],
+    "marcas": [],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 499.4
+  },
+  "termos/2026-12-v13.html": {
+   "seo": {
+    "titulo": "Termos de Uso RXSync — versão 2026-12-v13",
+    "descricao": null,
+    "canonical": null,
+    "robots": "noindex, follow",
+    "og": {
+     "og:type": "website",
+     "og:site_name": "RXSync",
+     "og:locale": "pt_BR",
+     "og:url": "https://rxsync.com.br/termos/2026-12-v13.html",
+     "og:title": "Termos de Uso RXSync — versão 2026-12-v13",
+     "og:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Termos de Uso RXSync — versão 2026-12-v13",
+     "twitter:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [],
+    "titulos": [
+     "h1: Termos de Uso e Condições de Contratação",
+     "h1: 1. ACEITE ELETRÔNICO E PROVA DA CONTRATAÇÃO",
+     "h1: 2. DEFINIÇÕES",
+     "h1: 3. OBJETO E NATUREZA DA RELAÇÃO",
+     "h1: 4. PLANOS, PREÇOS E MODALIDADES",
+     "h1: 5. ESCOPO E FASES DE EXECUÇÃO",
+     "h1: 6. OBRIGAÇÕES DA RXSYNC",
+     "h1: 7. OBRIGAÇÕES DO CLIENTE",
+     "h1: 8. LIMITES DE ATUAÇÃO DA INTELIGÊNCIA ARTIFICIAL",
+     "h1: 9. APROVAÇÃO DE CONTEÚDO PELO RESPONSÁVEL TÉCNICO",
+     "h1: 10. CANAL DE MENSAGERIA E RISCO DE BLOQUEIO",
+     "h1: 11. PAGAMENTO, REAJUSTE E INADIMPLEMENTO",
+     "h1: 12. NÍVEL DE SERVIÇO",
+     "h1: 13. PROTEÇÃO DE DADOS PESSOAIS",
+     "h1: 14. CONFIDENCIALIDADE",
+     "h1: 15. PROPRIEDADE INTELECTUAL",
+     "h1: 16. LIMITAÇÃO DE RESPONSABILIDADE",
+     "h1: 17. INDENIDADE",
+     "h1: 18. VIGÊNCIA, CANCELAMENTO E RENOVAÇÃO",
+     "h1: 19. TRANSIÇÃO DE SAÍDA",
+     "h1: 20. ALTERAÇÕES DESTES TERMOS",
+     "h1: 21. DISPOSIÇÕES GERAIS",
+     "h1: ANEXO I — ESCOPO FUNCIONAL POR PLANO",
+     "h1: ANEXO II — ACORDO DE TRATAMENTO DE DADOS PESSOAIS",
+     "h1: ANEXO III — NÍVEL DE SERVIÇO E SUPORTE",
+     "h1: ANEXO IV — INSUMOS E RESPONSABILIDADES DE IMPLANTAÇÃO",
+     "h1: ANEXO V — PROGRAMA DE INDICAÇÃO"
+    ],
+    "marcas": [],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 503
+  },
+  "termos/2026-12-v14.html": {
+   "seo": {
+    "titulo": "Termos de Uso RXSync — versão 2026-12-v14",
+    "descricao": null,
+    "canonical": null,
+    "robots": "noindex, follow",
+    "og": {
+     "og:type": "website",
+     "og:site_name": "RXSync",
+     "og:locale": "pt_BR",
+     "og:url": "https://rxsync.com.br/termos/2026-12-v14.html",
+     "og:title": "Termos de Uso RXSync — versão 2026-12-v14",
+     "og:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Termos de Uso RXSync — versão 2026-12-v14",
+     "twitter:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [],
+    "titulos": [
+     "h1: Termos de Uso e Condições de Contratação",
+     "h1: 1. ACEITE ELETRÔNICO E PROVA DA CONTRATAÇÃO",
+     "h1: 2. DEFINIÇÕES",
+     "h1: 3. OBJETO E NATUREZA DA RELAÇÃO",
+     "h1: 4. PLANOS, PREÇOS E MODALIDADES",
+     "h1: 5. ESCOPO E FASES DE EXECUÇÃO",
+     "h1: 6. OBRIGAÇÕES DA RXSYNC",
+     "h1: 7. OBRIGAÇÕES DO CLIENTE",
+     "h1: 8. LIMITES DE ATUAÇÃO DA INTELIGÊNCIA ARTIFICIAL",
+     "h1: 9. APROVAÇÃO DE CONTEÚDO PELO RESPONSÁVEL TÉCNICO",
+     "h1: 10. CANAL DE MENSAGERIA E RISCO DE BLOQUEIO",
+     "h1: 11. PAGAMENTO, REAJUSTE E INADIMPLEMENTO",
+     "h1: 12. NÍVEL DE SERVIÇO",
+     "h1: 13. PROTEÇÃO DE DADOS PESSOAIS",
+     "h1: 14. CONFIDENCIALIDADE",
+     "h1: 15. PROPRIEDADE INTELECTUAL",
+     "h1: 16. LIMITAÇÃO DE RESPONSABILIDADE",
+     "h1: 17. INDENIDADE",
+     "h1: 18. VIGÊNCIA, CANCELAMENTO E RENOVAÇÃO",
+     "h1: 19. TRANSIÇÃO DE SAÍDA",
+     "h1: 20. ALTERAÇÕES DESTES TERMOS",
+     "h1: 21. DISPOSIÇÕES GERAIS",
+     "h1: ANEXO I — ESCOPO FUNCIONAL POR PLANO",
+     "h1: ANEXO II — ACORDO DE TRATAMENTO DE DADOS PESSOAIS",
+     "h1: ANEXO III — NÍVEL DE SERVIÇO E SUPORTE",
+     "h1: ANEXO IV — INSUMOS E RESPONSABILIDADES DE IMPLANTAÇÃO",
+     "h1: ANEXO V — PROGRAMA DE INDICAÇÃO"
+    ],
+    "marcas": [],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 502.9
+  },
+  "termos/2026-12-v15.html": {
+   "seo": {
+    "titulo": "Termos de Uso RXSync — versão 2026-12-v15",
+    "descricao": null,
+    "canonical": null,
+    "robots": "noindex, follow",
+    "og": {
+     "og:type": "website",
+     "og:site_name": "RXSync",
+     "og:locale": "pt_BR",
+     "og:url": "https://rxsync.com.br/termos/2026-12-v15.html",
+     "og:title": "Termos de Uso RXSync — versão 2026-12-v15",
+     "og:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Termos de Uso RXSync — versão 2026-12-v15",
+     "twitter:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [],
+    "titulos": [
+     "h1: Termos de Uso e Condições de Contratação",
+     "h1: 1. ACEITE ELETRÔNICO E PROVA DA CONTRATAÇÃO",
+     "h1: 2. DEFINIÇÕES",
+     "h1: 3. OBJETO E NATUREZA DA RELAÇÃO",
+     "h1: 4. PLANOS, PREÇOS E MODALIDADES",
+     "h1: 5. ESCOPO E FASES DE EXECUÇÃO",
+     "h1: 6. OBRIGAÇÕES DA RXSYNC",
+     "h1: 7. OBRIGAÇÕES DO CLIENTE",
+     "h1: 8. LIMITES DE ATUAÇÃO DA INTELIGÊNCIA ARTIFICIAL",
+     "h1: 9. APROVAÇÃO DE CONTEÚDO PELO RESPONSÁVEL TÉCNICO",
+     "h1: 10. CANAL DE MENSAGERIA E RISCO DE BLOQUEIO",
+     "h1: 11. PAGAMENTO, REAJUSTE E INADIMPLEMENTO",
+     "h1: 12. NÍVEL DE SERVIÇO",
+     "h1: 13. PROTEÇÃO DE DADOS PESSOAIS",
+     "h1: 14. CONFIDENCIALIDADE",
+     "h1: 15. PROPRIEDADE INTELECTUAL",
+     "h1: 16. LIMITAÇÃO DE RESPONSABILIDADE",
+     "h1: 17. INDENIDADE",
+     "h1: 18. VIGÊNCIA, CANCELAMENTO E RENOVAÇÃO",
+     "h1: 19. TRANSIÇÃO DE SAÍDA",
+     "h1: 20. ALTERAÇÕES DESTES TERMOS",
+     "h1: 21. DISPOSIÇÕES GERAIS",
+     "h1: ANEXO I — ESCOPO FUNCIONAL POR PLANO",
+     "h1: ANEXO II — ACORDO DE TRATAMENTO DE DADOS PESSOAIS",
+     "h1: ANEXO III — NÍVEL DE SERVIÇO E SUPORTE",
+     "h1: ANEXO IV — INSUMOS E RESPONSABILIDADES DE IMPLANTAÇÃO",
+     "h1: ANEXO V — PROGRAMA DE INDICAÇÃO"
+    ],
+    "marcas": [],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 504.6
+  },
+  "termos/2026-12-v16.html": {
+   "seo": {
+    "titulo": "Termos de Uso RXSync — versão 2026-12-v16",
+    "descricao": null,
+    "canonical": null,
+    "robots": "noindex, follow",
+    "og": {
+     "og:type": "website",
+     "og:site_name": "RXSync",
+     "og:locale": "pt_BR",
+     "og:url": "https://rxsync.com.br/termos/2026-12-v16.html",
+     "og:title": "Termos de Uso RXSync — versão 2026-12-v16",
+     "og:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Termos de Uso RXSync — versão 2026-12-v16",
+     "twitter:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [],
+    "titulos": [
+     "h1: Termos de Uso e Condições de Contratação",
+     "h1: 1. ACEITE ELETRÔNICO E PROVA DA CONTRATAÇÃO",
+     "h1: 2. DEFINIÇÕES",
+     "h1: 3. OBJETO E NATUREZA DA RELAÇÃO",
+     "h1: 4. PLANOS, PREÇOS E MODALIDADES",
+     "h1: 5. ESCOPO E FASES DE EXECUÇÃO",
+     "h1: 6. OBRIGAÇÕES DA RXSYNC",
+     "h1: 7. OBRIGAÇÕES DO CLIENTE",
+     "h1: 8. LIMITES DE ATUAÇÃO DA INTELIGÊNCIA ARTIFICIAL",
+     "h1: 9. APROVAÇÃO DE CONTEÚDO PELO RESPONSÁVEL TÉCNICO",
+     "h1: 10. CANAL DE MENSAGERIA E RISCO DE BLOQUEIO",
+     "h1: 11. PAGAMENTO, REAJUSTE E INADIMPLEMENTO",
+     "h1: 12. NÍVEL DE SERVIÇO",
+     "h1: 13. PROTEÇÃO DE DADOS PESSOAIS",
+     "h1: 14. CONFIDENCIALIDADE",
+     "h1: 15. PROPRIEDADE INTELECTUAL",
+     "h1: 16. LIMITAÇÃO DE RESPONSABILIDADE",
+     "h1: 17. INDENIDADE",
+     "h1: 18. VIGÊNCIA, CANCELAMENTO E RENOVAÇÃO",
+     "h1: 19. TRANSIÇÃO DE SAÍDA",
+     "h1: 20. ALTERAÇÕES DESTES TERMOS",
+     "h1: 21. DISPOSIÇÕES GERAIS",
+     "h1: ANEXO I — ESCOPO FUNCIONAL POR PLANO",
+     "h1: ANEXO II — ACORDO DE TRATAMENTO DE DADOS PESSOAIS",
+     "h1: ANEXO III — NÍVEL DE SERVIÇO E SUPORTE",
+     "h1: ANEXO IV — INSUMOS E RESPONSABILIDADES DE IMPLANTAÇÃO",
+     "h1: ANEXO V — PROGRAMA DE INDICAÇÃO"
+    ],
+    "marcas": [],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 505.4
+  },
+  "termos/index.html": {
+   "seo": {
+    "titulo": "Termos de Uso RXSync — versão 2026-12-v16",
+    "descricao": "Os Termos de Uso da RXSync na versão vigente: o serviço, o teste grátis, os planos e a cobrança, os dados e as responsabilidades da clínica e da RXSync.",
+    "canonical": "https://rxsync.com.br/termos/",
+    "robots": "index, follow",
+    "og": {
+     "og:type": "website",
+     "og:site_name": "RXSync",
+     "og:locale": "pt_BR",
+     "og:url": "https://rxsync.com.br/termos/",
+     "og:title": "Termos de Uso RXSync — versão 2026-12-v16",
+     "og:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Termos de Uso RXSync — versão 2026-12-v16",
+     "twitter:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [],
+    "titulos": [
+     "h1: Termos de Uso e Condições de Contratação",
+     "h1: 1. ACEITE ELETRÔNICO E PROVA DA CONTRATAÇÃO",
+     "h1: 2. DEFINIÇÕES",
+     "h1: 3. OBJETO E NATUREZA DA RELAÇÃO",
+     "h1: 4. PLANOS, PREÇOS E MODALIDADES",
+     "h1: 5. ESCOPO E FASES DE EXECUÇÃO",
+     "h1: 6. OBRIGAÇÕES DA RXSYNC",
+     "h1: 7. OBRIGAÇÕES DO CLIENTE",
+     "h1: 8. LIMITES DE ATUAÇÃO DA INTELIGÊNCIA ARTIFICIAL",
+     "h1: 9. APROVAÇÃO DE CONTEÚDO PELO RESPONSÁVEL TÉCNICO",
+     "h1: 10. CANAL DE MENSAGERIA E RISCO DE BLOQUEIO",
+     "h1: 11. PAGAMENTO, REAJUSTE E INADIMPLEMENTO",
+     "h1: 12. NÍVEL DE SERVIÇO",
+     "h1: 13. PROTEÇÃO DE DADOS PESSOAIS",
+     "h1: 14. CONFIDENCIALIDADE",
+     "h1: 15. PROPRIEDADE INTELECTUAL",
+     "h1: 16. LIMITAÇÃO DE RESPONSABILIDADE",
+     "h1: 17. INDENIDADE",
+     "h1: 18. VIGÊNCIA, CANCELAMENTO E RENOVAÇÃO",
+     "h1: 19. TRANSIÇÃO DE SAÍDA",
+     "h1: 20. ALTERAÇÕES DESTES TERMOS",
+     "h1: 21. DISPOSIÇÕES GERAIS",
+     "h1: ANEXO I — ESCOPO FUNCIONAL POR PLANO",
+     "h1: ANEXO II — ACORDO DE TRATAMENTO DE DADOS PESSOAIS",
+     "h1: ANEXO III — NÍVEL DE SERVIÇO E SUPORTE",
+     "h1: ANEXO IV — INSUMOS E RESPONSABILIDADES DE IMPLANTAÇÃO",
+     "h1: ANEXO V — PROGRAMA DE INDICAÇÃO"
+    ],
+    "marcas": [],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 505.8
+  },
+  "teste.html": {
+   "seo": {
+    "titulo": "Teste da sua assistente | RXSync",
+    "descricao": null,
+    "canonical": null,
+    "robots": "noindex, nofollow",
+    "og": {
+     "og:type": "website",
+     "og:site_name": "RXSync",
+     "og:locale": "pt_BR",
+     "og:url": "https://rxsync.com.br/teste.html",
+     "og:title": "Teste da sua assistente | RXSync",
+     "og:description": "Converse com a assistente como se fosse um paciente da sua clínica.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Teste da sua assistente | RXSync",
+     "twitter:description": "Converse com a assistente como se fosse um paciente da sua clínica.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [],
+    "titulos": [
+     "h1: Teste da sua assistente"
+    ],
+    "marcas": [],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 49.9
+  }
+ }
+}

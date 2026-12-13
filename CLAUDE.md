@@ -38,9 +38,11 @@ navegador, celular 390 e iPad 820 e 1024 px sem rolar para o lado, contraste de 
   ("reduz X% das faltas"); diga o que a clínica pode fazer. Os Termos e a Política, que são texto jurídico, ficam de fora.
 - Texto: o mesmo nome do botão e do dicionário, sem jargão; versão escrita igual à do link.
 - Visual: o Âncora. Cores e tamanhos só do `assets/ancora/tokens.css` (as páginas do site usam também o
-  `assets/ancora/site.css`, depois do estilo de cada página); branco predominante, Inter (Figtree só nos títulos do
-  site), pesos até 600, sem sombra de cartão nem degradê, escuro só pela escolha da pessoa.
-- O `verificar_site.mjs` bloqueia cor e tamanho fora dos tokens, caminho que não existe, as palavras proibidas do CFM e
+  `assets/ancora/site.css`, depois do estilo de cada página); branco predominante, só a Inter (a Figtree saiu,
+  rxsync-sistema DEC-367), a escala de 8 tamanhos, título numa cor só, os cantos do `tokens.css`, pesos até 600, sombra
+  só no que flutua, animação até 250 ms, escuro só pela escolha da pessoa.
+- O `verificar_site.mjs` bloqueia a Figtree, tamanho de letra fora da escala, canto, sombra e tempo fora dos tokens,
+  título de duas cores, cor e tamanho fora dos tokens, caminho que não existe, as palavras proibidas do CFM e
   gráfico de pizza, e avisa quando o PR muda tela sem "Fluxo e design".
 
 ## PR, Merge e Issues
@@ -53,7 +55,9 @@ navegador, celular 390 e iPad 820 e 1024 px sem rolar para o lado, contraste de 
   Nunca faça push direto na `main`. Esta sessão abre o PR e para: o Merge é do **orquestrador** (a sessão do
   `saas-standards`), com a CI verde e o revisor sem bloqueio; PR que apaga dado em produção precisa antes do ok do Jean
   (rxsync-sistema DEC-222).
-- Antes de abrir o PR: `node scripts/verificar_site.mjs`.
+- Antes de abrir o PR: `node scripts/verificar_site.mjs` (roda também o conferidor de SEO, `scripts/seo.mjs`). Mudou de
+  propósito um título, uma descrição, o canonical, os dados estruturados ou a medida de uma imagem: grave a referência
+  (`node scripts/seo.mjs --gravar`) no mesmo PR e diga isso no resumo (rxsync-sistema DEC-367).
 - Nunca abra Issue aqui (tudo é público). Pendências ficam nas Issues do `rxsync-sistema`, e decisões no
   `docs/decisoes.md` de lá. No PR, cite a Issue como `BlushingMoonlight/rxsync-sistema#NN`.
 - Site e n8n: os workflows ficam no `BlushingMoonlight/rxsync-sistema`; webhooks em

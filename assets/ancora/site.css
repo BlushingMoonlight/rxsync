@@ -3,11 +3,12 @@
    Vem depois do estilo próprio de cada página (as classes pré-geradas do Tailwind e os estilos da página) e troca as
    cores, as letras e as bordas pelas do assets/ancora/tokens.css, que vem antes. Regras da P12: branco predominante,
    nada de área escura grande, a marca (petróleo) só no botão principal, no link e no selecionado, o verde só para
-   "deu certo", cartão sem sombra, borda de campo de 3:1, Figtree só nos títulos e Inter no resto, nenhum peso acima de
+   "deu certo", cartão sem sombra, borda de campo de 3:1, só a Inter (a Figtree saiu, DEC-367), nenhum peso acima de
    600, alvos de 44 px.
    ===================================================================================================== */
 body { font-family: var(--fonte); color: var(--texto); background: var(--fundo); font-variant-numeric: tabular-nums; }
-h1, h2, h3, .titulo-f { font-family: 'Figtree', var(--fonte); font-weight: 600; letter-spacing: -0.01em; }
+h1, h2, h3, .titulo-f { font-family: var(--fonte); font-weight: 600; letter-spacing: var(--ls-bloco); }
+h1, h2, h3 { text-wrap: balance; }
 .font-bold, .font-extrabold, .font-black, b, strong { font-weight: 600; }
 .bg-slate-50 { background-color: var(--superficie-2); }
 .border-slate-200, .border-slate-100 { border-color: var(--borda); }
@@ -54,7 +55,7 @@ button, .btn, a.btn { min-height: var(--alvo); }
 /* molde F (passos): "Passo N de M" no alto, uma coisa por tela, "Continuar" fixo embaixo no celular */
 .passo-de { font-size: var(--t-2); line-height: var(--l-2); font-weight: 500; color: var(--texto-2); margin: 0 0 var(--e-2); }
 .passos-barra { display: flex; gap: 6px; margin-bottom: var(--e-6); }
-.passos-barra > div { height: 4px; flex: 1; border-radius: 2px; background: var(--borda); }
+.passos-barra > div { height: 4px; flex: 1; border-radius: var(--r-capsula); background: var(--borda); }
 .passos-barra > div.feito { background: var(--primaria); }
 .resumo-f { margin: 0; display: grid; grid-template-columns: minmax(110px, 38%) minmax(0, 1fr); border: 1px solid var(--borda); border-radius: var(--r-cartao); }
 .resumo-f dt, .resumo-f dd { margin: 0; padding: var(--e-3) var(--e-4); border-top: 1px solid var(--borda); overflow-wrap: anywhere; }
@@ -71,7 +72,7 @@ button, .btn, a.btn { min-height: var(--alvo); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 
 /* Política de Privacidade e Termos (só o visual; o texto não muda) */
-.doc h1, .doc h2, .doc h3 { font-family: 'Figtree', var(--fonte); font-weight: 600; color: var(--texto); border-bottom-color: var(--borda); }
+.doc h1, .doc h2, .doc h3 { font-family: var(--fonte); font-weight: 600; color: var(--texto); border-bottom-color: var(--borda); }
 .doc p, .doc li, .doc td { color: var(--texto); }
 .doc strong { color: var(--texto); }
 .doc a { color: var(--primaria); }
@@ -87,8 +88,8 @@ button, .btn, a.btn { min-height: var(--alvo); }
    três, branco, com o ícone e "RXSync". O verificar_site.mjs confere que as três usam exatamente esta marca. */
 .topo-f { position: sticky; top: 0; z-index: 20; background: var(--fundo); border-bottom: 1px solid var(--borda); }
 .topo-f-in { max-width: 48rem; margin: 0 auto; padding: 8px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.topo-f-marca { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-family: 'Figtree', var(--fonte); font-weight: 600; font-size: 18px; color: var(--texto); text-decoration: none; }
-.topo-f-marca img { border-radius: 6px; }
+.topo-f-marca { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-family: var(--fonte); font-weight: 600; font-size: 18px; color: var(--texto); text-decoration: none; }
+.topo-f-marca img { border-radius: var(--r-marcar); }
 .topo-f-passo { font-size: 14px; color: var(--texto-2); text-align: right; }
 a.topo-f-passo { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 a.topo-f-passo:hover { color: var(--primaria); }
