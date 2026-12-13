@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'sha256-jAsVu4pIKHsfqgMey0Wv+URg+UQnw40D1g0DwGuT3jw=' 'sha256-1zzYBxZwqTq2RfAi93phIhG12g2cb2+5LbZCqONyCIQ=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'sha256-bf/zR72EHAN3LtmrOTioxWBJovb3ueAYGPkw+EaqWc0=' 'sha256-7lrp7t0u6qetvalvKK8NMh2aEJdEG/EMSL/GLrKaWKo=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icones/rxsync-32.png">
@@ -34,36 +34,19 @@
     <script src="/assets/vendor/lucide-0.468.0.min.js"></script>
 
     <style>
-        section[id], main [id] { scroll-margin-top: 6rem; }
-        .faq-content { max-height: 0; overflow: hidden; transition: max-height 0.4s ease-out; }
-        .faq-item.active .faq-content { max-height: 1000px; }
-        .select-field {
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-            background-repeat: no-repeat; background-position: right 1rem center; background-size: 1.1rem; padding-right: 2.75rem;
-        }
-        @media (prefers-reduced-motion: reduce) {
-            html { scroll-behavior: auto; }
-            .animate-pulse { animation: none; }
-        }
-        .faq-item.active .faq-icon { transform: rotate(180deg); }
-        .mockup-scroll::-webkit-scrollbar { width: 4px; }
-        .mockup-scroll::-webkit-scrollbar-track { background: transparent; }
-        .mockup-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        section[id], main [id] { scroll-margin-top: calc(var(--barra-h) + var(--e-8)); }
     </style>
 <style>
-  .doc h1 { font-size:1.3rem; font-weight:800; color:#0f172a; margin:2.25rem 0 .75rem; padding-bottom:.5rem; border-bottom:1px solid #e2e8f0; }
-  .doc p { margin:.7rem 0; line-height:1.75; color:#334155; }
-  .doc strong { color:#0f172a; }
-  .doc ul { margin:.7rem 0 .7rem 1.25rem; list-style:disc; }
-  .doc li { margin:.35rem 0; line-height:1.7; color:#334155; }
-  .doc blockquote { border-left:4px solid #10b981; background:#ecfdf5; padding:1rem 1.25rem; margin:1.25rem 0; border-radius:.5rem; }
-  .doc blockquote p { margin:0; color:#065f46; }
-  .doc table { width:100%; border-collapse:collapse; margin:1rem 0; font-size:.9rem; }
-  .doc th { background:#f1f5f9; text-align:left; font-weight:700; color:#0f172a; }
-  .doc th, .doc td { border:1px solid #e2e8f0; padding:.55rem .75rem; vertical-align:top; }
-  .doc [data-cli] { font-weight:700; color:#065f46; background:#ecfdf5; padding:.05rem .3rem; border-radius:.25rem; }
-  .doc .pend { color:#64748b; background:#f1f5f9; font-weight:500; font-style:italic; }
-  .doc col.col-25 { width:25%; } .doc col.col-33 { width:33%; } .doc col.col-50 { width:50%; }
+  .doc h1 { font-size: var(--t-destaque); line-height: var(--l-destaque); margin: var(--e-8) 0 var(--e-3); padding-bottom: var(--e-2); border-bottom: 1px solid var(--borda); }
+  .doc p { margin: var(--e-3) 0; line-height: 1.75; }
+  .doc ul { margin: var(--e-3) 0 var(--e-3) var(--e-5); list-style: disc; }
+  .doc li { margin: var(--e-1) 0; line-height: 1.7; }
+  .doc blockquote { border-left: 4px solid var(--primaria); padding: var(--e-4) var(--e-5); margin: var(--e-5) 0; border-radius: var(--r-botao); }
+  .doc blockquote p { margin: 0; }
+  .doc table { width: 100%; border-collapse: collapse; margin: var(--e-4) 0; font-size: var(--t-2); line-height: var(--l-2); }
+  .doc th { text-align: left; }
+  .doc th, .doc td { border: 1px solid var(--borda); padding: var(--e-2) var(--e-3); vertical-align: top; }
+  .doc col.col-25 { width: 25%; } .doc col.col-33 { width: 33%; } .doc col.col-50 { width: 50%; }
 </style>
 <link rel="stylesheet" href="/assets/ancora/site.css">
 </head>

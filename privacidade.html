@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-gBgRD9eW6eI764cwhyFujX0D7znsj4u/3+UXrQzuJ3A=' 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-XMgq3WLGSV1v7VVwbp/d0cqxT9iI3kPkT5cUDVINB1o=' 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icones/rxsync-32.png">
@@ -32,22 +32,20 @@
 <link rel="stylesheet" href="/assets/css/privacidade.css">
 <style>
   html { scroll-behavior: smooth; }
-  section[id] { scroll-margin-top: 1.5rem; }
-  .doc h2 { font-size:1.2rem; font-weight:800; color:#0f172a; margin:2.25rem 0 .75rem; padding-bottom:.5rem; border-bottom:1px solid #e2e8f0; }
-  .doc h3 { font-size:1rem; font-weight:700; color:#0f172a; margin:1.25rem 0 .4rem; }
-  .doc p { margin:.7rem 0; line-height:1.75; color:#334155; }
-  .doc strong { color:#0f172a; }
-  .doc a { color:#1d4ed8; text-decoration:underline; }
-  .doc ul { margin:.7rem 0 .7rem 1.25rem; list-style:disc; }
-  .doc li { margin:.35rem 0; line-height:1.7; color:#334155; }
-  .doc blockquote { border-left:4px solid #10b981; background:#ecfdf5; padding:1rem 1.25rem; margin:1.25rem 0; border-radius:.5rem; }
-  .doc blockquote p { margin:0; color:#065f46; }
-  .tabela { overflow-x:auto; margin:1rem 0; }
-  .doc table { width:100%; min-width:36rem; border-collapse:collapse; font-size:.875rem; }
-  .doc th { background:#f1f5f9; text-align:left; font-weight:700; color:#0f172a; }
-  .doc th, .doc td { border:1px solid #e2e8f0; padding:.55rem .75rem; vertical-align:top; color:#334155; }
-  .sumario a { text-decoration:none; }
-  .sumario a:hover { color:#047857; }
+  section[id] { scroll-margin-top: var(--e-6); }
+  .doc h2 { font-size: var(--t-destaque); line-height: var(--l-destaque); margin: var(--e-8) 0 var(--e-3); padding-bottom: var(--e-2); border-bottom: 1px solid var(--borda); }
+  .doc h3 { font-size: var(--t-corpo); line-height: var(--l-corpo); margin: var(--e-5) 0 var(--e-2); }
+  .doc p { margin: var(--e-3) 0; line-height: 1.75; }
+  .doc a { text-decoration: underline; }
+  .doc ul { margin: var(--e-3) 0 var(--e-3) var(--e-5); list-style: disc; }
+  .doc li { margin: var(--e-1) 0; line-height: 1.7; }
+  .doc blockquote { border-left: 4px solid var(--primaria); padding: var(--e-4) var(--e-5); margin: var(--e-5) 0; border-radius: var(--r-botao); }
+  .doc blockquote p { margin: 0; }
+  .tabela { overflow-x: auto; margin: var(--e-4) 0; }
+  .doc table { width: 100%; min-width: 36rem; border-collapse: collapse; font-size: var(--t-2); line-height: var(--l-2); }
+  .doc th { text-align: left; }
+  .doc th, .doc td { border: 1px solid var(--borda); padding: var(--e-2) var(--e-3); vertical-align: top; }
+  .sumario a { text-decoration: none; }
 </style>
 <link rel="stylesheet" href="/assets/ancora/site.css">
 </head>
