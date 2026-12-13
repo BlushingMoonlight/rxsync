@@ -632,7 +632,8 @@ if (avisosTermos) console.log(`⚠️ ${avisosTermos} citação(ões) de Termos 
   //    A Central saiu das exceções na etapa 4 do refino visual (rxsync-sistema DEC-367): nenhuma cor nem tamanho à mão.
   const ANTIGAS = {};
   // Tamanhos de letra escritos em px ou rem (fora das variáveis --t-*): no máximo os que já existem em cada arquivo.
-  const TAMANHOS_ANTIGOS = { 'painel/fonte/estilo.css': 16 };
+  //    O painel saiu na etapa 3 (DEC-367): nenhum tamanho de letra escrito em px nas fontes dele.
+  const TAMANHOS_ANTIGOS = {};
   let antigos = 0;
   for (const d of ['central/fonte', 'painel/fonte']) for (const f of fs.readdirSync(d).filter(x => /\.(css|js)$/.test(x))) {
     const arq = d + '/' + f, t = fs.readFileSync(arq, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '');
