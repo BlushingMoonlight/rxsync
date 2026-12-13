@@ -122,7 +122,7 @@ function agRender() {
   const itens = g[AG.filtro] || [];
   const topo = [];
   if (AG.filtro === 'naopagas') topo.push(el('p', { class: 'mudo peq bloco', text: AG.naoPagas === null ? 'Carregando…' : 'Consultas confirmadas sem pagamento marcado, dos últimos 180 dias em diante. Marcar como paga é só um registro: nada é cancelado sozinho.' }));
-  if (AG.filtro === 'semtel') topo.push(el('p', { class: 'mudo peq bloco', id: 'agSemTelDica', text: 'Consultas futuras que entraram sem telefone: não recebem lembrete. Abra a consulta, toque em "Remarcar" e ponha o telefone; com ele, o lembrete passa a valer se a importação foi feita com "Mandar lembrete".' }));
+  if (AG.filtro === 'semtel') topo.push(el('p', { class: 'mudo peq bloco', id: 'agSemTelDica', text: 'Consultas futuras que entraram sem telefone: não recebem lembrete. Abra a consulta, toque em "Remarcar", depois em "Outro dia ou hora à mão", e ponha o telefone; com ele, o lembrete passa a valer se a importação foi feita com "Mandar lembrete".' }));
   if (AG.filtro === 'cancelados' && itens.length) topo.push(el('div', { class: 'bloco' }, btn('Excluir todas as canceladas (' + itens.length + ')', async ev => {
     const b = ev.currentTarget;
     if (!(await confirmar({ titulo: itens.length === 1 ? 'Excluir a consulta cancelada?' : 'Excluir as ' + itens.length + ' consultas canceladas?', texto: 'Saem de vez da agenda. Não dá para desfazer.', botao: 'Excluir ' + itens.length, perigo: true }))) return;
@@ -194,7 +194,7 @@ function consultaItem(a) {
   const rapidas = [], comecou = new Date(a.inicio).getTime() <= Date.now();
   if (podePagar(a)) rapidas.push(btn(a.pago_em ? 'Desmarcar paga' : 'Marcar como paga', () => agPagar(a, !a.pago_em), 'sec', a.pago_em ? 'fechar' : 'dinheiro'));
   if (ativa && !comecou && !a.pago_em && !a.pagamento_link_enviado_em && podeLink(a.medico_id, a.servico)) rapidas.push(btn('Enviar link agora', ev => agEnviarLink(a, ev.currentTarget), 'sec', 'link'));
-  if (ativa && (bloq || !comecou)) rapidas.push(btn(bloq ? 'Editar' : 'Remarcar', () => consultaForm(a), 'sec', 'agenda'));
+  if (ativa && (bloq || !comecou)) rapidas.push(btn(bloq ? 'Editar' : 'Remarcar', () => bloq ? consultaForm(a) : remFolha(a), 'sec', 'agenda'));
   // S13 (rxsync-sistema sql/066): desfazer o cancelamento (o servidor confere o horário livre).
   if (!ativa && !bloq && !externa && !a.no_externo && !comecou) rapidas.push(btn('Desfazer o cancelamento', () => agCancelarDesfazer(a), 'sec', 'voltar'));
   if (ativa && !bloq && comecou) {
@@ -433,7 +433,7 @@ function consultaForm(a) {
       if (res.erro === 'reservio_servico') { trocar(erro, aviso('perigo', 'Com o Reservio conectado, escolha o serviço e um dos horários livres dele.')); if (!rsv) intStatus().then(() => trocar(erro, aviso('perigo', 'O Reservio foi conectado agora. Toque em "Cancelar" e abra a folha de novo para escolher o serviço e um dos horários livres dele.'))).catch(() => {}); return; }
       if (res.erro === 'conflito' || res.erro === 'fora_da_grade') forcaLbl.hidden = false;
       trocar(erro, aviso('perigo', res.erro === 'conflito' ? 'Já existe uma consulta nesse horário. Para marcar mesmo assim, marque "Permitir encaixe" e salve de novo.'
-        : res.erro === 'fora_da_grade' ? 'Fora dos horários de atendimento. Para marcar mesmo assim, marque "Permitir encaixe" e salve de novo.'
+        : res.erro === 'fora_da_grade' ? foraTxt(res) + ' Para marcar mesmo assim, marque "Permitir encaixe" e salve de novo.'
           : res.erro === 'medico' ? 'Esse médico foi removido. Escolha outro médico ou "Sem médico".' : res.erro === 'tipo_obrigatorio' ? 'Escolha o tipo de consulta.'
             : res.erro === 'tipo' ? 'Esse tipo de consulta não vale para este médico. Escolha outro tipo.' : res.erro === 'telefone' ? 'Esta consulta tem telefone: ele não pode ficar vazio.' : res.erro === 'plano' ? (res.mensagem || 'Recurso do plano Gestão Inteligente.') : 'Confira o nome, o telefone e o horário.'));
     } catch (e) { salvar.disabled = false; salvar.textContent = rsvHora ? 'Salvar ' + rsvHora : 'Salvar'; trocar(erro, aviso('perigo', 'Não foi salvo: sem conexão. Tente de novo.')); }
@@ -562,13 +562,15 @@ function calGrade(dias) {
   const horas = el('div', { class: 'cal-horas' }); horas.style.height = alt + 'px';
   for (let m = ini; m < fim; m += 60) { const s = el('span', { text: hhmm(m) }); s.style.top = ((m - ini) / 60 * PX + 2) + 'px'; horas.append(s); }
   const corpo = el('div', { class: 'cal-corpo' }, horas, dias.map(d => {
-    const col = el('div', { class: 'cal-col' }); col.style.height = alt + 'px';
+    const col = el('div', { class: 'cal-col' }); col.style.height = alt + 'px'; col._d = chave(d); col._ini = ini; col._fim = fim;
     if (!gv.length) col.classList.add('livre-tudo');
     gv.filter(g => g.dia === d.getUTCDay()).forEach(g => { const b = el('div', { class: 'livre' }); b.style.top = px(hm(g.inicio)); b.style.height = ((hm(g.fim) - hm(g.inicio)) / 60 * PX) + 'px'; col.append(b); });
     for (let m = ini; m < fim; m += 60) { const ln = el('div', { class: 'lh' }); ln.style.top = px(m); col.append(ln); }
     calFaixas(AG.cal.filter(a => chaveIso(a.inicio) === chave(d)).sort((x, y) => new Date(x.inicio) - new Date(y.inicio))).forEach(x => {
       const a = x.a, bq = ehBloqueio(a);
-      const b = el('button', { type: 'button', class: 'cal-ev' + (bq ? ' bloq' : a.criado_por === 'ia' ? '' : ' equipe'), onclick: () => consultaAbrir(a) },
+      // Arrastar para remarcar (DEC-363): só a consulta futura, no computador e no iPad; o bloqueio não arrasta.
+      const b = el('button', { type: 'button', class: 'cal-ev' + (bq ? ' bloq' : a.criado_por === 'ia' ? '' : ' equipe'), onclick: () => { if (Date.now() - ARR.fim > 400) consultaAbrir(a); },
+        onpointerdown: bq ? null : e => arrPegar(e, a, b), ontouchmove: e => { if (ARR.s) e.preventDefault(); } },
         el('b', { text: hhmm(x.s) + ' ' + (bq ? 'Bloqueado' : a.nome_paciente) }), a.servico && !bq ? el('span', { text: a.servico }) : null);
       b.style.top = px(Math.max(x.s, ini)); b.style.height = Math.max((Math.min(x.e, fim) - Math.max(x.s, ini)) / 60 * PX - 2, 22) + 'px';
       b.style.left = (x.lane / x.n * 100) + '%'; b.style.width = (100 / x.n - 1) + '%';
@@ -576,7 +578,7 @@ function calGrade(dias) {
     });
     return col;
   }));
-  const cal = el('div', { class: 'cal' }, cab, corpo);
+  const cal = el('div', { class: 'cal' }, arrDica(), cab, corpo);
   if (dias.length > 1) { cab.style.minWidth = '640px'; corpo.style.minWidth = '640px'; }
   return cal;
 }

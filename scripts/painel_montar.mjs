@@ -1,7 +1,8 @@
 // Painel da clínica: monta painel/index.html a partir das partes em painel/fonte/ (rxsync-sistema DEC-156), como a Central.
 // - estilo: assets/ancora/tokens.css (o único arquivo de cores e tamanhos) e depois os .css da fonte, em ordem de nome;
 // - código: todos os .js em ordem de nome, dentro do único <script> (numa função, com 'use strict'); as linhas que são só
-//   comentário ficam na fonte e não vão para a página (o peso, até 400 KB; nenhum texto do código passa por várias linhas);
+//   comentário, os comentários do CSS e o recuo das linhas ficam na fonte e não vão para a página (o peso, até 400 KB;
+//   nenhum texto do código passa por várias linhas);
 // - regra de segurança (CSP): resumo SHA-256 do <script> e do <style> (scripts/csp.mjs, PAGINAS['painel/index.html']).
 // Rode depois de mudar qualquer parte: node scripts/painel_montar.mjs (o verificar_site.mjs confere).
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
@@ -17,8 +18,19 @@ export const DESTINO = path.join(RAIZ, 'painel', 'index.html');
 export function montar() {
   const ler = f => fs.readFileSync(path.isAbsolute(f) ? f : path.join(FONTE, f), 'utf8').replace(/\r\n/g, '\n').trimEnd();
   const lista = ext => fs.readdirSync(FONTE).filter(f => f.endsWith(ext)).sort();
-  const css = [ler(TOKENS), ler(ENTRADA), ...lista('.css').map(ler)].join('\n');
-  const semComentario = t => t.split('\n').filter(l => !/^\s*\/\//.test(l)).join('\n');
+  // O peso (rxsync-sistema DEC-363, o arrastar para remarcar): a página não leva os comentários do CSS nem o recuo das
+  // linhas; as fontes ficam como estão. Nenhum texto do código nem do CSS passa por várias linhas nem contém "/*".
+  // A montagem para com erro se uma fonte tiver texto de várias linhas (a barra no fim da linha) ou template literal
+  // (a crase): tirar o recuo mudaria esse texto sem aviso.
+  const conferir = (f, t) => t.split('\n').forEach((l, i) => {
+    if (/^\s*\/\//.test(l)) return;
+    if (l.includes('`')) throw new Error(`${f}, linha ${i + 1}: template literal (crase) no painel; use aspas simples numa linha só.`);
+    if (/\\$/.test(l)) throw new Error(`${f}, linha ${i + 1}: texto de várias linhas (barra no fim da linha) no painel; deixe numa linha só.`);
+  });
+  for (const f of [TOKENS, ENTRADA, ...lista('.css'), ...lista('.js')]) conferir(path.basename(f), ler(f));
+  const enxuto = t => t.split('\n').map(l => l.trim()).filter(Boolean).join('\n');
+  const css = enxuto([ler(TOKENS), ler(ENTRADA), ...lista('.css').map(ler)].join('\n').replace(/\/\*[\s\S]*?\*\//g, ''));
+  const semComentario = t => enxuto(t.split('\n').filter(l => !/^\s*\/\//.test(l)).join('\n'));
   const js = "'use strict';\n(function () {\n" + lista('.js').map(f => '// ==== ' + f + '\n' + semComentario(ler(f))).join('\n\n') + '\n})();';
   for (const [nome, txt] of [['estilo', css], ['código', js]]) if (/<\/(script|style)/i.test(txt)) throw new Error(`O ${nome} do painel não pode conter "</script" nem "</style".`);
   let html = ler('pagina.html') + '\n';

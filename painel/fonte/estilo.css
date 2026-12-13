@@ -519,3 +519,8 @@ body.teclado .balao-ia, .painel-chat:not([hidden]) ~ .balao-ia { display: none; 
 .zap-passos { margin: var(--e-3) 0 0; padding-left: var(--e-5); display: flex; flex-direction: column; gap: var(--e-2); }
 .zap-acoes { display: flex; flex-direction: column; gap: var(--e-2); margin-top: var(--e-3); }
 @media (min-width: 768px) { .zap-acoes { flex-direction: row; flex-wrap: wrap; } }
+/* Arrastar para remarcar (rxsync-sistema DEC-363): os livres marcados, a origem tracejada, a consulta solta por cima. */
+.cal-ev:not(.bloq) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.cal-col .alvo-livre { position: absolute; left: 0; right: 0; background: var(--primaria-suave); pointer-events: none; }
+.cal-ev.origem { border-style: dashed; background: var(--superficie-2); color: var(--texto-2); }
+.cal-ev.fantasma { border: 2px solid var(--primaria); border-left-width: 3px; z-index: 3; pointer-events: none; }
