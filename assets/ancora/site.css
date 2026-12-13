@@ -8,7 +8,6 @@
    ===================================================================================================== */
 body { font-family: var(--fonte); color: var(--texto); background: var(--fundo); font-variant-numeric: tabular-nums; }
 h1, h2, h3, .titulo-f { font-family: var(--fonte); font-weight: 600; letter-spacing: var(--ls-bloco); }
-h1, h2, h3 { text-wrap: balance; }
 .font-bold, .font-extrabold, .font-black, b, strong { font-weight: 600; }
 .bg-slate-50 { background-color: var(--superficie-2); }
 .border-slate-200, .border-slate-100 { border-color: var(--borda); }
