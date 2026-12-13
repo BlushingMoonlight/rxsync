@@ -10,9 +10,9 @@ import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SAIDA = path.join(RAIZ, 'assets', 'painel-da-clinica');
-const N8N = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/';
+export const N8N = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/';
 // O dia das fotos: quarta, 04/11/2026, 9h30, no fuso da clínica (as fotos não mudam com o dia em que o script roda).
-const AGORA = new Date('2026-11-04T09:30:00-03:00');
+export const AGORA = new Date('2026-11-04T09:30:00-03:00');
 const em = (dia, h, m = 0) => new Date(Date.UTC(2026, 10, dia, h + 3, m)).toISOString();   // dia de novembro, hora de Brasília
 const tel = i => '489' + String(87652318 + i * 1379).slice(0, 8);   // só para o painel montar a tela: a foto mostra mascarado
 
@@ -46,7 +46,7 @@ const EDITAVEIS = { nome_exibicao: 'Clínica Exemplo', fuso_horario: 'America/Sa
   politica_agendamento: 'Desmarque com 24 horas de antecedência. Tolerância de 15 minutos de atraso. Primeira consulta: chegue 10 minutos antes.' };
 const RECURSOS = Object.fromEntries(['documentos', 'fila', 'pesquisa', 'reconhecer', 'tipo_visita', 'empilhamento', 'preconsulta', 'medicos', 'relacionamento', 'assistente_dono', 'assistente_painel', 'pacientes'].map(k => [k, true]));
 
-function responder(caminho, b) {
+export function responder(caminho, b) {
   const d = b.dados || {};
   if (caminho === 'painel-entrada') {
     if (b.acao === 'tour_ler') return { ok: true, tour: { '*': 'pulado' } };
@@ -70,7 +70,7 @@ function responder(caminho, b) {
 }
 
 // Todo telefone que aparece na tela vira "(48) 9••••-1234" antes da foto (nem o inventado aparece inteiro).
-function mascarar() {
+export function mascarar() {
   const re = /\(?\b(\d{2})\)?[\s.-]?(9?)\d{4}[\s.-]?(\d{4})\b/g;
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n; (n = w.nextNode());) if (re.test(n.nodeValue)) { re.lastIndex = 0; n.nodeValue = n.nodeValue.replace(re, (_, ddd, nove, fim) => `(${ddd}) ${nove ? '9' : ''}••••-${fim}`); }
@@ -90,39 +90,42 @@ const PRINTS = [
   { nome: 'receber', rota: 'agenda/horarios/pagamento', largura: 390, altura: 844, rolar: '#pagEscolhaTit', alt: 'Tela Receber dos pacientes: a escolha entre Meus links de pagamento e Asaas da clínica, o link da clínica e o link de cada tipo de consulta' }
 ];
 
-const site = await servirSite(); const browser = await abrirNavegador();
-fs.mkdirSync(SAIDA, { recursive: true });
-const gerados = [];
-for (const pr of PRINTS) {
-  const ctx = await browser.newContext({ viewport: { width: pr.largura, height: pr.altura }, deviceScaleFactor: 2, colorScheme: 'light', reducedMotion: 'reduce', locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
-  await ctx.clock.setFixedTime(AGORA);
-  await ctx.addInitScript(() => { try { sessionStorage.setItem('painel_sessao', 'e'.repeat(64)); localStorage.setItem('painel_instalar_depois', String(Date.now())); } catch (e) { /* nada */ } });
-  await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => {
-    const q = r.request(); if (!q.url().startsWith(N8N)) return r.abort();
-    if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } });
-    let b = {}; try { b = JSON.parse(q.postData() || '{}'); } catch { /* corpo vazio */ }
-    return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(responder(q.url().slice(N8N.length), b)) });
-  });
-  const p = await ctx.newPage(); p.setDefaultTimeout(10000);
-  await p.goto(site.base + '/painel/#' + pr.rota); await p.locator('#app').waitFor({ state: 'visible' });
-  await p.waitForTimeout(1200); if (pr.antes) { await pr.antes(p); await p.waitForTimeout(600); }
-  await p.evaluate(mascarar);
-  await p.evaluate(sel => { const e = sel && document.querySelector(sel); if (e) { const cab = document.querySelector('.topo, header'); window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - (cab ? cab.offsetHeight : 0) - 16); } else window.scrollTo(0, 0); }, pr.rolar || null);
-  await p.waitForTimeout(300);
-  const png = await p.screenshot({ type: 'png' });
-  // PNG → WebP em duas larguras (2x, a da foto; 1x, a metade), pelo canvas do próprio Chrome.
-  const conv = await p.evaluate(async b64 => {
-    const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
-    const sai = escala => { const c = document.createElement('canvas'); c.width = Math.round(img.width * escala); c.height = Math.round(img.height * escala);
-      const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height); return [c.width, c.height, c.toDataURL('image/webp', 0.82).split(',')[1]]; };
-    return { x2: sai(1), x1: sai(0.5) };
-  }, png.toString('base64'));
-  for (const [k, [w, h, b64]] of Object.entries(conv)) fs.writeFileSync(path.join(SAIDA, `${pr.nome}-${k.slice(1)}x.webp`), Buffer.from(b64, 'base64'));
-  gerados.push({ nome: pr.nome, tela: pr.rota, largura: conv.x1[0], altura: conv.x1[1], alt: pr.alt });
-  console.log(`✓ ${pr.nome}: ${conv.x1[0]}×${conv.x1[1]} (1x) e ${conv.x2[0]}×${conv.x2[1]} (2x)`);
-  await ctx.close();
+// As fotos rodam só quando o script é chamado direto (o scripts/painel_capturas.mjs usa a clínica inventada daqui).
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  const site = await servirSite(); const browser = await abrirNavegador();
+  fs.mkdirSync(SAIDA, { recursive: true });
+  const gerados = [];
+  for (const pr of PRINTS) {
+    const ctx = await browser.newContext({ viewport: { width: pr.largura, height: pr.altura }, deviceScaleFactor: 2, colorScheme: 'light', reducedMotion: 'reduce', locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
+    await ctx.clock.setFixedTime(AGORA);
+    await ctx.addInitScript(() => { try { sessionStorage.setItem('painel_sessao', 'e'.repeat(64)); localStorage.setItem('painel_instalar_depois', String(Date.now())); } catch (e) { /* nada */ } });
+    await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => {
+      const q = r.request(); if (!q.url().startsWith(N8N)) return r.abort();
+      if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } });
+      let b = {}; try { b = JSON.parse(q.postData() || '{}'); } catch { /* corpo vazio */ }
+      return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(responder(q.url().slice(N8N.length), b)) });
+    });
+    const p = await ctx.newPage(); p.setDefaultTimeout(10000);
+    await p.goto(site.base + '/painel/#' + pr.rota); await p.locator('#app').waitFor({ state: 'visible' });
+    await p.waitForTimeout(1200); if (pr.antes) { await pr.antes(p); await p.waitForTimeout(600); }
+    await p.evaluate(mascarar);
+    await p.evaluate(sel => { const e = sel && document.querySelector(sel); if (e) { const cab = document.querySelector('.topo, header'); window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - (cab ? cab.offsetHeight : 0) - 16); } else window.scrollTo(0, 0); }, pr.rolar || null);
+    await p.waitForTimeout(300);
+    const png = await p.screenshot({ type: 'png' });
+    // PNG → WebP em duas larguras (2x, a da foto; 1x, a metade), pelo canvas do próprio Chrome.
+    const conv = await p.evaluate(async b64 => {
+      const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+      const sai = escala => { const c = document.createElement('canvas'); c.width = Math.round(img.width * escala); c.height = Math.round(img.height * escala);
+        const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height); return [c.width, c.height, c.toDataURL('image/webp', 0.82).split(',')[1]]; };
+      return { x2: sai(1), x1: sai(0.5) };
+    }, png.toString('base64'));
+    for (const [k, [w, h, b64]] of Object.entries(conv)) fs.writeFileSync(path.join(SAIDA, `${pr.nome}-${k.slice(1)}x.webp`), Buffer.from(b64, 'base64'));
+    gerados.push({ nome: pr.nome, tela: pr.rota, largura: conv.x1[0], altura: conv.x1[1], alt: pr.alt });
+    console.log(`✓ ${pr.nome}: ${conv.x1[0]}×${conv.x1[1]} (1x) e ${conv.x2[0]}×${conv.x2[1]} (2x)`);
+    await ctx.close();
+  }
+  await browser.close(); site.fechar();
+  const hash = crypto.createHash('sha256').update(fs.readFileSync(path.join(RAIZ, 'painel', 'index.html'))).digest('hex');
+  fs.writeFileSync(path.join(SAIDA, 'prints.json'), JSON.stringify({ _sobre: 'Gerado por node scripts/painel_prints.mjs. painel_sha256 é o painel/index.html do dia dos prints: o verificar_site.mjs avisa quando o painel mudar.', painel_sha256: hash, prints: gerados }, null, 2) + '\n');
+  console.log(`Prints gravados em assets/painel-da-clinica/ (${gerados.length}).`);
 }
-await browser.close(); site.fechar();
-const hash = crypto.createHash('sha256').update(fs.readFileSync(path.join(RAIZ, 'painel', 'index.html'))).digest('hex');
-fs.writeFileSync(path.join(SAIDA, 'prints.json'), JSON.stringify({ _sobre: 'Gerado por node scripts/painel_prints.mjs. painel_sha256 é o painel/index.html do dia dos prints: o verificar_site.mjs avisa quando o painel mudar.', painel_sha256: hash, prints: gerados }, null, 2) + '\n');
-console.log(`Prints gravados em assets/painel-da-clinica/ (${gerados.length}).`);
