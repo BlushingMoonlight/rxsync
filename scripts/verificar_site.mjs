@@ -858,20 +858,22 @@ for (const arq of ['painel/app.js', 'painel/sw.js', 'painel/tour.js', 'painel/fa
   for (const e of r.erros) erro('SEO: ' + e);
   const tokens = fs.readFileSync('assets/ancora/tokens.css', 'utf8');
   const semComent = t => t.replace(/\/\*[\s\S]*?\*\//g, '');
-  const ANCORA = ['assets/ancora/site.css', 'assets/ancora/entrada.css', 'assets/ancora/moldura.css', 'assets/ancora/guias.css',
+  const ANCORA = ['assets/ancora/site.css', 'assets/ancora/entrada.css', 'assets/ancora/moldura.css', 'assets/ancora/guias.css', 'assets/css/consentimento.css',
     ...['painel/fonte', 'central/fonte'].flatMap(d => fs.existsSync(d) ? fs.readdirSync(d).filter(x => x.endsWith('.css')).map(x => d + '/' + x) : [])];
   // 1) Só a Inter: a Figtree saiu com os arquivos dela (nem fonte, nem @font-face, nem font-family).
   for (const f of todos.filter(f => /\.(html|css|js)$/.test(f) && !f.split(path.sep).includes('_pranchetas'))) if (/figtree/i.test(fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g, ''))) erro(`${f}: a Figtree saiu; só a Inter (DEC-367)`);
   for (const f of todos) if (/figtree/i.test(path.basename(f)) ) erro(`${f}: a Figtree saiu com os arquivos dela (DEC-367)`);
-  // 2) A escala de 8 tamanhos de letra (12, 14, 16, 18, 20, 24, 28 e 32 px) nos tokens e nos estilos do Âncora. O guias.css
-  //    entra na escala na etapa 2 (o modelo dos guias): até lá, só aviso.
+  // 2) A escala de 8 tamanhos de letra (12, 14, 16, 18, 20, 24, 28 e 32 px) nos tokens e nos estilos do Âncora (o guias.css
+  //    entrou na etapa 2; as medidas próprias dele, --guia-*, só apontam para os --t-* e --l-*).
   const ESCALA = [12, 14, 16, 18, 20, 24, 28, 32];
   for (const m of semComent(tokens).matchAll(/--t-[\w-]+:\s*(\d+(?:\.\d+)?)px/g)) if (!ESCALA.includes(+m[1])) erro(`assets/ancora/tokens.css: tamanho de letra ${m[1]} px fora da escala (${ESCALA.join(', ')})`);
   for (const f of ANCORA) {
     const t = semComent(fs.readFileSync(f, 'utf8'));
     const fora = [...t.matchAll(/(?:font-size:\s*|--t-[\w-]+:\s*)(\d+(?:\.\d+)?)px/g)].map(m => +m[1]).filter(n => !ESCALA.includes(n));
-    if (fora.length && f === 'assets/ancora/guias.css') console.log(`::warning title=Âncora::${f}: tamanhos fora da escala (${[...new Set(fora)].join(', ')} px); entram na escala na etapa 2 do refino`);
-    else for (const n of new Set(fora)) erro(`${f}: tamanho de letra ${n} px fora da escala (${ESCALA.join(', ')}); use as variáveis --t-* do tokens.css (DEC-367)`);
+    for (const n of new Set(fora)) erro(`${f}: tamanho de letra ${n} px fora da escala (${ESCALA.join(', ')}); use as variáveis --t-* do tokens.css (DEC-367)`);
+    if (f === 'assets/ancora/guias.css') for (const m of t.matchAll(/--guia-(?:h\d|texto):\s*([^;}]+)/g)) if (!/^var\(--t-[\w-]+\)$/.test(m[1].trim())) erro(`${f}: ${m[0].trim()}; o tamanho de letra dos guias aponta para um --t-* do tokens.css (DEC-367)`);
+    // A moldura e o aviso de cookies: nenhuma cor à mão, só as variáveis do tokens.css (DEC-367, etapa 2).
+    if (/moldura\.css$|consentimento\.css$/.test(f)) for (const m of t.matchAll(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)/g)) erro(`${f}: cor solta ${m[0]}; use uma variável do assets/ancora/tokens.css (DEC-367)`);
     // 3) Os cantos só pelos tokens (6 rótulo e selo, 8 controle, 12 cartão, 16 janela, a cápsula), 0 ou 50% (círculo).
     //    A moldura.css desenha o aparelho das ilustrações (o canto dele acompanha a largura) e fica de fora.
     if (f !== 'assets/ancora/moldura.css') for (const m of t.matchAll(/border(?:-(?:top|bottom)-(?:left|right))?-radius:\s*([^;}]+)/g)) for (const v of m[1].trim().split(/\s+/)) if (!/^(0|50%|var\(--r-[\w-]+\))$/.test(v)) erro(`${f}: canto ${m[1].trim()} fora dos tokens; use var(--r-marcar), var(--r-botao), var(--r-cartao), var(--r-janela) ou var(--r-capsula) (DEC-367)`);
