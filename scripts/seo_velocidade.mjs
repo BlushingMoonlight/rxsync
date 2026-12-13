@@ -5,7 +5,7 @@
 // Nada sai para a internet: os pedidos para fora do site são cortados (o Analytics só carrega depois do aceite, de todo jeito).
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http';
 
-export const PAGINAS = ['index.html', 'precos/', 'contratar.html', 'painel-da-clinica/', 'assistente-whatsapp-clinica/', 'guias/', 'guias/reduzir-faltas-consultorio/', '404.html'];
+export const PAGINAS = ['index.html', 'precos/', 'contratar.html', 'painel-da-clinica/', 'assistente-whatsapp-clinica/', 'guias/', 'guias/reduzir-faltas-consultorio/', 'privacidade.html', 'termos/', '404.html'];
 export const LARGURAS = [390, 820, 1024];
 // A regra: recusa o que piorar além da margem (o LCP, 25% e mais 300 ms; o CLS, 0,02: o ruído da máquina da Action) e
 // passar do limite "bom" da web.dev (LCP 2,5 s, CLS 0,1), e o CLS que subir mais de 0,05 em qualquer caso.

@@ -4,6 +4,6 @@
    (390×844), para nada ficar cortado nem com faixa vazia. */
 :root { --mw-escala: 320px; }
 @media (min-width: 768px) { :root { --mw-escala: clamp(320px, calc((100svh - 80px) * 440 / 956), 340px); } }
-.moldura { --mw: min(var(--mw-escala), 100cqi); position: relative; flex: none; width: var(--mw); box-sizing: border-box; margin: 0 auto; padding: calc(var(--mw) * 10 / 360); border-radius: calc(var(--mw) * 44 / 360); background: #0b1220; }
-.moldura-tela { box-sizing: border-box; width: 100%; aspect-ratio: 390 / 844; border-radius: calc(var(--mw) * 36 / 360); overflow: hidden; display: flex; flex-direction: column; background: #FFFFFF; }
+.moldura { --mw: min(var(--mw-escala), 100cqi); position: relative; flex: none; width: var(--mw); box-sizing: border-box; margin: 0 auto; padding: calc(var(--mw) * 10 / 360); border-radius: calc(var(--mw) * 44 / 360); background: var(--texto); }
+.moldura-tela { box-sizing: border-box; width: 100%; aspect-ratio: 390 / 844; border-radius: calc(var(--mw) * 36 / 360); overflow: hidden; display: flex; flex-direction: column; background: var(--superficie); }
 .moldura-tela > img { display: block; flex: none; width: 100%; height: auto; max-width: none; border: 0; border-radius: 0; }

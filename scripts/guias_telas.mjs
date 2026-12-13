@@ -10,6 +10,7 @@
 //   6. a página Guias (temas e cartões) e o "Guias" no menu e no rodapé da página inicial cabem em 360, 1024 e 1280 px
 //      (com os rascunhos tratados como publicados, para ver também os guias que ainda vão sair).
 // Roda no Chrome e, com NAVEGADOR=webkit, no motor do Safari. Uso (precisa do Playwright): node scripts/guias_telas.mjs
+import { readFileSync } from 'node:fs';
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
 import { montar } from './guias_montar.mjs';
 let falhas = 0; const ok = (c, m) => { if (!c) { console.log('✗ ' + m); falhas++; } else console.log('✓ ' + m); return c; };
@@ -44,6 +45,8 @@ const larguraOk = page => page.evaluate(() => {
   }
   return { rola: document.documentElement.scrollWidth > W + 1, cortados: cortados.slice(0, 3) };
 });
+// A escala de 8 tamanhos do Âncora, lida do tokens.css (--t-*, sem o display, que é fluido).
+const ESCALA = [...readFileSync(new URL('../assets/ancora/tokens.css', import.meta.url), 'utf8').matchAll(/--t-[a-z0-9]+:\s*(\d+px)\s*;/g)].map(m => m[1]);
 const visivel = (page, sel) => page.locator(sel).first().isVisible();
 
 // 1. larguras
@@ -59,9 +62,11 @@ for (const w of [360, 390, 820, 1280]) {
     ok(await visivel(page, '.indice-m') && !(await visivel(page, '.indice')) && !(await visivel(page, '.lateral')), `${w} px: uma coluna, com o índice recolhido no topo`);
     ok(await page.evaluate(() => ![...document.querySelectorAll('body *')].some(e => { const cs = getComputedStyle(e); return (cs.position === 'fixed' || cs.position === 'sticky') && e.getBoundingClientRect().bottom >= innerHeight - 2 && e.getBoundingClientRect().height > 0; })), `${w} px: nenhuma barra fixa embaixo`);
   }
-  const tamanhos = await page.evaluate(() => ({ h1: getComputedStyle(document.querySelector('h1')).fontSize, h2: getComputedStyle(document.querySelector('.leitura h2')).fontSize, corpo: getComputedStyle(document.querySelector('.leitura > p')).fontSize, linha: getComputedStyle(document.querySelector('.leitura > p')).lineHeight, fonteH1: getComputedStyle(document.querySelector('h1')).fontFamily, peso: getComputedStyle(document.querySelector('h1')).fontWeight }));
-  const [h1, h2] = w < 768 ? ['30px', '24px'] : ['40px', '28px'];
-  ok(tamanhos.h1 === h1 && tamanhos.h2 === h2 && tamanhos.corpo === '17px' && tamanhos.linha === '28px' && /^"?Inter/.test(tamanhos.fonteH1) && !/Figtree/i.test(tamanhos.fonteH1) && tamanhos.peso === '600', `${w} px: títulos em Inter 600 de ${h1} e ${h2}, texto de 17 px com linha de 28`);
+  // Os tamanhos esperados saem do guias.css (as variáveis --guia-*, que mudam no celular) e têm de ser da escala do Âncora.
+  const tamanhos = await page.evaluate(() => { const v = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), cs = s => getComputedStyle(document.querySelector(s)); return { h1: cs('h1').fontSize, h2: cs('.leitura h2').fontSize, corpo: cs('.leitura > p').fontSize, linha: cs('.leitura > p').lineHeight, fonteH1: cs('h1').fontFamily, peso: cs('h1').fontWeight, esperado: { h1: v('--guia-h1'), h2: v('--guia-h2'), corpo: v('--guia-texto'), linha: v('--guia-texto-l') } }; });
+  const e = tamanhos.esperado;
+  ok(e.h1 && tamanhos.h1 === e.h1 && tamanhos.h2 === e.h2 && tamanhos.corpo === e.corpo && tamanhos.linha === e.linha && ESCALA.includes(e.h1) && ESCALA.includes(e.h2) && ESCALA.includes(e.corpo) && /^"?Inter/.test(tamanhos.fonteH1) && !/Figtree/i.test(tamanhos.fonteH1) && tamanhos.peso === '600',
+    `${w} px: títulos em Inter 600 de ${tamanhos.h1} e ${tamanhos.h2}, texto de ${tamanhos.corpo} com linha de ${tamanhos.linha}, como no guias.css e na escala do Âncora` + (e.h1 ? '' : ' (variáveis --guia-* não encontradas)'));
   ok(!erros.length, `${w} px: sem erro no console (nada bloqueado pela regra de segurança)` + (erros.length ? ': ' + erros.join(' | ') : ''));
   await ctx.close();
 }
