@@ -629,9 +629,10 @@ if (avisosTermos) console.log(`⚠️ ${avisosTermos} citação(ões) de Termos 
 {
   // 1) Cores e tamanhos só do assets/ancora/tokens.css, também na Central (o painel já é conferido acima). As exceções
   //    antigas ficam listadas aqui com aviso (sair delas pede mudar a tela, fora deste conferidor); qualquer nova bloqueia.
-  const ANTIGAS = { 'central/fonte/estilo.css': ['#EEF1F1', '#A8DDD9', '#1F262A'] };
+  //    A Central saiu das exceções na etapa 4 do refino visual (rxsync-sistema DEC-367): nenhuma cor nem tamanho à mão.
+  const ANTIGAS = {};
   // Tamanhos de letra escritos em px ou rem (fora das variáveis --t-*): no máximo os que já existem em cada arquivo.
-  const TAMANHOS_ANTIGOS = { 'painel/fonte/estilo.css': 16, 'central/fonte/estilo.css': 4 };
+  const TAMANHOS_ANTIGOS = { 'painel/fonte/estilo.css': 16 };
   let antigos = 0;
   for (const d of ['central/fonte', 'painel/fonte']) for (const f of fs.readdirSync(d).filter(x => /\.(css|js)$/.test(x))) {
     const arq = d + '/' + f, t = fs.readFileSync(arq, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '');
