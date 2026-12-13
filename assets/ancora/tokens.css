@@ -10,6 +10,9 @@
 @font-face { font-family: 'Inter'; font-style: normal; font-weight: 400; font-display: swap; src: url('/assets/fontes/inter-400.woff2') format('woff2'); }
 @font-face { font-family: 'Inter'; font-style: normal; font-weight: 500; font-display: swap; src: url('/assets/fontes/inter-500.woff2') format('woff2'); }
 @font-face { font-family: 'Inter'; font-style: normal; font-weight: 600; font-display: swap; src: url('/assets/fontes/inter-600.woff2') format('woff2'); }
+/* a reserva com as medidas da Inter: enquanto a Inter carrega, a Arial (ou a Liberation Sans) ocupa o mesmo espaço, e o
+   texto não pula quando a Inter chega (o CLS, DEC-367) */
+@font-face { font-family: 'Inter reserva'; src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans'), local('Helvetica'); size-adjust: 107.4%; ascent-override: 90.2%; descent-override: 22.48%; line-gap-override: 0%; }
 :root {
   /* cores do modo claro (o padrão) */
   --fundo: #FFFFFF; --superficie: #FFFFFF; --superficie-2: #F7F8F8;
@@ -29,7 +32,7 @@
   --veu: rgba(21, 25, 28, .45);
   /* tipografia: só a Inter (a Figtree saiu, rxsync-sistema DEC-367) e uma escala de 8 tamanhos fixos (12, 14, 16, 18, 20,
      24, 28 e 32 px; tamanho / altura da linha); o display fluido de 34 a 48 px é só do título do site */
-  --fonte: 'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --fonte: 'Inter', 'Inter reserva', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   --t-numero: 32px; --l-numero: 40px; --t-titulo: 28px; --l-titulo: 34px; --t-sub: 24px; --l-sub: 32px;
   --t-destaque: 20px; --l-destaque: 28px; --t-bloco: 18px; --l-bloco: 26px;
   --t-corpo: 16px; --l-corpo: 24px; --t-2: 14px; --l-2: 20px; --t-peq: 12px; --l-peq: 16px;
