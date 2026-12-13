@@ -88,7 +88,7 @@ ok(await page.evaluate(() => !!window.Chart.getChart(document.getElementById('gr
 
 // 2. QR do WhatsApp (data:image/png)
 await page.evaluate(() => { location.hash = 'conta/whatsapp'; });
-await page.click('#btnReconectar');
+await page.click('#btnTrocarNumero');
 await page.locator('#zapQrImg').waitFor({ state: 'visible' });
 await page.waitForFunction(() => document.getElementById('zapQrImg').complete && document.getElementById('zapQrImg').naturalWidth > 0);
 ok(/^data:image\/png;base64,/.test(await page.getAttribute('#zapQrImg', 'src')), 'Reconectar: o QR (data:image/png) aparece');

@@ -136,8 +136,8 @@ for (const conta of [{ situacao: 'teste_aguardando', no_ar: false }]) {
   await p.waitForTimeout(300);
   const curto = (await p.locator('[data-estado-curto]').first().textContent()).trim();
   const tudo = await p.locator('body').innerText();   // só o que aparece
-  ok(curto === 'Falta conectar o WhatsApp' && !/A assistente está pausada/.test(tudo) && !/Assistente pausada/.test(tudo),
-    'conta nova "Em teste" sem go-live (' + conta.situacao + '): "Falta conectar o WhatsApp", nunca "A assistente está pausada" (veio: ' + curto + ')');
+  ok(curto === 'Falta conectar' && /Falta conectar o WhatsApp/.test(tudo) && !/A assistente está pausada/.test(tudo) && !/Assistente pausada/.test(tudo),
+    'conta nova "Em teste" sem go-live (' + conta.situacao + '): "Falta conectar" (DEC-352), nunca "A assistente está pausada" (veio: ' + curto + ')');
   await ctx.close();
 }
 
@@ -145,41 +145,41 @@ for (const conta of [{ situacao: 'teste_aguardando', no_ar: false }]) {
 for (const larg of [390, 820, 1024]) {
   op = { papel: 'dono', motivo: 'desconectado', desconectado: true };
   ({ ctx, p, dialogos } = await abrir('hoje', op, larg));
-  await p.locator('#hojeEstado').waitFor();
-  const tDes = await p.locator('#hojeEstado').textContent();
+  await p.locator('#hojeZap').getByText('Desconectado, a assistente parou').waitFor();   // DEC-352: o bloco do WhatsApp em Hoje
+  const tDes = await p.locator('#hojeZap').textContent();
   ok(/Desconectado, a assistente parou/.test(tDes) && /volta a responder sozinha/.test(tDes) && await semBotao(p) && await semRolagem(p), 'desconectado: Hoje diz "Desconectado, a assistente parou", sem botão de pausar ou retomar (' + larg + ')');
   await foto(p, 'desconectado-' + larg);
   await ctx.close();
 }
 for (const larg of [390, 820, 1024]) {
   op = { papel: 'dono', motivo: 'desconectado', desconectado: true };
-  ({ ctx, p, dialogos } = await abrir('conta/whatsapp', op, larg));
-  await p.locator('#btnReconectar').waitFor();
+  ({ ctx, p, dialogos } = await abrir('hoje', op, larg));
+  await p.locator('#btnZapReconectar').waitFor();
   op.motivo = null;   // a vigia religou
-  await p.click('#btnReconectar');
-  await p.locator('#zapQrMsg').getByText('Conectado, a assistente está respondendo.').waitFor();
+  await p.click('#btnZapReconectar');
+  await p.locator('#hojeZap').getByText('Conectado, a assistente está respondendo').waitFor();
   await p.waitForTimeout(300);
-  ok(await p.locator('#confJanela').count() === 0 && !op.chamadas.some(c => c.acao === 'assistente_retomar') && !dialogos.length, 'reconectar: "Conectado, a assistente está respondendo.", sem janela nem retomar (' + larg + ')');
+  ok(await p.locator('#confJanela').count() === 0 && !op.chamadas.some(c => c.acao === 'assistente_retomar') && !dialogos.length, 'reconectar: "Conectado, a assistente está respondendo", sem janela nem retomar (' + larg + ')');
   await foto(p, 'conectado-' + larg);
   await ctx.close();
 }
 // atendendo: reconectar não pergunta nada
 op = { papel: 'dono', motivo: null, desconectado: true };
-({ ctx, p } = await abrir('conta/whatsapp', op, 1024));
-await p.click('#btnReconectar');
-await p.locator('#zapQrMsg').getByText('Conectado, a assistente está respondendo.').waitFor();
-ok(await p.locator('#confJanela').count() === 0 && await p.locator('#zapPausa').isHidden(), 'atendendo: reconectar não pergunta e não mostra a pausa');
+({ ctx, p } = await abrir('hoje', op, 1024));
+await p.click('#btnZapReconectar');
+await p.locator('#hojeZap').getByText('Conectado, a assistente está respondendo').waitFor();
+ok(await p.locator('#confJanela').count() === 0 && !(await p.locator('#hojePausa').count()), 'atendendo: reconectar não pergunta e não mostra a pausa');
 await ctx.close();
 // parada pela RXSync (de saída, ou só na releitura do estado ao conectar): sem a janela e sem citar o botão
 for (const [inicio, antesDoToque] of [['rxsync', 'rxsync'], ['painel', 'rxsync']]) {
   op = { papel: 'dono', motivo: inicio, desconectado: true };
-  ({ ctx, p, dialogos } = await abrir('conta/whatsapp', op, 1024));
-  await p.locator('#btnReconectar').waitFor();
+  ({ ctx, p, dialogos } = await abrir('hoje', op, 1024));
+  await p.locator('#btnZapReconectar').waitFor();
   op.motivo = antesDoToque;
-  await p.click('#btnReconectar');
-  await p.locator('#zapQrMsg').getByText('Pausada pela RXSync').waitFor();
+  await p.click('#btnZapReconectar');
+  await p.locator('#toast').getByText('Pausada pela RXSync').waitFor();   // DEC-352: conectou com a pausa de propósito, nunca "volta sozinha"
   await p.waitForTimeout(300);
-  const tMsg = await p.locator('#zapQrMsg').textContent();
+  const tMsg = await p.locator('#toast').textContent();
   const L = inicio === antesDoToque ? '' : ' (a parada mudou depois de abrir a tela)';
   ok(/fale com a RXSync/.test(tMsg) && !/Retomar a assistente/.test(tMsg), 'reconectar parada pela RXSync: diz que a volta é com a RXSync, sem prometer o botão' + L);
   ok(await p.locator('#confJanela').count() === 0 && await p.locator('#zapRetomar').count() === 0, 'reconectar parada pela RXSync: sem a janela e sem "Retomar a assistente"' + L);

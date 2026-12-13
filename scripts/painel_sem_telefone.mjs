@@ -107,7 +107,7 @@ for (const w of [1024, 820, 390]) {
   await page.locator('#agSemTelDica').waitFor();
   const lista = await page.locator('#agLista').textContent();
   ok(/Ana Exemplo/.test(lista) && /Carla Exemplo/.test(lista) && !/Com Telefone|Gil Exemplo/.test(lista), `${w} px: tocar abre a Agenda no filtro "Sem telefone", só com as sem telefone`);
-  ok(/toque em "Remarcar" e ponha o telefone/.test(await page.locator('#agSemTelDica').textContent()), `${w} px: a dica diz como completar`);
+  ok(/toque em "Remarcar", depois em "Outro dia ou hora à mão", e ponha o telefone/.test(await page.locator('#agSemTelDica').textContent()), `${w} px: a dica diz como completar`);
   await foto(page, `agenda-filtro-sem-telefone-${w}.png`);
   ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${w} px: sem rolar para o lado`);
   ok(!erros.length, `${w} px: sem erro de script (Hoje e Agenda)` + (erros.length ? ': ' + erros.join(' | ') : ''));

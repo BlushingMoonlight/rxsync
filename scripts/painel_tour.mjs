@@ -75,10 +75,10 @@ await page.goto(site.base + '/painel/#conta'); await page.locator('#btnReverTour
 await page.locator('.tour-cartao').waitFor();
 ok(chamadas.some(x => x.acao === 'tour_marcar' && x.dados.estado === 'rever') && (await page.locator('.tour-cartao').textContent()).includes('Tour · 1 de'), 'Conta › "Rever o tour" recomeça em Hoje');
 await ctx.close();
-// Auditoria de 01/11/2026, FD-01: com o cartão de estado em Hoje (falta conectar), o tour não começa por cima dele na
+// Auditoria de 01/11/2026, FD-01: com o cartão de estado em Hoje (falta conectar; desde a DEC-352, o bloco do WhatsApp), o tour não começa por cima dele na
 // primeira vista; começa quando Hoje abre de novo.
 ({ ctx, page } = await abrir(true, { no_ar: false, situacao: 'teste_aguardando' }));
-await page.locator('#hojeEstado').waitFor(); await page.waitForTimeout(1500);
+await page.locator('#hojeZap .btn.pri').waitFor();   // rxsync-sistema DEC-352: o bloco "Falta conectar o WhatsApp" await page.waitForTimeout(1500);
 ok(!(await page.locator('.tour-cartao').count()), 'Hoje com o cartão de estado: o tour não aparece na primeira vista');
 await page.goto(page.url().replace(/#.*/, '#conta')); await page.waitForTimeout(300); await page.goto(page.url().replace(/#.*/, '#hoje'));
 await page.locator('.tour-cartao').waitFor();

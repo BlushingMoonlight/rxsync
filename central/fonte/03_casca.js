@@ -37,7 +37,8 @@ function montarNav() {
   // AF-24 (DEC-275): o "Mais" soma o número das seções que ficam nele (hoje, a Saúde do sistema), como o menu do computador.
   const contMais = fora => { const n = SECOES.filter(s => visivel(s) && !fora.some(f => f.id === s.id)).reduce((t, s) => t + (Number(est.contadores[s.id]) || 0), 0);
     return n ? el('span', { class: 'contador', text: n, 'aria-label': n + ' pendências' }) : null; };
-  const cont = id => est.contadores[id] ? el('span', { class: 'contador', text: est.contadores[id], 'aria-label': est.contadores[id] + (id === 'avisos' ? (est.contadores[id] === 1 ? ' aviso não lido' : ' avisos não lidos') : ' pendências') }) : null;
+  // só o contador do Hoje é vermelho (um aviso por vez, rxsync-sistema DEC-367); os outros ficam em cinza
+  const cont = id => est.contadores[id] ? el('span', { class: id === 'hoje' ? 'contador alarme' : 'contador', text: est.contadores[id], 'aria-label': est.contadores[id] + (id === 'avisos' ? (est.contadores[id] === 1 ? ' aviso não lido' : ' avisos não lidos') : ' pendências') }) : null;
   const lat = $('lateral');
   trocar(lat, el('div', { class: 'cab' }, el('img', { class: 'marca', src: '/assets/icones/rxsync-192.png', alt: '', width: '32', height: '32' }), el('div', { class: 'nome' }, 'Central RXSync', el('small', { text: 'Administração' })),
     el('button', { class: 'btn-ic', type: 'button', 'aria-label': est.recolhida ? 'Abrir o menu' : 'Recolher o menu', 'aria-expanded': String(!est.recolhida), onclick: () => { est.recolhida = !est.recolhida; $('app').classList.toggle('recolhida', est.recolhida); montarNav(); } }, icone(est.recolhida ? 'expandir' : 'recolher'))));

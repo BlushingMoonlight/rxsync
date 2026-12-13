@@ -1,11 +1,11 @@
 // ---------------------------------------------------------------- Hoje (molde A): está tudo bem e o que eu faço agora?
-// Ordem: estado da conta (e a pausa, DEC-317) · primeiros passos (só no começo, com o próximo assunto em contexto) · precisa de você · consultas de hoje · amanhã · os 3 números do mês.
+// Ordem: o WhatsApp da clínica (sempre, rxsync-sistema DEC-352) · estado da conta (e a pausa, DEC-317) · primeiros passos (só no começo, com o próximo assunto em contexto) · precisa de você · consultas de hoje · amanhã · os 3 números do mês.
 // Usa só o que o servidor já manda: agenda_listar, agenda_documentos, agenda_chamados (S3), assistente_estado, termos_estado, indicadores, abrir
 // e, com o Reservio, o status do workflow 12 (as tarefas para fazer no Reservio, DEC-248).
 const HOJE = { docs7: null, naoPagas: null, ind: null, chamados: null, semGestaoFechado: false };
 tela('hoje', {
   montar: () => [el('div', { class: 'cab-tela' }, el('h1', { text: 'Hoje' }), el('span', { class: 'mudo peq', id: 'hojeData' })), el('div', { id: 'hojeCorpo' })],
-  entrar: () => { hojeCarregar(); hojeRender(); }
+  entrar: () => { hojeCarregar(); hojeRender(); if (ZAP_COMECAR) { ZAP_COMECAR = false; zapIniciar(); } }   // DEC-352: a faixa e a Conta abrem aqui já pedindo o código
 });
 function hojeCarregar() {
   // DEC-248: o que fazer no Reservio (cancelar, bloquear, tirar a reserva antiga, lançar) entra em "Precisa de você".
@@ -26,16 +26,19 @@ function hojeRender() {
   const nAmanha = ativos.filter(a => a.servico !== 'BLOQUEIO' && chaveIso(a.inicio) === amanha).length;
   const e = estadoAssistente();
   const blocos = [];
-  // estado da conta (teste grátis, falta conectar, teste encerrado, suspensa) e o cancelamento agendado
-  if (e.cartao) blocos.push(el('div', { class: 'cartao pad bloco', id: pausada() ? 'hojePausa' : 'hojeEstado' }, el('p', { class: 'tit-bloco' }, el('span', { class: 'ponto ' + e.ponto }), e.t1), el('p', { class: 'mudo', text: e.t2 }),
+  // rxsync-sistema DEC-352: o WhatsApp da clínica, sempre, no alto (o mesmo elemento entre as voltas: o código não se perde)
+  blocos.push(zapBloco());
+  // estado da conta (teste grátis, teste encerrado, suspensa, pausada) e o cancelamento agendado; o do WhatsApp é o bloco acima
+  if (e.cartao && !e.zap) blocos.push(el('div', { class: 'cartao pad bloco', id: pausada() ? 'hojePausa' : 'hojeEstado' }, el('p', { class: 'tit-bloco' }, el('span', { class: 'ponto ' + e.ponto }), e.t1), el('p', { class: 'mudo', text: e.t2 }),
     e.acao && (ehDono() || e.acao[1] !== 'conta/assinatura') ? el('div', { class: 'pilha' }, btn(e.acao[0], () => ir(e.acao[1]), 'pri'),
-      e.acao[1] === 'conta/whatsapp' ? btn(TESTE.aberto ? 'Testar de novo' : 'Testar a assistente', () => testar(false), 'sec') : null) : null));
+      null) : null));
   if (CONTA.cancelar_em) blocos.push(aviso('atencao', 'Cancelamento agendado para ' + CONTA.cancelar_em + '. Até lá tudo funciona normalmente. ', ehDono() ? el('button', { class: 'link', type: 'button', 'data-ir': 'conta/assinatura', text: 'Desistir do cancelamento' }) : null));
   // primeiros passos: cada um marcado pelo que o servidor já manda; some quando tudo estiver feito
   // Instalar e notificações (painel/app.js, DEC-178): uma linha nos primeiros passos ou, depois deles, um bloco no fim de
   // Hoje; nunca um cartão no alto (auditoria de 01/11/2026, FD-01). O WhatsApp não se repete quando o cartão de estado já diz.
-  const appBox = el('div', { class: 'lista', id: 'appCartao' }), zapNoEstado = !!(e.cartao && e.acao && e.acao[1] === 'conta/whatsapp');
-  const passos = [zapNoEstado ? null : ['WhatsApp conectado', CONTA.golive_parado === true || (CONTA.no_ar !== false && CONTA.situacao !== 'teste_aguardando'), 'conta/whatsapp'],
+  // O WhatsApp não entra nos primeiros passos: o bloco "WhatsApp da clínica" já está no alto (DEC-352).
+  const appBox = el('div', { class: 'lista', id: 'appCartao' });
+  const passos = [
     ['Mande "oi" do seu celular para o WhatsApp da clínica e veja a assistente responder', !!(HOJE.ind && HOJE.ind.atual && HOJE.ind.atual.conversas > 0), null],
     ['Horários de atendimento conferidos', (GRADE.dados || []).length > 0 || MED.modo, 'agenda/horarios/grade'],
     ['Lembretes de consulta ligados', lembretesLigados(), 'assistente/automaticas']].filter(Boolean);

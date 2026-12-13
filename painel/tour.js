@@ -14,7 +14,7 @@
     hoje: [['#hojePassos', 'Bem-vinda ao painel. Faltam 4 coisas para a assistente atender bem os seus pacientes. Vamos na ordem: toque na primeira.'],
       ['#btnEstadoIa', 'Agora o teste de verdade: do seu celular, mande "oi" para o WhatsApp da clínica. Em segundos ela responde, e aqui aparece "Atendendo".'],
       ['#hojeAtencao', 'Quando um paciente pede para falar com uma pessoa ou tem urgência, aparece aqui e no celular de avisos. Toque, resolva no WhatsApp e toque em "Resolvido".']],
-    'conta/whatsapp': [['#zapNumero', 'Este é o WhatsApp que a assistente usa. Se ela parar de responder, toque em "Reconectar ou trocar o número" e leia o código com o celular da clínica, em Aparelhos conectados.']],
+    'conta/whatsapp': [['#zapNumero', 'Este é o WhatsApp que a assistente usa. Se ela parar de responder, o aviso e o código para reconectar aparecem em Hoje. Se a clínica mudar de número, o dono toca em "Trocar o número".']],
     'agenda/horarios/grade': [['#gradeBox', 'A assistente só marca dentro destes horários. Confira os dias e o intervalo de almoço. Feriados ficam em Agenda › Ajustes da agenda › Feriados.']],
     'assistente/automaticas': [['#fld_lembretes', 'Ligue os lembretes de consulta: o paciente recebe uma mensagem 24 horas e 2 horas antes, pedindo a confirmação. Isso ajuda a reduzir faltas.']],
     assistente: [['#blocoSabe', 'Tudo o que ela responde vem daqui: preços, convênios, endereço e as perguntas frequentes do seu formulário. Mudou algo na clínica? Mude aqui; vale na hora.']],
@@ -55,8 +55,8 @@
     if (!estado || estado['*'] === 'pulado' || !PASSOS[t] || estado[t] === 'visto') return;
     if (estado[t] === 'depois') { estado = Object.assign({}, estado); delete estado[t]; return; }   // "Ver depois": nesta abertura, não
     // Hoje com o cartão de estado (falta conectar, teste, pagar; a pausa, rxsync-sistema DEC-317): a primeira vista é dele; o tour de Hoje fica para a próxima
-    // vez que Hoje abrir (FD-01).
-    if (t === 'hoje' && !hojeAdiado && (document.getElementById('hojeEstado') || document.getElementById('hojePausa'))) { hojeAdiado = true; return; }
+    // vez que Hoje abrir (FD-01). Desde a rxsync-sistema DEC-352, também o bloco "WhatsApp da clínica" com uma ação (caiu ou falta conectar).
+    if (t === 'hoje' && !hojeAdiado && (document.getElementById('hojeEstado') || document.getElementById('hojePausa') || document.querySelector('#hojeZap .btn.pri'))) { hojeAdiado = true; return; }
     setTimeout(() => { if (tela() === t) mostrar(t, 0); }, 600);   // espera a tela montar
   }
   window.rxTour = Object.freeze({ rever: () => { c29('tour_marcar', { tela: '*', estado: 'rever' }).catch(() => {}); estado = {}; location.hash = 'hoje'; setTimeout(talvez, 50); } });

@@ -195,20 +195,101 @@ async function contaExcluirPedir(b) {
   rapida((r && r.mensagem) || 'Não consegui agora. Tente de novo.', { ms: 7000 });
 }
 
-// ---------------------------------------------------------------- WhatsApp da clínica: o número e o Reconectar (molde F, código na tela, só com a sessão)
+// ---------------------------------------------------------------- WhatsApp da clínica: o número e "Trocar o número" (o raro)
+// rxsync-sistema DEC-352: o reconectar do dia a dia mora em Hoje (o bloco "WhatsApp da clínica"); aqui ficam o número e,
+// só para o dono, "Trocar o número", que abre o código no mesmo bloco de Hoje para o WhatsApp do número novo ler.
 tela('conta/whatsapp', {
   montar: () => [cabTela('WhatsApp da clínica', { voltar: VOLTA_CONTA, sub: 'É o número em que a assistente atende os pacientes.' }),
     el('div', { class: 'cartao bloco' }, el('dl', { class: 'dados' }, el('dt', { text: 'Número' }), el('dd', { class: 'num', id: 'zapNumero', text: foneBonito(RO.numero_whatsapp) || 'Ainda não conectado' }))),
     // rxsync-sistema DEC-317 e DEC-334: parada, a parada em palavra (sem botão: a pausa é da Central).
     el('div', { class: 'cartao pad bloco', id: 'zapPausa', hidden: true }),
-    ehDono() ? el('div', { class: 'molde-f', id: 'reconectarWrap' }, el('button', { class: 'btn sec plena', type: 'button', id: 'btnReconectar', onclick: reconectar }, icone('qr', 'p'), 'Reconectar ou trocar o número'),
-      el('p', { class: 'dica', text: 'Use se a assistente parou de responder ou se a clínica trocou de número. O código aparece aqui mesmo, só com o WhatsApp desconectado. No celular da clínica, abra o WhatsApp › Aparelhos conectados › Conectar um aparelho e aponte a câmera para o código. Com o painel aberto no próprio celular da clínica, aparece um código de 8 letras e números para digitar.' }),
-      el('div', { class: 'cartao pad pilha', id: 'zapQrBox', hidden: true }, el('img', { class: 'qr', id: 'zapQrImg', alt: 'Código para conectar o WhatsApp', hidden: true }),
-        el('p', { class: 'codigo-numeros num', id: 'zapNumeros', hidden: true }), el('p', { class: 'mudo', id: 'zapQrMsg', role: 'status', 'aria-live': 'polite' }),
-        btn('Mostrar o código QR', () => { ZAP_MODO = 'qr'; zapParar(); reconectar(); }, 'sec', null, { id: 'zapTrocarQr', hidden: true }))) : null],
-  // rxsync-sistema DEC-251: o "Reconectar" da faixa abre esta tela já pedindo o código (1 toque).
-  entrar: () => { zapPausaRender(); if (!ZAP_COMECAR) return; ZAP_COMECAR = false; const b = $('btnReconectar'); if (ehDono() && b && !b.disabled && !zapEspera) reconectar(); }
+    ehDono() ? el('div', { class: 'molde-f' }, el('button', { class: 'btn sec plena', type: 'button', id: 'btnTrocarNumero', onclick: () => zapIniciar() }, icone('qr', 'p'), 'Trocar o número'),
+      el('p', { class: 'dica', text: 'Para a assistente atender em outro número: o código abre em Hoje, e quem lê é o WhatsApp do número novo. Para só reconectar o mesmo número, use "Reconectar" em Hoje.' }))
+      : el('p', { class: 'dica', text: 'Trocar o número é com o dono da conta. Para reconectar o mesmo número, use "Reconectar" em Hoje.' })],
+  entrar: () => zapPausaRender()
 });
+// rxsync-sistema DEC-352: o bloco "WhatsApp da clínica" de Hoje, sempre (uma linha quando conectado; o bloco com a ação
+// quando caiu, reconectando, voltou ou nunca conectou). O mesmo elemento fica entre as voltas do Hoje: o código e a espera
+// não se perdem quando outra parte de Hoje carrega.
+const zapMascara = n => { const b = foneBonito(n); if (!b) return ''; return b.replace(/(\d)(\d+)(-\d{4})$/, (m, p, meio, fim) => p + '•'.repeat(meio.length) + fim); };
+function zapFase() {
+  if (ZAPH.fase) return ZAPH.fase;
+  if (semWhats()) return 'nunca';
+  return desconectada() ? 'caiu' : 'conectado';
+}
+let ZAP_EL = null, ZAP_CHAVE = '';
+function zapBloco() { if (!ZAP_EL) ZAP_EL = el('div', { class: 'bloco', id: 'hojeZap' }); zapBlocoRender(); return ZAP_EL; }
+function zapBlocoRender() {
+  if (!ZAP_EL) return;
+  const fase = zapFase(), dono = ehDono(), chave = fase + '|' + dono + '|' + (fase === 'conectado' ? estadoAssistente().t1 : '') + '|' + (ZAPH.msg || '');
+  if (chave === ZAP_CHAVE && ZAP_EL.childNodes.length) return;   // nada mudou: o código e a espera continuam
+  ZAP_CHAVE = chave;
+  const h = el('h2', { text: 'WhatsApp da clínica' }), num = RO.numero_whatsapp;
+  // O que houve na última tentativa (DEC-352), no próprio bloco, até a próxima.
+  const ultima = fase !== 'reconectando' && ZAPH.msg ? el('p', { class: 'mudo pilha', id: 'zapQrMsg', role: 'status', 'aria-live': 'polite', text: ZAPH.msg }) : null;
+  if (fase === 'reconectando') {
+    trocar(ZAP_EL, h, el('div', { class: 'cartao pad' },
+      el('p', { class: 'tit-bloco' }, el('span', { class: 'ponto alerta' }), 'Reconectando ', el('span', { class: 'etq atencao', text: 'Esperando o código' })),
+      el('ol', { class: 'zap-passos' }, el('li', { text: 'No celular da clínica, abra o WhatsApp.' }),
+        el('li', { text: 'Toque em "Mais opções" ou "Configurações", depois em "Aparelhos conectados" e em "Conectar um aparelho".' }),
+        el('li', { text: 'Aponte a câmera para o código.' })),
+      el('div', { id: 'zapQrBox' }, el('img', { class: 'qr', id: 'zapQrImg', alt: 'Código para conectar o WhatsApp', hidden: true }),
+        el('p', { class: 'codigo-numeros num', id: 'zapNumeros', hidden: true }), el('p', { class: 'mudo', id: 'zapQrMsg', role: 'status', 'aria-live': 'polite', text: 'Esperando o WhatsApp ler o código…' })),
+      el('div', { class: 'zap-acoes' },
+        btn('Estou no celular da clínica', () => { ZAP_MODO = 'numeros'; zapParar(); reconectar(); }, 'sec', null, { id: 'zapTrocarNum', hidden: ZAP_MODO === 'numeros' }),
+        btn('Mostrar o código QR', () => { ZAP_MODO = 'qr'; zapParar(); reconectar(); }, 'sec', null, { id: 'zapTrocarQr', hidden: ZAP_MODO !== 'numeros' }),
+        btn('Pedir um código novo', () => { zapParar(); reconectar(); }, 'fant', null, { id: 'btnReconectar' }))));
+    return;
+  }
+  if (fase === 'voltou') { trocar(ZAP_EL, h, aviso('ok', el('strong', { text: 'Conectado. ' }), 'A assistente volta a responder sozinha em até 5 minutos. Não precisa tocar em mais nada.')); return; }
+  if (fase === 'caiu') {
+    trocar(ZAP_EL, h, el('div', { class: 'cartao pad' },
+      el('p', { class: 'tit-bloco' }, el('span', { class: 'ponto off' }), 'Desconectado, a assistente parou ', el('span', { class: 'etq perigo', text: 'Desconectado' })),
+      el('p', { class: 'mudo', text: ((CONTA || {}).whatsapp_estado === 'precisa_ler' || (CONTA || {}).whatsapp_precisa_ler ? 'O WhatsApp desfez a conexão. ' : '') + 'Os pacientes que escreverem agora ficam sem resposta. Reconecte com o celular da clínica' + (!dono && num ? ', o do número ' + zapMascara(num) : '') + ': ela volta a responder sozinha.' }),
+      el('div', { class: 'zap-acoes' }, btn('Reconectar', () => zapIniciar(), 'pri', null, { id: 'btnZapReconectar' })),
+      dono ? null : el('p', { class: 'dica', text: 'Trocar o número é com o dono da conta.' }), ultima));
+    return;
+  }
+  if (fase === 'nunca') {
+    trocar(ZAP_EL, h, el('div', { class: 'cartao pad' },
+      el('p', { class: 'tit-bloco' }, el('span', { class: 'ponto' }), 'Falta conectar o WhatsApp ', el('span', { class: 'etq', text: 'Não conectado' })),
+      el('p', { class: 'mudo', text: 'A assistente começa a responder os pacientes assim que o WhatsApp da clínica conectar. Enquanto isso, dá para conversar com ela no teste.' }),
+      el('div', { class: 'zap-acoes' }, dono ? btn('Conectar o WhatsApp', () => zapIniciar(), 'pri', null, { id: 'btnZapConectar' }) : null,
+        btn('Testar a assistente', () => testar(), 'sec')),
+      dono ? null : el('p', { class: 'dica', text: 'Conectar o WhatsApp é com o dono da conta.' }), ultima));
+    return;
+  }
+  const e = estadoAssistente();
+  trocar(ZAP_EL, h, el('div', { class: 'lista' }, el('button', { class: 'linha', type: 'button', 'data-ir': 'conta/whatsapp', id: 'hojeZapLinha' },
+    el('span', { class: 'ponto ' + (pausada() ? 'off' : 'on') }),
+    el('span', { class: 'tx' }, el('span', { class: 't1', text: pausada() ? 'Conectado; a assistente está pausada' : 'Conectado, a assistente está respondendo' }), el('span', { class: 't2', text: zapMascara(num) || e.t2 })),
+    el('span', { class: 'seta' }, icone('seta')))), ultima);
+}
+// "Reconectar" (Hoje, a faixa ou o estado do alto) e "Trocar o número" (Conta): o código abre no bloco de Hoje (1 toque).
+function zapIniciar() {
+  if (!hojeAberta()) { ZAP_COMECAR = true; ir('hoje'); return; }
+  // Já reconectando (o código pedido ou na tela): não pede outro (o 23 desfaria a sessão de novo; DEC-251).
+  if (ZAPH.fase === 'reconectando' && $('zapQrBox')) return;
+  ZAPH.fase = 'reconectando'; ZAPH.msg = ''; ZAP_CHAVE = ''; zapBlocoRender(); estadoMostrar();
+  if (!zapEspera) reconectar();
+}
+// Conectou: "Voltando" até a vigia religar a assistente (de 5 em 5 minutos); relê o estado na hora e a cada minuto, por
+// até 7 minutos. Com uma pausa de propósito (a Central, o pedido), nunca "volta sozinha": diz que a volta é com a RXSync.
+function zapVoltou(r) {
+  ZAPH.fase = r && r.no_ar === false ? '' : 'voltou'; ZAPH.msg = ''; ZAP_CHAVE = '';
+  if (CONTA) { CONTA.whatsapp_desconectado = false; CONTA.whatsapp_precisa_ler = false; if (!(r && r.no_ar === false)) CONTA.whatsapp_estado = 'conectado'; }
+  estadoMostrar();
+  if (ZAPH.fase !== 'voltou') return;
+  let n = 0;
+  const fim = () => { ZAPH.fase = ''; ZAP_CHAVE = ''; estadoMostrar(); };
+  const conferir = () => c29('assistente_estado').then(x => {
+    if (x && x.ok) PAUSA = x;
+    if (pausada()) { fim(); rapida(zapConectadoTexto(), { ms: 9000 }); return; }
+    if ((x && x.ok && x.ativo !== false) || ++n >= 7) { fim(); return; }
+    setTimeout(conferir, 60000);
+  }).catch(() => { if (++n < 7) setTimeout(conferir, 60000); else fim(); });
+  conferir();
+}
 // rxsync-sistema DEC-317: o mesmo cartão da pausa de Hoje, aqui, onde a clínica vem quando "a assistente parou de responder".
 function zapPausaRender() {
   const box = $('zapPausa'); if (!box) return;
@@ -239,25 +320,28 @@ function zapConectadoTexto() {
 function zapQr(r) {
   const img = $('zapQrImg'), msg = $('zapQrMsg'), nums = $('zapNumeros'), trocar = $('zapTrocarQr');
   if (!img || !msg) { zapParar(); return; }   // a clínica saiu da tela: a espera para
-  if (r && r.ok && r.status === 'conectado') { zapParar(); if (CONTA && CONTA.whatsapp_desconectado) { CONTA.whatsapp_desconectado = false; CONTA.whatsapp_precisa_ler = false; faixasAtualizar(); }
-    if (r.teste_fechado && TESTE.aberto) { TESTE.aberto = false; estadoMostrar(); }   // rxsync-sistema DEC-351: conectou, o teste aberto fechou (sem clique)
-    img.hidden = true; img.removeAttribute('src'); if (nums) nums.hidden = true; if (trocar) trocar.hidden = true; msg.textContent = r.no_ar === false ? 'WhatsApp conectado. A assistente ainda não está no ar: a RXSync termina de ligá-la em alguns minutos e avisa pelo e-mail da clínica.' : zapConectadoTexto();
-    if (r.no_ar !== false) pausaPerguntarAoConectar();   // rxsync-sistema DEC-331: só relê o estado (nada a perguntar)
+  // rxsync-sistema DEC-352: conectou, volta sozinha (o bloco de Hoje diz "Conectado" e o alto, "Voltando"); sem botão.
+  if (r && r.ok && r.status === 'conectado') { zapParar(); zapVoltou(r);
+    if (r.no_ar === false) rapida('WhatsApp conectado. A assistente ainda não está no ar: a RXSync termina de ligá-la em alguns minutos e avisa pelo e-mail da clínica.', { ms: 9000 });
     return; }
   if (r && r.ok && r.codigo_numeros && nums) {
-    nums.textContent = zapCodigoBonito(r.codigo_numeros); nums.hidden = false; img.hidden = true; if (trocar) trocar.hidden = false;
+    nums.textContent = zapCodigoBonito(r.codigo_numeros); nums.hidden = false; img.hidden = true; if (trocar) trocar.hidden = false; if ($('zapTrocarNum')) $('zapTrocarNum').hidden = true;
     msg.textContent = 'No WhatsApp da clínica, toque em Aparelhos conectados, depois em Conectar um aparelho e em Conectar com número de telefone, e digite este código.' + (r.final_numero ? ' Vale para o número terminado em ' + r.final_numero + '.' : '') + ' O código muda a cada poucos segundos: se o WhatsApp recusar, volte aqui e digite o novo.';
     return;
   }
   // No modo de números, um QR sem o código de números (o guardado de antes) não serve no próprio celular: continua esperando.
   if (r && r.ok && r.qr && ZAP_MODO === 'numeros' && !r.sem_numero) { if (trocar) trocar.hidden = false; msg.textContent = 'Gerando o código… pode levar até 1 minuto.'; return; }
-  if (r && r.ok && r.qr) { img.src = r.qr.indexOf('data:image') === 0 ? r.qr : 'data:image/png;base64,' + r.qr; img.hidden = false; if (nums) nums.hidden = true; if (trocar) trocar.hidden = true;
+  if (r && r.ok && r.qr) { img.src = r.qr.indexOf('data:image') === 0 ? r.qr : 'data:image/png;base64,' + r.qr; img.hidden = false; if (nums) nums.hidden = true; if (trocar) trocar.hidden = true; if ($('zapTrocarNum')) $('zapTrocarNum').hidden = false;
     msg.textContent = r.sem_numero ? 'O número da clínica não está no cadastro, então o código de números não sai. Abra este painel em outro aparelho e aponte a câmera do WhatsApp da clínica para o código.' : 'Aponte a câmera do WhatsApp da clínica para o código.'; return; }
   // O servidor ainda não tem o código (a Evolution leva alguns segundos para gerar): a página continua esperando.
   if (r && r.ok && r.status === 'gerando') { msg.textContent = img.hidden ? 'Gerando o código… pode levar até 1 minuto.' : 'Gerando um código novo…'; return; }
-  zapParar(); img.hidden = true; if (nums) nums.hidden = true; if (trocar) trocar.hidden = true;
-  msg.textContent = (r && r.mensagem) || 'O código não veio. Escreva para contato@rxsync.com.br e a RXSync resolve com você.' + ZAP_ENQUANTO;
+  // rxsync-sistema DEC-352: a equipe leu o código com outro número (o servidor desconectou): o WhatsApp fica desconectado.
+  if (r && r.numero_trocado && CONTA) CONTA.whatsapp_estado = 'desconectado';
+  zapParou((r && r.mensagem) || 'O código não veio. Escreva para contato@rxsync.com.br e a RXSync resolve com você.' + ZAP_ENQUANTO);
 }
+// rxsync-sistema DEC-352: a espera acabou sem conectar (o outro número, o código vencido, o código que não veio, um erro):
+// sai de "Reconectando" e o bloco volta ao estado de antes, com o que houve escrito nele.
+function zapParou(msg) { zapParar(); ZAPH.fase = ''; ZAPH.msg = msg; ZAP_CHAVE = ''; estadoMostrar(); }
 // Uns 45 segundos sem nenhum código: a página para, avisa a RXSync (o 23 manda o alerta ao Jean) e diz à clínica o que fazer.
 function zapSemCodigo() {
   zapParar();
@@ -266,8 +350,8 @@ function zapSemCodigo() {
   if ($('zapNumeros')) $('zapNumeros').hidden = true;
   if ($('zapTrocarQr')) $('zapTrocarQr').hidden = true;
   if (msg) msg.textContent = 'O código não veio. Avisando a RXSync…';
-  const fim = avisado => { if (!msg || !msg.isConnected) return; msg.textContent = (avisado ? 'O código não veio. A RXSync já recebeu um aviso e fala com você pelo e-mail da clínica.'
-    : 'O código não veio. Escreva para contato@rxsync.com.br e a RXSync resolve com você.') + ZAP_ENQUANTO + ' Se quiser, toque em “Reconectar ou trocar o número” de novo daqui a alguns minutos.'; };
+  const fim = avisado => zapParou((avisado ? 'O código não veio. A RXSync já recebeu um aviso e fala com você pelo e-mail da clínica.'
+    : 'O código não veio. Escreva para contato@rxsync.com.br e a RXSync resolve com você.') + ZAP_ENQUANTO + ' Se quiser, tente de novo daqui a alguns minutos.');
   c23('qr_nao_veio').then(r => fim(!!(r && r.ok && r.avisado))).catch(() => fim(false));
 }
 // O código aparece aqui mesmo; a página confere a situação a cada 4 segundos, por até 3 minutos.
@@ -276,7 +360,8 @@ function reconectar() {
   const vez = ++zapVez;
   let voltas = 0, viuCodigo = false, perguntando = false; const b = $('btnReconectar');
   if (!ZAP_MODO) ZAP_MODO = zapNoCelular() ? 'numeros' : 'qr';
-  b.disabled = true; $('zapQrBox').hidden = false; $('zapQrImg').hidden = true; $('zapNumeros').hidden = true; $('zapTrocarQr').hidden = true; $('zapQrMsg').textContent = 'Gerando o código…';
+  if (!$('zapQrBox')) return;
+  if (b) b.disabled = true; $('zapQrBox').hidden = false; $('zapQrImg').hidden = true; $('zapNumeros').hidden = true; $('zapTrocarQr').hidden = true; $('zapQrMsg').textContent = 'Gerando o código…';
   const tratar = r => {
     if (vez !== zapVez) return;   // uma resposta de antes de "Mostrar o código QR"
     if (!zapEspera && voltas) return;   // a espera já terminou (conectou, expirou ou o código não veio)
@@ -291,12 +376,12 @@ function reconectar() {
       ++voltas;
       if (!viuCodigo && voltas > 11) { zapSemCodigo(); return; }
       if (!$('zapQrMsg')) { zapParar(); return; }   // a clínica saiu da tela
-      if (voltas > 45) { zapParar(); $('zapQrImg').hidden = true; $('zapNumeros').hidden = true; $('zapTrocarQr').hidden = true; $('zapQrMsg').textContent = 'O código venceu sem ser lido. Toque em “Reconectar ou trocar o número” para gerar outro.'; return; }
+      if (voltas > 45) { zapParou('O código venceu sem ser lido. Toque de novo para gerar outro.'); return; }
       if (perguntando) return;   // uma pergunta de cada vez (o servidor pode levar até 20 segundos)
       perguntando = true;
       zapPedir('status').then(tratar).catch(() => {}).finally(() => { perguntando = false; });
     }, 4000);
-  }).catch(() => zapQr({ ok: false, mensagem: 'Este aparelho está sem internet agora. Confira a conexão e toque em “Reconectar ou trocar o número” de novo.' }));
+  }).catch(() => zapQr({ ok: false, mensagem: 'Este aparelho está sem internet agora. Confira a conexão e toque em “Pedir um código novo”.' }));
 }
 
 // ---------------------------------------------------------------- Contato, Assistente de gestão, Dados do contrato (molde E)

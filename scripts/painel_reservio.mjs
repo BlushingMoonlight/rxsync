@@ -16,7 +16,7 @@
 //   6. a tarefa "conferir" (rxsync-sistema DEC-311): o lembrete que não saiu porque o Reservio não respondeu aparece com o
 //      texto próprio, nunca com o nome interno do tipo.
 // Uso (precisa do Playwright): node scripts/painel_reservio.mjs   (NAVEGADOR=webkit roda no motor do Safari)
-import { abrirNavegador, servirSite } from './central_simulado.mjs';
+import { abrirNavegador, servirSite, errosDaPagina } from './central_simulado.mjs';
 let falhas = 0; const ok = (c, m) => { if (!c) { console.log('✗ ' + m); falhas++; } else console.log('✓ ' + m); return c; };
 const N8N = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/';
 const SESSAO = 'b'.repeat(64);
@@ -68,7 +68,7 @@ await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => {
   return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(responder(q.url(), q.headers(), b)) });
 });
 const erros = [];
-const page = await ctx.newPage(); page.setDefaultTimeout(8000); page.on('pageerror', e => erros.push(String(e)));
+const page = await ctx.newPage(); page.setDefaultTimeout(8000); const conferirErros = errosDaPagina(page, erros, N8N);   // o cancelado do Safari na recarga não conta (o porquê, no central_simulado.mjs)
 const ultima = acao => chamadas.filter(c => c.acao === acao).pop();
 
 // 1. Hoje e a Agenda (DEC-248)
@@ -194,6 +194,9 @@ await page.locator('#calViews').getByRole('button', { name: 'Lista' }).click().c
 await page.locator('#agLista .linha', { hasText: 'Rita Reservio' }).first().locator('.linha-abrir').click();
 ok(await page.getByRole('button', { name: 'Remarcar' }).count() === 1 && await page.getByRole('button', { name: 'Cancelar consulta' }).count() === 1, 'a consulta do Reservio tem Remarcar e Cancelar (R-04, R-05)');
 await page.getByRole('button', { name: 'Remarcar' }).click();
+// DEC-369: "Remarcar" abre a folha com os horários livres; o formulário fica em "Outro dia ou hora à mão".
+await page.locator('#agfManter, #remMao').first().waitFor();
+if (await page.locator('#remMao').count()) await page.click('#remMao');
 await page.locator('#agfManter').waitFor();
 ok(await page.locator('#agfManter').getAttribute('aria-pressed') === 'true', 'Remarcar com o Reservio começa em "Manter" o horário');
 await page.fill('#agfTel', '41955554444'); await page.click('#agfSalvar');
@@ -215,6 +218,7 @@ await page.locator('#agReservio').getByText('Confira no Reservio (o lembrete nã
 ok(await page.locator('#agReservio').getByText('conferir:').count() === 0 && await page.locator('#agReservio').getByText('feito pela RXSync').count() === 1,
   'a tarefa "conferir" aparece com o texto próprio, sem o nome interno do tipo');
 
+await conferirErros();
 ok(!erros.length, 'nenhum erro de JavaScript na página' + (erros.length ? ': ' + erros.join(' | ') : ''));
 await browser.close(); site.fechar();
 console.log(falhas ? `${falhas} falha(s).` : 'Tudo certo.');

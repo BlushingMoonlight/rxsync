@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mma3sSS9e/v5oUJ+0UTu+7rJKP8XbNA0FJK1dLz8k0E=' 'self' https://*.googletagmanager.com; style-src 'sha256-Z5TMAdoCPSaK04J/q4Hyiv87+Olzax0dCwMluMRNwl0=' 'self'; font-src 'self'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mma3sSS9e/v5oUJ+0UTu+7rJKP8XbNA0FJK1dLz8k0E=' 'self' https://*.googletagmanager.com; style-src 'sha256-5WRqCx7s8ZplkYmR2Uj2Gq6BwqXKv1sudSL5xyy5Xfs=' 'self'; font-src 'self'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="only light">
 <meta name="theme-color" content="#FFFFFF">
@@ -37,7 +37,7 @@
 <style>
   body { margin: 0; background: var(--fundo); color: var(--texto); font-family: var(--fonte); font-size: var(--t-corpo); line-height: var(--l-corpo); }
   .dentro { box-sizing: border-box; max-width: 1080px; margin: 0 auto; padding: 0 var(--e-4); }
-  h1, h2, h3 { font-family: 'Figtree', var(--fonte); font-weight: 600; color: var(--texto); }
+  h1, h2, h3 { font-family: var(--fonte); font-weight: 600; color: var(--texto); }
   .rotulo { display: inline-block; color: var(--primaria); font-weight: 600; font-size: var(--t-peq); margin: 0 0 var(--e-3); }
   .tag-g { display: inline-flex; align-items: center; min-height: 24px; padding: 0 var(--e-2); border-radius: var(--r-capsula); background: var(--primaria-suave); color: var(--primaria); font-family: var(--fonte); font-size: var(--t-peq); font-weight: 600; vertical-align: middle; }
   .chamada { display: inline-flex; align-items: center; justify-content: center; min-height: var(--alvo-principal); padding: 0 var(--e-6); border-radius: var(--r-botao); background: var(--primaria); color: var(--botao-texto); font-weight: 600; text-decoration: none; }
@@ -50,7 +50,7 @@
   .print { display: block; height: auto; max-width: 100%; border: 1px solid var(--borda); border-radius: var(--r-cartao); background: var(--superficie); }
   /* 1. Abertura: no celular, só a Hoje; do iPad em diante, a Agenda no iPad ao lado */
   .heroi { padding-top: var(--e-10); }
-  .heroi h1 { font-size: clamp(2rem, 1.4rem + 2.6vw, 3rem); line-height: 1.12; margin: 0 0 var(--e-4); max-width: 22ch; }
+  .heroi h1 { font-size: var(--t-display); letter-spacing: var(--ls-display); line-height: 1.12; margin: 0 0 var(--e-4); max-width: 22ch; }
   .heroi .acoes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-3) var(--e-6); }
   .heroi .nota { margin: var(--e-4) 0 0; color: var(--texto-2); font-size: var(--t-2); }
   .heroi .telas { display: flex; align-items: center; justify-content: center; gap: var(--e-8); margin-top: var(--e-8); }
@@ -77,7 +77,7 @@
   .legenda { margin: var(--e-3) 0 0; color: var(--texto-2); font-size: var(--t-peq); }
   /* a transição só ao aparecer: esconder é na hora (o navegador pode ter desenhado a conversa antes de o script rodar) */
   .chat.anima .passo { opacity: 0; transform: translateY(6px); }
-  .chat.anima .passo.vis { opacity: 1; transform: none; transition: opacity 220ms ease, transform 220ms ease; }
+  .chat.anima .passo.vis { opacity: 1; transform: none; transition: opacity var(--mov-entra) var(--ease-entra), transform var(--mov-entra) var(--ease-entra); }
   @media (prefers-reduced-motion: reduce) { .chat.anima .passo { opacity: 1; transform: none; transition: none; } }
   /* 3. Um dia na clínica: texto e print lado a lado a partir do iPad */
   .dia { list-style: none; margin: var(--e-8) 0 0; padding: 0; display: grid; gap: var(--e-12); }

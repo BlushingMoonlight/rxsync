@@ -1,8 +1,7 @@
 // Painel (painel/, DEC-156): testa pela tela os itens 22 e 24 da rxsync-sistema#225, com o n8n SIMULADO aqui (nada sai
 // para a internet):
-//   1. a clínica que nunca conectou o WhatsApp vê em Hoje "Falta conectar o WhatsApp" com "Conectar" e "Testar a
-//      assistente"; testar abre o teste sem a faixa "Atendendo só no teste" e sem "Voltar"; o cartão passa a dizer
-//      "Testar de novo"; o 23 responde sem_whatsapp ao "Voltar" e nada quebra;
+//   1. a clínica que nunca conectou o WhatsApp vê em Hoje o bloco "Falta conectar o WhatsApp" com "Conectar o WhatsApp"
+//      e "Testar a assistente"; testar abre a folha do teste ("Abrir o teste"), sem "Voltar" (DEC-352);
 //   1b. o WhatsApp conectado e o go-live parado (rxsync-sistema DEC-315): "A assistente ainda não está no ar" e o que falta;
 //   2. o chat do assistente de gestão mostra *x* e **x** como negrito, lista com "• " e nenhum asterisco solto.
 // Uso (precisa do Playwright): node scripts/painel_sem_whatsapp.mjs
@@ -37,41 +36,40 @@ const erros = [];
 const page = await ctx.newPage(); page.setDefaultTimeout(8000); page.on('pageerror', e => erros.push(String(e)));
 await page.goto(site.base + '/painel/#hoje'); await page.locator('#hojeCorpo').waitFor();
 
-// 1. nunca conectou
-const cartao = page.locator('#hojeEstado');
-await cartao.waitFor();
-ok((await cartao.textContent()).includes('A assistente ainda não está no ar') && (await cartao.textContent()).includes('Falta conectar o WhatsApp'), 'Hoje: "A assistente ainda não está no ar" e o que falta, "Falta conectar o WhatsApp"');
-ok(await cartao.getByRole('button', { name: 'Conectar' }).count() === 1 && await cartao.getByRole('button', { name: 'Testar a assistente' }).count() === 1, 'Hoje: "Conectar" (principal) e "Testar a assistente"');
+// 1. nunca conectou (rxsync-sistema DEC-352): o bloco "WhatsApp da clínica" de Hoje, "Falta conectar o WhatsApp"
+const cartao = page.locator('#hojeZap');
+await cartao.getByText('Falta conectar o WhatsApp').waitFor();
+ok((await cartao.textContent()).includes('Falta conectar o WhatsApp') && (await page.locator('[data-estado-curto]').first().textContent()) === 'Falta conectar', 'Hoje: o bloco "Falta conectar o WhatsApp" e, no alto, "Falta conectar"');
+ok(await cartao.getByRole('button', { name: 'Conectar o WhatsApp' }).count() === 1 && await cartao.getByRole('button', { name: 'Testar a assistente' }).count() === 1, 'Hoje: "Conectar o WhatsApp" (principal) e "Testar a assistente"');
 // Auditoria de 01/11/2026, FD-01 e FD-02: nada empilhado no alto de Hoje. O WhatsApp não se repete nos primeiros passos, o
 // instalar é uma linha dos primeiros passos (abre a folha com o passo a passo) e "Agora não" vale 30 dias neste aparelho.
 await page.locator('#hojePassos #appInstalar').waitFor();
-ok(!(await page.locator('#hojePassos').textContent()).includes('WhatsApp conectado'), 'Hoje: os primeiros passos não repetem "WhatsApp conectado" do cartão de estado');
-ok(await page.evaluate(() => { const c = document.getElementById('hojeCorpo').firstElementChild; return !!c && c.id === 'hojeEstado'; }), 'Hoje: o cartão de estado é o primeiro (nenhum cartão de instalar acima dele)');
+ok(!(await page.locator('#hojePassos').textContent()).includes('WhatsApp conectado'), 'Hoje: os primeiros passos não repetem "WhatsApp conectado" do bloco do WhatsApp');
+ok(await page.evaluate(() => { const c = document.getElementById('hojeCorpo').firstElementChild; return !!c && c.id === 'hojeZap'; }), 'Hoje: o bloco do WhatsApp é o primeiro (nenhum cartão de instalar acima dele)');
 await page.locator('#appInstalar').click();
 await page.locator('#appFolha', { hasText: 'Adicionar à Tela de Início' }).or(page.locator('#appFolha', { hasText: 'Instalar app' })).first().waitFor();
 await page.locator('#appFolha').getByRole('button', { name: 'Agora não' }).click();
 await page.waitForTimeout(200);
 ok(!(await page.locator('#appInstalar').count()) && await page.evaluate(() => Number(localStorage.getItem('rx_app_depois')) > 0), '"Agora não" tira a linha e guarda a data no aparelho (30 dias)');
-await page.reload(); await page.locator('#hojeEstado').waitFor(); await page.waitForTimeout(800);
+await page.reload(); await page.locator('#hojeZap').waitFor(); await page.waitForTimeout(800);
 ok(!(await page.locator('#appInstalar').count()), 'depois do "Agora não", ao abrir de novo, a linha de instalar não volta');
 await cartao.getByRole('button', { name: 'Testar a assistente' }).click();
 const folha = page.getByRole('dialog');
-await folha.getByText('Ela começa a atender os pacientes quando você conectar o WhatsApp.').waitFor();
-ok(await folha.getByRole('button', { name: 'Conectar o WhatsApp' }).count() === 1 && await folha.getByText('Voltar a atender no WhatsApp').count() === 0, 'o teste antes de conectar não fala em "Voltar"; oferece "Conectar o WhatsApp"');
+await folha.getByText('Ela começa a responder os pacientes quando o WhatsApp da clínica conectar.').waitFor();
+ok(await folha.getByRole('link', { name: 'Abrir o teste' }).count() === 1 && await folha.getByText('Voltar a atender no WhatsApp').count() === 0, 'DEC-352: a folha do teste tem "Abrir o teste" e não fala em "Voltar"');
 ok(chamadas.some(c => c.caminho === 'conectar' && c.acao === 'testar'), 'testar foi pedido ao 23');
-await folha.locator('button.fant', { hasText: 'Fechar' }).click();
+await folha.getByRole('button', { name: 'Fechar' }).first().click();
 await page.waitForTimeout(300);
-ok(!(await page.locator('#faixaTeste').isVisible()), 'sem a faixa "Atendendo só no teste"');
-ok(await page.locator('#hojeEstado').getByRole('button', { name: 'Testar de novo' }).count() === 1, 'o cartão passa a dizer "Testar de novo"');
+ok(!(await page.locator('#faixaTeste').count()), 'sem a faixa "Atendendo só no teste"');
 ok(!/Atendendo só no teste/.test(await page.locator('[data-estado-curto]').first().textContent()), 'o estado do alto não diz "Atendendo só no teste"');
 
 // 1b. rxsync-sistema DEC-315: o WhatsApp conectado e o go-live parado (o 23 não achou a caixa): o que falta é da RXSync.
 PARADO = true;
-await page.reload(); await cartao.waitFor();
-const tParado = await cartao.textContent();
+await page.reload(); await page.locator('#hojeEstado').waitFor();
+const tParado = await page.locator('#hojeEstado').textContent();
 ok(tParado.includes('A assistente ainda não está no ar') && tParado.includes('falta a RXSync terminar de ligar a assistente') && !tParado.includes('Falta conectar o WhatsApp'),
   'go-live parado: "A assistente ainda não está no ar" e o que falta (a RXSync), sem "Falta conectar o WhatsApp"');
-ok(await cartao.getByRole('button', { name: 'Conectar' }).count() === 0, 'go-live parado: sem "Conectar" (o WhatsApp já está conectado)');
+ok(await page.locator('#hojeCorpo').getByRole('button', { name: 'Conectar o WhatsApp' }).count() === 0, 'go-live parado: sem "Conectar o WhatsApp" (o WhatsApp já está conectado)');
 ok((await page.locator('[data-estado-curto]').first().textContent()).includes('Ainda não está no ar'), 'go-live parado: o estado do alto diz "Ainda não está no ar"');
 ok(!(await page.locator('#hojePassos').count()) || !/WhatsApp conectado\s*A fazer/.test(await page.locator('#hojePassos').textContent()), 'go-live parado: "WhatsApp conectado" não fica "A fazer"');
 PARADO = false;

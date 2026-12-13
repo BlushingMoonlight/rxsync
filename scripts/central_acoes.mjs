@@ -380,7 +380,7 @@ await page.fill('input.codigo', '123456'); await page.click('button[type=submit]
   ok(/Mês grátis por indicação/.test(await page.locator('#conteudo').innerText()), 'ficha › Cobrança: a cobrança do mês grátis marcada');
   await bloco.getByRole('button', { name: 'Ver as indicações' }).click(); await page.waitForTimeout(400);
   ok(chamadas.some(x => x.acao === 'indicacoes' && x.dados.cliente_id === 'CLI-001' && x.dados.visao === 'todas'), 'ficha › Cobrança: "Ver as indicações" filtrado pela clínica');
-  // Tirar do programa (rxsync-sistema sql/198, DEC-354): nível 2, com o motivo; o estado em palavra; "Devolver ao programa".
+  // Tirar do programa (rxsync-sistema sql/204, DEC-374): nível 2, com o motivo; o estado em palavra; "Devolver ao programa".
   respostas.indicacao_marcar = d => ({ ok: true, registro_id: 94, mensagem: d.valor === 'fora' ? 'A clínica saiu do programa de indicação.' : 'A clínica voltou ao programa de indicação.' });
   await abrir('clientes/CLI-001/cobranca');
   ok(/Programa\s*Participa/.test(await page.locator('#conteudo').innerText()), 'ficha › Cobrança: o estado em palavra (Participa)');

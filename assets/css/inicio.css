@@ -1,11 +1,11 @@
 /* Página inicial: as imagens e o painel como software (prancheta _pranchetas/inicio-imagens.html, rxsync#231;
-   aprovada pelo Jean em 11/12/2026, rxsync-sistema DEC-350). Só as variáveis da própria página (o :root do index.html).
+   aprovada pelo Jean em 11/12/2026, rxsync-sistema DEC-350). Só as variáveis do assets/ancora/tokens.css (DEC-367).
    Arquivo próprio para a regra de segurança (CSP) do index.html não mudar: style-src 'self'. */
 
 /* Como funciona: o print do passo 2 ao lado dos passos, a partir do iPad deitado; antes, depois dos passos */
 .como-duas { display: grid; gap: 32px; }
 .como-print { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.como-print figcaption, .tour-tela figcaption { font-size: 13px; color: var(--ink-3); text-align: center; max-width: 340px; }
+.como-print figcaption, .tour-tela figcaption { font-size: var(--t-peq); color: var(--texto-2); text-align: center; max-width: 340px; }
 @media (min-width: 1024px) {
   .como-duas { grid-template-columns: minmax(0, 1fr) auto; gap: 72px; align-items: center; }
   .como-duas .passos { grid-template-columns: 1fr; }
@@ -17,10 +17,10 @@
 .tour-abas { display: none; }
 .tour-js .tour-abas { display: grid; gap: 8px; width: 100%; max-width: 560px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 640px) { .tour-js .tour-abas { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.tour-aba { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line-2); border-radius: var(--r-md); background: var(--surface); color: var(--ink-2); font-weight: 700; }
+.tour-aba { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--borda-campo); border-radius: var(--r-botao); background: var(--superficie); color: var(--texto-2); font-weight: 600; }
 .tour-aba svg { width: 20px; height: 20px; flex: none; }
-.tour-aba:hover { color: var(--ink); border-color: var(--ink-3); }
-.tour-aba[aria-selected="true"] { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-ink); }
+.tour-aba:hover { color: var(--texto); border-color: var(--texto-2); }
+.tour-aba[aria-selected="true"] { border-color: var(--primaria); background: var(--primaria-suave); color: var(--primaria); }
 .tour-tela { display: grid; gap: 40px; }
 .tour-tela figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .tour-tela figure[hidden] { display: none; }
@@ -29,8 +29,8 @@
 
 /* Fotos de banco de imagens (sem pessoa, com a legenda "Imagem ilustrativa"; licenças em assets/fotos/LICENCAS.md) */
 .foto { margin: 0; }
-.foto img { width: 100%; height: auto; border-radius: var(--r-lg); background: var(--bg); }
-.foto figcaption { margin-top: 8px; font-size: 13px; color: var(--ink-3); }
+.foto img { width: 100%; height: auto; border-radius: var(--r-cartao); background: var(--superficie-2); }
+.foto figcaption { margin-top: 8px; font-size: var(--t-peq); color: var(--texto-2); }
 /* Perguntas: a foto só a partir do iPad deitado, ao lado das perguntas (no celular não entra nem carrega) */
 .faq-duas { display: block; }
 .faq-foto { display: none; }
