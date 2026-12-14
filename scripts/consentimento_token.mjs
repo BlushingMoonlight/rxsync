@@ -5,7 +5,7 @@
 //      não passa o endereço adiante (no-referrer): quem sai dele pela marca chega à página inicial sem página anterior.
 // Nada sai para a internet. Uso (precisa do Playwright): node scripts/consentimento_token.mjs
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
-import { contextoCsp, conferidor } from './csp_teste.mjs';
+import { contextoCsp, conferidor } from './csp_comum.mjs';
 const { ok, falhas } = conferidor();
 const TOKEN = '12'.repeat(32);
 const site = await servirSite(); const browser = await abrirNavegador();

@@ -7,7 +7,7 @@
 //   5. a regra de segurança (CSP) está ligada, bloqueia de verdade e não bloqueia nada do uso normal.
 // Uso (precisa do Playwright): node scripts/conta_excluir.mjs
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
-import { bloqueios, regraDa, provarBloqueio } from './csp_teste.mjs';
+import { bloqueios, regraDa, provarBloqueio } from './csp_comum.mjs';
 let falhas = 0; const ok = (c, m) => { if (!c) { console.log('✗ ' + m); falhas++; } else console.log('✓ ' + m); return c; };
 const N8N = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/';
 const LINK = 'ab'.repeat(32); const chamadas = []; const fora = [];
