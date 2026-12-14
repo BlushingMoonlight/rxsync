@@ -5,7 +5,7 @@
 //      "Abrir no WhatsApp" com o número certo; P4: a hora em que a assistente volta a responder, ou que ela continua
 //      respondendo); "Resolvido" manda agenda_chamado_resolver só com o id e tira a linha;
 //   3. a faixa do teste (DEC-166): com recursos.teste_gestao, diz que tudo do plano Gestão está liberado no teste.
-// Uso (precisa do Playwright): node scripts/painel_precisam.mjs
+// Uso (precisa do Playwright): node scripts/painel_precisa.mjs
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
 let falhas = 0; const ok = (c, m) => { if (!c) { console.log('✗ ' + m); falhas++; } else console.log('✓ ' + m); return c; };
 const N8N = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/';
