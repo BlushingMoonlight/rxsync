@@ -49,7 +49,9 @@ const lista = p => p.locator('#preLista');
 // O valor de uma linha de "Ligadas em outras páginas" (ou null, se a linha não aparece).
 const valorFuncao = async (p, titulo) => { const l = p.locator('#funcOutras .linha').filter({ has: p.locator('.t1', { hasText: new RegExp('^' + titulo + '$') }) });
   return await l.count() ? l.locator('.valor').innerText() : null; };
-const funcoes = async () => { const p = await abrir('assistente/funcoes'); await p.locator('#funcOutras .linha').first().waitFor(); await p.waitForTimeout(400); return p; };
+// Com o Reservio, espera a lista redesenhada com o status do 12 (a linha da chave nova); sem ele, não há o que esperar.
+const funcoes = async () => { const p = await abrir('assistente/funcoes'); await p.locator('#funcOutras .linha').first().waitFor();
+  if (estado.reservio === 'SIM') await p.locator('#funcOutras .t1', { hasText: 'também com o Reservio' }).waitFor(); else await p.waitForTimeout(400); return p; };
 const opcoes = async p => { await p.locator('#preNovoBtn').click(); const s = p.locator('#preVale'); await s.waitFor(); const o = await s.locator('option').allInnerTexts(); await p.keyboard.press('Escape'); return o; };
 
 // 1. Sem o Reservio.
