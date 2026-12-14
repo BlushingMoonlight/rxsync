@@ -8,7 +8,7 @@
 //   5. a página do anúncio tem noindex, uma chamada principal e a regra de segurança ligada, sem bloqueio.
 // Uso (precisa do Playwright): node scripts/anuncio_analytics.mjs
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
-import { contextoCsp, bloqueios, regraDa } from './csp_teste.mjs';
+import { contextoCsp, bloqueios, regraDa } from './csp_comum.mjs';
 let falhas = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) falhas++; return c; };
 const site = await servirSite(); const browser = await abrirNavegador();
 const CHEGADA = '/assistente-whatsapp-clinica/?gclid=TESTE123&utm_source=Google&utm_medium=cpc&utm_campaign=Clinicas%20SP';

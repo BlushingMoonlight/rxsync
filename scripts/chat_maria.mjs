@@ -17,7 +17,7 @@
 //   6. nada fica no navegador (nem a dúvida, nem o nome, nem o WhatsApp).
 // Uso (precisa do Playwright): node scripts/chat_maria.mjs   (NAVEGADOR=webkit roda no motor do Safari)
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
-import { contextoCsp, conferidor } from './csp_teste.mjs';
+import { contextoCsp, conferidor } from './csp_comum.mjs';
 
 const { ok, semBloqueio, falhas } = conferidor();
 const site = await servirSite(); const browser = await abrirNavegador();

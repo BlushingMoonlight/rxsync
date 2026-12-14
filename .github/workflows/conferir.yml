@@ -62,7 +62,7 @@ jobs:
           if grep -qvE '(\.md$|^_pranchetas/|^docs/|^CNAME$|^robots\.txt$|^sitemap\.xml$)' /tmp/mudou.txt; then echo "tela=true" >> "$GITHUB_OUTPUT"; else echo "tela=false" >> "$GITHUB_OUTPUT"; fi
           # O Safari roda só os testes do painel: o painel e a Central (o painel_alcance percorre as duas), os assets, os Termos e a
           # Política (abertos pelo painel), os scripts de teste dele e as Actions.
-          if grep -qE '^(tudo$|painel/|central/|assets/|termos/|privacidade\.html|scripts/(painel_|testes_tela|central_simulado|csp_teste|csp\.mjs|caminhos_validos\.json)|\.github/workflows/)' /tmp/mudou.txt; then echo "safari=true" >> "$GITHUB_OUTPUT"; else echo "safari=false" >> "$GITHUB_OUTPUT"; fi
+          if grep -qE '^(tudo$|painel/|central/|assets/|termos/|privacidade\.html|scripts/(painel_|testes_tela|central_simulado|csp_comum|csp\.mjs|caminhos_validos\.json)|\.github/workflows/)' /tmp/mudou.txt; then echo "safari=true" >> "$GITHUB_OUTPUT"; else echo "safari=false" >> "$GITHUB_OUTPUT"; fi
       - run: node scripts/verificar_site.mjs
 
   # Os testes de tela, com o n8n simulado (nada sai para a internet; dados inventados). Sem nenhum segredo.
