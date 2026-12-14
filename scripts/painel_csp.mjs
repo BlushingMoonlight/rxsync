@@ -6,7 +6,7 @@
 //      erros das importações da agenda e de pacientes, depois da prévia de cada uma.
 // Uso (precisa do Playwright): node scripts/painel_csp.mjs
 import { abrirNavegador, servirSite, qrDeMentira } from './central_simulado.mjs';
-import { contextoCsp, bloqueios } from './csp_teste.mjs';
+import { contextoCsp, bloqueios } from './csp_comum.mjs';
 let falhas = 0; const ok = (c, m) => { if (!c) { console.log('✗ ' + m); falhas++; } else console.log('✓ ' + m); return c; };
 const N8N = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/';
 const SESSAO = 'a'.repeat(64);

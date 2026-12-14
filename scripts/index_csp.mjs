@@ -12,7 +12,7 @@
 //   em todos, nenhum bloqueio da regra.
 // Uso (precisa do Playwright): node scripts/index_csp.mjs
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
-import { contextoCsp, regraDa, provarBloqueio, conferidor } from './csp_teste.mjs';
+import { contextoCsp, regraDa, provarBloqueio, conferidor } from './csp_comum.mjs';
 const { ok, semBloqueio, falhas } = conferidor();
 let mensagens = 0;
 const responder = caminho => {

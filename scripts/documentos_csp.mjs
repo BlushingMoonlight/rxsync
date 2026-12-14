@@ -6,7 +6,7 @@
 // Uso (precisa do Playwright): node scripts/documentos_csp.mjs
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
 import crypto from 'node:crypto'; import fs from 'node:fs';
-import { contextoCsp, regraDa, provarBloqueio, conferidor } from './csp_teste.mjs';
+import { contextoCsp, regraDa, provarBloqueio, conferidor } from './csp_comum.mjs';
 import { META_CSP } from './csp.mjs';
 const { ok, semBloqueio, falhas } = conferidor();
 const DOCUMENTOS = [['privacidade.html', /Versão 2026-12-v38<\/strong> · Vigente a partir de 11 de dezembro de 2026/],
