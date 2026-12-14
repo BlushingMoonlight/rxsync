@@ -114,11 +114,13 @@ const FUNCOES_LIGAVEIS = [['func_agendamento', 'Agendamento pela assistente'], [
 const FUNCOES_EM_OUTRO_LUGAR = [['Lembretes de consulta', () => lembretesLigados(), 'assistente/automaticas'], ['Avisar retorno vencido', () => ligado('func_retorno'), 'assistente/automaticas'],
   ['Convidar quem sumiu', () => ligado('func_reativacao'), 'assistente/automaticas'], ['Pesquisa de satisfação', () => ligado('pesquisa_ativa'), 'assistente/automaticas'],
   ['Regras de linguagem', () => ligado('func_regras_linguagem'), 'assistente/limites'], ['Não atender em feriados', () => feriadosLigados(), 'agenda/horarios/feriados'],
-  ['Agenda por médico', () => ligado('func_medicos'), 'agenda/horarios/medicos'], ['Perguntas antes de agendar', preEstado, 'agenda/horarios/perguntas'], ['Perguntas antes de agendar também com o Reservio', () => ligado('func_preconsulta_reservio'), 'agenda/horarios/perguntas', () => ligado('func_reservio')],
+  ['Agenda por médico', () => ligado('func_medicos'), 'agenda/horarios/medicos'], ['Perguntas antes de agendar', preEstado, 'agenda/horarios/perguntas'], ['Perguntas antes de agendar também com o Reservio', () => ligado('func_preconsulta_reservio'), 'agenda/horarios/perguntas', rsvOn],
   ['Agrupar pacientes', () => ligado('func_empilhamento'), 'agenda/horarios/regras'], ['Mandar o link de pagamento', () => ligado('func_pagamento_link'), 'agenda/horarios/pagamento'],
   ['Integração com o Reservio', () => ligado('func_reservio'), 'agenda/horarios/integracao/reservio'], ['Enviar link de agendamento', () => ligado('link_agendamento_ativo'), 'agenda/horarios/integracao/link']];
 tela('assistente/funcoes', {
   montar: () => [cabTela('O que ela faz', { voltar: VOLTA_IA, sub: 'Ligue ou desligue cada recurso. O que estiver desligado, a assistente não faz.' }), blocoCampos(FUNCOES_LIGAVEIS.map(f => f[0])),
     el('h2', { class: 'tit-bloco pilha', text: 'Ligadas em outras páginas' }), el('div', { class: 'lista', id: 'funcOutras' })],
-  entrar: () => trocar($('funcOutras'), FUNCOES_EM_OUTRO_LUGAR.filter(f => !f[3] || f[3]()).map(([t, v, rota]) => { const e = v(); return linhaLink(t, null, rota, null, e.trim ? e : e ? 'Ligada' : 'Desligada'); }))
+  entrar: () => { funcOutras(); if (ligado('func_reservio')) intStatus().then(funcOutras); }
 });
+// O estado com o Reservio (rsvOn) pede o status do 12: só com o Reservio ligado, e a lista volta com ele.
+function funcOutras() { const b = $('funcOutras'); if (b) trocar(b, FUNCOES_EM_OUTRO_LUGAR.filter(f => !f[3] || f[3]()).map(([t, v, rota]) => { const e = v(); return linhaLink(t, null, rota, null, e.trim ? e : e ? 'Ligada' : 'Desligada'); })); }

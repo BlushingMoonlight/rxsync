@@ -211,15 +211,15 @@ tela('agenda/horarios/perguntas', {
   montar: () => [cabTela('Perguntas antes de agendar', { voltar: VOLTA_HOR, sub: 'Perguntas que a assistente faz ao paciente antes de marcar a consulta. As gerais valem para toda consulta; ' + (rsvOn() ? 'as de um serviço do Reservio, só para aquele serviço' : 'as de um tipo, só para aquele tipo') + '. Até 10 perguntas ativas por grupo, com até 300 caracteres. As respostas (até 500 caracteres) aparecem na consulta e são apagadas 90 dias depois dela.' }),
     blocoCampos(['func_preconsulta', 'func_preconsulta_reservio'], { beneficio: 'Antes de marcar, a assistente faz as perguntas que a clínica cadastrar, e as respostas aparecem na consulta.' }),
     sem('preconsulta') ? null : [el('div', { id: 'preBox' }, el('div', { id: 'preLista' })), el('div', { class: 'pilha' }, btn('Pergunta', () => preForm(null), 'sec plena', 'soma', { id: 'preNovoBtn' }))]],
-  entrar: () => { preRsv(); if (!sem('preconsulta')) { medCarregar(); preCarregar(); intStatus().then(preRsv); } }
+  entrar: () => { preRsv(); if (!sem('preconsulta')) { medCarregar(); preCarregar(); if (ligado('func_reservio')) intStatus().then(preRsv); } }
 });
 AO_SALVAR.push(k => { if (k === 'func_preconsulta' && !sem('preconsulta')) preCarregar(); if (/^func_preconsulta/.test(k)) preRsv(); });
 // Com o Reservio (rxsync-sistema DEC-381): a chave "Também com o Reservio" só com ele conectado; as perguntas gerais ou de um serviço que
 // a assistente oferece. Sem o Reservio, tudo como antes.
 const rsvOn = () => ligado('func_reservio') && !!(INT.status || {}).conectado;
-const preEstado = () => !ligado('func_preconsulta') ? 'Desligada' : ligado('func_reservio') && (!INT.status || INT.status.conectado) && !ligado('func_preconsulta_reservio') ? 'Pausada com o Reservio' : 'Ligada';
+const preEstado = () => !ligado('func_preconsulta') ? 'Desligada' : rsvOn() && !ligado('func_preconsulta_reservio') ? 'Pausada com o Reservio' : 'Ligada';
 const rsvOferece = id => ((INT.status || {}).servicos_ia || []).some(x => x.id === id);
-const rsvNome = id => ((((INT.status || {}).servicos || []).find(x => x.id === id) || {}).nome || 'Serviço do Reservio') + (rsvOn() && !rsvOferece(id) ? ' (não oferecido)' : '');
+const rsvNome = id => { const n = (((INT.status || {}).servicos || []).find(x => x.id === id) || {}).nome; return 'Serviço do Reservio' + (n ? ': ' + n : '') + (rsvOn() && !rsvOferece(id) ? ' (não oferecido)' : ''); };
 function preRsv() {
   const f = $('fld_func_preconsulta_reservio'); if (!f) return;
   f.hidden = !rsvOn();
@@ -231,7 +231,7 @@ function preCarregar() {
     .catch(() => { const l = $('preLista'); if (l) trocar(l, el('div', { class: 'cartao' }, vazio('Não deu para carregar', 'As perguntas não carregaram agora.'))); });
 }
 const preTipos = () => { const l = []; MED.dados.forEach(m => { if (m.ativo) (m.tipos || []).forEach(t => { if (t.ativo) l.push({ id: t.id, nome: m.nome + ' · ' + t.nome }); }); }); return l; };
-const preGrupoNome = p => p.tipo_consulta_id ? (p.medico_nome ? p.medico_nome + ' · ' : '') + (p.tipo_nome || 'Tipo de consulta') : p.reservio_servico_id ? 'Serviço do Reservio: ' + rsvNome(p.reservio_servico_id) : 'Gerais (todas as consultas)';
+const preGrupoNome = p => p.tipo_consulta_id ? (p.medico_nome ? p.medico_nome + ' · ' : '') + (p.tipo_nome || 'Tipo de consulta') : p.reservio_servico_id ? rsvNome(p.reservio_servico_id) : 'Gerais (todas as consultas)';
 function preDesenhar() {
   const box = $('preLista'); if (!box) return;
   const ps = PRE.perguntas || [];
@@ -256,7 +256,7 @@ async function preAcao(acao, dados, ok) {
 function preForm(p) {
   const tx = el('textarea', { class: 'entrada', id: 'preTexto', rows: '3', maxlength: String(PRE.limite_texto) }); tx.value = p ? p.texto : '';
   const cont = el('div', { class: 'contagem' }); const conta = () => { cont.textContent = tx.value.length + ' de ' + PRE.limite_texto; }; tx.addEventListener('input', conta); conta();
-  const rsv = rsvOn(), tipos = rsv ? ((INT.status || {}).servicos_ia || []).map(x => ({ id: 's:' + x.id, nome: 'Serviço do Reservio: ' + rsvNome(x.id) })) : preTipos();
+  const rsv = rsvOn(), tipos = rsv ? ((INT.status || {}).servicos_ia || []).map(x => ({ id: 's:' + x.id, nome: rsvNome(x.id) })) : preTipos();
   if (p && p.tipo_consulta_id && !tipos.some(t => String(t.id) === String(p.tipo_consulta_id))) tipos.unshift({ id: p.tipo_consulta_id, nome: preGrupoNome(p) + (rsv ? '' : ' (removido)') });
   if (p && p.reservio_servico_id && !tipos.some(t => t.id === 's:' + p.reservio_servico_id)) tipos.unshift({ id: 's:' + p.reservio_servico_id, nome: preGrupoNome(p) });
   const sel = el('select', { class: 'entrada', id: 'preVale' }, el('option', { value: '', text: 'Todas as consultas (pergunta geral)' }), tipos.map(t => el('option', { value: String(t.id), text: t.nome })));
