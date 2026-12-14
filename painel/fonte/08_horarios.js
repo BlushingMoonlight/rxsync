@@ -214,7 +214,7 @@ tela('agenda/horarios/perguntas', {
   entrar: () => { preRsv(); if (!sem('preconsulta')) { medCarregar(); preCarregar(); intStatus().then(preRsv); } }
 });
 AO_SALVAR.push(k => { if (k === 'func_preconsulta' && !sem('preconsulta')) preCarregar(); if (/^func_preconsulta/.test(k)) preRsv(); });
-// Com o Reservio (DEC-376): a chave "Também com o Reservio" só com ele conectado; as perguntas gerais ou de um serviço que
+// Com o Reservio (rxsync-sistema DEC-378): a chave "Também com o Reservio" só com ele conectado; as perguntas gerais ou de um serviço que
 // a assistente oferece. Sem o Reservio, tudo como antes.
 const rsvOn = () => ligado('func_reservio') && !!(INT.status || {}).conectado;
 const preEstado = () => !ligado('func_preconsulta') ? 'Desligada' : ligado('func_reservio') && (!INT.status || INT.status.conectado) && !ligado('func_preconsulta_reservio') ? 'Pausada com o Reservio' : 'Ligada';
