@@ -14,7 +14,7 @@
 // Uso (precisa do Playwright): node scripts/contratar_conta.mjs
 import fs from 'node:fs'; import path from 'node:path';
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
-import { contextoCsp, bloqueios, regraDa, provarBloqueio } from './csp_teste.mjs';
+import { contextoCsp, bloqueios, regraDa, provarBloqueio } from './csp_comum.mjs';
 let falhas = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) falhas++; return c; };
 const FOTOS = process.env.FOTOS || '';
 if (FOTOS) fs.mkdirSync(FOTOS, { recursive: true });

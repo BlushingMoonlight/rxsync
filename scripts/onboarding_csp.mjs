@@ -6,7 +6,7 @@
 //   3. "Entrar no painel" leva a /painel/#codigo, que abre direto a tela "Entrar com um código" (o campo do e-mail).
 // Uso (precisa do Playwright): node scripts/onboarding_csp.mjs
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
-import { contextoCsp, regraDa, provarBloqueio, conferidor } from './csp_teste.mjs';
+import { contextoCsp, regraDa, provarBloqueio, conferidor } from './csp_comum.mjs';
 const { ok, semBloqueio, falhas } = conferidor();
 const TOKEN = 'cd'.repeat(32);
 const site = await servirSite(); const browser = await abrirNavegador();

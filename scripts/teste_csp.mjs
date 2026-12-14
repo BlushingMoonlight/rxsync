@@ -6,7 +6,7 @@
 //   em todos, nenhum bloqueio da regra. O chat de verdade só se confere no aparelho.
 // Uso (precisa do Playwright): node scripts/teste_csp.mjs
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
-import { contextoCsp, regraDa, provarBloqueio, conferidor } from './csp_teste.mjs';
+import { contextoCsp, regraDa, provarBloqueio, conferidor } from './csp_comum.mjs';
 import { CHATWOOT } from './csp.mjs';
 const { ok, semBloqueio, falhas } = conferidor();
 const site = await servirSite(); const browser = await abrirNavegador();

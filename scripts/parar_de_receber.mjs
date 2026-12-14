@@ -6,7 +6,7 @@
 //   4. nada de fora além do n8n, nada guardado no navegador; a regra de segurança (CSP) está ligada e não bloqueia o uso.
 // Uso (precisa do Playwright): node scripts/parar_de_receber.mjs
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
-import { bloqueios, regraDa, provarBloqueio } from './csp_teste.mjs';
+import { bloqueios, regraDa, provarBloqueio } from './csp_comum.mjs';
 let falhas = 0; const ok = (c, m) => { if (!c) { console.log('✗ ' + m); falhas++; } else console.log('✓ ' + m); return c; };
 const PARAR = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/retomada/parar';
 const LINK = 'cd'.repeat(32); const chamadas = []; const fora = [];
