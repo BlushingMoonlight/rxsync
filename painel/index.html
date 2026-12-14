@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7oHMZgLqZSiRzj588irEwJQH2+OPCd7IR+MvPgAP9GM=' 'self'; style-src 'sha256-4ly/Bg0TFuqWeeT1NUCyGYOOthCaM6WjRayO1FhUiiQ=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://brasilapi.com.br; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aLoEtUD+aM5KFrVQbegExLBL+hGsDHus7KNN2PRzMTA=' 'self'; style-src 'sha256-4ly/Bg0TFuqWeeT1NUCyGYOOthCaM6WjRayO1FhUiiQ=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://brasilapi.com.br; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -1296,6 +1296,7 @@ const CAMPOS = [
 {"key": "func_reconhecer", "grupo": "funcoes", "tipo": "switch", "gestao": true, "label": "Reconhecer quem volta", "hint": "A assistente reconhece o paciente pelo telefone, chama pelo nome e não pede os dados de novo. Se o telefone tiver mais de um paciente, ela pergunta para quem é."},
 {"key": "func_tipo_visita", "grupo": "funcoes", "tipo": "switch", "gestao": true, "label": "1ª vez ou retorno no resumo", "hint": "O resumo do paciente (briefing) começa dizendo se é a primeira consulta ou um retorno."},
 {"key": "func_preconsulta", "grupo": "perguntas", "tipo": "switch", "gestao": true, "label": "Perguntas antes de agendar", "hint": "Antes de marcar, a assistente faz as perguntas cadastradas aqui embaixo. As respostas aparecem na consulta e são apagadas 90 dias depois."},
+{"key": "func_preconsulta_reservio", "grupo": "perguntas", "tipo": "switch", "gestao": true, "depende": "func_preconsulta", "label": "Também com o Reservio", "hint": "Depois de o paciente escolher o horário e antes da reserva. As respostas ficam só na RXSync: nada vai ao Reservio."},
 {"key": "func_retorno", "grupo": "automaticas", "tipo": "switch", "gestao": true, "aviso": "Mensagens que a clínica inicia podem aumentar o risco de o WhatsApp restringir o número; use com moderação.", "label": "Avisar retorno vencido", "hint": "Quando passa o prazo de retorno da última consulta, a assistente avisa o paciente e oferece horários. Uma vez por consulta, em dias úteis, das 9h às 18h. O prazo vem do tipo de consulta (Agenda › Ajustes da agenda › Médicos e tipos) ou do prazo padrão abaixo. Toda mensagem termina com “Se não quiser mais receber esses avisos, responda SAIR.”"},
 {"key": "retorno_prazo_dias", "grupo": "automaticas", "tipo": "number", "gestao": true, "depende": "func_retorno", "label": "Prazo de retorno padrão", "hint": "Em dias, para consultas sem tipo de consulta. Vazio: só avisa quando o tipo de consulta tem prazo de retorno.", "ph": "30"},
 {"key": "func_reativacao", "grupo": "automaticas", "tipo": "switch", "gestao": true, "label": "Convidar quem sumiu", "hint": "Mensagem para quem já consultou e não volta há um tempo, convidando a marcar de novo. No máximo um convite por período; depois de 2 convites sem resposta, ela para até a próxima consulta. Em dias úteis, das 9h às 18h, com a opção de responder SAIR."},
@@ -1309,7 +1310,7 @@ func_retorno: 'A assistente passa a escrever, sem o paciente pedir, para quem pa
 func_reativacao: 'A assistente passa a escrever, sem o paciente pedir, para quem não volta há um tempo.' };
 const CAMPO_RECURSO = { pesquisa_ativa: 'pesquisa', pesquisa_horas: 'pesquisa', link_avaliacao_google: 'pesquisa', func_empilhamento: 'empilhamento',
 assistente_dono_ativa: 'assistente_painel', dono_whatsapp: 'assistente_dono', dono_pode_editar: 'assistente_painel', briefing_horario: 'assistente_dono', briefing_dias: 'assistente_dono',
-func_documentos: 'documentos', func_fila: 'fila', func_reconhecer: 'reconhecer', func_tipo_visita: 'tipo_visita', func_preconsulta: 'preconsulta', func_medicos: 'medicos',
+func_documentos: 'documentos', func_fila: 'fila', func_reconhecer: 'reconhecer', func_tipo_visita: 'tipo_visita', func_preconsulta: 'preconsulta', func_preconsulta_reservio: 'preconsulta', func_medicos: 'medicos',
 func_retorno: 'relacionamento', retorno_prazo_dias: 'relacionamento', func_reativacao: 'relacionamento', reativacao_dias: 'relacionamento', relac_limite_dia: 'relacionamento' };
 const GESTAO = ['documentos', 'fila', 'pesquisa', 'reconhecer', 'tipo_visita', 'empilhamento', 'preconsulta', 'medicos', 'relacionamento', 'assistente_dono', 'pacientes'];
 const SO_DONO = ['email', 'telefone', 'numero_reserva', 'resp_tecnico_nome', 'resp_tecnico_conselho', 'assistente_dono_ativa', 'dono_whatsapp', 'dono_pode_editar', 'briefing_horario', 'briefing_dias'];
@@ -2461,7 +2462,7 @@ trocar(box, el('div', { class: 'lista bloco' },
 linhaLink('Horários de atendimento', MED.modo ? 'Cada médico tem os próprios horários' : (st.conectado && st.importar_horarios !== false && (st.horarios || []).length ? 'Vêm do ' + (st.plataforma_nome || 'Reservio') : dias ? pl(dias, 'dia', 'dias') + ' com atendimento' : 'Nenhum dia com atendimento'), 'agenda/horarios/grade', 'relogio'),
 linhaLink('Regras da agenda', 'Consulta de ' + duracaoPadrao() + ' min' + (VAL.buffer_min && VAL.buffer_min !== '0' ? ', intervalo de ' + VAL.buffer_min + ' min' : ''), 'agenda/horarios/regras', 'ajustes'),
 linhaLink('Médicos e tipos', sem('medicos') ? 'Plano Gestão' : (ligado('func_medicos') ? 'Agenda por médico ligada' : 'Agenda por médico desligada') + (med ? ' · ' + pl(med, 'médico', 'médicos') : ''), 'agenda/horarios/medicos', 'medico'),
-linhaLink('Perguntas antes de agendar', sem('preconsulta') ? 'Plano Gestão' : ligado('func_preconsulta') ? 'Ligada' : 'Desligada', 'agenda/horarios/perguntas', 'pergunta'),
+linhaLink('Perguntas antes de agendar', sem('preconsulta') ? 'Plano Gestão' : preEstado(), 'agenda/horarios/perguntas', 'pergunta'),
 linhaLink('Feriados', feriadosLigados() ? 'Não atende em feriados' + (FER.cfg && FER.cfg.cidade ? ' · ' + FER.cfg.cidade + '/' + FER.cfg.uf : '') : 'Atende em feriados', 'agenda/horarios/feriados', 'agenda'),
 linhaLink('Receber dos pacientes', ligado('func_pagamento_link') ? 'Link de pagamento ligado' : 'Link de pagamento desligado', 'agenda/horarios/pagamento', 'dinheiro')),
 el('div', { class: 'bloco' }, el('h2', { text: 'Integração e planilhas' }), el('div', { class: 'lista' },
@@ -2639,27 +2640,37 @@ medAcao('agenda_tipo_salvar', d, () => { f.limpar(); f.fechar(); rapida('Tipo de
 }
 const PRE = { perguntas: [], ligado: false, limite_por_tipo: 10, limite_texto: 300 };
 tela('agenda/horarios/perguntas', {
-montar: () => [cabTela('Perguntas antes de agendar', { voltar: VOLTA_HOR, sub: 'Perguntas que a assistente faz ao paciente antes de marcar a consulta. As gerais valem para toda consulta; as de um tipo, só para aquele tipo. Até 10 perguntas ativas por grupo, com até 300 caracteres. As respostas (até 500 caracteres) aparecem na consulta e são apagadas 90 dias depois dela.' }),
-blocoCampos(['func_preconsulta'], { beneficio: 'Antes de marcar, a assistente faz as perguntas que a clínica cadastrar, e as respostas aparecem na consulta.' }),
+montar: () => [cabTela('Perguntas antes de agendar', { voltar: VOLTA_HOR, sub: 'Perguntas que a assistente faz ao paciente antes de marcar a consulta. As gerais valem para toda consulta; ' + (rsvOn() ? 'as de um serviço do Reservio, só para aquele serviço' : 'as de um tipo, só para aquele tipo') + '. Até 10 perguntas ativas por grupo, com até 300 caracteres. As respostas (até 500 caracteres) aparecem na consulta e são apagadas 90 dias depois dela.' }),
+blocoCampos(['func_preconsulta', 'func_preconsulta_reservio'], { beneficio: 'Antes de marcar, a assistente faz as perguntas que a clínica cadastrar, e as respostas aparecem na consulta.' }),
 sem('preconsulta') ? null : [el('div', { id: 'preBox' }, el('div', { id: 'preLista' })), el('div', { class: 'pilha' }, btn('Pergunta', () => preForm(null), 'sec plena', 'soma', { id: 'preNovoBtn' }))]],
-entrar: () => { if (!sem('preconsulta')) { medCarregar(); preCarregar(); } }
+entrar: () => { preRsv(); if (!sem('preconsulta')) { medCarregar(); preCarregar(); intStatus().then(preRsv); } }
 });
-AO_SALVAR.push(k => { if (k === 'func_preconsulta' && !sem('preconsulta')) preCarregar(); });
+AO_SALVAR.push(k => { if (k === 'func_preconsulta' && !sem('preconsulta')) preCarregar(); if (/^func_preconsulta/.test(k)) preRsv(); });
+const rsvOn = () => ligado('func_reservio') && !!(INT.status || {}).conectado;
+const preEstado = () => !ligado('func_preconsulta') ? 'Desligada' : ligado('func_reservio') && (!INT.status || INT.status.conectado) && !ligado('func_preconsulta_reservio') ? 'Pausada com o Reservio' : 'Ligada';
+const rsvOferece = id => ((INT.status || {}).servicos_ia || []).some(x => x.id === id);
+const rsvNome = id => ((((INT.status || {}).servicos || []).find(x => x.id === id) || {}).nome || 'Serviço do Reservio') + (rsvOn() && !rsvOferece(id) ? ' (não oferecido)' : '');
+function preRsv() {
+const f = $('fld_func_preconsulta_reservio'); if (!f) return;
+f.hidden = !rsvOn();
+f.querySelector('.dica').textContent = ligado('func_preconsulta_reservio') ? campoDef('func_preconsulta_reservio').hint : 'Desligada: com o Reservio conectado, a assistente não faz estas perguntas.';
+preDesenhar();
+}
 function preCarregar() {
 return d24('agenda_preconsulta_listar').then(r => { if (!r || !r.ok) throw new Error(); Object.assign(PRE, r); preDesenhar(); })
 .catch(() => { const l = $('preLista'); if (l) trocar(l, el('div', { class: 'cartao' }, vazio('Não deu para carregar', 'As perguntas não carregaram agora.'))); });
 }
 const preTipos = () => { const l = []; MED.dados.forEach(m => { if (m.ativo) (m.tipos || []).forEach(t => { if (t.ativo) l.push({ id: t.id, nome: m.nome + ' · ' + t.nome }); }); }); return l; };
-const preGrupoNome = p => p.tipo_consulta_id ? (p.medico_nome ? p.medico_nome + ' · ' : '') + (p.tipo_nome || 'Tipo de consulta') : 'Gerais (todas as consultas)';
+const preGrupoNome = p => p.tipo_consulta_id ? (p.medico_nome ? p.medico_nome + ' · ' : '') + (p.tipo_nome || 'Tipo de consulta') : p.reservio_servico_id ? 'Serviço do Reservio: ' + rsvNome(p.reservio_servico_id) : 'Gerais (todas as consultas)';
 function preDesenhar() {
 const box = $('preLista'); if (!box) return;
 const ps = PRE.perguntas || [];
 const grupos = [], por = {};
-ps.forEach(p => { const k = p.tipo_consulta_id ? String(p.tipo_consulta_id) : ''; if (!por[k]) { por[k] = { nome: preGrupoNome(p), itens: [] }; grupos.push(por[k]); } por[k].itens.push(p); });
+ps.forEach(p => { const k = p.tipo_consulta_id ? String(p.tipo_consulta_id) : p.reservio_servico_id ? 's:' + p.reservio_servico_id : ''; if (!por[k]) { por[k] = { nome: preGrupoNome(p), itens: [] }; grupos.push(por[k]); } por[k].itens.push(p); });
 trocar(box, !ps.length ? el('div', { class: 'cartao bloco' }, vazio('Nenhuma pergunta cadastrada', PRE.ligado ? null : 'Você já pode cadastrar; a assistente só pergunta com a chave ligada.')) : grupos.map(g => el('div', { class: 'bloco' },
 el('h2', { class: 'tit-bloco' }, g.nome, el('span', { class: 'extra', text: g.itens.filter(p => p.ativo).length + ' de ' + PRE.limite_por_tipo })),
 el('div', { class: 'lista' }, g.itens.map(p => el('button', { class: 'linha', type: 'button', onclick: () => p.ativo ? preForm(p) : preAcao('agenda_pergunta_ativo', { id: p.id, ativo: true }, () => rapida('Pergunta reativada.')) },
-el('span', { class: 'tx' }, el('span', { class: 't1', text: p.texto }), el('span', { class: 'etqs' }, etq(p.obrigatoria ? 'Obrigatória' : 'Opcional', p.obrigatoria ? 'atencao' : ''), etq('Ordem ' + p.ordem, ''), !p.ativo ? etq('Removida', '') : null)),
+el('span', { class: 'tx' }, el('span', { class: 't1', text: p.texto }), el('span', { class: 'etqs' }, etq(p.obrigatoria ? 'Obrigatória' : 'Opcional', p.obrigatoria ? 'atencao' : ''), etq('Ordem ' + p.ordem, ''), rsvOn() && p.tipo_consulta_id ? etq('Não é feita com o Reservio', '') : !rsvOn() && p.reservio_servico_id ? etq('Só com o Reservio', '') : null, !p.ativo ? etq('Removida', '') : null)),
 el('span', { class: 'valor', text: p.ativo ? 'Editar' : 'Reativar' })))))));
 }
 async function preAcao(acao, dados, ok) {
@@ -2667,7 +2678,7 @@ try {
 const r = await d24(acao, dados);
 if (r && r.ok) { if (ok) ok(r); preCarregar(); return r; }
 const e = r && r.erro;
-rapida(r && r.mensagem ? r.mensagem : e === 'texto' ? 'Escreva a pergunta (até ' + PRE.limite_texto + ' caracteres).' : e === 'tipo' ? 'Esse tipo de consulta não está disponível. Escolha outro.'
+rapida(r && r.mensagem ? r.mensagem : e === 'texto' ? 'Escreva a pergunta (até ' + PRE.limite_texto + ' caracteres).' : e === 'tipo' ? 'Esse tipo de consulta não está disponível. Escolha outro.' : e === 'servico' ? 'Esse serviço não está disponível. Escolha outro.'
 : e === 'limite' ? 'Esse grupo já tem ' + PRE.limite_por_tipo + ' perguntas ativas. Remova uma antes.' : e === 'nao_encontrada' ? 'Pergunta não encontrada. Recarregue a página.' : 'Não consegui salvar. Confira os dados e tente de novo.', { ms: 7000 });
 return r;
 } catch (e) { rapida('Não foi salvo: sem conexão.'); return null; }
@@ -2675,16 +2686,17 @@ return r;
 function preForm(p) {
 const tx = el('textarea', { class: 'entrada', id: 'preTexto', rows: '3', maxlength: String(PRE.limite_texto) }); tx.value = p ? p.texto : '';
 const cont = el('div', { class: 'contagem' }); const conta = () => { cont.textContent = tx.value.length + ' de ' + PRE.limite_texto; }; tx.addEventListener('input', conta); conta();
-const tipos = preTipos();
-if (p && p.tipo_consulta_id && !tipos.some(t => String(t.id) === String(p.tipo_consulta_id))) tipos.unshift({ id: p.tipo_consulta_id, nome: preGrupoNome(p) + ' (removido)' });
+const rsv = rsvOn(), tipos = rsv ? ((INT.status || {}).servicos_ia || []).map(x => ({ id: 's:' + x.id, nome: 'Serviço do Reservio: ' + rsvNome(x.id) })) : preTipos();
+if (p && p.tipo_consulta_id && !tipos.some(t => String(t.id) === String(p.tipo_consulta_id))) tipos.unshift({ id: p.tipo_consulta_id, nome: preGrupoNome(p) + (rsv ? '' : ' (removido)') });
+if (p && p.reservio_servico_id && !tipos.some(t => t.id === 's:' + p.reservio_servico_id)) tipos.unshift({ id: 's:' + p.reservio_servico_id, nome: preGrupoNome(p) });
 const sel = el('select', { class: 'entrada', id: 'preVale' }, el('option', { value: '', text: 'Todas as consultas (pergunta geral)' }), tipos.map(t => el('option', { value: String(t.id), text: t.nome })));
-sel.value = p && p.tipo_consulta_id ? String(p.tipo_consulta_id) : '';
+sel.value = p && p.tipo_consulta_id ? String(p.tipo_consulta_id) : p && p.reservio_servico_id ? 's:' + p.reservio_servico_id : '';
 const ob = el('input', { type: 'checkbox', checked: !!(p && p.obrigatoria) });
 const od = el('input', { class: 'entrada', id: 'preOrdem', type: 'number', min: '0', max: '99', inputmode: 'numeric', value: p ? String(p.ordem) : '0' });
 const salvar = el('button', { class: 'btn pri', type: 'button', text: 'Salvar' });
 const f = folha(p ? 'Editar pergunta' : 'Nova pergunta', el('div', { class: 'form' },
 el('div', { class: 'campo' }, el('label', { for: 'preTexto', text: 'Pergunta' }), tx, cont),
-el('div', { class: 'campo' }, el('label', { for: 'preVale', text: 'Vale para' }), sel, !preTipos().length ? el('p', { class: 'dica', text: 'Para perguntas de um tipo de consulta, cadastre os tipos em cada médico, em Médicos e tipos.' }) : null),
+el('div', { class: 'campo' }, el('label', { for: 'preVale', text: 'Vale para' }), sel, rsv ? el('p', { class: 'dica', text: 'Os serviços são os que a assistente oferece no Reservio. Com o Reservio, os tipos de consulta não valem.' }) : !preTipos().length ? el('p', { class: 'dica', text: 'Para perguntas de um tipo de consulta, cadastre os tipos em cada médico, em Médicos e tipos.' }) : null),
 el('label', { class: 'marcar' }, ob, el('span', { text: 'Obrigatória: a consulta só é marcada com esta resposta.' })),
 el('div', { class: 'campo' }, el('label', { for: 'preOrdem', text: 'Ordem (de 0 a 99; a menor é perguntada primeiro)' }), od),
 p ? el('div', { class: 'perigo-zona' }, btn('Remover esta pergunta', () => preAcao('agenda_pergunta_ativo', { id: p.id, ativo: false }, () => { f.limpar(); f.fechar(); rapida('Pergunta removida. As respostas que já existem continuam na consulta.', { desfazer: () => preAcao('agenda_pergunta_ativo', { id: p.id, ativo: true }) }); }), 'perigo-sec plena')) : null),
@@ -2693,7 +2705,7 @@ salvar.addEventListener('click', () => {
 const texto = tx.value.trim(), ordem = od.value.trim() === '' ? 0 : Number(od.value);
 if (!texto) { rapida('Escreva a pergunta.'); return; }
 if (!(Number.isInteger(ordem) && ordem >= 0 && ordem <= 99)) { rapida('A ordem vai de 0 a 99.'); return; }
-const d = { texto, tipo_consulta_id: sel.value, obrigatoria: ob.checked, ordem }; if (p) d.id = p.id;
+const sv = sel.value.startsWith('s:'), d = { texto, tipo_consulta_id: sv ? '' : sel.value, reservio_servico_id: sv ? sel.value.slice(2) : '', obrigatoria: ob.checked, ordem }; if (p) d.id = p.id;
 preAcao('agenda_pergunta_salvar', d, () => { f.limpar(); f.fechar(); rapida('Pergunta salva.'); });
 });
 }
@@ -3419,13 +3431,13 @@ const FUNCOES_LIGAVEIS = [['func_agendamento', 'Agendamento pela assistente'], [
 const FUNCOES_EM_OUTRO_LUGAR = [['Lembretes de consulta', () => lembretesLigados(), 'assistente/automaticas'], ['Avisar retorno vencido', () => ligado('func_retorno'), 'assistente/automaticas'],
 ['Convidar quem sumiu', () => ligado('func_reativacao'), 'assistente/automaticas'], ['Pesquisa de satisfação', () => ligado('pesquisa_ativa'), 'assistente/automaticas'],
 ['Regras de linguagem', () => ligado('func_regras_linguagem'), 'assistente/limites'], ['Não atender em feriados', () => feriadosLigados(), 'agenda/horarios/feriados'],
-['Agenda por médico', () => ligado('func_medicos'), 'agenda/horarios/medicos'], ['Perguntas antes de agendar', () => ligado('func_preconsulta'), 'agenda/horarios/perguntas'],
+['Agenda por médico', () => ligado('func_medicos'), 'agenda/horarios/medicos'], ['Perguntas antes de agendar', preEstado, 'agenda/horarios/perguntas'], ['Perguntas antes de agendar também com o Reservio', () => ligado('func_preconsulta_reservio'), 'agenda/horarios/perguntas', () => ligado('func_reservio')],
 ['Agrupar pacientes', () => ligado('func_empilhamento'), 'agenda/horarios/regras'], ['Mandar o link de pagamento', () => ligado('func_pagamento_link'), 'agenda/horarios/pagamento'],
 ['Integração com o Reservio', () => ligado('func_reservio'), 'agenda/horarios/integracao/reservio'], ['Enviar link de agendamento', () => ligado('link_agendamento_ativo'), 'agenda/horarios/integracao/link']];
 tela('assistente/funcoes', {
 montar: () => [cabTela('O que ela faz', { voltar: VOLTA_IA, sub: 'Ligue ou desligue cada recurso. O que estiver desligado, a assistente não faz.' }), blocoCampos(FUNCOES_LIGAVEIS.map(f => f[0])),
 el('h2', { class: 'tit-bloco pilha', text: 'Ligadas em outras páginas' }), el('div', { class: 'lista', id: 'funcOutras' })],
-entrar: () => trocar($('funcOutras'), FUNCOES_EM_OUTRO_LUGAR.map(([t, v, rota]) => linhaLink(t, null, rota, null, v() ? 'Ligada' : 'Desligada')))
+entrar: () => trocar($('funcOutras'), FUNCOES_EM_OUTRO_LUGAR.filter(f => !f[3] || f[3]()).map(([t, v, rota]) => { const e = v(); return linhaLink(t, null, rota, null, e.trim ? e : e ? 'Ligada' : 'Desligada'); }))
 });
 
 // ==== 11_conta.js
