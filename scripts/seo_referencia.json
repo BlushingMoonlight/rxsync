@@ -136,7 +136,7 @@
      "/assets/icones/rxsync-192.png 40x40 alt=\"\""
     ]
    },
-   "pesoKB": 320.4
+   "pesoKB": 321
   },
   "conectar.html": {
    "seo": {
@@ -681,8 +681,8 @@
   },
   "guias/cfm-whatsapp/index.html": {
    "seo": {
-    "titulo": "CFM e WhatsApp: o que o médico pode fazer | RXSync",
-    "descricao": "CFM e WhatsApp: o que o Parecer CFM nº 14/2017 permite entre médico e paciente, o que a mensagem não substitui e o que muda com a resposta automática.",
+    "titulo": "CFM e WhatsApp: o que pode e o que não pode | RXSync",
+    "descricao": "CFM e WhatsApp: o que o Parecer CFM nº 14/2017 permite entre médico e paciente, o que a mensagem não substitui e o cuidado com a resposta automática.",
     "canonical": "https://rxsync.com.br/guias/cfm-whatsapp/",
     "robots": "index, follow",
     "og": {
@@ -690,7 +690,7 @@
      "og:site_name": "RXSync",
      "og:url": "https://rxsync.com.br/guias/cfm-whatsapp/",
      "og:title": "CFM e WhatsApp: o que o médico pode fazer com o paciente pela mensagem",
-     "og:description": "CFM e WhatsApp: o que o Parecer CFM nº 14/2017 permite entre médico e paciente, o que a mensagem não substitui e o que muda com a resposta automática.",
+     "og:description": "CFM e WhatsApp: o que o Parecer CFM nº 14/2017 permite entre médico e paciente, o que a mensagem não substitui e o cuidado com a resposta automática.",
      "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
      "og:image:width": "1200",
      "og:image:height": "630",
@@ -698,7 +698,7 @@
      "og:locale": "pt_BR",
      "twitter:card": "summary_large_image",
      "twitter:title": "CFM e WhatsApp: o que o médico pode fazer com o paciente pela mensagem",
-     "twitter:description": "CFM e WhatsApp: o que o Parecer CFM nº 14/2017 permite entre médico e paciente, o que a mensagem não substitui e o que muda com a resposta automática.",
+     "twitter:description": "CFM e WhatsApp: o que o Parecer CFM nº 14/2017 permite entre médico e paciente, o que a mensagem não substitui e o cuidado com a resposta automática.",
      "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
     },
     "dados": [
@@ -708,7 +708,7 @@
        {
         "@type": "Article",
         "headline": "CFM e WhatsApp: o que o médico pode fazer com o paciente pela mensagem",
-        "description": "CFM e WhatsApp: o que o Parecer CFM nº 14/2017 permite entre médico e paciente, o que a mensagem não substitui e o que muda com a resposta automática.",
+        "description": "CFM e WhatsApp: o que o Parecer CFM nº 14/2017 permite entre médico e paciente, o que a mensagem não substitui e o cuidado com a resposta automática.",
         "datePublished": "2026-12-05",
         "dateModified": "2026-12-05",
         "inLanguage": "pt-BR",
@@ -829,8 +829,8 @@
   },
   "guias/confirmacao-de-consulta/index.html": {
    "seo": {
-    "titulo": "Mensagem de confirmação de consulta: modelos | RXSync",
-    "descricao": "Modelos de mensagem de confirmação de consulta para copiar, após marcar e na véspera. Veja o que fazer se o paciente diz não ou não responde.",
+    "titulo": "Mensagem de confirmação de consulta: 5 modelos | RXSync",
+    "descricao": "Mensagem de confirmação de consulta: 5 modelos para copiar no WhatsApp, após marcar e na véspera, e o que fazer se o paciente diz não ou não responde.",
     "canonical": "https://rxsync.com.br/guias/confirmacao-de-consulta/",
     "robots": "index, follow",
     "og": {
@@ -838,7 +838,7 @@
      "og:site_name": "RXSync",
      "og:url": "https://rxsync.com.br/guias/confirmacao-de-consulta/",
      "og:title": "Mensagem de confirmação de consulta: modelos e o que fazer com a resposta",
-     "og:description": "Modelos de mensagem de confirmação de consulta para copiar, após marcar e na véspera. Veja o que fazer se o paciente diz não ou não responde.",
+     "og:description": "Mensagem de confirmação de consulta: 5 modelos para copiar no WhatsApp, após marcar e na véspera, e o que fazer se o paciente diz não ou não responde.",
      "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
      "og:image:width": "1200",
      "og:image:height": "630",
@@ -846,7 +846,7 @@
      "og:locale": "pt_BR",
      "twitter:card": "summary_large_image",
      "twitter:title": "Mensagem de confirmação de consulta: modelos e o que fazer com a resposta",
-     "twitter:description": "Modelos de mensagem de confirmação de consulta para copiar, após marcar e na véspera. Veja o que fazer se o paciente diz não ou não responde.",
+     "twitter:description": "Mensagem de confirmação de consulta: 5 modelos para copiar no WhatsApp, após marcar e na véspera, e o que fazer se o paciente diz não ou não responde.",
      "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
     },
     "dados": [
@@ -856,7 +856,7 @@
        {
         "@type": "Article",
         "headline": "Mensagem de confirmação de consulta: modelos e o que fazer com a resposta",
-        "description": "Modelos de mensagem de confirmação de consulta para copiar, após marcar e na véspera. Veja o que fazer se o paciente diz não ou não responde.",
+        "description": "Mensagem de confirmação de consulta: 5 modelos para copiar no WhatsApp, após marcar e na véspera, e o que fazer se o paciente diz não ou não responde.",
         "datePublished": "2026-12-05",
         "dateModified": "2026-12-11",
         "inLanguage": "pt-BR",
@@ -1470,8 +1470,8 @@
   },
   "guias/lgpd-whatsapp-recepcao/index.html": {
    "seo": {
-    "titulo": "LGPD no WhatsApp da clínica: o que a recepção faz | RXSync",
-    "descricao": "O que a recepção pode pedir ao paciente no WhatsApp, como cuidar do celular e das senhas e o que fazer se os dados vazarem. Veja o passo a passo.",
+    "titulo": "LGPD no WhatsApp da clínica: o que pedir e guardar | RXSync",
+    "descricao": "LGPD no WhatsApp da clínica: o que a recepção pode pedir ao paciente, como cuidar do celular e das senhas e o que fazer se os dados vazarem.",
     "canonical": "https://rxsync.com.br/guias/lgpd-whatsapp-recepcao/",
     "robots": "index, follow",
     "og": {
@@ -1479,7 +1479,7 @@
      "og:site_name": "RXSync",
      "og:url": "https://rxsync.com.br/guias/lgpd-whatsapp-recepcao/",
      "og:title": "LGPD no WhatsApp da recepção: dados de pacientes sem descuido",
-     "og:description": "O que a recepção pode pedir ao paciente no WhatsApp, como cuidar do celular e das senhas e o que fazer se os dados vazarem. Veja o passo a passo.",
+     "og:description": "LGPD no WhatsApp da clínica: o que a recepção pode pedir ao paciente, como cuidar do celular e das senhas e o que fazer se os dados vazarem.",
      "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
      "og:image:width": "1200",
      "og:image:height": "630",
@@ -1487,7 +1487,7 @@
      "og:locale": "pt_BR",
      "twitter:card": "summary_large_image",
      "twitter:title": "LGPD no WhatsApp da recepção: dados de pacientes sem descuido",
-     "twitter:description": "O que a recepção pode pedir ao paciente no WhatsApp, como cuidar do celular e das senhas e o que fazer se os dados vazarem. Veja o passo a passo.",
+     "twitter:description": "LGPD no WhatsApp da clínica: o que a recepção pode pedir ao paciente, como cuidar do celular e das senhas e o que fazer se os dados vazarem.",
      "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
     },
     "dados": [
@@ -1497,7 +1497,7 @@
        {
         "@type": "Article",
         "headline": "LGPD no WhatsApp da recepção: dados de pacientes sem descuido",
-        "description": "O que a recepção pode pedir ao paciente no WhatsApp, como cuidar do celular e das senhas e o que fazer se os dados vazarem. Veja o passo a passo.",
+        "description": "LGPD no WhatsApp da clínica: o que a recepção pode pedir ao paciente, como cuidar do celular e das senhas e o que fazer se os dados vazarem.",
         "datePublished": "2026-12-05",
         "dateModified": "2026-12-11",
         "inLanguage": "pt-BR",
@@ -1890,12 +1890,12 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 93.4
+   "pesoKB": 93.5
   },
   "guias/paciente-manda-audio/index.html": {
    "seo": {
-    "titulo": "Paciente manda áudio na clínica: como responder | RXSync",
-    "descricao": "O paciente mandou áudio no WhatsApp da clínica? Veja como a recepção responde sem perder informação e quando vale pedir para escrever.",
+    "titulo": "Paciente manda áudio no WhatsApp: como responder | RXSync",
+    "descricao": "Paciente manda áudio no WhatsApp da clínica? Veja como a recepção responde por escrito sem perder informação, com 3 modelos de resposta para copiar.",
     "canonical": "https://rxsync.com.br/guias/paciente-manda-audio/",
     "robots": "index, follow",
     "og": {
@@ -1903,7 +1903,7 @@
      "og:site_name": "RXSync",
      "og:url": "https://rxsync.com.br/guias/paciente-manda-audio/",
      "og:title": "Paciente que manda áudio no WhatsApp da clínica: como a recepção responde",
-     "og:description": "O paciente mandou áudio no WhatsApp da clínica? Veja como a recepção responde sem perder informação e quando vale pedir para escrever.",
+     "og:description": "Paciente manda áudio no WhatsApp da clínica? Veja como a recepção responde por escrito sem perder informação, com 3 modelos de resposta para copiar.",
      "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
      "og:image:width": "1200",
      "og:image:height": "630",
@@ -1911,7 +1911,7 @@
      "og:locale": "pt_BR",
      "twitter:card": "summary_large_image",
      "twitter:title": "Paciente que manda áudio no WhatsApp da clínica: como a recepção responde",
-     "twitter:description": "O paciente mandou áudio no WhatsApp da clínica? Veja como a recepção responde sem perder informação e quando vale pedir para escrever.",
+     "twitter:description": "Paciente manda áudio no WhatsApp da clínica? Veja como a recepção responde por escrito sem perder informação, com 3 modelos de resposta para copiar.",
      "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
     },
     "dados": [
@@ -1921,7 +1921,7 @@
        {
         "@type": "Article",
         "headline": "Paciente que manda áudio no WhatsApp da clínica: como a recepção responde",
-        "description": "O paciente mandou áudio no WhatsApp da clínica? Veja como a recepção responde sem perder informação e quando vale pedir para escrever.",
+        "description": "Paciente manda áudio no WhatsApp da clínica? Veja como a recepção responde por escrito sem perder informação, com 3 modelos de resposta para copiar.",
         "datePublished": "2026-12-05",
         "dateModified": "2026-12-11",
         "inLanguage": "pt-BR",
@@ -2033,7 +2033,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 92.1
+   "pesoKB": 92.2
   },
   "guias/paciente-sem-resposta-whatsapp/index.html": {
    "seo": {
@@ -3192,7 +3192,7 @@
      "/assets/icones/rxsync-192.png 40x40 alt=\"\""
     ]
    },
-   "pesoKB": 417
+   "pesoKB": 417.4
   },
   "parar-de-receber.html": {
    "seo": {

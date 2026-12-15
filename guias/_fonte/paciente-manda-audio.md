@@ -1,7 +1,7 @@
 ---
 titulo: Paciente que manda áudio no WhatsApp da clínica: como a recepção responde
-titulo-busca: Paciente manda áudio na clínica: como responder
-descricao: O paciente mandou áudio no WhatsApp da clínica? Veja como a recepção responde sem perder informação e quando vale pedir para escrever.
+titulo-busca: Paciente manda áudio no WhatsApp: como responder
+descricao: Paciente manda áudio no WhatsApp da clínica? Veja como a recepção responde por escrito sem perder informação, com 3 modelos de resposta para copiar.
 endereco: paciente-manda-audio
 tema: atendimento
 pesquisa-alvo: paciente manda áudio no WhatsApp da clínica

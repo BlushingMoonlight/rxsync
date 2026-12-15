@@ -1,7 +1,7 @@
 ---
 titulo: LGPD no WhatsApp da recepção: dados de pacientes sem descuido
-titulo-busca: LGPD no WhatsApp da clínica: o que a recepção faz
-descricao: O que a recepção pode pedir ao paciente no WhatsApp, como cuidar do celular e das senhas e o que fazer se os dados vazarem. Veja o passo a passo.
+titulo-busca: LGPD no WhatsApp da clínica: o que pedir e guardar
+descricao: LGPD no WhatsApp da clínica: o que a recepção pode pedir ao paciente, como cuidar do celular e das senhas e o que fazer se os dados vazarem.
 endereco: lgpd-whatsapp-recepcao
 tema: regras
 pesquisa-alvo: LGPD WhatsApp clínica dados de pacientes
