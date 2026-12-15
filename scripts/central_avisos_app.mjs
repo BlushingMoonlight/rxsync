@@ -61,14 +61,14 @@ await page.getByRole('button', { name: 'Mostrar mais 50' }).click(); await page.
 ok(await page.locator('.aviso-linha').count() > 50, 'Avisos: "Mostrar mais 50" mostra os seguintes');
 ok(await page.evaluate(() => [...document.querySelectorAll('.aviso-linha .t1')].every(x => !/_/.test(x.textContent))), 'Avisos: nenhum aviso com o nome técnico do tipo (FD-25)');
 ok(!(await page.getByRole('button', { name: 'Mandar alerta de teste' }).count()), 'Avisos: o "Mandar alerta de teste" não fica mais no fim da lista (FD-23)');
-// rxsync-sistema DEC-404 (sql/220): "Pede ação" (os não lidos, com o número) e "Histórico" (os lidos), no lugar do "Só os não lidos";
+// rxsync-sistema DEC-404 (sql/220): "Pede ação" (os não lidos) e "Histórico" (os lidos), no lugar do "Só os não lidos", ao lado da busca;
 // o "Apagar os lidos" só no Histórico, e o "Marcar todos como lidos" só em "Pede ação".
-ok(await page.getByRole('button', { name: 'Pede ação' }).getAttribute('aria-pressed') === 'true' && !(await page.getByRole('button', { name: 'Só os não lidos' }).count())
+ok(await page.getByRole('button', { name: 'Pede ação', exact: true }).getAttribute('aria-pressed') === 'true' && !(await page.getByRole('button', { name: 'Só os não lidos' }).count())
   && !(await page.getByRole('button', { name: 'Apagar os lidos' }).count()), 'Avisos: abre em "Pede ação", sem o "Só os não lidos" e sem o "Apagar os lidos"');
-await page.getByRole('button', { name: 'Histórico' }).click(); await page.waitForTimeout(400);
-ok(chamadas.filter(c => c.acao === 'avisos_ver').pop()?.dados.historico === true && await page.getByRole('button', { name: 'Histórico' }).getAttribute('aria-pressed') === 'true'
+await page.getByRole('button', { name: 'Histórico', exact: true }).click(); await page.waitForTimeout(400);
+ok(chamadas.filter(c => c.acao === 'avisos_ver').pop()?.dados.historico === true && await page.getByRole('button', { name: 'Histórico', exact: true }).getAttribute('aria-pressed') === 'true'
   && await page.getByRole('button', { name: 'Apagar os lidos' }).count() === 1 && !(await page.getByRole('button', { name: 'Marcar todos como lidos' }).count()), 'Avisos: "Histórico" pede os lidos, com o "Apagar os lidos" e sem o "Marcar todos como lidos"');
-await page.getByRole('button', { name: 'Pede ação' }).click(); await page.waitForTimeout(400);
+await page.getByRole('button', { name: 'Pede ação', exact: true }).click(); await page.waitForTimeout(400);
 ok(chamadas.filter(c => c.acao === 'avisos_ver').pop()?.dados.historico === false, 'Avisos: "Pede ação" volta aos não lidos');
 // 2b. Avisos › Falhas (rxsync-sistema DEC-346): o estado em palavra, as vezes e o "Já vi" no lugar do "Marcar todos como lidos"
 await page.goto(site.base + '/central/#avisos/falhas'); await page.getByRole('button', { name: 'Já vi' }).waitFor();

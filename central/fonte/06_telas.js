@@ -153,9 +153,9 @@ TELAS.avisos = async (c, [cat]) => {
   const busca = el('input', { class: 'entrada', type: 'search', placeholder: 'Buscar nos avisos', 'aria-label': 'Buscar nos avisos', value: filtro.busca, enterkeyhint: 'search' });
   busca.addEventListener('change', () => { est.avisos.busca = busca.value.trim(); rotear(); });
   const hist = filtro.historico;
-  const grupo = el('div', { class: 'filtros', role: 'toolbar', 'aria-label': 'Grupo' }, [[false, 'Pede ação'], [true, 'Histórico']].map(([h, nome]) =>
-    el('button', { type: 'button', 'aria-pressed': String(h === hist), onclick: () => { est.avisos.historico = h; est.avisos.ver = 50; rotear(); } },
-      nome, !h && total ? el('span', { class: 'n', text: total }) : null)));
+  // No lugar do "Só os não lidos", na mesma fileira da busca: "Pede ação" (os não lidos) ou "Histórico" (os lidos).
+  const grupo = [[false, 'Pede ação'], [true, 'Histórico']].map(([h, nome]) =>
+    el('button', { type: 'button', class: 'btn sec', 'aria-pressed': String(h === hist), onclick: () => { est.avisos.historico = h; est.avisos.ver = 50; rotear(); } }, nome));
   const linha = a => el('li', { class: a.lido ? '' : 'nao-lido' }, el('div', { class: 'linha aviso-linha' },
     el('div', { class: 'cresce' },
       el('div', { class: 't1' }, a.lido ? null : el('span', { class: 'ponto-novo', 'aria-label': a.categoria === 'falhas' ? 'não vista' : 'não lido' }), rotuloTipo(a.tipo)),
@@ -180,10 +180,9 @@ TELAS.avisos = async (c, [cat]) => {
       hist || !total ? null : btn(jaVi ? 'Já vi' : 'Marcar todos como lidos', async () => { const x = await chamar('avisos_lidos', { categoria: cat }); const m = x.marcados || 0;
         rapida(!x.ok ? 'Não consegui.' : jaVi ? (m === 1 ? '1 falha marcada como vista.' : m + ' falhas marcadas como vistas.') : (m === 1 ? '1 aviso marcado como lido.' : m + ' avisos marcados como lidos.')); rotear(); }, 'sec')),
     el('div', { class: 'pilha' },
-      grupo,
       el('div', { class: 'filtros', role: 'toolbar', 'aria-label': 'Assunto' }, ['', ...CATEGORIAS].map(k => el('button', { type: 'button', 'aria-pressed': String(k === cat), onclick: () => ir('avisos' + (k ? '/' + k : '')) },
         k ? (NOME_ASSUNTO[k] || k) : 'Todos', nl[k] ? el('span', { class: 'n', text: nl[k] }) : null))),
-      el('div', { class: 'linha-filtros' }, busca),
+      el('div', { class: 'linha-filtros' }, busca, ...grupo),
       cartao(null, null, lista.length ? avisosPorDia(lista.slice(0, est.avisos.ver || 50), linha)
         : vazio(filtro.busca || cat ? 'Nenhum aviso com este filtro.' : hist ? 'O Histórico está vazio.' : 'Nada pede ação agora.', 'avisos')),
       lista.length > (est.avisos.ver || 50) ? el('div', { class: 'acoes' }, btn('Mostrar mais 50', () => { est.avisos.ver = (est.avisos.ver || 50) + 50; rotear(); }, 'sec')) : null,
