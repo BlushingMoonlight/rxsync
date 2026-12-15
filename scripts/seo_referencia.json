@@ -1319,12 +1319,12 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 85.9
+   "pesoKB": 86
   },
   "guias/lembrete-de-consulta/index.html": {
    "seo": {
-    "titulo": "Lembrete de consulta: quando enviar e modelos | RXSync",
-    "descricao": "Lembrete de consulta: quando mandar, quantos enviar e o que escrever, com modelos para o WhatsApp da clínica e o que fazer com quem não responde.",
+    "titulo": "Lembrete de consulta: quando enviar e 3 modelos | RXSync",
+    "descricao": "Lembrete de consulta: quando enviar, quantos mandar e 3 modelos para copiar no WhatsApp da clínica, e o que fazer com quem não responde ou desmarca.",
     "canonical": "https://rxsync.com.br/guias/lembrete-de-consulta/",
     "robots": "index, follow",
     "og": {
@@ -1332,7 +1332,7 @@
      "og:site_name": "RXSync",
      "og:url": "https://rxsync.com.br/guias/lembrete-de-consulta/",
      "og:title": "Lembrete de consulta: quando enviar, quantos mandar e modelos para copiar",
-     "og:description": "Lembrete de consulta: quando mandar, quantos enviar e o que escrever, com modelos para o WhatsApp da clínica e o que fazer com quem não responde.",
+     "og:description": "Lembrete de consulta: quando enviar, quantos mandar e 3 modelos para copiar no WhatsApp da clínica, e o que fazer com quem não responde ou desmarca.",
      "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
      "og:image:width": "1200",
      "og:image:height": "630",
@@ -1340,7 +1340,7 @@
      "og:locale": "pt_BR",
      "twitter:card": "summary_large_image",
      "twitter:title": "Lembrete de consulta: quando enviar, quantos mandar e modelos para copiar",
-     "twitter:description": "Lembrete de consulta: quando mandar, quantos enviar e o que escrever, com modelos para o WhatsApp da clínica e o que fazer com quem não responde.",
+     "twitter:description": "Lembrete de consulta: quando enviar, quantos mandar e 3 modelos para copiar no WhatsApp da clínica, e o que fazer com quem não responde ou desmarca.",
      "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
     },
     "dados": [
@@ -1350,7 +1350,7 @@
        {
         "@type": "Article",
         "headline": "Lembrete de consulta: quando enviar, quantos mandar e modelos para copiar",
-        "description": "Lembrete de consulta: quando mandar, quantos enviar e o que escrever, com modelos para o WhatsApp da clínica e o que fazer com quem não responde.",
+        "description": "Lembrete de consulta: quando enviar, quantos mandar e 3 modelos para copiar no WhatsApp da clínica, e o que fazer com quem não responde ou desmarca.",
         "datePublished": "2026-12-05",
         "dateModified": "2026-12-05",
         "inLanguage": "pt-BR",
