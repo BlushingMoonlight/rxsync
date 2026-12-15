@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0zS7kFqWhdjVmNRzvFujKefg8xtpCgyXqRB72j5jvbA=' 'self' https://*.googletagmanager.com; style-src 'sha256-Zin06h3y6CwM1a4BsByLzAXjP/r7ZGCVIEmSuhSDl4Y=' 'sha256-rkEGPq5HkTxsgnoLirISlTknticN3ODUfBPbcIKD6u4=' 'self'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DiTzWRazdr6dA1vt8FHrcSMtxmtwCVN6v5/4WvXsYnI=' 'self' https://*.googletagmanager.com; style-src 'sha256-Zin06h3y6CwM1a4BsByLzAXjP/r7ZGCVIEmSuhSDl4Y=' 'sha256-rkEGPq5HkTxsgnoLirISlTknticN3ODUfBPbcIKD6u4=' 'self'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="only light">
     <meta name="theme-color" content="#FFFFFF">
@@ -1226,7 +1226,7 @@ input[type=range] { width: 100%; margin-top: 12px; accent-color: var(--primaria)
 <!-- ===================== DEPOIMENTOS =====================
      Escondido até ter depoimentos reais, com autorização por escrito de quem fala.
      Para ativar: apague o atributo "hidden" da <section> abaixo e troque os textos.
-     Não publique depoimento inventado: além de enganar, isso é proibido pelo CDC e pelas regras do Google Ads. -->
+     Não publique depoimento inventado: além de enganar, isso é proibido pelo CDC. -->
 <section class="sec" id="depoimentos" aria-labelledby="titulo-depo" hidden>
   <div class="wrap">
     <div class="sec-head">
@@ -1475,7 +1475,7 @@ input[type=range] { width: 100%; margin-top: 12px; accent-color: var(--primaria)
         return '/contratar.html';
     }
 
-    // Leva para a contratação com 7 dias grátis. A conversão principal do Google Ads é o sign_up, na contratação (rxsync-sistema DEC-191).
+    // Leva para a contratação com 7 dias grátis. O sign_up, na contratação, fica como evento do Google Analytics (rxsync-sistema DEC-191; o Google Ads saiu em 15/12/2026).
     function iniciarTeste(plano, origem, ev) {
         var url = urlContratar(plano);
         trackCta(origem + '_testar_gratis');
