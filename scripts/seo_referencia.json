@@ -58,7 +58,7 @@
      "/assets/icones/rxsync-192.png 32x32 alt=\"\""
     ]
    },
-   "pesoKB": 69.6
+   "pesoKB": 71
   },
   "assistente-whatsapp-clinica/index.html": {
    "seo": {
@@ -100,7 +100,7 @@
      "/assets/icones/rxsync-192.png 32x32 alt=\"\""
     ]
    },
-   "pesoKB": 88.4
+   "pesoKB": 90.1
   },
   "central/fonte/pagina.html": {
    "seo": {
@@ -136,7 +136,7 @@
      "/assets/icones/rxsync-192.png 40x40 alt=\"\""
     ]
    },
-   "pesoKB": 317.9
+   "pesoKB": 320.4
   },
   "conectar.html": {
    "seo": {
@@ -171,7 +171,7 @@
      "/assets/icones/rxsync-32.png 28x28 alt=\"\""
     ]
    },
-   "pesoKB": 58.7
+   "pesoKB": 60.2
   },
   "conta-excluir.html": {
    "seo": {
@@ -204,7 +204,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 51.5
+   "pesoKB": 55.5
   },
   "contratar.html": {
    "seo": {
@@ -248,7 +248,7 @@
      "/assets/icones/rxsync-32.png 28x28 alt=\"\""
     ]
    },
-   "pesoKB": 91.6
+   "pesoKB": 93.2
   },
   "guias/agenda-de-pacientes/index.html": {
    "seo": {
@@ -398,7 +398,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 97.9
+   "pesoKB": 99.5
   },
   "guias/agendamento-pelo-whatsapp/index.html": {
    "seo": {
@@ -533,7 +533,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 90.6
+   "pesoKB": 92.3
   },
   "guias/calculadora-faltas/index.html": {
    "seo": {
@@ -677,7 +677,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 90.2
+   "pesoKB": 91.9
   },
   "guias/cfm-whatsapp/index.html": {
    "seo": {
@@ -825,7 +825,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 102.4
+   "pesoKB": 104.1
   },
   "guias/confirmacao-de-consulta/index.html": {
    "seo": {
@@ -965,7 +965,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 95.4
+   "pesoKB": 97.1
   },
   "guias/escolher-sistema-whatsapp/index.html": {
    "seo": {
@@ -1110,7 +1110,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 91.7
+   "pesoKB": 93.3
   },
   "guias/ia-whatsapp-clinica-cfm/index.html": {
    "seo": {
@@ -1254,7 +1254,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 92.8
+   "pesoKB": 94.4
   },
   "guias/index.html": {
    "seo": {
@@ -1319,7 +1319,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 84.3
+   "pesoKB": 85.9
   },
   "guias/lembrete-de-consulta/index.html": {
    "seo": {
@@ -1466,7 +1466,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 96.5
+   "pesoKB": 98.2
   },
   "guias/lgpd-whatsapp-recepcao/index.html": {
    "seo": {
@@ -1611,28 +1611,28 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 94.3
+   "pesoKB": 96
   },
   "guias/lista-de-espera-e-encaixe/index.html": {
    "seo": {
-    "titulo": "Lista de espera de consultas: como encaixar a vaga | RXSync",
-    "descricao": "Como montar a lista de espera da clínica e oferecer a vaga que abriu, sem deixar o horário vazio. Veja a diferença entre lista e encaixe.",
+    "titulo": "Encaixe de consulta e lista de espera: como fazer | RXSync",
+    "descricao": "Encaixe de consulta e lista de espera no consultório: quando encaixar, como oferecer a vaga que abriu pelo WhatsApp e um modelo de mensagem.",
     "canonical": "https://rxsync.com.br/guias/lista-de-espera-e-encaixe/",
     "robots": "index, follow",
     "og": {
      "og:type": "article",
      "og:site_name": "RXSync",
      "og:url": "https://rxsync.com.br/guias/lista-de-espera-e-encaixe/",
-     "og:title": "Lista de espera e encaixe de consultas: como organizar",
-     "og:description": "Como montar a lista de espera da clínica e oferecer a vaga que abriu, sem deixar o horário vazio. Veja a diferença entre lista e encaixe.",
+     "og:title": "Encaixe de consulta e lista de espera: como organizar",
+     "og:description": "Encaixe de consulta e lista de espera no consultório: quando encaixar, como oferecer a vaga que abriu pelo WhatsApp e um modelo de mensagem.",
      "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
      "og:image:width": "1200",
      "og:image:height": "630",
      "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
      "og:locale": "pt_BR",
      "twitter:card": "summary_large_image",
-     "twitter:title": "Lista de espera e encaixe de consultas: como organizar",
-     "twitter:description": "Como montar a lista de espera da clínica e oferecer a vaga que abriu, sem deixar o horário vazio. Veja a diferença entre lista e encaixe.",
+     "twitter:title": "Encaixe de consulta e lista de espera: como organizar",
+     "twitter:description": "Encaixe de consulta e lista de espera no consultório: quando encaixar, como oferecer a vaga que abriu pelo WhatsApp e um modelo de mensagem.",
      "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
     },
     "dados": [
@@ -1641,10 +1641,10 @@
       "@graph": [
        {
         "@type": "Article",
-        "headline": "Lista de espera e encaixe de consultas: como organizar",
-        "description": "Como montar a lista de espera da clínica e oferecer a vaga que abriu, sem deixar o horário vazio. Veja a diferença entre lista e encaixe.",
+        "headline": "Encaixe de consulta e lista de espera: como organizar",
+        "description": "Encaixe de consulta e lista de espera no consultório: quando encaixar, como oferecer a vaga que abriu pelo WhatsApp e um modelo de mensagem.",
         "datePublished": "2026-12-05",
-        "dateModified": "2026-12-11",
+        "dateModified": "2026-12-15",
         "inLanguage": "pt-BR",
         "image": "https://rxsync.com.br/assets/og-rxsync.png",
         "mainEntityOfPage": "https://rxsync.com.br/guias/lista-de-espera-e-encaixe/",
@@ -1675,7 +1675,7 @@
          {
           "@type": "ListItem",
           "position": 2,
-          "name": "Lista de espera e encaixe de consultas: como organizar",
+          "name": "Encaixe de consulta e lista de espera: como organizar",
           "item": "https://rxsync.com.br/guias/lista-de-espera-e-encaixe/"
          }
         ]
@@ -1729,7 +1729,7 @@
      }
     ],
     "titulos": [
-     "h1: Lista de espera e encaixe de consultas: como organizar",
+     "h1: Encaixe de consulta e lista de espera: como organizar",
      "h2: Lista de espera e encaixe não são a mesma coisa",
      "h2: Como montar a lista de espera",
      "h2: Como oferecer a vaga que abriu",
@@ -1755,7 +1755,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 90.4
+   "pesoKB": 92.2
   },
   "guias/mensagens-prontas-recepcao/index.html": {
    "seo": {
@@ -1890,7 +1890,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 91.8
+   "pesoKB": 93.4
   },
   "guias/paciente-manda-audio/index.html": {
    "seo": {
@@ -2033,7 +2033,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 90.4
+   "pesoKB": 92.1
   },
   "guias/paciente-sem-resposta-whatsapp/index.html": {
    "seo": {
@@ -2168,7 +2168,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 92.6
+   "pesoKB": 94.3
   },
   "guias/reduzir-faltas-consultorio/index.html": {
    "seo": {
@@ -2313,7 +2313,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 93
+   "pesoKB": 94.7
   },
   "guias/secretaria-virtual/index.html": {
    "seo": {
@@ -2458,7 +2458,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 92.1
+   "pesoKB": 93.8
   },
   "guias/whatsapp-pessoal-e-da-clinica/index.html": {
    "seo": {
@@ -2592,7 +2592,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 90.2
+   "pesoKB": 91.9
   },
   "index.html": {
    "seo": {
@@ -2997,7 +2997,7 @@
      "/assets/fotos/celular-balcao-1x.webp 560x315 alt=\"Celular sobre a mesa de madeira de um consultório, com um estetoscópio apoiado na tela\""
     ]
    },
-   "pesoKB": 743.3
+   "pesoKB": 742
   },
   "onboarding.html": {
    "seo": {
@@ -3032,7 +3032,7 @@
      "/assets/icones/rxsync-32.png 28x28 alt=\"\""
     ]
    },
-   "pesoKB": 58.8
+   "pesoKB": 60.2
   },
   "painel-da-clinica/index.html": {
    "seo": {
@@ -3150,7 +3150,7 @@
      "/assets/painel-da-clinica/receber-1x.webp 390x844 alt=\"Tela Receber dos pacientes: a escolha entre Meus links de pagamento e Asaas da clínica, o link da clínica e o link de cada tipo de consulta\""
     ]
    },
-   "pesoKB": 1007.2
+   "pesoKB": 1009.1
   },
   "painel/fonte/pagina.html": {
    "seo": {
@@ -3192,7 +3192,7 @@
      "/assets/icones/rxsync-192.png 40x40 alt=\"\""
     ]
    },
-   "pesoKB": 414.4
+   "pesoKB": 417
   },
   "parar-de-receber.html": {
    "seo": {
@@ -3225,7 +3225,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 50.4
+   "pesoKB": 54.4
   },
   "precos/index.html": {
    "seo": {
@@ -3433,7 +3433,7 @@
     ],
     "imagens": []
    },
-   "pesoKB": 110.8
+   "pesoKB": 112.6
   },
   "privacidade.html": {
    "seo": {
@@ -3483,7 +3483,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 151.5
+   "pesoKB": 153
   },
   "termos/2026-10-v1.html": {
    "seo": {
@@ -3541,7 +3541,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 475.3
+   "pesoKB": 474.5
   },
   "termos/2026-10-v2.html": {
    "seo": {
@@ -3599,7 +3599,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 480.2
+   "pesoKB": 479.4
   },
   "termos/2026-10-v3.html": {
    "seo": {
@@ -3657,7 +3657,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 481.3
+   "pesoKB": 480.5
   },
   "termos/2026-10-v4.html": {
    "seo": {
@@ -3715,7 +3715,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 482.3
+   "pesoKB": 481.5
   },
   "termos/2026-10-v5.html": {
    "seo": {
@@ -3773,7 +3773,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 482.6
+   "pesoKB": 481.9
   },
   "termos/2026-10-v6.html": {
    "seo": {
@@ -3831,7 +3831,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 483.2
+   "pesoKB": 482.5
   },
   "termos/2026-10-v7.html": {
    "seo": {
@@ -3889,7 +3889,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 495.1
+   "pesoKB": 496.5
   },
   "termos/2026-11-v8.html": {
    "seo": {
@@ -3947,7 +3947,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 494.5
+   "pesoKB": 495.9
   },
   "termos/2026-11-v9.html": {
    "seo": {
@@ -4005,7 +4005,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 495.2
+   "pesoKB": 496.6
   },
   "termos/2026-12-v10.html": {
    "seo": {
@@ -4063,7 +4063,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 495.3
+   "pesoKB": 496.7
   },
   "termos/2026-12-v11.html": {
    "seo": {
@@ -4121,7 +4121,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 497.7
+   "pesoKB": 499.1
   },
   "termos/2026-12-v12.html": {
    "seo": {
@@ -4179,7 +4179,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 499.4
+   "pesoKB": 500.9
   },
   "termos/2026-12-v13.html": {
    "seo": {
@@ -4238,7 +4238,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 503
+   "pesoKB": 504.5
   },
   "termos/2026-12-v14.html": {
    "seo": {
@@ -4297,7 +4297,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 502.9
+   "pesoKB": 504.4
   },
   "termos/2026-12-v15.html": {
    "seo": {
@@ -4356,7 +4356,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 504.6
+   "pesoKB": 506
   },
   "termos/2026-12-v16.html": {
    "seo": {
@@ -4415,7 +4415,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 505.4
+   "pesoKB": 505.7
   },
   "termos/index.html": {
    "seo": {
@@ -4474,7 +4474,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 505.8
+   "pesoKB": 506
   },
   "teste.html": {
    "seo": {
@@ -4507,7 +4507,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 49.9
+   "pesoKB": 54.1
   }
  }
 }
