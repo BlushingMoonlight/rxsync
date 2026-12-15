@@ -25,7 +25,7 @@ function responder(caminho, b) {
   }
   if (caminho === 'autoedicao') {
     if (b.acao === 'abrir') return { ok: true, papel: 'dono', editaveis: { nome_exibicao: 'Clínica Sorriso', fuso_horario: 'America/Sao_Paulo', lembrete_ativo: 'SIM', assistente_dono_ativa: 'SIM', func_pagamento_link: 'SIM' },
-      somenteLeitura: { plano: 'Gestão Inteligente', numero_whatsapp: '5548999990000', razao_social: 'Sorriso Ltda' }, recursos: Object.fromEntries(RECURSOS.map(k => [k, true])), limite_catalogo: 2000, conta: { situacao: 'ativo', no_ar: true } };
+      somenteLeitura: { plano: 'Gestão', numero_whatsapp: '5548999990000', razao_social: 'Sorriso Ltda' }, recursos: Object.fromEntries(RECURSOS.map(k => [k, true])), limite_catalogo: 2000, conta: { situacao: 'ativo', no_ar: true } };
     if (b.acao === 'agenda_listar') return { ok: true, data: AG };
     if (b.acao === 'agenda_grade_listar') return { ok: true, data: [1, 2, 3, 4, 5].map(d => ({ dia: d, inicio: '08:00', fim: '18:00' })) };
     if (b.acao === 'agenda_medicos_listar') return { ok: true, data: { modo_medicos: false, funcoes_padrao: { agendamento: true }, medicos: [{ id: 1, nome: 'Dra. Ana', ativo: true, funcoes: {}, tipos: [], grade: [] }] } };
@@ -34,7 +34,7 @@ function responder(caminho, b) {
     if (b.acao === 'paciente_ver') return { ok: true, data: { ok: true, paciente: PAC, consultas_futuras: [], consultas_passadas: [], possiveis_duplicados: [] } };
     if (b.acao === 'paciente_duplicados') return { ok: true, data: { ok: true, grupos: [] } };
     if (b.acao === 'paciente_importacoes') return { ok: true, data: { ok: true, importacoes: [] } };
-    if (b.acao === 'assinatura_ver') return { ok: true, assinatura: { situacao: 'em_dia', plano_chave: 'gestao', plano: 'Gestão Inteligente', forma: 'mensal', valor: '599', abertas: [], pagas: [] } };
+    if (b.acao === 'assinatura_ver') return { ok: true, assinatura: { situacao: 'em_dia', plano_chave: 'gestao', plano: 'Gestão', forma: 'mensal', valor: '599', abertas: [], pagas: [] } };
     return { ok: true, data: [] };
   }
   if (caminho === 'pagamento-clinica') return { ok: true, situacao: { conectado: false } };

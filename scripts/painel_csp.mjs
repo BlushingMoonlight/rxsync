@@ -29,7 +29,7 @@ function responder(url, b) {
   if (caminho === 'conectar') return { ok: true, status: 'pendente', qr: qrDeMentira() };
   if (caminho !== 'autoedicao') return { ok: true, data: [] };
   if (b.acao === 'abrir') return { ok: true, papel: 'dono', editaveis: { nome_exibicao: 'Clínica Teste CSP', fuso_horario: 'America/Sao_Paulo', email: 'dono@clinica.test' },
-    somenteLeitura: { plano: 'Gestão Inteligente', numero_whatsapp: '5541999990000' }, limite_catalogo: 500,
+    somenteLeitura: { plano: 'Gestão', numero_whatsapp: '5541999990000' }, limite_catalogo: 500,
     recursos: Object.fromEntries(['documentos', 'fila', 'pesquisa', 'reconhecer', 'tipo_visita', 'empilhamento', 'preconsulta', 'medicos', 'relacionamento', 'assistente_dono', 'pacientes'].map(k => [k, true])) };
   if (b.acao === 'agenda_listar') return { ok: true, data: CONSULTAS };
   if (b.acao === 'indicadores') return { ok: true, data: { atual: { conversas: 12, agendadas_ia: 5, agendadas_manual: 3, taxa_agendamento: 41.7, com_lembrete: 6, presenca_confirmada: 4, canceladas: 1 },
