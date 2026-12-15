@@ -62,6 +62,9 @@ async function abrir(op) {
   const page = await ctx.newPage(); page.setDefaultTimeout(15000);
   const erros = []; page.on('pageerror', e => erros.push(e.message));
   await page.goto(site.base + '/painel/');
+  // rxsync-sistema DEC-395: antes do número, a pergunta das consultas já marcadas (o resto no painel_primeiro_acesso.mjs).
+  await page.locator('#primAgendaContinuar').waitFor();
+  await page.check('input[name="primAgenda"][value="vazia"]'); await page.click('#primAgendaContinuar');
   return { ctx, page, erros };
 }
 const foto = async (page, nome, largura) => { if (FOTOS) { await page.waitForTimeout(150); await page.screenshot({ path: path.join(FOTOS, `painel-${nome}-${largura}.png`), fullPage: true }); } };
