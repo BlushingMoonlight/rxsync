@@ -4,6 +4,7 @@
 //   2. Avisos: o texto de cada aviso, o não lido em destaque, "Marcar todos como lidos" (avisos_lidos), "Apagar"
 //      (aviso_apagar com o id) e "Mandar alerta de teste" (aviso_teste);
 //   2b. Avisos › Falhas: o estado de cada falha em palavra ("Aberta", "Voltou a funcionar"), as vezes e o "Já vi" (DEC-346);
+//       o "Já troquei no Asaas" na falha do e-mail de cobrança (DEC-401);
 //   3. Mais › Segurança: sem o cartão do app autenticador; o cartão das notificações explica como instalar (no navegador);
 //   4. Hoje: o cartão "Instale a Central no iPad", com "Agora não".
 // Uso (precisa do Playwright): node scripts/central_avisos_app.mjs
@@ -15,7 +16,9 @@ const TIPOS_02 = ['deploy_recusado', 'github_recusado', 'deploy_sem_prova', 'lim
 // rxsync-sistema DEC-346 e DEC-349 (sql/189 e sql/192): as falhas com o estado em palavra ("Aberta", "Voltou a funcionar") e as vezes.
 const FALHAS = [{ id: 901, recebido_em: new Date(Date.now() - 3600000).toISOString(), categoria: 'falhas', tipo: 'falha_continua', cliente_id: '', texto: 'A falha continua: 20 - Clientes - Exemplo (erro), 4 vezes desde que abriu.', lido: true, estado: 'aberta', vezes: 4 },
   { id: 902, recebido_em: new Date(Date.now() - 7200000).toISOString(), categoria: 'falhas', tipo: 'falha_voltou', cliente_id: '', texto: 'Voltou a funcionar: 30 - Financeiro - Exemplo (erro).', lido: true, estado: 'voltou', vezes: 1 },
-  { id: 903, recebido_em: new Date(Date.now() - 10800000).toISOString(), categoria: 'falhas', tipo: 'falha_voltou', cliente_id: '', texto: 'Voltou a funcionar: 41 - Site - Exemplo (erro).', lido: true, estado: 'resolvida', vezes: 1 }];
+  { id: 903, recebido_em: new Date(Date.now() - 10800000).toISOString(), categoria: 'falhas', tipo: 'falha_voltou', cliente_id: '', texto: 'Voltou a funcionar: 41 - Site - Exemplo (erro).', lido: true, estado: 'resolvida', vezes: 1 },
+  // rxsync-sistema DEC-401 (sql/217): a falha aberta do e-mail de cobrança que não foi ao Asaas fecha à mão.
+  { id: 904, recebido_em: new Date(Date.now() - 1800000).toISOString(), categoria: 'falhas', tipo: 'falha_nova', cliente_id: '', texto: 'Falha nova: 24 - Clientes - Exemplo (sem o endereço do Asaas: Atualizar e-mail no Asaas (CLI-001)).', lido: true, estado: 'aberta', vezes: 1, fecha_a_mao: true }];
 const MAIS = Array.from({ length: 60 }, (_, i) => ({ id: 1000 + i, recebido_em: new Date(Date.now() - (3 + i) * 86400000).toISOString(), categoria: 'sistema', tipo: TIPOS_02[i % TIPOS_02.length], cliente_id: '', texto: 'Aviso antigo ' + (i + 1), lido: true }));
 let falhas = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) falhas++; return c; };
 const site = await servirSite(); const browser = await abrirNavegador();
@@ -65,6 +68,13 @@ ok(await page.locator('.aviso-linha', { hasText: '20 - Clientes - Exemplo' }).ge
   && await page.locator('.aviso-linha', { hasText: '41 - Site - Exemplo' }).locator('.etq').getByText('Fechada', { exact: true }).count() === 1
   && await page.locator('.aviso-linha', { hasText: '20 - Clientes - Exemplo' }).locator('.t2', { hasText: '· 4 vezes' }).count() === 1, 'Falhas: o estado em palavra ("Aberta", "Voltou a funcionar", "Fechada" na antiga) e as vezes');
 ok(!(await page.getByRole('button', { name: 'Marcar todos como lidos' }).count()), 'Falhas: o "lido" é só "Já vi"');
+// rxsync-sistema DEC-401: "Já troquei no Asaas" só na falha que o servidor diz que fecha à mão, com o Confirmar.
+ok(await page.getByRole('button', { name: 'Já troquei no Asaas' }).count() === 1
+  && await page.locator('.aviso-linha', { hasText: '24 - Clientes - Exemplo' }).getByRole('button', { name: 'Já troquei no Asaas' }).count() === 1, 'Falhas: "Já troquei no Asaas" só na falha do e-mail de cobrança');
+await page.getByRole('button', { name: 'Já troquei no Asaas' }).click();
+await page.getByRole('heading', { name: 'Fechar a falha do e-mail de cobrança' }).waitFor();
+await page.locator('form button[type=submit]', { hasText: 'Já troquei no Asaas' }).click(); await page.waitForTimeout(400);
+ok(chamadas.some(c => c.acao === 'falha_feita_mao' && String(c.dados.id) === '904' && c.dados.confirmacao === 'CONFIRMAR'), 'Falhas: "Já troquei no Asaas" confirma e pede o falha_feita_mao com o id do aviso');
 await page.getByRole('button', { name: 'Já vi' }).click();
 await page.waitForTimeout(300); ok(chamadas.some(c => c.acao === 'avisos_lidos' && c.dados.categoria === 'falhas'), 'Falhas: "Já vi" marca as falhas como vistas (avisos_lidos)');
 // 3. Segurança: sem o app autenticador

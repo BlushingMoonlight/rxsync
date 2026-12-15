@@ -163,6 +163,11 @@ TELAS.avisos = async (c, [cat]) => {
       a.texto ? el('p', { class: 'aviso-texto', text: a.texto }) : null),
     el('div', { class: 'direita pilha-peq' },
       a.cliente_id && /^CLI-/.test(a.cliente_id) ? btn('Abrir a clínica', () => irCliente(a.cliente_id), 'fant') : null,
+      // rxsync-sistema DEC-401 (sql/217): a falha aberta do e-mail de cobrança que não foi ao Asaas fecha à mão, depois da troca
+      // feita à mão no Asaas; o servidor diz qual (fecha_a_mao). As outras falhas só fecham quando o workflow volta a funcionar.
+      a.fecha_a_mao ? btn('Já troquei no Asaas', () => fazer('falha_feita_mao', { id: a.id }, { nivel: 2, titulo: 'Fechar a falha do e-mail de cobrança',
+        texto: 'Confirme só se você já trocou o e-mail de cobrança desta clínica à mão no Asaas. A falha fecha na próxima hora, com o aviso "Voltou a funcionar".',
+        botao: 'Já troquei no Asaas' }), 'sec') : null,
       btn('Apagar', async () => { const x = await chamar('aviso_apagar', { id: a.id }); rapida(x.mensagem || (x.ok ? 'Aviso apagado.' : 'Não consegui.')); rotear(); }, 'fant'))));
   // Em Falhas, o "lido" é só "Já vi": não resolve a falha, que só volta a funcionar com 3 rodadas com sucesso seguidas (rxsync-sistema DEC-349).
   const jaVi = cat === 'falhas';

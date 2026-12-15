@@ -19,7 +19,7 @@
     {
       "id": "R-004",
       "pergunta": "Como funciona?",
-      "resposta": "Você escolhe o plano, conta como a clínica funciona num formulário guiado de cerca de 10 minutos e conecta o WhatsApp da clínica lendo um QR Code. A partir daí, a assistente responde os pacientes com o que você cadastrou, marca na agenda da RXSync e avisa a equipe quando o paciente precisa de uma pessoa. Pelo painel, você acompanha tudo e muda o que ela responde."
+      "resposta": "Você cria a conta em https://rxsync.com.br/contratar.html com o seu nome, o e-mail e o WhatsApp da clínica, confirmados por um código no e-mail, sem senha, sem cartão e sem plano para escolher agora. No painel, conta como a clínica funciona em \"Sobre a clínica\" e conecta o WhatsApp da clínica pelo código que o painel mostra (ou por um QR Code). A partir daí, a assistente responde os pacientes com o que você cadastrou, marca na agenda da RXSync e avisa a equipe quando o paciente precisa de uma pessoa. Pelo painel, você acompanha tudo e muda o que ela responde. O plano é escolhido depois, no painel."
     },
     {
       "id": "R-005",
