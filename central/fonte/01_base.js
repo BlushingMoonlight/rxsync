@@ -40,6 +40,10 @@ const fmtNum = v => (Number(v) || 0).toLocaleString('pt-BR');
 const pl = (n, um, varios) => fmtNum(n || 0) + ' ' + (Number(n) === 1 ? um : varios);
 const fmtData = v => { if (!v) return '—'; const d = new Date(String(v).length === 10 ? v + 'T12:00:00' : v); return isNaN(d) ? String(v) : d.toLocaleDateString('pt-BR'); };
 const fmtHora = v => { if (!v) return '—'; const d = new Date(String(v).replace(' ', 'T')); return isNaN(d) ? String(v) : d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); };
+// rxsync-sistema DEC-402 (sql/218): o plano e a situação que a Central mostra vêm do banco, numa regra só ("Gestão" com o
+// acento; a clínica no teste em curso como "Teste (Gestão)" e "Em teste até dd/mm/aaaa"). O plano e o status gravados
+// (x.plano, x.status) continuam só para as ações.
+const planoMostrado = x => x.plano_nome || x.plano || '—';
 const diaCurto = d => fmtData(d).slice(0, 5);
 const semAcento = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 const iniciais = n => String(n || '?').split(/\s+/).filter(w => w.length > 2 || /^\d/.test(w)).slice(0, 2).map(w => w[0]).join('').toUpperCase() || String(n || '?').slice(0, 2).toUpperCase();

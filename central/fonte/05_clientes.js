@@ -88,8 +88,8 @@ const FILTROS_CLI = [['todos', 'Todas', x => !x.saiu], ['ar', 'No ar', x => !x.s
   ['interna', 'Clínicas de teste', x => !!x.interna && !['Excluir agora', 'Dados apagados'].includes(x.status)]];
 // O selo da clínica: "Pausada" (no ar, com a assistente parada) e "Congelada" no lugar do status do cadastro.
 const saiuHoje = x => !!x.saiu || (!!x.cancelar_em && String(x.cancelar_em) <= hojeISO());
-const rotuloStatus = x => x.status === 'Congelado' ? 'Congelada' : x.status === 'Ativo' && !x.ativo && !saiuHoje(x) ? 'Pausada' : (x.status || '—');
-const tomDe = x => x.status === 'Congelado' ? 'info' : x.status === 'Ativo' && !x.ativo && !saiuHoje(x) ? 'atencao' : tomStatus(x.status);
+const rotuloStatus = x => x.status === 'Congelado' ? 'Congelada' : x.status === 'Ativo' && !x.ativo && !saiuHoje(x) ? 'Pausada' : (x.situacao_nome || x.status || '—');
+const tomDe = x => x.status === 'Congelado' ? 'info' : x.status === 'Ativo' && !x.ativo && !saiuHoje(x) ? 'atencao' : tomStatus(x.situacao_nome || x.status);
 est.filtroCli = 'todos'; est.buscaCli = '';
 function listaDeClientes(todos, selecionado) {
   const lista = el('ul', { class: 'lista' }); const filtros = el('div', { class: 'filtros', role: 'toolbar', 'aria-label': 'Filtrar clínicas' }); const acoesLote = el('div', { class: 'acoes' });
@@ -107,10 +107,10 @@ function listaDeClientes(todos, selecionado) {
       btn(sel ? 'Cancelar a seleção' : 'Selecionar', () => { est.selCli = sel ? null : new Set(); desenhar(); }, 'sec')] : []));
     if (sel) { trocar(lista, ...vis.map(x => el('li', {}, el('label', { class: 'linha cli sel' }, el('input', { type: 'checkbox', checked: sel.has(x.cliente_id) || null,
       onchange: e => { if (e.target.checked) sel.add(x.cliente_id); else sel.delete(x.cliente_id); desenhar(); } }),
-      el('div', { class: 'cresce' }, el('div', { class: 't1', text: x.nome }), el('div', { class: 't2', text: x.cliente_id + ' · ' + (x.status || '—') })))))); return; }
+      el('div', { class: 'cresce' }, el('div', { class: 't1', text: x.nome }), el('div', { class: 't2', text: x.cliente_id + ' · ' + rotuloStatus(x) })))))); return; }
     trocar(lista, ...vis.map(x => el('li', {}, el('button', { class: 'linha cli', type: 'button', 'aria-current': selecionado === x.cliente_id ? 'true' : null, onclick: () => irCliente(x.cliente_id) },
       el('span', { class: 'avatar ' + tomDe(x), text: iniciais(x.nome), 'aria-hidden': 'true' }),
-      el('div', { class: 'cresce' }, el('div', { class: 't1', text: x.nome }), el('div', { class: 't2', text: `${x.cliente_id} · ${x.plano || '—'} · ${fmtNum(x.mensagens_mes)} de ${fmtNum(x.franquia)}` + (x.whatsapp && x.whatsapp !== 'open' ? ' · WhatsApp fora' : '') }), barraUso(x.mensagens_mes, x.franquia)),
+      el('div', { class: 'cresce' }, el('div', { class: 't1', text: x.nome }), el('div', { class: 't2', text: `${x.cliente_id} · ${planoMostrado(x)} · ${fmtNum(x.mensagens_mes)} de ${fmtNum(x.franquia)}` + (x.whatsapp && x.whatsapp !== 'open' ? ' · WhatsApp fora' : '') }), barraUso(x.mensagens_mes, x.franquia)),
       el('div', { class: 'direita' }, x.interna ? etq('clínica de teste', '', true) : null, etq(rotuloStatus(x), tomDe(x)))))));
     if (!vis.length) trocar(lista, el('li', {}, vazio('Nenhuma clínica com esse filtro.', 'clientes')));
   };
@@ -156,7 +156,7 @@ async function ficha(alvo, id, aba, embutida) {
   const cab = cartao(null, null, corpo(
     el('div', { class: 'ficha-cab' }, el('span', { class: 'avatar ' + tomDe(x), text: iniciais(x.nome), 'aria-hidden': 'true' }),
       el('div', { class: 'texto' }, el(embutida ? 'h2' : 'h1', { class: 'nome-ficha', text: x.nome }),
-        el('div', { class: 'etqs' }, etq(rotuloStatus(x), tomDe(x)), etq(x.plano || '—', 'info', true), etq(x.cliente_id, '', true), x.interna ? etq('clínica de teste', '', true) : null, ehTesteCobranca(x) ? etq('teste da cobrança', 'atencao') : null)),
+        el('div', { class: 'etqs' }, etq(rotuloStatus(x), tomDe(x)), etq(planoMostrado(x), 'info', true), etq(x.cliente_id, '', true), x.interna ? etq('clínica de teste', '', true) : null, ehTesteCobranca(x) ? etq('teste da cobrança', 'atencao') : null)),
       el('div', { class: 'acoes' }, ligada('tela_assistente') ? btn('Perguntar ao assistente', () => abrirAssistente('Sobre a ' + x.cliente_id + ' (' + x.nome + '): '), 'sec', 'assistente') : null,
         btn('Ações', () => menuAcoes(x), 'sec', 'mais'))),
     el('div', { class: 'abas', role: 'tablist', 'aria-label': 'Partes da ficha' }, ABAS.map(([k, n]) => el('button', { role: 'tab', type: 'button', 'aria-selected': String(aba === k), onclick: () => irCliente(x.cliente_id, k) }, n)))));
@@ -224,7 +224,7 @@ function abaCobranca(c, x, pode) {
   else if (pode('editar_cobranca') && x.modalidade === 'contratado') acoesPlano.push(btn('Marcar Pix combinado', () => fazer('cobranca_pix_combinado', { cliente_id: x.cliente_id, valor: 'SIM' }, { titulo: 'Pix combinado fora do Asaas para ' + x.nome, nome: x.nome,
     texto: 'A clínica paga por Pix combinado com a RXSync: não recebe atraso, aviso de suspensão nem suspensão; a mensalidade vencida só avisa você. O painel mostra "Pagamento por Pix combinado com a RXSync".',
     campos: [MOTIVO, { k: 'combinado', rot: 'Como foi combinado com a clínica', longo: true, obrig: true, minimo: 5, erro: 'Escreva como foi combinado.' }] })));
-  anexar(c, cartao('Plano e preço', null, corpo(dados([['Plano', x.plano], ['Valor mensal', fmtReal(x.valor_mensal)], ['Implantação', fmtReal(x.valor_setup)], ['Ciclo', x.ciclo], ['Forma', x.forma_pagamento],
+  anexar(c, cartao('Plano e preço', null, corpo(dados([['Plano', planoMostrado(x)], ['Valor mensal', fmtReal(x.valor_mensal)], ['Implantação', fmtReal(x.valor_setup)], ['Ciclo', x.ciclo], ['Forma', x.forma_pagamento],
       ['Pagamento', x.pagamento_fora_asaas ? 'Pix combinado fora do Asaas' : 'Pelo Asaas']]),
     acoesPlano.length ? el('div', { class: 'acoes mt' }, acoesPlano) : null)));
   // O bloco Indicação (rxsync-sistema sql/147, DEC-297): quem a indicou, o código dela, quem ela indicou e os meses grátis.
