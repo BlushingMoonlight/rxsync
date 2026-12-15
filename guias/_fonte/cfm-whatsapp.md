@@ -1,7 +1,7 @@
 ---
 titulo: CFM e WhatsApp: o que o médico pode fazer com o paciente pela mensagem
-titulo-busca: CFM e WhatsApp: o que o médico pode fazer
-descricao: CFM e WhatsApp: o que o Parecer CFM nº 14/2017 permite entre médico e paciente, o que a mensagem não substitui e o que muda com a resposta automática.
+titulo-busca: CFM e WhatsApp: o que pode e o que não pode
+descricao: CFM e WhatsApp: o que o Parecer CFM nº 14/2017 permite entre médico e paciente, o que a mensagem não substitui e o cuidado com a resposta automática.
 endereco: cfm-whatsapp
 tema: regras
 pesquisa-alvo: cfm whatsapp
