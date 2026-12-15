@@ -263,12 +263,19 @@ for (const arq of ['painel/index.html']) {
     if (!/<meta name="theme-color" content="#FFFFFF">/i.test(s)) erro(`${arq}: falta o theme-color branco (<meta name="theme-color" content="#FFFFFF">)`);
   }
   // O painel e a Central têm manifest próprio, para "Adicionar à Tela de Início": nome, cores do Âncora (branco) e os ícones.
-  for (const [arq, nome, inicio] of [['painel/index.html', 'RXSync', '/painel/'], ['central/index.html', 'Central RXSync', '/central/']]) {
+  // O padrão dos nomes na Tela de Início: o nome inteiro "Painel RXSync" e "Central RXSync"; o nome curto (embaixo do ícone,
+  // no Android pelo short_name e no iPhone pelo apple-mobile-web-app-title) "RXSync" e "Central". A Central tem o ícone
+  // próprio (assets/icones/central-*), para não confundir com o painel instalado no mesmo aparelho.
+  const iconesApp = {};
+  for (const [arq, nome, curto, inicio] of [['painel/index.html', 'Painel RXSync', 'RXSync', '/painel/'], ['central/index.html', 'Central RXSync', 'Central', '/central/']]) {
   const s = fs.readFileSync(arq, 'utf8'), mf = (s.match(/<link rel="manifest" href="([^"]+)">/) || [])[1];
+  const tituloApple = (s.match(/<meta name="apple-mobile-web-app-title" content="([^"]*)">/) || [])[1];
+  if (tituloApple !== curto) erro(`${arq}: o nome no iPhone (<meta name="apple-mobile-web-app-title">) é "${curto}"`);
   if (!mf || !existe(mf)) erro(`${arq}: falta o manifest (<link rel="manifest">)`);
   else {
     let m = {}; try { m = JSON.parse(fs.readFileSync('.' + mf, 'utf8')); } catch (e) { erro(`${mf}: não é um JSON válido`); }
-    if (m.name !== nome || m.start_url !== inicio || m.display !== 'standalone') erro(`${mf}: nome "${nome}", start_url "${inicio}" e display "standalone"`);
+    if (m.name !== nome || m.short_name !== curto || m.id !== inicio || m.start_url !== inicio || m.display !== 'standalone') erro(`${mf}: nome "${nome}", nome curto "${curto}", id e start_url "${inicio}" e display "standalone"`);
+    iconesApp[inicio] = [(s.match(/<link rel="apple-touch-icon"[^>]*href="([^"]+)"/) || [])[1], ...(m.icons || []).map(i => i.src)];
     if (String(m.theme_color).toUpperCase() !== '#FFFFFF' || String(m.background_color).toUpperCase() !== '#FFFFFF') erro(`${mf}: theme_color e background_color brancos (#FFFFFF, o Âncora)`);
     const tam = (m.icons || []).filter(i => existe(i.src)).map(i => i.sizes);
     if (!tam.includes('192x192') || !tam.includes('512x512')) erro(`${mf}: precisa dos ícones de 192 e 512 px (arquivos que existam)`);
@@ -276,6 +283,7 @@ for (const arq of ['painel/index.html']) {
     for (const p of ['any', 'maskable']) for (const t of ['192x192', '512x512']) if (!(m.icons || []).some(i => existe(i.src) && i.sizes === t && i.purpose === p)) erro(`${mf}: falta o ícone ${t} com "purpose": "${p}" (DEC-202)`);
   }
   }
+  if (iconesApp['/painel/'] && iconesApp['/central/'] && iconesApp['/central/'].some(i => iconesApp['/painel/'].includes(i))) erro('central/: a Central usa um ícone do painel; o dela é o assets/icones/central-* (para não confundir na Tela de Início)');
 }
 // Preços (BlushingMoonlight/rxsync-sistema#79): o index.html, o contratar.html e o painel mostram os preços da cópia
 // oficial (scripts/precos_oficiais.json, que espelha a tabela precos do banco).

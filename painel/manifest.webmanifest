@@ -1,5 +1,6 @@
 {
-  "name": "RXSync",
+  "id": "/painel/",
+  "name": "Painel RXSync",
   "short_name": "RXSync",
   "description": "Painel da clínica: agenda, pacientes e a assistente.",
   "lang": "pt-BR",
