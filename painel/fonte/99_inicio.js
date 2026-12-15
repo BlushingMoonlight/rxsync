@@ -39,7 +39,11 @@ function abrirPainel(termos) {
     // A conta que ainda não tem a assistente no ar (rxsync-sistema DEC-285, o primeiro_acesso do termos_estado; desde a
     // DEC-301, também quem estava no meio do cadastro antigo): só o dono vê "Sobre a clínica" e "Conectar o WhatsApp", sem
     // o resto do painel; feito o conectar, o painel de sempre.
-    const passo = PAPEL === 'dono' && termos && ['clinica', 'whatsapp'].includes(termos.primeiro_acesso) ? termos.primeiro_acesso : '';
+    let passo = PAPEL === 'dono' && termos && ['clinica', 'whatsapp'].includes(termos.primeiro_acesso) ? termos.primeiro_acesso : '';
+    // rxsync-sistema DEC-395: quem respondeu "preciso lançar as consultas" (no passo Agenda do primeiro acesso) usa o painel
+    // de sempre, sem conectar, até tocar em "Conectar o WhatsApp", que volta à pergunta das consultas já marcadas.
+    // A marca vai no endereço (/painel/?lancar#agenda): nada no aparelho, e some ao conectar ou ao abrir o painel de novo.
+    if (passo === 'whatsapp' && /(^|[?&])lancar(=|&|$)/.test(location.search.slice(1))) { PRIM_LANCAR = true; passo = ''; }
     if (passo) { primeiroAbrir(passo, termos); return; }
     montarNav();
     $('app').hidden = false;

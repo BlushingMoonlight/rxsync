@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AO5vqY9UQQPkufWDxRybJ4oyf9EaXd925mgmtLvvbmU=' 'self'; style-src 'sha256-4ly/Bg0TFuqWeeT1NUCyGYOOthCaM6WjRayO1FhUiiQ=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://brasilapi.com.br; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nVMBqJsE+0X0GFfKimYmEU7vOR354C9HEri1aspDBOQ=' 'self'; style-src 'sha256-4ly/Bg0TFuqWeeT1NUCyGYOOthCaM6WjRayO1FhUiiQ=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://brasilapi.com.br; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -3665,7 +3665,8 @@ return;
 if (fase === 'nunca') {
 trocar(ZAP_EL, h, el('div', { class: 'cartao pad' },
 el('p', { class: 'tit-bloco' }, el('span', { class: 'ponto' }), 'Falta conectar o WhatsApp ', el('span', { class: 'etq', text: 'Não conectado' })),
-el('p', { class: 'mudo', text: 'A assistente começa a responder os pacientes assim que o WhatsApp da clínica conectar. Enquanto isso, dá para conversar com ela no teste.' }),
+el('p', { class: 'mudo', text: PRIM_LANCAR ? 'Lance antes as consultas já marcadas, em Agenda › Nova consulta: a assistente oferece só os horários livres no painel. Quando terminar, conecte o WhatsApp e ela começa a responder os pacientes.'
+: 'A assistente começa a responder os pacientes assim que o WhatsApp da clínica conectar. Enquanto isso, dá para conversar com ela no teste.' }),
 el('div', { class: 'zap-acoes' }, dono ? btn('Conectar o WhatsApp', () => zapIniciar(), 'pri', null, { id: 'btnZapConectar' }) : null,
 btn('Testar a assistente', () => testar(), 'sec')),
 dono ? null : el('p', { class: 'dica', text: 'Conectar o WhatsApp é com o dono da conta.' }), ultima));
@@ -3677,7 +3678,10 @@ el('span', { class: 'ponto ' + (pausada() ? 'off' : 'on') }),
 el('span', { class: 'tx' }, el('span', { class: 't1', text: pausada() ? 'Conectado; a assistente está pausada' : 'Conectado, a assistente está respondendo' }), el('span', { class: 't2', text: zapMascara(num) || e.t2 })),
 el('span', { class: 'seta' }, icone('seta')))), ultima);
 }
+let PRIM_LANCAR = false;
+function primeiroVoltar() { location.href = location.pathname; }
 function zapIniciar() {
+if (PRIM_LANCAR) { primeiroVoltar(); return; }
 if (!hojeAberta()) { ZAP_COMECAR = true; ir('hoje'); return; }
 if (ZAPH.fase === 'reconectando' && $('zapQrBox')) return;
 ZAPH.fase = 'reconectando'; ZAPH.msg = ''; ZAP_CHAVE = ''; zapBlocoRender(); estadoMostrar();
@@ -4090,7 +4094,8 @@ c24, precos: ASSIN_PRECOS, assin: assinCarregar, esperar: ms => { ASSIN_ESPERA =
 primeiro: Object.freeze({ c23, foneBonito, passosF, sairPainel, zapNoCelular, zapCodigoBonito, ler: () => ({ val: { ...VAL }, ro: { ...RO }, conta: { ...CONTA } }) }),
 importar: Object.freeze({ $, el, anexar, trocar, icone, btn, aviso, vazio, pl, largura, baixarArquivo, d24, p24, c12, rapida, confirmar, sem, ligado, ir,
 contar, indicador, MED, agCarregar, PAC, PAC_ERROS, pacErro, pacTel, passosF, impDesfazer, fuso: () => TZ }) });
-const passo = PAPEL === 'dono' && termos && ['clinica', 'whatsapp'].includes(termos.primeiro_acesso) ? termos.primeiro_acesso : '';
+let passo = PAPEL === 'dono' && termos && ['clinica', 'whatsapp'].includes(termos.primeiro_acesso) ? termos.primeiro_acesso : '';
+if (passo === 'whatsapp' && /(^|[?&])lancar(=|&|$)/.test(location.search.slice(1))) { PRIM_LANCAR = true; passo = ''; }
 if (passo) { primeiroAbrir(passo, termos); return; }
 montarNav();
 $('app').hidden = false;
