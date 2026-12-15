@@ -1,7 +1,7 @@
 ---
 titulo: Lembrete de consulta: quando enviar, quantos mandar e modelos para copiar
-titulo-busca: Lembrete de consulta: quando enviar e modelos
-descricao: Lembrete de consulta: quando mandar, quantos enviar e o que escrever, com modelos para o WhatsApp da clínica e o que fazer com quem não responde.
+titulo-busca: Lembrete de consulta: quando enviar e 3 modelos
+descricao: Lembrete de consulta: quando enviar, quantos mandar e 3 modelos para copiar no WhatsApp da clínica, e o que fazer com quem não responde ou desmarca.
 endereco: lembrete-de-consulta
 tema: agenda
 pesquisa-alvo: lembrete de consulta
