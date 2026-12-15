@@ -58,7 +58,7 @@ const chat = page => page.locator('#painelChat');
 
 // 1. o lugar do balão
 {
-  const { page, ctx } = await abrir('Gestão Inteligente', 390, { rota: 'agenda' });
+  const { page, ctx } = await abrir('Gestão', 390, { rota: 'agenda' });
   ok(await page.locator('header #btnChat, .topo #btnBalao').count() === 0, 'sem o ícone do assistente no alto');
   const fixa = page.locator('.acao-fixa:visible').first();
   if (await fixa.count()) {
@@ -67,14 +67,14 @@ const chat = page => page.locator('#painelChat');
   } else ok(false, 'a Agenda do celular tem a ação fixa');
   ok(!(await page.locator('#btnBalao .balao-rotulo').isVisible()), 'celular: só o desenho do balão (o nome fica para o leitor de tela)');
   await ctx.close();
-  const p2 = await abrir('Gestão Inteligente', 820, { visto: true });
+  const p2 = await abrir('Gestão', 820, { visto: true });
   ok(await p2.page.locator('#btnBalao .balao-rotulo').isVisible(), 'iPad: o balão com o nome "Assistente de gestão"');
   await p2.ctx.close();
 }
 
 // 2 a 4. Gestão: a apresentação, a conversa, o "Desfazer" e o número no balão
 {
-  const { page, ctx, chamadas } = await abrir('Gestão Inteligente', 390);
+  const { page, ctx, chamadas } = await abrir('Gestão', 390);
   await page.click('#btnBalao');
   await chat(page).getByText('1 de 3').waitFor();
   ok(await chat(page).getByText('Peça, em vez de procurar nos ajustes').isVisible(), 'primeira vez: a apresentação, passo 1 de 3');
@@ -146,7 +146,7 @@ const chat = page => page.locator('#painelChat');
 {
   const lista = [{ proposta: '8', o_que: 'Preços (Assistente › Valores, convênios e regras)', quando: 'hoje às 09:10' },
     { proposta: '9', o_que: 'Horário de funcionamento (Assistente › Jeito de conversar)', quando: 'hoje às 09:40' }];
-  const { page, ctx, chamadas } = await abrir('Gestão Inteligente', 820, { visto: true, lista });
+  const { page, ctx, chamadas } = await abrir('Gestão', 820, { visto: true, lista });
   await page.click('#btnBalao'); await page.locator('#chatTexto').waitFor();
   const b8 = chat(page).getByRole('button', { name: 'Desfazer: Preços' }), b9 = chat(page).getByRole('button', { name: 'Desfazer: Horário de funcionamento' });
   await b8.waitFor();

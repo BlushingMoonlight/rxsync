@@ -163,7 +163,7 @@ function blocoCampos(chaves, op) {
 }
 // Recurso de outro plano: fica travado no lugar, com o benefício uma vez por bloco (regra 10).
 function travaPlano(beneficio) {
-  return el('div', { class: 'trava' }, icone('cadeado'), el('div', { class: 'tx' }, el('strong', { text: 'Recurso do plano Gestão Inteligente. ' }),
+  return el('div', { class: 'trava' }, icone('cadeado'), el('div', { class: 'tx' }, el('strong', { text: 'Recurso do plano Gestão. ' }),
     beneficio || 'Com ele, a assistente faz mais pela clínica.', el('div', {}, ehDono() ? btn('Conhecer o plano Gestão', () => ir('conta/assinatura'), 'sec') : null)));
 }
 function aplicarFuso(v) { if (!v || v === TZ) return; TZ = v; if (typeof calRef !== 'undefined') { calRef = hojeLocal(); agCarregar(); } }

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CdZaNS8kvWD8+BS7u8dUxSA+9Z3IbcXRdxuS47Iq/TM='; style-src 'sha256-CiObPOkA90KgOc8+ejHphZNvhSUXiW9874hZHOI2koQ='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Z+yAxRFjosQw7Vi6sJ2l9iBXnsXfrDuYquF0DGRXsL4='; style-src 'sha256-CiObPOkA90KgOc8+ejHphZNvhSUXiW9874hZHOI2koQ='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -703,6 +703,9 @@ function mostrarSegredo(titulo, valor, texto) {
 }
 
 // ---------------------------------------------------------------- níveis de confirmação (DEC-066)
+// O nome do plano no registro antigo (rxsync-sistema DEC-403): o gravado ("Gestao") e o nome que saiu ("Gestão Inteligente")
+// aparecem como "Gestão", no Registro e nos avisos antigos. Só o que é mostrado; o que está guardado não muda.
+const nomeNoRegistro = v => v == null ? v : String(v).replace(/Gest[aã]o Inteligente/g, 'Gest\u00e3o').replace(/\bGestao\b/g, 'Gest\u00e3o');
 // A tabela vem do servidor (config.niveis). Nível 1: só Salvar. Nível 2: antes/depois + Confirmar. Nível 3: + nome da clínica.
 function nivelDe(acao, d) {
   d = d || {};
@@ -1372,7 +1375,7 @@ function abaCobranca(c, x, pode) {
     const atual = semAcento(x.plano).split(' ')[0];
     fazer('plano_trocar', { cliente_id: x.cliente_id }, { titulo: 'Trocar o plano de ' + x.nome, nome: x.nome, ok: 'Plano trocado.',
       texto: 'Essencial e Gestão: o valor oficial da tabela. Enterprise: o valor da proposta. A assinatura do Asaas muda pela fila (até 15 minutos) e a clínica recebe um e-mail.',
-      campos: [{ k: 'plano', rot: 'Plano novo', opcoes: [['essencial', 'Essencial'], ['gestao', 'Gestão Inteligente'], ['enterprise', 'Enterprise']].filter(([k]) => k !== atual) },
+      campos: [{ k: 'plano', rot: 'Plano novo', opcoes: [['essencial', 'Essencial'], ['gestao', 'Gestão'], ['enterprise', 'Enterprise']].filter(([k]) => k !== atual) },
         { k: 'valor', rot: 'Valor da proposta (só no Enterprise)', inputmode: 'decimal', ph: 'ex.: 1.490,00' }, MOTIVO, { k: 'combinado', rot: 'Como foi combinado com a clínica (obrigatório no Enterprise)', longo: true }] });
   }));
   if (pode('editar_preco')) acoesPlano.push(btn('Preço especial', () => fazer('preco_especial', { cliente_id: x.cliente_id }, { titulo: 'Preço especial para ' + x.nome, nome: x.nome, ok: 'Preço especial gravado.',
@@ -1888,7 +1891,7 @@ TELAS.avisos = async (c, [cat]) => {
       // depois de 3 rodadas com sucesso seguidas do mesmo workflow, nunca por silêncio ("voltou"). A que o sql/189 fechou por 6
       // horas sem repetir não provou que voltou: "Fechada" ("fechada"; "resolvida" é o nome antigo, antes do sql/192).
       a.estado ? (a.estado === 'aberta' ? etq('Aberta', 'perigo') : a.estado === 'voltou' ? etq('Voltou a funcionar', 'ok') : etq('Fechada', '')) : null,
-      a.texto ? el('p', { class: 'aviso-texto', text: a.texto }) : null),
+      a.texto ? el('p', { class: 'aviso-texto', text: nomeNoRegistro(a.texto) }) : null),
     el('div', { class: 'direita pilha-peq' },
       a.cliente_id && /^CLI-/.test(a.cliente_id) ? btn('Abrir a clínica', () => irCliente(a.cliente_id), 'fant') : null,
       // rxsync-sistema DEC-401 (sql/217): a falha aberta do e-mail de cobrança que não foi ao Asaas fecha à mão, depois da troca
@@ -2137,9 +2140,9 @@ const LINK_REENVIADO = { painel: 'Endereço do painel reenviado', conectar: 'Lin
 const nomeEvento = x => x.evento === 'cobranca_pix_combinado' ? (x.detalhe && x.detalhe.valor === 'NAO' ? 'Pix combinado desmarcado' : 'Pix combinado marcado')
   : x.evento === 'link_reenviado' && x.detalhe && LINK_REENVIADO[x.detalhe.link] ? LINK_REENVIADO[x.detalhe.link] : (NOMES_EVENTO[x.evento] || x.evento);
 const DESFAZIVEIS = ['edicao_limites', 'chave_api_criada', 'edicao_assistente', 'edicao_configuracoes', 'edicao_recursos', 'recurso_liberado'];
-const resumoDetalhe = d => { if (!d || typeof d !== 'object') return ''; const p = []; if (d.cliente_id) p.push(d.cliente_id); if (d.chave) p.push(`${d.chave}: ${d.antes} → ${d.depois}`); if (d.motivo) p.push(d.motivo); if (d.como) p.push(d.como);
+const resumoDetalhe = d => { if (!d || typeof d !== 'object') return ''; const p = []; if (d.cliente_id) p.push(d.cliente_id); if (d.chave) p.push(`${d.chave}: ${nomeNoRegistro(d.antes)} → ${nomeNoRegistro(d.depois)}`); if (d.motivo) p.push(d.motivo); if (d.como) p.push(d.como);
   if (d.finalidade) p.push(d.finalidade === 'senha' ? 'troca de senha' : 'entrada'); if (d.prefixo) p.push(d.prefixo + '…');
-  if (d.antes && d.depois && typeof d.antes === 'object') p.push(Object.keys(d.depois).map(k => `${k}: ${d.antes[k] ?? '—'} → ${d.depois[k] ?? '—'}`).join(', ')); return p.join(' · '); };
+  if (d.antes && d.depois && typeof d.antes === 'object') p.push(Object.keys(d.depois).map(k => `${k}: ${nomeNoRegistro(d.antes[k]) ?? '—'} → ${nomeNoRegistro(d.depois[k]) ?? '—'}`).join(', ')); return p.join(' · '); };
 
 TELAS.seguranca = async (c, [aba]) => {
   const registro = aba === 'registro';

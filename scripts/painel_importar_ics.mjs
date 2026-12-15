@@ -84,7 +84,7 @@ let modoMedicos = false;
 function responder(url, h, b) {
   const caminho = url.slice(N8N.length);
   chamadas.push({ caminho, acao: b.acao, sessao: h['x-rxsync-painel'] || '', dados: b.dados || {} });
-  if (caminho === 'autoedicao' && b.acao === 'abrir') return { ok: true, editaveis: { nome_exibicao: 'Clínica Painel A', fuso_horario: 'America/Sao_Paulo' }, somenteLeitura: { plano: 'Gestão Inteligente' },
+  if (caminho === 'autoedicao' && b.acao === 'abrir') return { ok: true, editaveis: { nome_exibicao: 'Clínica Painel A', fuso_horario: 'America/Sao_Paulo' }, somenteLeitura: { plano: 'Gestão' },
     recursos: Object.fromEntries(['documentos', 'fila', 'pesquisa', 'reconhecer', 'tipo_visita', 'empilhamento', 'preconsulta', 'medicos', 'relacionamento', 'assistente_dono', 'pacientes'].map(k => [k, k === 'medicos' && modoMedicos])), limite_catalogo: 500 };
   if (caminho === 'autoedicao' && b.acao === 'agenda_medicos_listar') return { ok: true, data: { modo_medicos: modoMedicos, reservio_ativo: false, funcoes_padrao: { agendamento: true, paga_consultorio: false },
     medicos: [{ id: 5, nome: 'Dra. Exemplo', ativo: true, funcoes: {}, tipos: [{ id: 9, nome: 'Retorno', duracao_min: 30, ativo: true }], grade: [] }] } };

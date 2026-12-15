@@ -25,7 +25,7 @@ const SEM_PLANO = { situacao: 'teste', sem_plano: true, plano_chave: '', plano: 
 function responder(caminho, b, op) {
   if (caminho === 'painel-entrada') {
     if (b.acao === 'assistente_estado') return { ok: true, ativo: true, status: 'Ativo', pode_pausar: true };
-    return { ok: true, pendente: false, versao: '2026-12-v16' };
+    return { ok: true, pendente: false, versao: '2026-12-v17' };
   }
   if (caminho === 'autoedicao') {
     if (b.acao === 'abrir') return { ok: true, papel: 'dono', editaveis: { nome_exibicao: 'Clínica Inventada', fuso_horario: 'America/Sao_Paulo' },
@@ -79,7 +79,7 @@ const tela = (page, t) => page.locator(`section[data-tela="${t}"]`);
   const p = tela(page, 'conta/assinatura/plano');
   ok(await p.locator('.btn.pri').count() === 1, 'uma ação principal na página: "Ir para o pagamento"');
   ok((await p.innerText()).includes('dono@clinica.test'), 'a página diz o e-mail que recebe o link');
-  ok((await p.locator('#plnPlano button[aria-pressed="true"]').innerText()) === 'Gestão Inteligente' && (await p.locator('#plnForma button[aria-pressed="true"]').innerText()) === 'Mensal', 'começa no Gestão Inteligente, mensal (como a prancheta)');
+  ok((await p.locator('#plnPlano button[aria-pressed="true"]').innerText()) === 'Gestão' && (await p.locator('#plnForma button[aria-pressed="true"]').innerText()) === 'Mensal', 'começa no Gestão, mensal (como a prancheta)');
   if (process.env.FOTOS) fs.mkdirSync(process.env.FOTOS, { recursive: true });
   // 6. O resumo do contrato, antes do botão.
   const r = p.locator('#plnResumo'), rt = await r.innerText();
@@ -163,7 +163,7 @@ const tela = (page, t) => page.locator(`section[data-tela="${t}"]`);
 }
 // 5. O caminho de hoje: a conta com plano.
 for (const [nome, assin, espera] of [
-  ['em dia', { situacao: 'em_dia', plano_chave: 'gestao', plano: 'Gestão Inteligente', forma: 'mensal', valor: '599', abertas: [], historico: [] }, 'Mudar para Essencial'],
+  ['em dia', { situacao: 'em_dia', plano_chave: 'gestao', plano: 'Gestão', forma: 'mensal', valor: '599', abertas: [], historico: [] }, 'Mudar para Essencial'],
   ['em teste com plano (o contratar de hoje)', { situacao: 'teste', plano_chave: 'essencial', plano: 'Essencial', forma: 'mensal', valor: '299', trial_fim: '12/12/2026', abertas: [], historico: [] }, 'Quero continuar: gerar pagamento']]) {
   const op = { assin }; const { ctx, page, erros } = await abrir(op);
   await ir(page, 'conta/assinatura'); const t = tela(page, 'conta/assinatura');

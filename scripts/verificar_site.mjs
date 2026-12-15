@@ -325,7 +325,7 @@ for (const arq of ['painel/index.html']) {
   // JSON-LD (rxsync-sistema DEC-117 e DEC-210): uma oferta para cada preço oficial, pelo nome (mensal, anual parcelado em
   // 12 vezes, anual à vista de cada plano e a Implantação completa como oferta própria), e nenhum preço fora delas.
   const precoLd = t => num(t).toFixed(2);
-  const nomesLd = { essencial: 'Essencial', gestao: 'Gestão Inteligente' };
+  const nomesLd = { essencial: 'Essencial', gestao: 'Gestão' };
   const esperadasLd = new Map([
     ...planos.flatMap(k => [[`${nomesLd[k]} (mensal)`, precoLd(P[k].mensal)], [`${nomesLd[k]} (anual parcelado em 12 vezes)`, precoLd(P[k].parcelado)], [`${nomesLd[k]} (anual à vista)`, precoLd(P[k].avista)]]),
     ['Implantação completa (opcional, uma vez só)', precoLd(P.implantacao)],

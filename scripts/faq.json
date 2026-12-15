@@ -14,7 +14,7 @@
     {
       "id": "R-003",
       "pergunta": "Quanto custa?",
-      "resposta": "O Essencial custa R$ 299 por mês, e o Gestão Inteligente, R$ 599 por mês. No anual, o Essencial sai por 12x de R$ 269,10 ou R$ 2.990 à vista, e o Gestão Inteligente, por 12x de R$ 539,10 ou R$ 5.990 à vista. A Implantação completa, opcional, custa R$ 999, uma vez só. Os primeiros 7 dias são grátis, sem cartão."
+      "resposta": "O Essencial custa R$ 299 por mês, e o Gestão, R$ 599 por mês. No anual, o Essencial sai por 12x de R$ 269,10 ou R$ 2.990 à vista, e o Gestão, por 12x de R$ 539,10 ou R$ 5.990 à vista. A Implantação completa, opcional, custa R$ 999, uma vez só. Os primeiros 7 dias são grátis, sem cartão."
     },
     {
       "id": "R-004",
@@ -74,7 +74,7 @@
     {
       "id": "R-015",
       "pergunta": "O que acontece no fim dos 7 dias?",
-      "resposta": "Durante o teste, você usa tudo do Gestão Inteligente. No fim, nada é cobrado sozinho: avisamos antes por e-mail, inclusive o que o plano que você escolheu não inclui. Para continuar, você paga a primeira mensalidade (e a Implantação completa, se você a contratou). Se não continuar, a assistente para e o atendimento volta a ser só da equipe; seus dados ficam guardados por 15 dias, para você voltar se quiser, e depois são apagados."
+      "resposta": "Durante o teste, você usa tudo do Gestão. No fim, nada é cobrado sozinho: avisamos antes por e-mail, inclusive o que o plano que você escolheu não inclui. Para continuar, você paga a primeira mensalidade (e a Implantação completa, se você a contratou). Se não continuar, a assistente para e o atendimento volta a ser só da equipe; seus dados ficam guardados por 15 dias, para você voltar se quiser, e depois são apagados."
     },
     {
       "id": "R-016",

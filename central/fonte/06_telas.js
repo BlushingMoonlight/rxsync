@@ -160,7 +160,7 @@ TELAS.avisos = async (c, [cat]) => {
       // depois de 3 rodadas com sucesso seguidas do mesmo workflow, nunca por silêncio ("voltou"). A que o sql/189 fechou por 6
       // horas sem repetir não provou que voltou: "Fechada" ("fechada"; "resolvida" é o nome antigo, antes do sql/192).
       a.estado ? (a.estado === 'aberta' ? etq('Aberta', 'perigo') : a.estado === 'voltou' ? etq('Voltou a funcionar', 'ok') : etq('Fechada', '')) : null,
-      a.texto ? el('p', { class: 'aviso-texto', text: a.texto }) : null),
+      a.texto ? el('p', { class: 'aviso-texto', text: nomeNoRegistro(a.texto) }) : null),
     el('div', { class: 'direita pilha-peq' },
       a.cliente_id && /^CLI-/.test(a.cliente_id) ? btn('Abrir a clínica', () => irCliente(a.cliente_id), 'fant') : null,
       // rxsync-sistema DEC-401 (sql/217): a falha aberta do e-mail de cobrança que não foi ao Asaas fecha à mão, depois da troca

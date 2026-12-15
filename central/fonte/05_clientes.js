@@ -211,7 +211,7 @@ function abaCobranca(c, x, pode) {
     const atual = semAcento(x.plano).split(' ')[0];
     fazer('plano_trocar', { cliente_id: x.cliente_id }, { titulo: 'Trocar o plano de ' + x.nome, nome: x.nome, ok: 'Plano trocado.',
       texto: 'Essencial e Gestão: o valor oficial da tabela. Enterprise: o valor da proposta. A assinatura do Asaas muda pela fila (até 15 minutos) e a clínica recebe um e-mail.',
-      campos: [{ k: 'plano', rot: 'Plano novo', opcoes: [['essencial', 'Essencial'], ['gestao', 'Gestão Inteligente'], ['enterprise', 'Enterprise']].filter(([k]) => k !== atual) },
+      campos: [{ k: 'plano', rot: 'Plano novo', opcoes: [['essencial', 'Essencial'], ['gestao', 'Gestão'], ['enterprise', 'Enterprise']].filter(([k]) => k !== atual) },
         { k: 'valor', rot: 'Valor da proposta (só no Enterprise)', inputmode: 'decimal', ph: 'ex.: 1.490,00' }, MOTIVO, { k: 'combinado', rot: 'Como foi combinado com a clínica (obrigatório no Enterprise)', longo: true }] });
   }));
   if (pode('editar_preco')) acoesPlano.push(btn('Preço especial', () => fazer('preco_especial', { cliente_id: x.cliente_id }, { titulo: 'Preço especial para ' + x.nome, nome: x.nome, ok: 'Preço especial gravado.',
