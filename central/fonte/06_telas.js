@@ -138,24 +138,29 @@ TELAS.uso = async c => {
 };
 
 // A central de avisos (sql/082, DEC-179): o texto de cada aviso, os não lidos em destaque,
-// a busca, marcar como lidos e apagar. Agrupados por dia, 50 de cada vez (auditoria de 01/11/2026, FD-24); o "Mandar alerta
+// a busca, marcar como lidos e apagar. Desde a rxsync-sistema DEC-404 (sql/220): "Pede ação" mostra só os não lidos (o que pede
+// ação; o registro nasce lido) e "Histórico" os lidos, 90 dias; o mesmo aviso repetido vem um só, com as vezes.
+// Agrupados por dia, 50 de cada vez (auditoria de 01/11/2026, FD-24); o "Mandar alerta
 // de teste" fica em Mais › Segurança, junto das notificações (FD-23).
 TELAS.avisos = async (c, [cat]) => {
   topo('Avisos', [['Operação'], ['Avisos']]);
   cat = CATEGORIAS.includes(cat) ? cat : '';
-  est.avisos = est.avisos || { nao_lidos: false, busca: '', ver: 50 };   // o filtro vale nesta aba, só na memória
-  const filtro = { categoria: cat, nao_lidos: est.avisos.nao_lidos, busca: est.avisos.busca };
+  est.avisos = est.avisos || { historico: false, busca: '', ver: 50 };   // o filtro vale nesta aba, só na memória
+  const filtro = { categoria: cat, historico: !!est.avisos.historico, busca: est.avisos.busca };
   const r = await chamar('avisos_ver', filtro); if (falhou(c, r, 'Avisos')) return;
   const nl = r.nao_lidos || {}, total = r.total_nao_lidos || 0, lista = r.avisos || [];
   est.contadores.avisos = total; montarNav();   // AF-24: o número do botão segue o que a tela acabou de ler
   const busca = el('input', { class: 'entrada', type: 'search', placeholder: 'Buscar nos avisos', 'aria-label': 'Buscar nos avisos', value: filtro.busca, enterkeyhint: 'search' });
   busca.addEventListener('change', () => { est.avisos.busca = busca.value.trim(); rotear(); });
-  const soNaoLidos = el('button', { type: 'button', class: 'btn sec', 'aria-pressed': String(!!filtro.nao_lidos), onclick: () => { est.avisos.nao_lidos = !est.avisos.nao_lidos; rotear(); } }, 'Só os não lidos');
+  const hist = filtro.historico;
+  const grupo = el('div', { class: 'filtros', role: 'toolbar', 'aria-label': 'Grupo' }, [[false, 'Pede ação'], [true, 'Histórico']].map(([h, nome]) =>
+    el('button', { type: 'button', 'aria-pressed': String(h === hist), onclick: () => { est.avisos.historico = h; est.avisos.ver = 50; rotear(); } },
+      nome, !h && total ? el('span', { class: 'n', text: total }) : null)));
   const linha = a => el('li', { class: a.lido ? '' : 'nao-lido' }, el('div', { class: 'linha aviso-linha' },
     el('div', { class: 'cresce' },
       el('div', { class: 't1' }, a.lido ? null : el('span', { class: 'ponto-novo', 'aria-label': a.categoria === 'falhas' ? 'não vista' : 'não lido' }), rotuloTipo(a.tipo)),
       el('div', { class: 't2', text: fmtHora(a.recebido_em) + ' · ' + (NOME_ASSUNTO[a.categoria] || a.categoria) + (a.cliente_id ? ' · ' + (a.nome || a.cliente_id) : '')
-        + (a.estado && Number(a.vezes) > 1 ? ' · ' + pl(Number(a.vezes), 'vez', 'vezes') : '') }),
+        + (Number(a.vezes) > 1 ? ' · ' + pl(Number(a.vezes), 'vez', 'vezes') : '') }),
       // rxsync-sistema DEC-346 e DEC-349 (sql/189 e sql/192): a falha tem estado, em palavra além da cor; ela só volta a funcionar
       // depois de 3 rodadas com sucesso seguidas do mesmo workflow, nunca por silêncio ("voltou"). A que o sql/189 fechou por 6
       // horas sem repetir não provou que voltou: "Fechada" ("fechada"; "resolvida" é o nome antigo, antes do sql/192).
@@ -171,18 +176,20 @@ TELAS.avisos = async (c, [cat]) => {
       btn('Apagar', async () => { const x = await chamar('aviso_apagar', { id: a.id }); rapida(x.mensagem || (x.ok ? 'Aviso apagado.' : 'Não consegui.')); rotear(); }, 'fant'))));
   // Em Falhas, o "lido" é só "Já vi": não resolve a falha, que só volta a funcionar com 3 rodadas com sucesso seguidas (rxsync-sistema DEC-349).
   const jaVi = cat === 'falhas';
-  trocar(c, cabecalho('Avisos', total ? (total === 1 ? '1 aviso não lido' : total + ' avisos não lidos') : 'tudo lido',
-      btn(jaVi ? 'Já vi' : 'Marcar todos como lidos', async () => { const x = await chamar('avisos_lidos', { categoria: cat }); const m = x.marcados || 0;
+  trocar(c, cabecalho('Avisos', total ? (total === 1 ? '1 aviso pede ação' : total + ' avisos pedem ação') : 'nada pede ação',
+      hist || !total ? null : btn(jaVi ? 'Já vi' : 'Marcar todos como lidos', async () => { const x = await chamar('avisos_lidos', { categoria: cat }); const m = x.marcados || 0;
         rapida(!x.ok ? 'Não consegui.' : jaVi ? (m === 1 ? '1 falha marcada como vista.' : m + ' falhas marcadas como vistas.') : (m === 1 ? '1 aviso marcado como lido.' : m + ' avisos marcados como lidos.')); rotear(); }, 'sec')),
     el('div', { class: 'pilha' },
+      grupo,
       el('div', { class: 'filtros', role: 'toolbar', 'aria-label': 'Assunto' }, ['', ...CATEGORIAS].map(k => el('button', { type: 'button', 'aria-pressed': String(k === cat), onclick: () => ir('avisos' + (k ? '/' + k : '')) },
         k ? (NOME_ASSUNTO[k] || k) : 'Todos', nl[k] ? el('span', { class: 'n', text: nl[k] }) : null))),
-      el('div', { class: 'linha-filtros' }, busca, soNaoLidos),
-      cartao(null, null, lista.length ? avisosPorDia(lista.slice(0, est.avisos.ver || 50), linha) : vazio(filtro.busca || filtro.nao_lidos || cat ? 'Nenhum aviso com este filtro.' : 'Nenhum aviso.', 'avisos')),
+      el('div', { class: 'linha-filtros' }, busca),
+      cartao(null, null, lista.length ? avisosPorDia(lista.slice(0, est.avisos.ver || 50), linha)
+        : vazio(filtro.busca || cat ? 'Nenhum aviso com este filtro.' : hist ? 'O Histórico está vazio.' : 'Nada pede ação agora.', 'avisos')),
       lista.length > (est.avisos.ver || 50) ? el('div', { class: 'acoes' }, btn('Mostrar mais 50', () => { est.avisos.ver = (est.avisos.ver || 50) + 50; rotear(); }, 'sec')) : null,
-      el('div', { class: 'acoes-fim' },
-        btn('Apagar os lidos', () => fazer('avisos_apagar_lidos', {}, { nivel: 2, titulo: 'Apagar os avisos lidos', texto: 'Os avisos já lidos saem da Central de vez. Os não lidos ficam.', botao: 'Apagar os lidos', perigo: true }), 'perigo-sec')),
-      el('p', { class: 'mudo peq', text: 'Os avisos ficam 90 dias. Alertas e falhas também chegam por e-mail. A falha avisa uma vez, de novo a cada 6 horas se continuar, e avisa que voltou a funcionar quando o mesmo caminho do workflow roda 3 vezes seguidas com sucesso. "Fechada" é a falha antiga, fechada por 6 horas sem repetir, sem a prova de que voltou. Para testar o e-mail e a notificação: Mais › Segurança, "Mandar alerta de teste".' })));
+      hist ? el('div', { class: 'acoes-fim' },
+        btn('Apagar os lidos', () => fazer('avisos_apagar_lidos', {}, { nivel: 2, titulo: 'Apagar os avisos lidos', texto: 'Os avisos já lidos saem da Central de vez. Os não lidos ficam.', botao: 'Apagar os lidos', perigo: true }), 'perigo-sec')) : null,
+      el('p', { class: 'mudo peq', text: 'Em "Pede ação" fica o que espera você; o mesmo aviso repetido aparece uma vez, com as vezes. O que só conta o que aconteceu e o que você já leu vão para o Histórico. Os avisos ficam 90 dias. Alertas e falhas também chegam por e-mail. A falha avisa uma vez, de novo a cada 6 horas se continuar, e avisa que voltou a funcionar quando o mesmo caminho do workflow roda 3 vezes seguidas com sucesso. "Fechada" é a falha antiga, fechada por 6 horas sem repetir, sem a prova de que voltou. Para testar o e-mail e a notificação: Mais › Segurança, "Mandar alerta de teste".' })));
 };
 // Um título por dia (Hoje, Ontem, quarta-feira, 29/10), o mais novo no alto.
 function avisosPorDia(lista, linha) {
