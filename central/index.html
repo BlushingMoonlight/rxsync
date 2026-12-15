@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tdhl9dBsadR8AyI7hbp9sHV4tVylBjzOieTAp2wzrwU='; style-src 'sha256-CiObPOkA90KgOc8+ejHphZNvhSUXiW9874hZHOI2koQ='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mw9bG4uYu8wnqtuu8iLhigzMNGfD2e3mY9wikVxso00='; style-src 'sha256-CiObPOkA90KgOc8+ejHphZNvhSUXiW9874hZHOI2koQ='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -1450,17 +1450,22 @@ function abaRecursos(c, x) {
   const comp = x.completa || null;
   if (comp) {
     const rec = comp.recursos || {}, libs = (comp.liberacoes || []).filter(l => l.em_vigor), essencial = /^essencial/i.test(String(x.plano || '').trim());
+    // DEC-392: no teste grátis em curso (a mesma regra da rx_teste_em_curso, sql/209), a liberação fica marcada qualquer
+    // que seja o plano escolhido e passa a valer sozinha quando a clínica fica num plano sem o recurso.
+    const emTeste = x.modalidade === 'teste' && !['Teste encerrado', 'Suspenso', 'Cancelado', 'Dados apagados'].includes(String(x.status || '').trim());
+    const liberados = rec.liberados || [];
     const acoes = [];
-    if (ligada('liberar_recursos') && essencial) acoes.push(btn('Liberar um recurso', () => {
-      const ops = (comp.liberaveis || []).filter(k => !rec[k]).map(k => [k, RECURSOS_NOMES[k] || k]);
+    if (ligada('liberar_recursos') && (essencial || emTeste)) acoes.push(btn('Liberar um recurso', () => {
+      const ops = (comp.liberaveis || []).filter(k => !liberados.includes(k) && (emTeste || !rec[k])).map(k => [k, RECURSOS_NOMES[k] || k]);
       if (!ops.length) { rapida('Todos os recursos já estão liberados.'); return; }
       fazer('recurso_liberar', { cliente_id: x.cliente_id }, { titulo: 'Liberar recurso para ' + x.nome, ok: 'Recurso liberado.',
-        texto: 'Os recursos do Enterprise (API, avisos de eventos, envio de mensagens) não se liberam: troque o plano. A chave do recurso em "O que ela faz" continua valendo.',
+        texto: (emTeste ? 'No teste, a clínica já usa tudo do Gestão. A liberação fica marcada e passa a valer sozinha se ela escolher um plano sem o recurso. ' : '')
+          + 'Os recursos do Enterprise (API, avisos de eventos, envio de mensagens) não se liberam: troque o plano. A chave do recurso em "O que ela faz" continua valendo.',
         campos: [{ k: 'recurso', rot: 'Recurso', opcoes: ops }, { k: 'ate', rot: 'Até (vazio = sem data de fim)', tipo: 'date', min: somaDias(hojeISO(), 1) }, MOTIVO] });
     }, 'pri'));
     anexar(c, cartao('Recursos', null, el('ul', { class: 'lista' }, Object.keys(RECURSOS_NOMES).map(k => el('li', {}, el('div', { class: 'linha' },
       el('div', { class: 'cresce t1', text: RECURSOS_NOMES[k] }),
-      el('div', { class: 'direita' }, etq(rec[k] ? (essencial && (rec.liberados || []).includes(k) ? 'liberado' : 'pelo plano') : 'não', rec[k] ? 'ok' : '')))))),
+      el('div', { class: 'direita' }, etq(rec[k] ? ((essencial || emTeste) && liberados.includes(k) ? 'liberado' : 'pelo plano') : 'não', rec[k] ? 'ok' : '')))))),
       corpo(el('p', { class: 'mudo peq', text: 'Informações extras: até ' + fmtNum(rec.info_extra) + ' letras.' }), acoes.length ? el('div', { class: 'acoes' }, acoes) : null)));
     if (libs.length) anexar(c, cartao('Liberações em vigor', null, el('ul', { class: 'lista' }, libs.map(l => el('li', {}, el('div', { class: 'linha' }, el('div', { class: 'cresce' },
       el('div', { class: 't1', text: RECURSOS_NOMES[l.recurso] || l.recurso }), el('div', { class: 't2', text: 'desde ' + fmtData(l.liberado_em) + (l.ate ? ' · até ' + fmtData(l.ate) : ' · sem data de fim') + ' · ' + (l.motivo || '') })),
