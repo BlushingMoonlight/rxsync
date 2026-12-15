@@ -414,8 +414,10 @@ for (const arq of ['painel/index.html']) {
   const WIDGET = /chatwootSDK|\$chatwoot|chatwoot:ready|chatwootSettings|\/packs\/js\/sdk\.js|woot-widget|umo8eLwQSe9QsAzdQAMKAQVu|rxsync-chatwoot-/i;
   const EQUIPE = /rxChat\.equipe|Abrir o chat da equipe/;
   for (const f of todos.map(t => t.split(path.sep).join('/'))) {
-    if (f === 'teste.html' || /(^|\/)_/.test(f) || !/\.(html|js|css|json|xml|txt|webmanifest)$/.test(f)) continue;
+    if (f === 'teste.html' || !/\.(html|js|css|json|xml|txt|webmanifest)$/.test(f)) continue;
     const s = fs.readFileSync(f, 'utf8');
+    // As pranchetas (_pranchetas/) não são publicadas, mas também não mostram mais o atalho do chat da equipe (a faxina de 15/12/2026).
+    if (/(^|\/)_/.test(f)) { if (f.startsWith('_pranchetas/') && /Abrir o chat da equipe/.test(s)) erro(`${f}: a prancheta mostra o "Abrir o chat da equipe", que saiu do site (rxsync-sistema DEC-288)`); continue; }
     if (WIDGET.test(s)) erro(`${f}: o widget do Chatwoot saiu do site (rxsync-sistema DEC-288); o chat do site é a janela da Maria (o Chatwoot só no teste.html)`);
     if (EQUIPE.test(s)) erro(`${f}: o chat da equipe saiu do site (rxsync-sistema DEC-288); o pedido de uma pessoa segue pela janela da Maria`);
   }
