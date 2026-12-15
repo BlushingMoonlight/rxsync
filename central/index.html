@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vBA3gEVx8ZkUmsV1gu5+S9cLWywCOG7KqK7vTOi7neo='; style-src 'sha256-CiObPOkA90KgOc8+ejHphZNvhSUXiW9874hZHOI2koQ='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CdZaNS8kvWD8+BS7u8dUxSA+9Z3IbcXRdxuS47Iq/TM='; style-src 'sha256-CiObPOkA90KgOc8+ejHphZNvhSUXiW9874hZHOI2koQ='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -573,6 +573,10 @@ const fmtNum = v => (Number(v) || 0).toLocaleString('pt-BR');
 const pl = (n, um, varios) => fmtNum(n || 0) + ' ' + (Number(n) === 1 ? um : varios);
 const fmtData = v => { if (!v) return '—'; const d = new Date(String(v).length === 10 ? v + 'T12:00:00' : v); return isNaN(d) ? String(v) : d.toLocaleDateString('pt-BR'); };
 const fmtHora = v => { if (!v) return '—'; const d = new Date(String(v).replace(' ', 'T')); return isNaN(d) ? String(v) : d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); };
+// rxsync-sistema DEC-402 (sql/218): o plano e a situação que a Central mostra vêm do banco, numa regra só ("Gestão" com o
+// acento; a clínica no teste em curso como "Teste (Gestão)" e "Em teste até dd/mm/aaaa"). O plano e o status gravados
+// (x.plano, x.status) continuam só para as ações.
+const planoMostrado = x => x.plano_nome || x.plano || '—';
 const diaCurto = d => fmtData(d).slice(0, 5);
 const semAcento = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 const iniciais = n => String(n || '?').split(/\s+/).filter(w => w.length > 2 || /^\d/.test(w)).slice(0, 2).map(w => w[0]).join('').toUpperCase() || String(n || '?').slice(0, 2).toUpperCase();
@@ -1036,7 +1040,7 @@ function abrirBusca() {
     const cl = (clientes || []).filter(x => !q || semAcento(x.nome + ' ' + x.cliente_id).includes(q)).slice(0, 8);
     const tl = telas.filter(t => q && semAcento(t.nome + ' ' + t.desc).includes(q)).slice(0, 5);
     itens = [...cl.map(x => ({ rota: 'clientes/' + encodeURIComponent(x.cliente_id), no: el('button', { class: 'linha cli', type: 'button', role: 'option', tabindex: '-1' },
-      el('span', { class: 'avatar ' + tomStatus(x.status), text: iniciais(x.nome), 'aria-hidden': 'true' }), el('div', { class: 'cresce' }, el('div', { class: 't1', text: x.nome }), el('div', { class: 't2', text: x.cliente_id + ' · ' + (x.plano || '—') })), etq(x.status || '—', tomStatus(x.status))) })),
+      el('span', { class: 'avatar ' + tomDe(x), text: iniciais(x.nome), 'aria-hidden': 'true' }), el('div', { class: 'cresce' }, el('div', { class: 't1', text: x.nome }), el('div', { class: 't2', text: x.cliente_id + ' · ' + planoMostrado(x) })), etq(rotuloStatus(x), tomDe(x))) })),
       ...tl.map(t => ({ rota: t.rota, no: el('button', { class: 'linha', type: 'button', role: 'option', tabindex: '-1' }, el('span', { class: 'icone-caixa' }, icone(t.ic)), el('div', { class: 'cresce' }, el('div', { class: 't1', text: t.nome }), el('div', { class: 't2', text: t.desc }))) }))];
     sel = 0;
     trocar(res, cl.length ? el('p', { class: 'menu-grupo', text: 'Clínicas' }) : null, ...itens.slice(0, cl.length).map(i => i.no),
@@ -1245,8 +1249,8 @@ const FILTROS_CLI = [['todos', 'Todas', x => !x.saiu], ['ar', 'No ar', x => !x.s
   ['interna', 'Clínicas de teste', x => !!x.interna && !['Excluir agora', 'Dados apagados'].includes(x.status)]];
 // O selo da clínica: "Pausada" (no ar, com a assistente parada) e "Congelada" no lugar do status do cadastro.
 const saiuHoje = x => !!x.saiu || (!!x.cancelar_em && String(x.cancelar_em) <= hojeISO());
-const rotuloStatus = x => x.status === 'Congelado' ? 'Congelada' : x.status === 'Ativo' && !x.ativo && !saiuHoje(x) ? 'Pausada' : (x.status || '—');
-const tomDe = x => x.status === 'Congelado' ? 'info' : x.status === 'Ativo' && !x.ativo && !saiuHoje(x) ? 'atencao' : tomStatus(x.status);
+const rotuloStatus = x => x.status === 'Congelado' ? 'Congelada' : x.status === 'Ativo' && !x.ativo && !saiuHoje(x) ? 'Pausada' : (x.situacao_nome || x.status || '—');
+const tomDe = x => x.status === 'Congelado' ? 'info' : x.status === 'Ativo' && !x.ativo && !saiuHoje(x) ? 'atencao' : tomStatus(x.situacao_nome || x.status);
 est.filtroCli = 'todos'; est.buscaCli = '';
 function listaDeClientes(todos, selecionado) {
   const lista = el('ul', { class: 'lista' }); const filtros = el('div', { class: 'filtros', role: 'toolbar', 'aria-label': 'Filtrar clínicas' }); const acoesLote = el('div', { class: 'acoes' });
@@ -1264,10 +1268,10 @@ function listaDeClientes(todos, selecionado) {
       btn(sel ? 'Cancelar a seleção' : 'Selecionar', () => { est.selCli = sel ? null : new Set(); desenhar(); }, 'sec')] : []));
     if (sel) { trocar(lista, ...vis.map(x => el('li', {}, el('label', { class: 'linha cli sel' }, el('input', { type: 'checkbox', checked: sel.has(x.cliente_id) || null,
       onchange: e => { if (e.target.checked) sel.add(x.cliente_id); else sel.delete(x.cliente_id); desenhar(); } }),
-      el('div', { class: 'cresce' }, el('div', { class: 't1', text: x.nome }), el('div', { class: 't2', text: x.cliente_id + ' · ' + (x.status || '—') })))))); return; }
+      el('div', { class: 'cresce' }, el('div', { class: 't1', text: x.nome }), el('div', { class: 't2', text: x.cliente_id + ' · ' + rotuloStatus(x) })))))); return; }
     trocar(lista, ...vis.map(x => el('li', {}, el('button', { class: 'linha cli', type: 'button', 'aria-current': selecionado === x.cliente_id ? 'true' : null, onclick: () => irCliente(x.cliente_id) },
       el('span', { class: 'avatar ' + tomDe(x), text: iniciais(x.nome), 'aria-hidden': 'true' }),
-      el('div', { class: 'cresce' }, el('div', { class: 't1', text: x.nome }), el('div', { class: 't2', text: `${x.cliente_id} · ${x.plano || '—'} · ${fmtNum(x.mensagens_mes)} de ${fmtNum(x.franquia)}` + (x.whatsapp && x.whatsapp !== 'open' ? ' · WhatsApp fora' : '') }), barraUso(x.mensagens_mes, x.franquia)),
+      el('div', { class: 'cresce' }, el('div', { class: 't1', text: x.nome }), el('div', { class: 't2', text: `${x.cliente_id} · ${planoMostrado(x)} · ${fmtNum(x.mensagens_mes)} de ${fmtNum(x.franquia)}` + (x.whatsapp && x.whatsapp !== 'open' ? ' · WhatsApp fora' : '') }), barraUso(x.mensagens_mes, x.franquia)),
       el('div', { class: 'direita' }, x.interna ? etq('clínica de teste', '', true) : null, etq(rotuloStatus(x), tomDe(x)))))));
     if (!vis.length) trocar(lista, el('li', {}, vazio('Nenhuma clínica com esse filtro.', 'clientes')));
   };
@@ -1313,7 +1317,7 @@ async function ficha(alvo, id, aba, embutida) {
   const cab = cartao(null, null, corpo(
     el('div', { class: 'ficha-cab' }, el('span', { class: 'avatar ' + tomDe(x), text: iniciais(x.nome), 'aria-hidden': 'true' }),
       el('div', { class: 'texto' }, el(embutida ? 'h2' : 'h1', { class: 'nome-ficha', text: x.nome }),
-        el('div', { class: 'etqs' }, etq(rotuloStatus(x), tomDe(x)), etq(x.plano || '—', 'info', true), etq(x.cliente_id, '', true), x.interna ? etq('clínica de teste', '', true) : null, ehTesteCobranca(x) ? etq('teste da cobrança', 'atencao') : null)),
+        el('div', { class: 'etqs' }, etq(rotuloStatus(x), tomDe(x)), etq(planoMostrado(x), 'info', true), etq(x.cliente_id, '', true), x.interna ? etq('clínica de teste', '', true) : null, ehTesteCobranca(x) ? etq('teste da cobrança', 'atencao') : null)),
       el('div', { class: 'acoes' }, ligada('tela_assistente') ? btn('Perguntar ao assistente', () => abrirAssistente('Sobre a ' + x.cliente_id + ' (' + x.nome + '): '), 'sec', 'assistente') : null,
         btn('Ações', () => menuAcoes(x), 'sec', 'mais'))),
     el('div', { class: 'abas', role: 'tablist', 'aria-label': 'Partes da ficha' }, ABAS.map(([k, n]) => el('button', { role: 'tab', type: 'button', 'aria-selected': String(aba === k), onclick: () => irCliente(x.cliente_id, k) }, n)))));
@@ -1381,7 +1385,7 @@ function abaCobranca(c, x, pode) {
   else if (pode('editar_cobranca') && x.modalidade === 'contratado') acoesPlano.push(btn('Marcar Pix combinado', () => fazer('cobranca_pix_combinado', { cliente_id: x.cliente_id, valor: 'SIM' }, { titulo: 'Pix combinado fora do Asaas para ' + x.nome, nome: x.nome,
     texto: 'A clínica paga por Pix combinado com a RXSync: não recebe atraso, aviso de suspensão nem suspensão; a mensalidade vencida só avisa você. O painel mostra "Pagamento por Pix combinado com a RXSync".',
     campos: [MOTIVO, { k: 'combinado', rot: 'Como foi combinado com a clínica', longo: true, obrig: true, minimo: 5, erro: 'Escreva como foi combinado.' }] })));
-  anexar(c, cartao('Plano e preço', null, corpo(dados([['Plano', x.plano], ['Valor mensal', fmtReal(x.valor_mensal)], ['Implantação', fmtReal(x.valor_setup)], ['Ciclo', x.ciclo], ['Forma', x.forma_pagamento],
+  anexar(c, cartao('Plano e preço', null, corpo(dados([['Plano', planoMostrado(x)], ['Valor mensal', fmtReal(x.valor_mensal)], ['Implantação', fmtReal(x.valor_setup)], ['Ciclo', x.ciclo], ['Forma', x.forma_pagamento],
       ['Pagamento', x.pagamento_fora_asaas ? 'Pix combinado fora do Asaas' : 'Pelo Asaas']]),
     acoesPlano.length ? el('div', { class: 'acoes mt' }, acoesPlano) : null)));
   // O bloco Indicação (rxsync-sistema sql/147, DEC-297): quem a indicou, o código dela, quem ela indicou e os meses grátis.
@@ -1739,7 +1743,7 @@ TELAS.financeiro = async (c, [sub, ...resto]) => {
       d.indicacoes ? cartaoIndicacoes(d.indicacoes) : null,
       d.receita_12_meses && d.receita_12_meses.length ? cartao('Receita no fim de cada mês', null, corpo(grafBarras(d.receita_12_meses.map(x => ({ r: fmtData(x.dia).slice(3), v: Number(x.receita_mensal) || 0 })), 'Receita mensal'))) : null,
       el('div', { class: 'grade-2 iguais' },
-        cartao('Pagantes', null, listaCli(d.pagantes, x => `${fmtReal(x.valor_no_mes)} · ${x.plano}`, 'cobranca')),
+        cartao('Pagantes', null, listaCli(d.pagantes, x => `${fmtReal(x.valor_no_mes)} · ${planoMostrado(x)}`, 'cobranca')),
         cartao('Em teste', null, listaCli(d.testes, x => 'até ' + fmtData(x.fim_teste), 'cobranca', 'Nenhuma clínica em teste.'))),
       el('div', { class: 'grade-2 iguais' },
         cartao('Aviso de atraso enviado', null, listaCli(d.aviso_atraso, x => 'desde ' + fmtData(x.desde), 'cobranca', 'Nenhum atraso.'), corpo(el('p', { class: 'mudo peq', text: 'Dias e valor do atraso vêm do Asaas e aparecem no resumo diário, em Avisos.' }))),
@@ -1857,7 +1861,7 @@ TELAS.uso = async c => {
       const proj = frac ? Math.round(x.mensagens_mes / frac) : 0;
       return el('li', {}, el('button', { class: 'linha', type: 'button', onclick: () => irCliente(x.cliente_id, 'recursos') }, el('div', { class: 'cresce' },
         el('div', { class: 't1', text: x.nome }), el('div', { class: 't2 num', text: `${fmtNum(x.mensagens_mes)} de ${fmtNum(x.franquia)}${x.franquia_padrao ? ' (padrão)' : ''} · projeção ${fmtNum(proj)}${x.limitar_franquia ? ' · limita na franquia' : ''}` }),
-        barraUso(x.mensagens_mes, x.franquia)), el('div', { class: 'direita' }, etq(x.plano || '—', 'info', true))));
+        barraUso(x.mensagens_mes, x.franquia)), el('div', { class: 'direita' }, etq(planoMostrado(x), 'info', true))));
     })) : vazio())));
 };
 
@@ -2106,7 +2110,7 @@ async function telaIndicacao(c, id) {
       i.decisao ? el('div', { class: 'aviso info' }, icone('info'), el('div', { text: (i.decisao === 'vale' ? 'Você disse que vale: ' : 'Você disse que não vale: ') + (i.decisao_motivo || '') })) : null,
       el('div', { class: 'grade-2 iguais' },
         cartao('Quem', null, corpo(dados([['Indicou', (q.nome || '—') + (q.cliente_id ? ' (' + q.cliente_id + ')' : '') + (q.go_live ? ' · no ar desde ' + fmtData(q.go_live) : '')],
-          ['Indicada', (x.nome || '—') + (x.cliente_id ? ' (' + x.cliente_id + ')' : '') + (x.status ? ' · ' + x.status : '')], ['Código usado', i.codigo],
+          ['Indicada', (x.nome || '—') + (x.cliente_id ? ' (' + x.cliente_id + ')' : '') + (x.situacao_nome || x.status ? ' · ' + (x.situacao_nome || x.status) : '')], ['Código usado', i.codigo],
           ['O que bate', iguais.length ? ejunta(iguais).replace(/^./, s => s.toUpperCase()) + ' (o mesmo)' + (dif.length ? '. ' + ejunta(dif).replace(/^./, s => s.toUpperCase()) + ', diferentes.' : '.') : 'Nada.'],
           ['Primeira mensalidade', i.valor_primeira != null ? fmtReal(i.valor_primeira) + (i.desconto_valor ? ' (15% a menos: ' + fmtReal(i.desconto_valor) + ')' : '') : '—']]),
           el('div', { class: 'acoes mt' }, x.cliente_id ? btn('Abrir a ficha da ' + (x.nome || 'indicada'), () => irCliente(x.cliente_id, 'cobranca'), 'sec') : null))),

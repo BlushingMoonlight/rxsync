@@ -15,7 +15,7 @@ TELAS.financeiro = async (c, [sub, ...resto]) => {
       d.indicacoes ? cartaoIndicacoes(d.indicacoes) : null,
       d.receita_12_meses && d.receita_12_meses.length ? cartao('Receita no fim de cada mês', null, corpo(grafBarras(d.receita_12_meses.map(x => ({ r: fmtData(x.dia).slice(3), v: Number(x.receita_mensal) || 0 })), 'Receita mensal'))) : null,
       el('div', { class: 'grade-2 iguais' },
-        cartao('Pagantes', null, listaCli(d.pagantes, x => `${fmtReal(x.valor_no_mes)} · ${x.plano}`, 'cobranca')),
+        cartao('Pagantes', null, listaCli(d.pagantes, x => `${fmtReal(x.valor_no_mes)} · ${planoMostrado(x)}`, 'cobranca')),
         cartao('Em teste', null, listaCli(d.testes, x => 'até ' + fmtData(x.fim_teste), 'cobranca', 'Nenhuma clínica em teste.'))),
       el('div', { class: 'grade-2 iguais' },
         cartao('Aviso de atraso enviado', null, listaCli(d.aviso_atraso, x => 'desde ' + fmtData(x.desde), 'cobranca', 'Nenhum atraso.'), corpo(el('p', { class: 'mudo peq', text: 'Dias e valor do atraso vêm do Asaas e aparecem no resumo diário, em Avisos.' }))),
@@ -133,7 +133,7 @@ TELAS.uso = async c => {
       const proj = frac ? Math.round(x.mensagens_mes / frac) : 0;
       return el('li', {}, el('button', { class: 'linha', type: 'button', onclick: () => irCliente(x.cliente_id, 'recursos') }, el('div', { class: 'cresce' },
         el('div', { class: 't1', text: x.nome }), el('div', { class: 't2 num', text: `${fmtNum(x.mensagens_mes)} de ${fmtNum(x.franquia)}${x.franquia_padrao ? ' (padrão)' : ''} · projeção ${fmtNum(proj)}${x.limitar_franquia ? ' · limita na franquia' : ''}` }),
-        barraUso(x.mensagens_mes, x.franquia)), el('div', { class: 'direita' }, etq(x.plano || '—', 'info', true))));
+        barraUso(x.mensagens_mes, x.franquia)), el('div', { class: 'direita' }, etq(planoMostrado(x), 'info', true))));
     })) : vazio())));
 };
 
@@ -382,7 +382,7 @@ async function telaIndicacao(c, id) {
       i.decisao ? el('div', { class: 'aviso info' }, icone('info'), el('div', { text: (i.decisao === 'vale' ? 'Você disse que vale: ' : 'Você disse que não vale: ') + (i.decisao_motivo || '') })) : null,
       el('div', { class: 'grade-2 iguais' },
         cartao('Quem', null, corpo(dados([['Indicou', (q.nome || '—') + (q.cliente_id ? ' (' + q.cliente_id + ')' : '') + (q.go_live ? ' · no ar desde ' + fmtData(q.go_live) : '')],
-          ['Indicada', (x.nome || '—') + (x.cliente_id ? ' (' + x.cliente_id + ')' : '') + (x.status ? ' · ' + x.status : '')], ['Código usado', i.codigo],
+          ['Indicada', (x.nome || '—') + (x.cliente_id ? ' (' + x.cliente_id + ')' : '') + (x.situacao_nome || x.status ? ' · ' + (x.situacao_nome || x.status) : '')], ['Código usado', i.codigo],
           ['O que bate', iguais.length ? ejunta(iguais).replace(/^./, s => s.toUpperCase()) + ' (o mesmo)' + (dif.length ? '. ' + ejunta(dif).replace(/^./, s => s.toUpperCase()) + ', diferentes.' : '.') : 'Nada.'],
           ['Primeira mensalidade', i.valor_primeira != null ? fmtReal(i.valor_primeira) + (i.desconto_valor ? ' (15% a menos: ' + fmtReal(i.desconto_valor) + ')' : '') : '—']]),
           el('div', { class: 'acoes mt' }, x.cliente_id ? btn('Abrir a ficha da ' + (x.nome || 'indicada'), () => irCliente(x.cliente_id, 'cobranca'), 'sec') : null))),
