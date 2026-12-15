@@ -1,12 +1,12 @@
 ---
-titulo: Lista de espera e encaixe de consultas: como organizar
-titulo-busca: Lista de espera de consultas: como encaixar a vaga
-descricao: Como montar a lista de espera da clínica e oferecer a vaga que abriu, sem deixar o horário vazio. Veja a diferença entre lista e encaixe.
+titulo: Encaixe de consulta e lista de espera: como organizar
+titulo-busca: Encaixe de consulta e lista de espera: como fazer
+descricao: Encaixe de consulta e lista de espera no consultório: quando encaixar, como oferecer a vaga que abriu pelo WhatsApp e um modelo de mensagem.
 endereco: lista-de-espera-e-encaixe
 tema: agenda
-pesquisa-alvo: lista de espera de consultas e encaixe
+pesquisa-alvo: encaixe de consulta e lista de espera no consultório
 publicado-em: 2026-12-05
-revisado-em: 2026-12-11
+revisado-em: 2026-12-15
 rascunho: não
 relacionados: reduzir-faltas-consultorio, agendamento-pelo-whatsapp, mensagens-prontas-recepcao
 perguntas:
@@ -23,6 +23,8 @@ perguntas:
 chamada-titulo: Veja a lista de espera oferecendo a vaga
 chamada-texto: No teste grátis, você vê a assistente pôr o paciente na lista e oferecer a vaga que abrir.
 ---
+Na RXSync, no plano Gestão, a assistente põe o paciente na lista de espera pelo WhatsApp e oferece a vaga que abrir, a uma pessoa por vez; ela não faz encaixe no mesmo horário do mesmo médico.
+
 :::resposta-curta
 Lista de espera e encaixe resolvem coisas diferentes. A lista de espera guarda quem quer uma vaga e a oferece quando alguém desmarca; nos Estados Unidos, as listas automáticas dos sistemas de saúde com os resultados mais altos preencheram 38,8% das vagas oferecidas ([fonte: Woodcock e outros, JMIR, 2026](https://www.jmir.org/2026/1/e90091/XML)). O encaixe põe uma consulta a mais na agenda, por decisão do médico, e atrasa quem está marcado. Marcar a mais contando com a falta tem prova incerta.
 :::
