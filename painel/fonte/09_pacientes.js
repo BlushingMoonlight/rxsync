@@ -3,7 +3,7 @@
 const PAC = { busca: '', filtro: 'todos', pagina: 0, total: 0, itens: [], seq: 0, sujo: true, aviso: '', atual: null };
 const PAC_FRASE = 'O paciente pediu para voltar a receber os avisos';
 const PAC_ERROS = { nome: 'Escreva o nome do paciente (até 120 letras).', telefone: 'Informe o telefone com DDD (ex.: 48 99999-0000).', email: 'Confira o e-mail.', nascimento: 'Confira a data de nascimento.',
-  observacao: 'A observação pode ter até 300 letras.', nao_encontrado: 'Esse paciente não existe mais (pode ter sido juntado a outro ou excluído).', plano: 'O cadastro de pacientes faz parte do plano Gestão Inteligente.',
+  observacao: 'A observação pode ter até 300 letras.', nao_encontrado: 'Esse paciente não existe mais (pode ter sido juntado a outro ou excluído).', plano: 'O cadastro de pacientes faz parte do plano Gestão.',
   frase: 'A frase de confirmação não confere.', dados: 'Confira os dados e tente de novo.', interno: 'Não consegui agora. Tente de novo em instantes.' };
 const PAC_OBS_AVISO = 'Só informação administrativa (ex.: prefere a manhã, convênio, precisa de acessibilidade). Nunca escreva sintomas, diagnóstico, exames ou tratamento: a ficha clínica não fica aqui.';
 const pacErro = r => (r && (r.mensagem || PAC_ERROS[r.erro])) || PAC_ERROS.interno;
@@ -34,12 +34,12 @@ tela('pacientes', {
   entrar: () => { if (sem('pacientes')) return; if (PAC.sujo) pacListaCarregar(false); else pacListaRender(); }
 });
 function pacVitrine() {
-  return [cabTela('Pacientes'), el('div', { id: 'pacUpsell', class: 'cartao pad molde-f' }, el('p', {}, el('span', { class: 'selo-plano', text: 'Plano Gestão Inteligente' })),
+  return [cabTela('Pacientes'), el('div', { id: 'pacUpsell', class: 'cartao pad molde-f' }, el('p', {}, el('span', { class: 'selo-plano', text: 'Plano Gestão' })),
     el('h2', { class: 'tit-bloco pilha', text: 'Todos os seus pacientes num lugar só' }),
     el('p', { class: 'mudo', text: 'Encontre qualquer paciente pelo nome, pelo telefone ou pelo código, veja as consultas dele e mantenha o cadastro em ordem.' }),
     el('ul', { class: 'pilha' }, ['Busca pelo nome, pelo final do telefone ou pelo código do paciente', 'Ficha com e-mail, data de nascimento e as consultas futuras e passadas', 'Junta os cadastros repetidos da mesma pessoa',
       'Marca quem não quer receber avisos e exclui a pedido do paciente', 'Traz os pacientes do sistema que você usa hoje, por planilha, sem duplicar'].map(t => el('li', { text: t }))),
-    ehDono() ? el('div', { class: 'pilha' }, btn('Conhecer o plano Gestão Inteligente', () => ir('conta/assinatura'), 'pri plena')) : null,
+    ehDono() ? el('div', { class: 'pilha' }, btn('Conhecer o plano Gestão', () => ir('conta/assinatura'), 'pri plena')) : null,
     el('p', { class: 'dica', text: 'No seu plano, a assistente continua reconhecendo os pacientes, e eles aparecem nas consultas da Agenda.' })), el('div', { id: 'pacConteudo', hidden: true })];
 }
 function pacControles() {

@@ -80,7 +80,7 @@ const foneBonito = n => { const d = String(n || '').replace(/\D/g, ''); return d
 const ASSIN_PRECOS = {
   essencial: { nome: "Essencial", mensal: "299", parcelado: "269,10", avista: "2.990,00",
     itens: ['Atendimento 24 horas por texto e áudio', 'Agenda da RXSync e integração com o Reservio', 'Lembretes com confirmação', 'Painel com resultados', 'Até 3 pessoas da equipe no painel', 'Informações extras até 500 letras'] },
-  gestao: { nome: "Gestão Inteligente", mensal: "599", parcelado: "539,10", avista: "5.990,00",
+  gestao: { nome: "Gestão", mensal: "599", parcelado: "539,10", avista: "5.990,00",
     itens: ['Tudo do Essencial', 'Lista de espera e avaliação no Google', 'Avisos de retorno e convite para quem sumiu', 'Agenda por médico e perguntas antes de agendar', 'Leitura de fotos e PDFs e a aba Pacientes', 'Assistente de gestão', 'Informações extras até 2.000 letras', 'Em implantação: integração com sistema de gestão e acompanhamento de orçamentos'] }
 };
 const assinSufixo = forma => forma === 'avista' ? '/ano' : '/mês';

@@ -136,7 +136,7 @@
      "/assets/icones/rxsync-192.png 40x40 alt=\"\""
     ]
    },
-   "pesoKB": 302.2
+   "pesoKB": 303
   },
   "conectar.html": {
    "seo": {
@@ -2682,7 +2682,7 @@
          },
          {
           "@type": "Offer",
-          "name": "Gestão Inteligente (mensal)",
+          "name": "Gestão (mensal)",
           "price": "599.00",
           "priceCurrency": "BRL",
           "priceSpecification": {
@@ -2717,7 +2717,7 @@
          },
          {
           "@type": "Offer",
-          "name": "Gestão Inteligente (anual parcelado em 12 vezes)",
+          "name": "Gestão (anual parcelado em 12 vezes)",
           "price": "539.10",
           "priceCurrency": "BRL",
           "priceSpecification": {
@@ -2741,7 +2741,7 @@
          },
          {
           "@type": "Offer",
-          "name": "Gestão Inteligente (anual à vista)",
+          "name": "Gestão (anual à vista)",
           "price": "5990.00",
           "priceCurrency": "BRL"
          },
@@ -2777,7 +2777,7 @@
           "name": "Quanto custa?",
           "acceptedAnswer": {
            "@type": "Answer",
-           "text": "O Essencial custa R$ 299 por mês, e o Gestão Inteligente, R$ 599 por mês. No anual, o Essencial sai por 12x de R$ 269,10 ou R$ 2.990 à vista, e o Gestão Inteligente, por 12x de R$ 539,10 ou R$ 5.990 à vista. A Implantação completa, opcional, custa R$ 999, uma vez só. Os primeiros 7 dias são grátis, sem cartão."
+           "text": "O Essencial custa R$ 299 por mês, e o Gestão, R$ 599 por mês. No anual, o Essencial sai por 12x de R$ 269,10 ou R$ 2.990 à vista, e o Gestão, por 12x de R$ 539,10 ou R$ 5.990 à vista. A Implantação completa, opcional, custa R$ 999, uma vez só. Os primeiros 7 dias são grátis, sem cartão."
           }
          },
          {
@@ -2873,7 +2873,7 @@
           "name": "O que acontece no fim dos 7 dias?",
           "acceptedAnswer": {
            "@type": "Answer",
-           "text": "Durante o teste, você usa tudo do Gestão Inteligente. No fim, nada é cobrado sozinho: avisamos antes por e-mail, inclusive o que o plano que você escolheu não inclui. Para continuar, você paga a primeira mensalidade (e a Implantação completa, se você a contratou). Se não continuar, a assistente para e o atendimento volta a ser só da equipe; seus dados ficam guardados por 15 dias, para você voltar se quiser, e depois são apagados."
+           "text": "Durante o teste, você usa tudo do Gestão. No fim, nada é cobrado sozinho: avisamos antes por e-mail, inclusive o que o plano que você escolheu não inclui. Para continuar, você paga a primeira mensalidade (e a Implantação completa, se você a contratou). Se não continuar, a assistente para e o atendimento volta a ser só da equipe; seus dados ficam guardados por 15 dias, para você voltar se quiser, e depois são apagados."
           }
          },
          {
@@ -2935,7 +2935,7 @@
      "h3: Link de pagamento",
      "h3: A equipe assume quando quiser",
      "h3: Sua agenda ou a nossa",
-     "h3: No plano Gestão Inteligente",
+     "h3: No plano Gestão",
      "h3: Lista de espera Gestão",
      "h3: Avaliação no Google Gestão",
      "h3: Retornos e quem sumiu Gestão",
@@ -2950,7 +2950,7 @@
      "h3: IA com transferência informada",
      "h2: Preço fixo por mês, sem cobrança por mensagem.",
      "h3: Essencial",
-     "h3: Gestão Inteligente",
+     "h3: Gestão",
      "h3: Enterprise",
      "h3: Implantação completa (opcional): R$ 999, uma vez só",
      "h2: O que dizem as clínicas que já usam.",
@@ -2997,7 +2997,7 @@
      "/assets/fotos/celular-balcao-1x.webp 560x315 alt=\"Celular sobre a mesa de madeira de um consultório, com um estetoscópio apoiado na tela\""
     ]
    },
-   "pesoKB": 742.4
+   "pesoKB": 742.3
   },
   "onboarding.html": {
    "seo": {
@@ -3192,7 +3192,7 @@
      "/assets/icones/rxsync-192.png 40x40 alt=\"\""
     ]
    },
-   "pesoKB": 417.4
+   "pesoKB": 417.3
   },
   "parar-de-receber.html": {
    "seo": {
@@ -3230,7 +3230,7 @@
   "precos/index.html": {
    "seo": {
     "titulo": "Preços da RXSync: planos a partir de R$&nbsp;299/mês",
-    "descricao": "Essencial a R$&nbsp;299/mês e Gestão Inteligente a R$&nbsp;599/mês, sem cobrança por mensagem. Veja o que cada plano inclui e teste 7 dias grátis, sem cartão.",
+    "descricao": "Essencial a R$&nbsp;299/mês e Gestão a R$&nbsp;599/mês, sem cobrança por mensagem. Veja o que cada plano inclui e teste 7 dias grátis, sem cartão.",
     "canonical": "https://rxsync.com.br/precos/",
     "robots": "index, follow",
     "og": {
@@ -3266,7 +3266,7 @@
         "@id": "https://rxsync.com.br/precos/",
         "url": "https://rxsync.com.br/precos/",
         "name": "Preços da RXSync",
-        "description": "Os planos da RXSync, o preço de cada um e o que cada plano inclui: Essencial, Gestão Inteligente e Enterprise.",
+        "description": "Os planos da RXSync, o preço de cada um e o que cada plano inclui: Essencial, Gestão e Enterprise.",
         "inLanguage": "pt-BR",
         "isPartOf": {
          "@id": "https://rxsync.com.br/#site"
@@ -3328,7 +3328,7 @@
          },
          {
           "@type": "Offer",
-          "name": "Gestão Inteligente (mensal)",
+          "name": "Gestão (mensal)",
           "price": "599.00",
           "priceCurrency": "BRL",
           "priceSpecification": {
@@ -3363,7 +3363,7 @@
          },
          {
           "@type": "Offer",
-          "name": "Gestão Inteligente (anual parcelado em 12 vezes)",
+          "name": "Gestão (anual parcelado em 12 vezes)",
           "price": "539.10",
           "priceCurrency": "BRL",
           "priceSpecification": {
@@ -3387,7 +3387,7 @@
          },
          {
           "@type": "Offer",
-          "name": "Gestão Inteligente (anual à vista)",
+          "name": "Gestão (anual à vista)",
           "price": "5990.00",
           "priceCurrency": "BRL"
          },
@@ -3406,7 +3406,7 @@
      "h1: Preços da RXSync",
      "h2: Os planos",
      "h3: Essencial",
-     "h3: Gestão Inteligente",
+     "h3: Gestão",
      "h3: Enterprise",
      "h2: Compare os planos",
      "h2: Implantação completa (opcional): R$ 999, uma vez só",
@@ -3433,7 +3433,7 @@
     ],
     "imagens": []
    },
-   "pesoKB": 112.6
+   "pesoKB": 112.5
   },
   "privacidade.html": {
    "seo": {
@@ -3483,7 +3483,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 153
+   "pesoKB": 153.2
   },
   "termos/2026-10-v1.html": {
    "seo": {
@@ -4417,25 +4417,25 @@
    },
    "pesoKB": 505.7
   },
-  "termos/index.html": {
+  "termos/2026-12-v17.html": {
    "seo": {
-    "titulo": "Termos de Uso RXSync — versão 2026-12-v16",
-    "descricao": "Os Termos de Uso da RXSync na versão vigente: o serviço, o teste grátis, os planos e a cobrança, os dados e as responsabilidades da clínica e da RXSync.",
-    "canonical": "https://rxsync.com.br/termos/",
-    "robots": "index, follow",
+    "titulo": "Termos de Uso RXSync — versão 2026-12-v17",
+    "descricao": null,
+    "canonical": null,
+    "robots": "noindex, follow",
     "og": {
      "og:type": "website",
      "og:site_name": "RXSync",
      "og:locale": "pt_BR",
-     "og:url": "https://rxsync.com.br/termos/",
-     "og:title": "Termos de Uso RXSync — versão 2026-12-v16",
+     "og:url": "https://rxsync.com.br/termos/2026-12-v17.html",
+     "og:title": "Termos de Uso RXSync — versão 2026-12-v17",
      "og:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
      "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
      "og:image:width": "1200",
      "og:image:height": "630",
      "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
      "twitter:card": "summary_large_image",
-     "twitter:title": "Termos de Uso RXSync — versão 2026-12-v16",
+     "twitter:title": "Termos de Uso RXSync — versão 2026-12-v17",
      "twitter:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
      "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
     },
@@ -4475,6 +4475,65 @@
     "imagens": []
    },
    "pesoKB": 506
+  },
+  "termos/index.html": {
+   "seo": {
+    "titulo": "Termos de Uso RXSync — versão 2026-12-v17",
+    "descricao": "Os Termos de Uso da RXSync na versão vigente: o serviço, o teste grátis, os planos e a cobrança, os dados e as responsabilidades da clínica e da RXSync.",
+    "canonical": "https://rxsync.com.br/termos/",
+    "robots": "index, follow",
+    "og": {
+     "og:type": "website",
+     "og:site_name": "RXSync",
+     "og:locale": "pt_BR",
+     "og:url": "https://rxsync.com.br/termos/",
+     "og:title": "Termos de Uso RXSync — versão 2026-12-v17",
+     "og:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Termos de Uso RXSync — versão 2026-12-v17",
+     "twitter:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [],
+    "titulos": [
+     "h1: Termos de Uso e Condições de Contratação",
+     "h1: 1. ACEITE ELETRÔNICO E PROVA DA CONTRATAÇÃO",
+     "h1: 2. DEFINIÇÕES",
+     "h1: 3. OBJETO E NATUREZA DA RELAÇÃO",
+     "h1: 4. PLANOS, PREÇOS E MODALIDADES",
+     "h1: 5. ESCOPO E FASES DE EXECUÇÃO",
+     "h1: 6. OBRIGAÇÕES DA RXSYNC",
+     "h1: 7. OBRIGAÇÕES DO CLIENTE",
+     "h1: 8. LIMITES DE ATUAÇÃO DA INTELIGÊNCIA ARTIFICIAL",
+     "h1: 9. APROVAÇÃO DE CONTEÚDO PELO RESPONSÁVEL TÉCNICO",
+     "h1: 10. CANAL DE MENSAGERIA E RISCO DE BLOQUEIO",
+     "h1: 11. PAGAMENTO, REAJUSTE E INADIMPLEMENTO",
+     "h1: 12. NÍVEL DE SERVIÇO",
+     "h1: 13. PROTEÇÃO DE DADOS PESSOAIS",
+     "h1: 14. CONFIDENCIALIDADE",
+     "h1: 15. PROPRIEDADE INTELECTUAL",
+     "h1: 16. LIMITAÇÃO DE RESPONSABILIDADE",
+     "h1: 17. INDENIDADE",
+     "h1: 18. VIGÊNCIA, CANCELAMENTO E RENOVAÇÃO",
+     "h1: 19. TRANSIÇÃO DE SAÍDA",
+     "h1: 20. ALTERAÇÕES DESTES TERMOS",
+     "h1: 21. DISPOSIÇÕES GERAIS",
+     "h1: ANEXO I — ESCOPO FUNCIONAL POR PLANO",
+     "h1: ANEXO II — ACORDO DE TRATAMENTO DE DADOS PESSOAIS",
+     "h1: ANEXO III — NÍVEL DE SERVIÇO E SUPORTE",
+     "h1: ANEXO IV — INSUMOS E RESPONSABILIDADES DE IMPLANTAÇÃO",
+     "h1: ANEXO V — PROGRAMA DE INDICAÇÃO"
+    ],
+    "marcas": [],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 506.4
   },
   "teste.html": {
    "seo": {

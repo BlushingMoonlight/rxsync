@@ -15,9 +15,9 @@ const LINK_REENVIADO = { painel: 'Endereço do painel reenviado', conectar: 'Lin
 const nomeEvento = x => x.evento === 'cobranca_pix_combinado' ? (x.detalhe && x.detalhe.valor === 'NAO' ? 'Pix combinado desmarcado' : 'Pix combinado marcado')
   : x.evento === 'link_reenviado' && x.detalhe && LINK_REENVIADO[x.detalhe.link] ? LINK_REENVIADO[x.detalhe.link] : (NOMES_EVENTO[x.evento] || x.evento);
 const DESFAZIVEIS = ['edicao_limites', 'chave_api_criada', 'edicao_assistente', 'edicao_configuracoes', 'edicao_recursos', 'recurso_liberado'];
-const resumoDetalhe = d => { if (!d || typeof d !== 'object') return ''; const p = []; if (d.cliente_id) p.push(d.cliente_id); if (d.chave) p.push(`${d.chave}: ${d.antes} → ${d.depois}`); if (d.motivo) p.push(d.motivo); if (d.como) p.push(d.como);
+const resumoDetalhe = d => { if (!d || typeof d !== 'object') return ''; const p = []; if (d.cliente_id) p.push(d.cliente_id); if (d.chave) p.push(`${d.chave}: ${nomeNoRegistro(d.antes)} → ${nomeNoRegistro(d.depois)}`); if (d.motivo) p.push(d.motivo); if (d.como) p.push(d.como);
   if (d.finalidade) p.push(d.finalidade === 'senha' ? 'troca de senha' : 'entrada'); if (d.prefixo) p.push(d.prefixo + '…');
-  if (d.antes && d.depois && typeof d.antes === 'object') p.push(Object.keys(d.depois).map(k => `${k}: ${d.antes[k] ?? '—'} → ${d.depois[k] ?? '—'}`).join(', ')); return p.join(' · '); };
+  if (d.antes && d.depois && typeof d.antes === 'object') p.push(Object.keys(d.depois).map(k => `${k}: ${nomeNoRegistro(d.antes[k]) ?? '—'} → ${nomeNoRegistro(d.depois[k]) ?? '—'}`).join(', ')); return p.join(' · '); };
 
 TELAS.seguranca = async (c, [aba]) => {
   const registro = aba === 'registro';

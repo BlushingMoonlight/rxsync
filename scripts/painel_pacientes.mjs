@@ -56,7 +56,7 @@ function responder(url, h, b) {
   chamadas.push({ caminho, acao: b.acao, sessao: h['x-rxsync-painel'] || '', dados: b.dados || {} });
   if (caminho === 'painel-entrada') return b.acao === 'termos_estado' ? { ok: true, pendente: false, papel: estado.papel } : { ok: true };
   if (caminho !== 'autoedicao') return { ok: true, data: [] };
-  if (b.acao === 'abrir') return { ok: true, papel: estado.papel, editaveis: { nome_exibicao: 'Clínica Teste Pacientes', fuso_horario: 'America/Sao_Paulo' }, somenteLeitura: { plano: estado.recurso ? 'Gestão Inteligente' : 'Essencial' },
+  if (b.acao === 'abrir') return { ok: true, papel: estado.papel, editaveis: { nome_exibicao: 'Clínica Teste Pacientes', fuso_horario: 'America/Sao_Paulo' }, somenteLeitura: { plano: estado.recurso ? 'Gestão' : 'Essencial' },
     recursos: Object.fromEntries(['documentos', 'fila', 'pesquisa', 'reconhecer', 'tipo_visita', 'empilhamento', 'preconsulta', 'medicos', 'relacionamento', 'assistente_dono'].map(k => [k, false]).concat([['pacientes', estado.recurso]])), limite_catalogo: 500 };
   const r = banco(b.acao, b.dados || {});
   return r ? { ok: true, data: r } : { ok: true, data: [] };

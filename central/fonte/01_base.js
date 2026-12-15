@@ -170,6 +170,9 @@ function mostrarSegredo(titulo, valor, texto) {
 }
 
 // ---------------------------------------------------------------- níveis de confirmação (DEC-066)
+// O nome do plano no registro antigo (rxsync-sistema DEC-403): o gravado ("Gestao") e o nome que saiu ("Gestão Inteligente")
+// aparecem como "Gestão", no Registro e nos avisos antigos. Só o que é mostrado; o que está guardado não muda.
+const nomeNoRegistro = v => v == null ? v : String(v).replace(/Gest[aã]o Inteligente/g, 'Gest\u00e3o').replace(/\bGestao\b/g, 'Gest\u00e3o');
 // A tabela vem do servidor (config.niveis). Nível 1: só Salvar. Nível 2: antes/depois + Confirmar. Nível 3: + nome da clínica.
 function nivelDe(acao, d) {
   d = d || {};

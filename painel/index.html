@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nVMBqJsE+0X0GFfKimYmEU7vOR354C9HEri1aspDBOQ=' 'self'; style-src 'sha256-4ly/Bg0TFuqWeeT1NUCyGYOOthCaM6WjRayO1FhUiiQ=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://brasilapi.com.br; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-o3TGFAq4XQF2GuhB6OWUnxxS2pZFNrHqwSAQ2QCP79w=' 'self'; style-src 'sha256-4ly/Bg0TFuqWeeT1NUCyGYOOthCaM6WjRayO1FhUiiQ=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://brasilapi.com.br; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -576,7 +576,7 @@ body.com-assuntos #telas > section:not(.assuntos) .duas-ipad > * + * { margin-to
       <div class="campo"><label for="entCodNova">Código de 6 dígitos (chegou no e-mail)</label><input class="entrada codigo" id="entCodNova" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></div>
       <div class="campo"><label for="entSenhaNova">Senha nova (10 caracteres ou mais)</label><input class="entrada" id="entSenhaNova" type="password" autocomplete="new-password"></div>
       <div class="campo"><label for="entSenhaNova2">Repita a senha</label><input class="entrada" id="entSenhaNova2" type="password" autocomplete="new-password"></div>
-      <label class="marcar" id="entTermosRot" hidden><input id="entTermos" type="checkbox"><span>Li e aceito os <a id="entTermosLink" href="/termos/2026-12-v16.html" target="_blank" rel="noopener">Termos de Uso</a>, versão <span id="entTermosVer">2026-12-v16</span>.</span></label>
+      <label class="marcar" id="entTermosRot" hidden><input id="entTermos" type="checkbox"><span>Li e aceito os <a id="entTermosLink" href="/termos/2026-12-v17.html" target="_blank" rel="noopener">Termos de Uso</a>, versão <span id="entTermosVer">2026-12-v17</span>.</span></label>
       <label class="marcar"><input id="entLembrarNova" type="checkbox"><span>Lembrar este aparelho (até 90 dias). Não marque num aparelho de outra pessoa.</span></label>
       <button class="btn pri plena" type="submit">Salvar a senha e entrar</button>
       <div class="links"><button type="button" class="link link-entrada" data-ent="voltar">Voltar</button></div>
@@ -646,7 +646,7 @@ body.com-assuntos #telas > section:not(.assuntos) .duas-ipad > * + * { margin-to
 const BASE = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/';
 const EP = { e24: BASE + 'autoedicao', e29: BASE + 'painel-entrada', e13: BASE + 'assistente-dono', e12: BASE + 'integracao-agenda', e23: BASE + 'conectar', e32: BASE + 'pagamento-clinica' };
 const ORIGEM = 'rxsync-site-2026';
-const VERSAO_TERMOS = '2026-12-v16';
+const VERSAO_TERMOS = '2026-12-v17';
 if (window.top !== window.self) { document.body.textContent = 'O painel não abre dentro de outra página.'; throw new Error('moldura'); }
 const $ = id => document.getElementById(id);
 function el(tag, props, ...filhos) {
@@ -1279,9 +1279,9 @@ const CAMPOS = [
 {"key": "resp_tecnico_conselho", "grupo": "contato", "tipo": "text", "label": "Registro no conselho", "hint": "", "ph": "CRM-SC 12345"},
 {"key": "usuarios_painel", "grupo": "contato", "tipo": "textarea", "label": "Quem atende no WhatsApp", "hint": "Nomes de quem da equipe responde os pacientes.", "ph": "Carla (recepção), Dr. Pedro"},
 {"key": "sistema_gestao", "grupo": "contato", "tipo": "text", "label": "Sistema de gestão que vocês usam", "hint": "", "ph": "Feegow, iClinic, planilha..."},
-{"key": "assistente_dono_ativa", "grupo": "gestao", "tipo": "switch", "gestao": true, "label": "Assistente de gestão", "hint": "Converse com ele aqui no painel, pelo balão, no canto de baixo. No plano Gestão Inteligente, também pelo WhatsApp da clínica, a partir dos números abaixo."},
+{"key": "assistente_dono_ativa", "grupo": "gestao", "tipo": "switch", "gestao": true, "label": "Assistente de gestão", "hint": "Converse com ele aqui no painel, pelo balão, no canto de baixo. No plano Gestão, também pelo WhatsApp da clínica, a partir dos números abaixo."},
 {"key": "dono_whatsapp", "grupo": "gestao", "tipo": "text", "gestao": true, "depende": "assistente_dono_ativa", "label": "Números autorizados", "hint": "Até 3 celulares, separados por vírgula. Quem escreve desses números vê a agenda e os dados dos pacientes, então cadastre só pessoas de confiança.", "ph": "(48) 99999-0000"},
-{"key": "dono_pode_editar", "grupo": "gestao", "tipo": "switch", "gestao": true, "depende": "assistente_dono_ativa", "label": "Pode fazer alterações", "hint": "Marcar, remarcar, bloquear horários, mudar a grade, mudar os ajustes do painel (o que a assistente sabe e faz, as regras da agenda, as mensagens automáticas) e, no plano Gestão Inteligente, avisar pacientes. Ele sempre mostra o que vai mudar e só muda depois da sua confirmação. Ficam só no painel: este assistente, o link de pagamento, o telefone de urgência, o WhatsApp dos avisos, o e-mail da conta, o responsável técnico, a equipe, o plano e o WhatsApp da clínica."},
+{"key": "dono_pode_editar", "grupo": "gestao", "tipo": "switch", "gestao": true, "depende": "assistente_dono_ativa", "label": "Pode fazer alterações", "hint": "Marcar, remarcar, bloquear horários, mudar a grade, mudar os ajustes do painel (o que a assistente sabe e faz, as regras da agenda, as mensagens automáticas) e, no plano Gestão, avisar pacientes. Ele sempre mostra o que vai mudar e só muda depois da sua confirmação. Ficam só no painel: este assistente, o link de pagamento, o telefone de urgência, o WhatsApp dos avisos, o e-mail da conta, o responsável técnico, a equipe, o plano e o WhatsApp da clínica."},
 {"key": "briefing_horario", "grupo": "gestao", "tipo": "select", "gestao": true, "depende": "assistente_dono_ativa", "label": "Resumo da agenda no WhatsApp", "hint": "Chega nos números autorizados.", "opcoes": [["", "Não enviar"], ["6", "Às 6h, com a agenda do dia"], ["7", "Às 7h, com a agenda do dia"], ["8", "Às 8h, com a agenda do dia"], ["9", "Às 9h, com a agenda do dia"], ["10", "Às 10h, com a agenda do dia"], ["12", "Às 12h, com a agenda do dia"], ["18", "Às 18h, com a agenda de amanhã"], ["19", "Às 19h, com a agenda de amanhã"], ["20", "Às 20h, com a agenda de amanhã"], ["21", "Às 21h, com a agenda de amanhã"]]},
 {"key": "briefing_dias", "grupo": "gestao", "tipo": "select", "gestao": true, "depende": "assistente_dono_ativa", "label": "Dias do resumo", "hint": "", "opcoes": [["", "Segunda a sexta"], ["todos", "Todos os dias"], ["com_consulta", "Só quando houver consulta"]]},
 {"key": "func_documentos", "grupo": "funcoes", "tipo": "switch", "gestao": true, "label": "Leitura de fotos e PDFs", "hint": "A assistente entende documentos que o paciente envia, como pedido de exame e receita."},
@@ -1455,7 +1455,7 @@ plano ? travaPlano(op.beneficio) : null,
 el('div', { class: 'cartao campos' }, ks.map(k => campoEl(k)))];
 }
 function travaPlano(beneficio) {
-return el('div', { class: 'trava' }, icone('cadeado'), el('div', { class: 'tx' }, el('strong', { text: 'Recurso do plano Gestão Inteligente. ' }),
+return el('div', { class: 'trava' }, icone('cadeado'), el('div', { class: 'tx' }, el('strong', { text: 'Recurso do plano Gestão. ' }),
 beneficio || 'Com ele, a assistente faz mais pela clínica.', el('div', {}, ehDono() ? btn('Conhecer o plano Gestão', () => ir('conta/assinatura'), 'sec') : null)));
 }
 function aplicarFuso(v) { if (!v || v === TZ) return; TZ = v; if (typeof calRef !== 'undefined') { calRef = hojeLocal(); agCarregar(); } }
@@ -1525,7 +1525,7 @@ el('div', { class: 'numeros' }, indicador('Conversas', fmtNum(a.conversas), 'pes
 indicador('Confirmaram presença', a.com_lembrete ? a.presenca_confirmada + ' de ' + a.com_lembrete : '—', 'responderam ao lembrete')),
 el('div', { class: 'pilha' }, btn('Ver resultados', () => ir('resultados'), 'sec', 'grafico')));
 const colLado = [numeros, sem('assistente_dono') && !HOJE.semGestaoFechado && ehDono() ? el('div', { class: 'cartao pad bloco' }, el('p', { class: 'tit-bloco' }, el('span', { class: 'selo-plano', text: 'Gestão' }), 'Assistente de gestão no WhatsApp'),
-el('p', { class: 'mudo', text: 'Pergunte sobre a agenda e peça mudanças pelo seu WhatsApp, sem abrir o painel, e receba o resumo do dia. Faz parte do plano Gestão Inteligente. Pelo painel, o assistente já está no seu plano, no balão do canto.' }),
+el('p', { class: 'mudo', text: 'Pergunte sobre a agenda e peça mudanças pelo seu WhatsApp, sem abrir o painel, e receba o resumo do dia. Faz parte do plano Gestão. Pelo painel, o assistente já está no seu plano, no balão do canto.' }),
 el('div', { class: 'linha-botoes pilha' }, btn('Conhecer o plano', () => ir('conta/assinatura'), 'sec'), btn('Fechar', () => { HOJE.semGestaoFechado = true; hojeRender(); }, 'fant'))) : null,
 comPassos ? null : el('div', { class: 'bloco', id: 'appBloco', hidden: true }, el('h2', { text: 'Neste aparelho' }), appBox)];
 trocar(box, blocos, el('div', { class: 'ini-colunas' }, el('div', {}, colPrincipal), el('div', {}, colLado)));
@@ -2100,7 +2100,7 @@ if (res.erro === 'conflito' || res.erro === 'fora_da_grade') forcaLbl.hidden = f
 trocar(erro, aviso('perigo', res.erro === 'conflito' ? 'Já existe uma consulta nesse horário. Para marcar mesmo assim, marque "Permitir encaixe" e salve de novo.'
 : res.erro === 'fora_da_grade' ? foraTxt(res) + ' Para marcar mesmo assim, marque "Permitir encaixe" e salve de novo.'
 : res.erro === 'medico' ? 'Esse médico foi removido. Escolha outro médico ou "Sem médico".' : res.erro === 'tipo_obrigatorio' ? 'Escolha o tipo de consulta.'
-: res.erro === 'tipo' ? 'Esse tipo de consulta não vale para este médico. Escolha outro tipo.' : res.erro === 'telefone' ? 'Esta consulta tem telefone: ele não pode ficar vazio.' : res.erro === 'plano' ? (res.mensagem || 'Recurso do plano Gestão Inteligente.') : 'Confira o nome, o telefone e o horário.'));
+: res.erro === 'tipo' ? 'Esse tipo de consulta não vale para este médico. Escolha outro tipo.' : res.erro === 'telefone' ? 'Esta consulta tem telefone: ele não pode ficar vazio.' : res.erro === 'plano' ? (res.mensagem || 'Recurso do plano Gestão.') : 'Confira o nome, o telefone e o horário.'));
 } catch (e) { salvar.disabled = false; salvar.textContent = rsvHora ? 'Salvar ' + rsvHora : 'Salvar'; trocar(erro, aviso('perigo', 'Não foi salvo: sem conexão. Tente de novo.')); }
 });
 }
@@ -3056,7 +3056,7 @@ d24('agenda_importacao_desfazer', { id: i.id }).then(r => { rapida(r && r.ok ? p
 const PAC = { busca: '', filtro: 'todos', pagina: 0, total: 0, itens: [], seq: 0, sujo: true, aviso: '', atual: null };
 const PAC_FRASE = 'O paciente pediu para voltar a receber os avisos';
 const PAC_ERROS = { nome: 'Escreva o nome do paciente (até 120 letras).', telefone: 'Informe o telefone com DDD (ex.: 48 99999-0000).', email: 'Confira o e-mail.', nascimento: 'Confira a data de nascimento.',
-observacao: 'A observação pode ter até 300 letras.', nao_encontrado: 'Esse paciente não existe mais (pode ter sido juntado a outro ou excluído).', plano: 'O cadastro de pacientes faz parte do plano Gestão Inteligente.',
+observacao: 'A observação pode ter até 300 letras.', nao_encontrado: 'Esse paciente não existe mais (pode ter sido juntado a outro ou excluído).', plano: 'O cadastro de pacientes faz parte do plano Gestão.',
 frase: 'A frase de confirmação não confere.', dados: 'Confira os dados e tente de novo.', interno: 'Não consegui agora. Tente de novo em instantes.' };
 const PAC_OBS_AVISO = 'Só informação administrativa (ex.: prefere a manhã, convênio, precisa de acessibilidade). Nunca escreva sintomas, diagnóstico, exames ou tratamento: a ficha clínica não fica aqui.';
 const pacErro = r => (r && (r.mensagem || PAC_ERROS[r.erro])) || PAC_ERROS.interno;
@@ -3085,12 +3085,12 @@ el('div', { class: 'item-lado', id: 'pacLado', hidden: true })))],
 entrar: () => { if (sem('pacientes')) return; if (PAC.sujo) pacListaCarregar(false); else pacListaRender(); }
 });
 function pacVitrine() {
-return [cabTela('Pacientes'), el('div', { id: 'pacUpsell', class: 'cartao pad molde-f' }, el('p', {}, el('span', { class: 'selo-plano', text: 'Plano Gestão Inteligente' })),
+return [cabTela('Pacientes'), el('div', { id: 'pacUpsell', class: 'cartao pad molde-f' }, el('p', {}, el('span', { class: 'selo-plano', text: 'Plano Gestão' })),
 el('h2', { class: 'tit-bloco pilha', text: 'Todos os seus pacientes num lugar só' }),
 el('p', { class: 'mudo', text: 'Encontre qualquer paciente pelo nome, pelo telefone ou pelo código, veja as consultas dele e mantenha o cadastro em ordem.' }),
 el('ul', { class: 'pilha' }, ['Busca pelo nome, pelo final do telefone ou pelo código do paciente', 'Ficha com e-mail, data de nascimento e as consultas futuras e passadas', 'Junta os cadastros repetidos da mesma pessoa',
 'Marca quem não quer receber avisos e exclui a pedido do paciente', 'Traz os pacientes do sistema que você usa hoje, por planilha, sem duplicar'].map(t => el('li', { text: t }))),
-ehDono() ? el('div', { class: 'pilha' }, btn('Conhecer o plano Gestão Inteligente', () => ir('conta/assinatura'), 'pri plena')) : null,
+ehDono() ? el('div', { class: 'pilha' }, btn('Conhecer o plano Gestão', () => ir('conta/assinatura'), 'pri plena')) : null,
 el('p', { class: 'dica', text: 'No seu plano, a assistente continua reconhecendo os pacientes, e eles aparecem nas consultas da Agenda.' })), el('div', { id: 'pacConteudo', hidden: true })];
 }
 function pacControles() {
@@ -3514,7 +3514,7 @@ const foneBonito = n => { const d = String(n || '').replace(/\D/g, ''); return d
 const ASSIN_PRECOS = {
 essencial: { nome: "Essencial", mensal: "299", parcelado: "269,10", avista: "2.990,00",
 itens: ['Atendimento 24 horas por texto e áudio', 'Agenda da RXSync e integração com o Reservio', 'Lembretes com confirmação', 'Painel com resultados', 'Até 3 pessoas da equipe no painel', 'Informações extras até 500 letras'] },
-gestao: { nome: "Gestão Inteligente", mensal: "599", parcelado: "539,10", avista: "5.990,00",
+gestao: { nome: "Gestão", mensal: "599", parcelado: "539,10", avista: "5.990,00",
 itens: ['Tudo do Essencial', 'Lista de espera e avaliação no Google', 'Avisos de retorno e convite para quem sumiu', 'Agenda por médico e perguntas antes de agendar', 'Leitura de fotos e PDFs e a aba Pacientes', 'Assistente de gestão', 'Informações extras até 2.000 letras', 'Em implantação: integração com sistema de gestão e acompanhamento de orçamentos'] }
 };
 const assinSufixo = forma => forma === 'avista' ? '/ano' : '/mês';

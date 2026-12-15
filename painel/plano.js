@@ -101,7 +101,7 @@
     const nomeVal = a.implantacao_valor ? ' (R$\u00a0' + a.implantacao_valor + ', opcional, uma vez só)' : ' (opcional, uma vez só)';
     trocar(box, el('p', { class: 'subtitulo', text: 'O teste grátis vai até ' + a.trial_fim + '. A primeira cobrança vence em ' + (a.primeira_cobranca || a.trial_fim) + ', e nada é cobrado antes de você tocar em "Ir para o pagamento".' }),
       el('div', { class: 'form' },
-        segDe('Plano', 'plnPlano', [['essencial', 'Essencial'], ['gestao', 'Gestão Inteligente']], 'plano'),
+        segDe('Plano', 'plnPlano', [['essencial', 'Essencial'], ['gestao', 'Gestão']], 'plano'),
         segDe('Ciclo', 'plnForma', [['mensal', 'Mensal'], ['parcelado', 'Anual em 12x'], ['avista', 'Anual à vista']], 'forma'),
         el('div', { class: 'campo' }, precoTxt, itens),
         el('div', { class: 'campo' }, el('label', { for: 'plnDoc', text: 'CPF ou CNPJ de quem paga' }), F.documento, docDica, msg.documento),

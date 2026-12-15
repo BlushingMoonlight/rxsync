@@ -23,7 +23,7 @@ function responder(url, h, b) {
   const caminho = url.slice(N8N.length);
   chamadas.push({ caminho, acao: b.acao, dados: b.dados || b });
   if (caminho === 'autoedicao' && b.acao === 'abrir') return { ok: true, editaveis: { nome_exibicao: 'Clínica Teste', fuso_horario: 'America/Sao_Paulo', func_preconsulta: estado.pre,
-    func_reservio: estado.reservio, func_preconsulta_reservio: estado.preRsv }, somenteLeitura: { plano: 'Gestão Inteligente' }, recursos: Object.fromEntries(RECURSOS.map(k => [k, true])), limite_catalogo: 500 };
+    func_reservio: estado.reservio, func_preconsulta_reservio: estado.preRsv }, somenteLeitura: { plano: 'Gestão' }, recursos: Object.fromEntries(RECURSOS.map(k => [k, true])), limite_catalogo: 500 };
   if (caminho === 'autoedicao' && b.acao === 'salvar') { if ('func_preconsulta_reservio' in (b.dados || {})) estado.preRsv = b.dados.func_preconsulta_reservio; return { ok: true, mensagem: 'Salvo!' }; }
   if (caminho === 'autoedicao' && b.acao === 'agenda_medicos_listar') return { ok: true, data: { modo_medicos: false, reservio_ativo: false, funcoes_padrao: { agendamento: true },
     medicos: [{ id: 1, nome: 'Dra. Ana', ativo: true, funcoes: {}, tipos: [{ id: 7, nome: 'Primeira consulta', ativo: true }], grade: [] }] } };
