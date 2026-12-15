@@ -293,17 +293,22 @@ function abaRecursos(c, x) {
   const comp = x.completa || null;
   if (comp) {
     const rec = comp.recursos || {}, libs = (comp.liberacoes || []).filter(l => l.em_vigor), essencial = /^essencial/i.test(String(x.plano || '').trim());
+    // DEC-392: no teste grátis em curso (a mesma regra da rx_teste_em_curso, sql/209), a liberação fica marcada qualquer
+    // que seja o plano escolhido e passa a valer sozinha quando a clínica fica num plano sem o recurso.
+    const emTeste = x.modalidade === 'teste' && !['Teste encerrado', 'Suspenso', 'Cancelado', 'Dados apagados'].includes(String(x.status || '').trim());
+    const liberados = rec.liberados || [];
     const acoes = [];
-    if (ligada('liberar_recursos') && essencial) acoes.push(btn('Liberar um recurso', () => {
-      const ops = (comp.liberaveis || []).filter(k => !rec[k]).map(k => [k, RECURSOS_NOMES[k] || k]);
+    if (ligada('liberar_recursos') && (essencial || emTeste)) acoes.push(btn('Liberar um recurso', () => {
+      const ops = (comp.liberaveis || []).filter(k => !liberados.includes(k) && (emTeste || !rec[k])).map(k => [k, RECURSOS_NOMES[k] || k]);
       if (!ops.length) { rapida('Todos os recursos já estão liberados.'); return; }
       fazer('recurso_liberar', { cliente_id: x.cliente_id }, { titulo: 'Liberar recurso para ' + x.nome, ok: 'Recurso liberado.',
-        texto: 'Os recursos do Enterprise (API, avisos de eventos, envio de mensagens) não se liberam: troque o plano. A chave do recurso em "O que ela faz" continua valendo.',
+        texto: (emTeste ? 'No teste, a clínica já usa tudo do Gestão. A liberação fica marcada e passa a valer sozinha se ela escolher um plano sem o recurso. ' : '')
+          + 'Os recursos do Enterprise (API, avisos de eventos, envio de mensagens) não se liberam: troque o plano. A chave do recurso em "O que ela faz" continua valendo.',
         campos: [{ k: 'recurso', rot: 'Recurso', opcoes: ops }, { k: 'ate', rot: 'Até (vazio = sem data de fim)', tipo: 'date', min: somaDias(hojeISO(), 1) }, MOTIVO] });
     }, 'pri'));
     anexar(c, cartao('Recursos', null, el('ul', { class: 'lista' }, Object.keys(RECURSOS_NOMES).map(k => el('li', {}, el('div', { class: 'linha' },
       el('div', { class: 'cresce t1', text: RECURSOS_NOMES[k] }),
-      el('div', { class: 'direita' }, etq(rec[k] ? (essencial && (rec.liberados || []).includes(k) ? 'liberado' : 'pelo plano') : 'não', rec[k] ? 'ok' : '')))))),
+      el('div', { class: 'direita' }, etq(rec[k] ? ((essencial || emTeste) && liberados.includes(k) ? 'liberado' : 'pelo plano') : 'não', rec[k] ? 'ok' : '')))))),
       corpo(el('p', { class: 'mudo peq', text: 'Informações extras: até ' + fmtNum(rec.info_extra) + ' letras.' }), acoes.length ? el('div', { class: 'acoes' }, acoes) : null)));
     if (libs.length) anexar(c, cartao('Liberações em vigor', null, el('ul', { class: 'lista' }, libs.map(l => el('li', {}, el('div', { class: 'linha' }, el('div', { class: 'cresce' },
       el('div', { class: 't1', text: RECURSOS_NOMES[l.recurso] || l.recurso }), el('div', { class: 't2', text: 'desde ' + fmtData(l.liberado_em) + (l.ate ? ' · até ' + fmtData(l.ate) : ' · sem data de fim') + ' · ' + (l.motivo || '') })),
