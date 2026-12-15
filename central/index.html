@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mw9bG4uYu8wnqtuu8iLhigzMNGfD2e3mY9wikVxso00='; style-src 'sha256-CiObPOkA90KgOc8+ejHphZNvhSUXiW9874hZHOI2koQ='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vBA3gEVx8ZkUmsV1gu5+S9cLWywCOG7KqK7vTOi7neo='; style-src 'sha256-CiObPOkA90KgOc8+ejHphZNvhSUXiW9874hZHOI2koQ='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -1887,6 +1887,11 @@ TELAS.avisos = async (c, [cat]) => {
       a.texto ? el('p', { class: 'aviso-texto', text: a.texto }) : null),
     el('div', { class: 'direita pilha-peq' },
       a.cliente_id && /^CLI-/.test(a.cliente_id) ? btn('Abrir a clínica', () => irCliente(a.cliente_id), 'fant') : null,
+      // rxsync-sistema DEC-401 (sql/217): a falha aberta do e-mail de cobrança que não foi ao Asaas fecha à mão, depois da troca
+      // feita à mão no Asaas; o servidor diz qual (fecha_a_mao). As outras falhas só fecham quando o workflow volta a funcionar.
+      a.fecha_a_mao ? btn('Já troquei no Asaas', () => fazer('falha_feita_mao', { id: a.id }, { nivel: 2, titulo: 'Fechar a falha do e-mail de cobrança',
+        texto: 'Confirme só se você já trocou o e-mail de cobrança desta clínica à mão no Asaas. A falha fecha na próxima hora, com o aviso "Voltou a funcionar".',
+        botao: 'Já troquei no Asaas' }), 'sec') : null,
       btn('Apagar', async () => { const x = await chamar('aviso_apagar', { id: a.id }); rapida(x.mensagem || (x.ok ? 'Aviso apagado.' : 'Não consegui.')); rotear(); }, 'fant'))));
   // Em Falhas, o "lido" é só "Já vi": não resolve a falha, que só volta a funcionar com 3 rodadas com sucesso seguidas (rxsync-sistema DEC-349).
   const jaVi = cat === 'falhas';

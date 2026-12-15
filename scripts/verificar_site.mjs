@@ -114,7 +114,7 @@ function conferirP12(nome, css, pagina) {
     // As indicações (rxsync-sistema sql/147, DEC-297): indicacao_marcar é nível 1, com o motivo, conferido pela rx_central_indicacoes (como os leads).
     const NIVEIS = { 1: ['indicacao_marcar', 'lead_marcar', 'lead_encerrar', 'cliente_editar_assistente', 'cliente_editar_configuracoes', 'cliente_editar_recursos', 'editar_limites', 'franquia_aviso_registrar', 'chave_api_limites', 'asaas_foto_atualizar', 'ligar_chave',
         'custo_ia_preco_salvar'],
-      2: ['avisos_apagar_lidos', 'situacao_pausar', 'situacao_retomar', 'situacao_reativar', 'cancelamento_desfazer', 'link_painel_reenviar', 'link_conectar_reenviar', 'reenviar_onboarding', 'recurso_liberar', 'recurso_revogar',
+      2: ['avisos_apagar_lidos', 'falha_feita_mao', 'situacao_pausar', 'situacao_retomar', 'situacao_reativar', 'cancelamento_desfazer', 'link_painel_reenviar', 'link_conectar_reenviar', 'reenviar_onboarding', 'recurso_liberar', 'recurso_revogar',
         'chave_api_criar', 'aviso_destino_definir', 'aviso_destino_desligar', 'desfazer', 'sair_todos', 'aparelho_esquecer',
         'conversas_enviar', 'cliente_congelar_renovar', 'cliente_editar_cadastro'],
       3: ['cliente_excluir', 'cliente_excluir_lote', 'cliente_marcar_teste', 'cliente_congelar', 'cliente_descongelar', 'plano_trocar', 'situacao_suspender', 'cancelamento_agendar', 'preco_especial', 'cobranca_proxima_data', 'cobranca_vencimento', 'implantacao_isentar', 'pagamento_receber_dinheiro', 'cobranca_pix_combinado',

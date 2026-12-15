@@ -171,6 +171,7 @@ for (const k of CASOS) {
 // Toda ação com nível no servidor foi testada pela tela.
 const testadas = new Set(CASOS.map(k => k.acao));
 testadas.add('indicacao_marcar');   // testada no bloco das indicações, mais abaixo (o "Vale" e o "Não vale" com o motivo)
+testadas.add('falha_feita_mao');     // testada em scripts/central_avisos_app.mjs (o "Já troquei no Asaas" só aparece com a falha aberta do e-mail)
 for (const a of Object.keys(NIVEIS)) ok(testadas.has(a), `${a}: ação sem teste pela tela`);
 
 // Entra de novo para os testes que sobram.
