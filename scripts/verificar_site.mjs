@@ -631,7 +631,21 @@ if (avisosTermos) console.log(`⚠️ ${avisosTermos} citação(ões) de Termos 
       if (fs.existsSync('sitemap.xml') && fs.readFileSync('sitemap.xml', 'utf8').includes('<loc>https://rxsync.com.br' + p)) erro(`robots.txt: ${p} fica fora e não pode estar no sitemap`);
     }
     if (!/^Sitemap:\s*https:\/\/rxsync\.com\.br\/sitemap\.xml\s*$/m.test(r)) erro('robots.txt: falta a linha do Sitemap');
-    if (fs.existsSync('llms.txt')) erro('llms.txt: fica de fora (GEO é SEO bem feito, sem arquivo à parte; DEC-210)');
+    // llms.txt (rxsync-sistema DEC-408, que muda a DEC-210 só neste ponto): o formato do llmstxt.org (um H1, o resumo em
+    // citação, seções com listas de links), só links do próprio site que existem, sem preço escrito e na linguagem do CFM.
+    if (fs.existsSync('llms.txt')) {
+      const l = fs.readFileSync('llms.txt', 'utf8'), ls = l.split('\n');
+      if (!/^# \S/.test(ls[0]) || ls.filter(x => /^# /.test(x)).length !== 1) erro('llms.txt: precisa de um título H1 só, na primeira linha');
+      if (!/^> \S/m.test(l)) erro('llms.txt: falta o resumo em citação (> ...)');
+      if (!/^## \S/m.test(l)) erro('llms.txt: faltam as seções (## ...) com a lista de links');
+      if (/R\$|\bmelhor(es)?\b|\bgarant(e|em|ido|ida)\b|\b100\s*%/i.test(l)) erro('llms.txt: sem preço escrito (aponte para /precos/) e sem "melhor", "garante" nem "100%"');
+      for (const m of l.matchAll(/\]\((https?:[^)\s]*)\)/g)) {
+        const u = m[1];
+        if (!u.startsWith('https://rxsync.com.br/')) { erro(`llms.txt: o link ${u} não é do próprio site`); continue; }
+        const rel = u.slice('https://rxsync.com.br/'.length);
+        if (!(rel === '' ? fs.existsSync('index.html') : rel.endsWith('/') ? fs.existsSync(rel + 'index.html') : fs.existsSync(rel))) erro(`llms.txt: o link ${u} não existe no site`);
+      }
+    }
   } else erro('robots.txt: falta o arquivo');
 }
 // Método de produto (rxsync-sistema docs/front/metodo.md; o resumo público está no CLAUDE.md): o que dá para conferir
