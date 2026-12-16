@@ -285,7 +285,7 @@ async function telaLead(c, id) {
     ...Object.fromEntries(Object.entries(LEAD_MARIA).map(([k, v]) => ['maria_' + k, v])) };
   const linhaTxt = x => x.tipo === 'marca_encerrado' ? (x.motivo === 'parou' && x.por === 'maria' ? 'Pediu para parar (pela Maria). Não escreva de novo.' : 'Encerrado: ' + (LEAD_MOTIVO[x.motivo] || '')) :
     x.tipo === 'maria_nao_recebeu' ? 'Maria: não recebeu' + (x.codigo ? ' (' + x.codigo + ')' : '') : ROT[x.tipo] || x.tipo;
-  const aberto = l.estado !== 'encerrado';
+  const aberto = leadAberto(l);
   const acoes = [leadWa(l.telefone) ? el('a', { class: 'btn pri', href: leadWa(l.telefone), target: '_blank', rel: 'noopener noreferrer', text: 'WhatsApp' }) : null,
     l.email ? el('a', { class: 'btn sec', href: 'mailto:' + l.email, text: 'E-mail' }) : null,
     aberto && l.estado === 'sem_resposta' ? btn('Já respondi', () => leadMarcar(l), 'sec') : null].filter(Boolean);
