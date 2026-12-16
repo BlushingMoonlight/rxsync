@@ -212,13 +212,20 @@ TELAS.agregados = async c => {
 
 // ---------------------------------------------------------------- Leads (sql/124, DEC-264): um por pessoa, com o estado e o que a Maria fez
 const LEAD_FONTE = { pedido: 'Pedido de demonstração', teste: 'Teste ao vivo', cadastro: 'Cadastro parado', chat: 'Chat do site' };
-const LEAD_MOTIVO = { cliente: 'virou cliente', nao_quis: 'não quis', parou: 'pediu para parar', sem_retorno: 'sem retorno' };
+const LEAD_MOTIVO = { cliente: 'virou cliente', nao_quis: 'não quis', parou: 'pediu para parar', sem_retorno: 'sem retorno', teste_encerrado: 'o teste terminou', cancelou: 'cancelou' };
 const leadWa = tel => { const dig = String(tel || '').replace(/\D/g, ''); return dig ? 'https://wa.me/' + (dig.length <= 11 ? '55' + dig : dig) : null; };
 const leadTel = tel => { const dig = String(tel || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, ''); return dig.length >= 10 ? `(${dig.slice(0, 2)}) ${dig.slice(2, 3)}••••-${dig.slice(-4)}` : (tel || ''); };
 const leadIdade = h => h < 1 ? 'há menos de 1 hora' : h < 48 ? pl(h, 'hora', 'horas').replace(/^/, 'há ') : 'há ' + pl(Math.floor(h / 24), 'dia', 'dias');
 const leadNome = l => [l.clinica, l.nome].filter(Boolean).join(' · ') || l.email || leadTel(l.telefone) || 'Lead';
-const leadTipo = l => (l.fontes || []).map(f => LEAD_FONTE[f] || f).join(' e ') || 'Lead';
+// A clínica que criou a conta sem ter sido lead (rxsync-sistema sql/224, DEC-407) não tem fontes: "Conta criada no site".
+const leadTipo = l => (l.fontes || []).map(f => LEAD_FONTE[f] || f).join(' e ') || (l.cliente_id ? 'Conta criada no site' : 'Lead');
+// A etapa no funil (rxsync-sistema sql/224, DEC-407): o lead sem clínica pelo estado; com a clínica, a etapa dela.
+const leadEtapa = l => l.etapa || (l.estado === 'encerrado' ? 'encerrado' : l.estado);
+const leadAberto = l => ['sem_resposta', 'conversa'].includes(leadEtapa(l));
 function leadEstado(l) {
+  // Em teste e Contratou: a situação que a Central mostra na ficha (rx_central_situacao), em palavra.
+  if (leadEtapa(l) === 'teste') return etq(l.situacao || 'Em teste', 'info');
+  if (leadEtapa(l) === 'contratou') return etq('Contratou' + (l.situacao ? ': ' + l.situacao : ''), 'ok');
   if (l.estado === 'sem_resposta') return l.horas >= 24 ? etq('Sem resposta há mais de 24 horas', 'atencao') : etq('Sem resposta', 'info');
   if (l.estado === 'conversa') return etq('Em conversa', 'ok');
   return etq('Encerrado: ' + (LEAD_MOTIVO[l.motivo] || 'encerrado'), l.motivo === 'cliente' ? 'ok' : '');
@@ -234,7 +241,9 @@ async function leadMarcar(l) {
 const LEAD_MARIA = { conversa_abriu: 'A Maria abriu a conversa', respondeu: 'Respondeu à Maria', pediu_link: 'Pediu o link à Maria', virou_teste: 'Criou a conta de teste',
   sem_interesse: 'Disse à Maria que não quer', saiu: 'Pediu para a Maria parar' };
 const leadMaria = m => m && LEAD_MARIA[m.situacao] ? etq(LEAD_MARIA[m.situacao], ['sem_interesse', 'saiu'].includes(m.situacao) ? '' : 'info') : null;
-const LEAD_VISOES = [['', 'Sem resposta', 'sem_resposta'], ['conversa', 'Em conversa', 'conversa'], ['encerrados', 'Encerrados', 'encerrados']];
+// As etapas do funil, na ordem (rxsync-sistema sql/224, DEC-407): do lead ao teste e à contratação; cada pessoa numa só.
+const LEAD_VISOES = [['', 'Sem resposta', 'sem_resposta'], ['conversa', 'Em conversa', 'conversa'], ['teste', 'Em teste', 'teste'],
+  ['contratou', 'Contratou', 'contratou'], ['encerrados', 'Encerrados', 'encerrados']];
 
 TELAS.leads = async (c, [visao]) => {
   if (visao && !LEAD_VISOES.some(v => v[0] === visao)) return telaLead(c, visao);
@@ -246,15 +255,19 @@ TELAS.leads = async (c, [visao]) => {
   const filtros = el('div', { class: 'filtros', role: 'toolbar', 'aria-label': 'Filtrar leads' }, LEAD_VISOES.map(([rota, nome, k]) =>
     el('button', { type: 'button', 'aria-pressed': String(k === v[2]), onclick: () => ir('leads' + (rota ? '/' + rota : '')) }, nome, el('span', { class: 'n', text: fmtNum(n[k] || 0) }))));
   const item = l => el('li', {}, el('div', { class: 'linha' },
-    el('button', { class: 'cresce', type: 'button', onclick: () => ir('leads/' + l.id) },
+    // A clínica sem lead (sem fontes) abre a ficha; o lead abre o lead.
+    el('button', { class: 'cresce', type: 'button', onclick: () => (l.fontes || []).length ? ir('leads/' + l.id) : irCliente(l.cliente_id) },
       el('span', { class: 't1 bloco', text: leadNome(l) }),
       el('span', { class: 't2 bloco', text: [leadTipo(l), leadIdade(l.horas), l.origem || 'direto'].join(' · ') })),
     el('div', { class: 'etqs' }, leadEstado(l), leadMaria(l.maria)),
-    l.estado !== 'encerrado' ? el('div', { class: 'direita' },
+    leadAberto(l) ? el('div', { class: 'direita' },
       leadWa(l.telefone) ? el('a', { class: 'btn sec', href: leadWa(l.telefone), target: '_blank', rel: 'noopener noreferrer', text: 'WhatsApp' }) : null,
       l.estado === 'sem_resposta' ? btn('Já respondi', () => leadMarcar(l), 'fant') : null) : null));
-  const vazios = { sem_resposta: 'Nenhum lead esperando. Os novos chegam também por e-mail.', conversa: 'Nenhum lead em conversa.', encerrados: 'Nenhum lead encerrado nos prazos da Política.' };
-  trocar(c, cabecalho('Leads', v[2] === 'encerrados' ? 'virou cliente, não quis, pediu para parar ou sem retorno' : 'pedidos de demonstração, testes ao vivo e cadastros parados'),
+  const vazios = { sem_resposta: 'Nenhum lead esperando. Os novos chegam também por e-mail.', conversa: 'Nenhum lead em conversa.',
+    teste: 'Nenhuma clínica no teste grátis.', contratou: 'Nenhuma clínica contratou ainda.', encerrados: 'Nenhum lead encerrado nos prazos da Política.' };
+  const subtitulos = { encerrados: 'não quis, pediu para parar, sem retorno, o teste terminou ou cancelou', teste: 'clínicas no teste grátis, com o fim do teste',
+    contratou: 'clínicas que contrataram, com a situação de cada uma' };
+  trocar(c, cabecalho('Leads', subtitulos[v[2]] || 'o funil do lead ao teste e à contratação, cada pessoa numa etapa'),
     el('div', { class: 'pilha' }, filtros,
       v[2] === 'sem_resposta' && Number(n.sem_resposta_24h) ? el('div', { class: 'aviso atencao', role: 'status' }, icone('alerta'), el('div', { text: pl(n.sem_resposta_24h, 'lead sem resposta há mais de 24 horas', 'leads sem resposta há mais de 24 horas') + '.' })) : null,
       cartao(null, null, (d.leads || []).length ? el('ul', { class: 'lista' }, d.leads.map(item)) : vazio(vazios[v[2]], v[2] === 'sem_resposta' ? 'ok' : 'leads'))));
@@ -296,7 +309,7 @@ async function telaLead(c, id) {
           ['Origem', l.origem || 'direto'], ['Chegou', fmtHora(l.primeiro)]]))),
         cartao('O que pediu', null, corpo(dados(pediu), conversa.length ? el('details', { class: 'mt' }, el('summary', { text: 'Ver a conversa do teste' }),
           el('ul', { class: 'lista' }, conversa.map(t => el('li', {}, el('div', { class: 't2', text: (t.r === 'a' ? 'Assistente: ' : 'Pessoa: ') + String(t.t || '') }))))) : null,
-          cad ? el('div', { class: 'acoes mt' }, btn('Abrir a ficha', () => irCliente(cad.ref), 'sec')) : null))),
+          cad || l.cliente_id ? el('div', { class: 'acoes mt' }, btn('Abrir a ficha', () => irCliente(l.cliente_id || cad.ref), 'sec')) : null))),
       cartao('Linha do tempo', null, (l.linha || []).length ? el('ul', { class: 'lista' }, l.linha.map(x => el('li', {}, el('div', { class: 'linha' },
         el('div', { class: 'cresce t1', text: linhaTxt(x) }), el('div', { class: 'direita' }, el('span', { class: 'mudo num', text: fmtHora(x.quando) })))))) : vazio()),
       aberto ? el('div', { class: 'acoes-fim' }, el('span'), btn('Encerrar o lead', () => fazer('lead_encerrar', { id: l.id }, { nivel: 1, titulo: 'Encerrar o lead', botao: 'Encerrar', perigo: true,

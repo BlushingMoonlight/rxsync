@@ -95,6 +95,11 @@
       "id": "R-019",
       "pergunta": "A assistente segue as regras do CFM?",
       "resposta": "Ela foi feita para elas: se apresenta na primeira resposta como a assistente virtual da clínica e, se perguntarem, diz que não é uma pessoa; cuida só do administrativo e passa para a equipe tudo o que exige o profissional. A Resolução CFM nº 2.454/2026 cita a IA de agendamento de consultas como exemplo de baixo risco (Anexo II). O que a clínica divulga continua sendo responsabilidade do médico."
+    },
+    {
+      "id": "R-044",
+      "pergunta": "Uma mensagem automática no WhatsApp da clínica atrapalha a assistente?",
+      "resposta": "A assistente não responde à mensagem que sai do próprio WhatsApp da clínica, então ela não conversa com a mensagem automática. Mas ela entende essa mensagem como a equipe assumindo a conversa: quando uma mensagem automática (de Boas Festas, a saudação ou a ausência do WhatsApp Business) sai para um paciente, a assistente fica pelo menos 12 horas sem responder naquela conversa, e o que o paciente escrever nesse tempo fica para a equipe. Nas outras conversas, ela segue atendendo. Por isso, enquanto a assistente atende, recomendamos desligar a saudação e a ausência do WhatsApp Business; uma mensagem de Boas Festas pode sair num horário em que a equipe consiga acompanhar as respostas."
     }
   ]
 }

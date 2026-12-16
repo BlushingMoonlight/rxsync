@@ -6,7 +6,7 @@ const SECOES = [
   { id: 'hoje', nome: 'Hoje', ic: 'hoje', grupo: 'Operação' },
   { id: 'clientes', nome: 'Clientes', ic: 'clientes', grupo: 'Operação' },
   // Os leads (sql/124, DEC-264): ação do dia, entre Clientes e Financeiro, e na barra e no trilho (Q-LD-5).
-  { id: 'leads', nome: 'Leads', ic: 'leads', grupo: 'Operação', chave: 'tela_leads', escondeDesligada: true, desc: 'Pedidos de demonstração, testes ao vivo e cadastros parados, um por pessoa' },
+  { id: 'leads', nome: 'Leads', ic: 'leads', grupo: 'Operação', chave: 'tela_leads', escondeDesligada: true, desc: 'O funil do lead ao teste e à contratação, uma pessoa por etapa' },
   { id: 'financeiro', nome: 'Financeiro', ic: 'financeiro', grupo: 'Operação', chave: 'tela_dinheiro', desc: 'Receita, pagantes e cobranças' },
   { id: 'avisos', nome: 'Avisos', ic: 'avisos', grupo: 'Operação', chave: 'tela_avisos', desc: 'A central de avisos: o que aconteceu, com o texto' },
   { id: 'crescimento', nome: 'Crescimento', ic: 'crescimento', grupo: 'Análise', chave: 'tela_funil', desc: 'Os números do funil e dos leads' },
