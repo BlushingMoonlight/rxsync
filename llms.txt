@@ -1,0 +1,34 @@
+# RXSync
+
+> Assistente virtual com IA que atende pacientes no WhatsApp 24h, marca consultas e manda lembretes. 7 dias grátis, sem cartão.
+
+## Páginas principais
+
+- [Secretária virtual com IA no WhatsApp para clínicas](https://rxsync.com.br/): Assistente virtual com IA que atende pacientes no WhatsApp 24h, marca consultas e manda lembretes.
+- [Painel da clínica](https://rxsync.com.br/painel-da-clinica/): Veja o painel da RXSync por dentro: a agenda de consultas, os pacientes, o que precisa de você hoje e os resultados da assistente. Teste 7 dias grátis.
+- [Preços](https://rxsync.com.br/precos/): Veja o que cada plano inclui e teste 7 dias grátis, sem cartão.
+
+## Guias
+
+- [Guias para a recepção da clínica no WhatsApp](https://rxsync.com.br/guias/): Textos curtos e com fonte para a recepção da clínica: WhatsApp, agenda, faltas, lembretes, LGPD e as regras do CFM sobre IA no atendimento.
+- [Agenda de pacientes: como organizar na clínica](https://rxsync.com.br/guias/agenda-de-pacientes/): Como organizar a agenda de pacientes da clínica, com quem atende, tipos de consulta, intervalos, feriados, retorno, lista de espera e a revisão da semana.
+- [Agendamento de consultas pelo WhatsApp](https://rxsync.com.br/guias/agendamento-pelo-whatsapp/): Como marcar, remarcar e desmarcar consultas pelo WhatsApp sem horário duplicado: o que perguntar, o que confirmar e o que a clínica pode informar.
+- [Calculadora de faltas: quanto a agenda perde](https://rxsync.com.br/guias/calculadora-faltas/): Calcule a taxa de faltas da sua agenda e quanto a clínica deixa de receber, passo a passo, com os seus números. Veja como fazer a conta.
+- [CFM e WhatsApp: o que pode e o que não pode](https://rxsync.com.br/guias/cfm-whatsapp/): CFM e WhatsApp: o que o Parecer CFM nº 14/2017 permite entre médico e paciente, o que a mensagem não substitui e o cuidado com a resposta automática.
+- [Mensagem de confirmação de consulta: 5 modelos](https://rxsync.com.br/guias/confirmacao-de-consulta/): Mensagem de confirmação de consulta: 5 modelos para copiar no WhatsApp, após marcar e na véspera, e o que fazer se o paciente diz não ou não responde.
+- [Sistema de atendimento no WhatsApp: como escolher](https://rxsync.com.br/guias/escolher-sistema-whatsapp/): Lista de conferência para escolher o sistema que atende no WhatsApp da clínica: o que ele faz, o que o CFM não permite e onde ficam os dados.
+- [IA no WhatsApp da clínica: a resolução do CFM](https://rxsync.com.br/guias/ia-whatsapp-clinica-cfm/): O que a Resolução CFM nº 2.454/2026 pede de quem usa inteligência artificial no atendimento da clínica, desde quando vale e o que a IA não pode fazer.
+- [Lembrete de consulta: quando enviar e 3 modelos](https://rxsync.com.br/guias/lembrete-de-consulta/): Lembrete de consulta: quando enviar, quantos mandar e 3 modelos para copiar no WhatsApp da clínica, e o que fazer com quem não responde ou desmarca.
+- [LGPD no WhatsApp da clínica: o que pedir e guardar](https://rxsync.com.br/guias/lgpd-whatsapp-recepcao/): LGPD no WhatsApp da clínica: o que a recepção pode pedir ao paciente, como cuidar do celular e das senhas e o que fazer se os dados vazarem.
+- [Encaixe de consulta e lista de espera: como fazer](https://rxsync.com.br/guias/lista-de-espera-e-encaixe/): Encaixe de consulta e lista de espera no consultório: quando encaixar, como oferecer a vaga que abriu pelo WhatsApp e um modelo de mensagem.
+- [Mensagens prontas para a recepção da clínica](https://rxsync.com.br/guias/mensagens-prontas-recepcao/): Modelos de mensagem para o WhatsApp da recepção, de boas-vindas a lembrete, valor da consulta e urgência, dentro das regras do CFM.
+- [Paciente manda áudio no WhatsApp: como responder](https://rxsync.com.br/guias/paciente-manda-audio/): Paciente manda áudio no WhatsApp da clínica? Veja como a recepção responde por escrito sem perder informação, com 3 modelos de resposta para copiar.
+- [Paciente sem resposta no WhatsApp da clínica](https://rxsync.com.br/guias/paciente-sem-resposta-whatsapp/): Por que as mensagens dos pacientes ficam sem resposta no WhatsApp da clínica e como organizar a recepção para nenhuma ficar para trás.
+- [Como reduzir faltas no consultório](https://rxsync.com.br/guias/reduzir-faltas-consultorio/): Lembrete na véspera, jeito fácil de desmarcar e lista de espera: o que as pesquisas mostram para reduzir as faltas dos pacientes, e como medir a sua.
+- [Secretária virtual para consultório: IA ou pessoa?](https://rxsync.com.br/guias/secretaria-virtual/): O que muda entre uma pessoa que atende de longe e um atendimento automático no WhatsApp da clínica, no horário, no sigilo, na LGPD e nas regras do CFM.
+- [Como separar o WhatsApp pessoal e o da clínica](https://rxsync.com.br/guias/whatsapp-pessoal-e-da-clinica/): Por que vale ter um número só da clínica, como levar os pacientes do celular pessoal do médico para ele e o que diz o CFM sobre o WhatsApp com o paciente.
+
+## Documentos legais
+
+- [Termos de Uso](https://rxsync.com.br/termos/)
+- [Política de Privacidade](https://rxsync.com.br/privacidade.html): Como a RXSync trata dados pessoais: quem somos, quais dados coletamos, para quê, com quem compartilhamos, por quanto tempo guardamos e como exercer seus direitos pela LGPD.
