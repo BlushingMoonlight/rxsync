@@ -94,7 +94,8 @@ TELAS.crescimento = async (c, [periodo]) => {
       kpi('Respondidos em 24 horas', `${fmtNum(ld.respondidos_24h)} de ${fmtNum(ld.total)}`),
       kpi('Tempo até a resposta', ld.mediana_min == null ? '—' : ld.mediana_min < 60 ? ld.mediana_min + ' min' : Math.floor(ld.mediana_min / 60) + ' h ' + (ld.mediana_min % 60) + ' min', 'mediana'),
       kpi('Viraram cliente', fmtNum(ld.clientes))) : null,
-    ld && (ld.por_origem || []).length ? cartao('Leads por origem', btn('Ver os leads', () => ir('leads'), 'fant'), el('ul', { class: 'lista' }, ld.por_origem.map(x => el('li', {}, el('div', { class: 'linha' },
+    // De onde os leads vieram, juntados pela fonte (ChatGPT, Google, outro site...), numa lista, sem gráfico (rxsync-sistema DEC-417).
+    ld && (ld.por_origem || []).length ? cartao('Leads por fonte', btn('Ver os leads', () => ir('leads'), 'fant'), el('ul', { class: 'lista' }, ld.por_origem.map(x => el('li', {}, el('div', { class: 'linha' },
       el('div', { class: 'cresce t1', text: x.origem }), el('div', { class: 'direita' }, el('span', { class: 'mudo num', text: fmtNum(x.leads) }))))))) : null,
     ...medicaoCadastro(d.cadastro)));
 };
