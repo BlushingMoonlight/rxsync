@@ -136,7 +136,7 @@
      "/assets/icones/rxsync-192.png 40x40 alt=\"\""
     ]
    },
-   "pesoKB": 303
+   "pesoKB": 305
   },
   "conectar.html": {
    "seo": {
@@ -2838,6 +2838,14 @@
          },
          {
           "@type": "Question",
+          "name": "Uma mensagem automática no WhatsApp da clínica atrapalha a assistente?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "A assistente não responde à mensagem que sai do próprio WhatsApp da clínica, então ela não conversa com a mensagem automática. Mas, quando essa mensagem fica registrada como enviada pela clínica, a assistente entende que a equipe assumiu aquela conversa e fica pelo menos 12 horas sem responder nela: o que o paciente escrever nesse tempo fica para a equipe. Nas outras conversas, ela segue atendendo. Por isso, recomendamos mandar a mensagem de Boas Festas num horário em que a equipe consiga acompanhar as respostas e, enquanto a assistente atende, deixar desligadas as mensagens automáticas do WhatsApp Business, como a saudação e a ausência."
+          }
+         },
+         {
+          "@type": "Question",
           "name": "Preciso trocar de sistema?",
           "acceptedAnswer": {
            "@type": "Answer",
@@ -2997,7 +3005,7 @@
      "/assets/fotos/celular-balcao-1x.webp 560x315 alt=\"Celular sobre a mesa de madeira de um consultório, com um estetoscópio apoiado na tela\""
     ]
    },
-   "pesoKB": 742.3
+   "pesoKB": 744.2
   },
   "onboarding.html": {
    "seo": {

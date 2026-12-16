@@ -146,10 +146,13 @@ export const DADOS = {
     quem: { cliente_id: 'CLI-031', nome: 'Clínica Aurora', status: 'Ativo', go_live: '2026-10-10' }, indicado: { cliente_id: 'CLI-057', nome: 'Aurora Centro', status: 'Ativo', fim_teste: '2026-12-10' },
     pode_desfazer: false, registro_id: null, linha: [{ quando: '2026-12-03T17:20:00Z', tipo: 'conta' }] } },
   // sql/124 (DEC-264): os leads, um por pessoa (nomes e telefones inventados)
-  leads: { dados: { visao: 'sem_resposta', contagem: { sem_resposta: 3, sem_resposta_24h: 1, conversa: 2, encerrados: 1 }, leads: [
+  leads: { dados: { visao: 'sem_resposta', contagem: { sem_resposta: 3, sem_resposta_24h: 1, conversa: 2, teste: 2, contratou: 1, encerrados: 1 }, leads: [
     { id: 'a'.repeat(32), nome: 'Paulo Reis', clinica: 'Clínica Mar Azul', telefone: '48999990010', email: 'paulo@exemplo.com.br', origem: 'campanha frente-b', fontes: ['pedido'], horas: 26, estado: 'sem_resposta',
       maria: { situacao: 'pediu_link', quando: '2026-12-04T15:00:00Z' } },
-    { id: 'b'.repeat(32), nome: null, clinica: 'Clínica Pequenos Passos', telefone: '48999990011', email: null, origem: 'campanha frente-a', fontes: ['teste', 'cadastro'], horas: 2, estado: 'sem_resposta' }] } },
+    { id: 'b'.repeat(32), nome: null, clinica: 'Clínica Pequenos Passos', telefone: '48999990011', email: null, origem: 'campanha frente-a', fontes: ['teste', 'cadastro'], horas: 2, estado: 'sem_resposta' },
+    // rxsync-sistema sql/224 (DEC-407): a clínica que criou a conta sem ter sido lead, no teste (sem fontes: o toque abre a ficha)
+    { id: 'c-CLI-002', nome: 'Rita Lima', clinica: 'Clínica Sol Nascente', telefone: '48999990012', email: null, origem: null, fontes: [], horas: 30, estado: 'encerrado',
+      cliente_id: 'CLI-002', etapa: 'teste', situacao: 'Em teste até 20/12/2026' }] } },
   lead: { dados: { id: 'a'.repeat(32), nome: 'Paulo Reis', clinica: 'Clínica Mar Azul', telefone: '48999990010', email: 'paulo@exemplo.com.br', origem: 'campanha frente-b', fontes: ['pedido', 'cadastro'], horas: 26,
     primeiro: '2026-12-04T13:12:00Z', ultimo: '2026-12-04T13:12:00Z', estado: 'sem_resposta', aceite_whatsapp: true,
     // rxsync-sistema sql/182 (DEC-341): o que a Maria fez com o lead
