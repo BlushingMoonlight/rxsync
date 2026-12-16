@@ -127,7 +127,7 @@ export const DADOS = {
   avisos: { dados: { por_categoria_7d: { vendas: 9, financeiro: 14 }, avisos: [{ recebido_em: '2026-10-15T10:00:00Z', categoria: 'vendas', tipo: 'pedido_demonstracao' }, { recebido_em: '2026-10-15T09:00:00Z', categoria: 'financeiro', tipo: 'mensalidade_recebida', cliente_id: 'CLI-001', nome: 'Clínica Sorriso' }] } },
   funil: { dados: { totais: { pedidos_demonstracao: 9, mini_testes: 41, mini_testes_com_consulta: 12, cadastros_teste: 7, cadastros_contratacao: 3, go_lives: 4 }, por_dia: dias(30, (d, i) => ({ dia: d, pedidos: i % 3, mini_testes: i % 5, cadastros: i % 2 })),
     // sql/124 (DEC-264): as listas saíram para Leads; fica a medição dos leads
-    leads: { total: 23, pedidos: 9, testes: 11, cadastros: 3, respondidos_24h: 21, mediana_min: 100, clientes: 4, por_origem: [{ origem: 'campanha frente-a', leads: 12 }, { origem: 'direto', leads: 11 }] },
+    leads: { total: 23, pedidos: 9, testes: 11, cadastros: 3, respondidos_24h: 21, mediana_min: 100, clientes: 4, por_origem: [{ origem: 'ChatGPT', leads: 9 }, { origem: 'Google', leads: 8 }, { origem: 'direto', leads: 6 }] },
     // sql/155 (DEC-304): a medição do cadastro progressivo por semana, com o resumo das 4 últimas semanas fechadas
     cadastro: { desde: '2026-12-06T10:00:00-03:00', semanas: [
       { semana: '2026-12-28', comecaram: 4, contas: 2, whatsapp_24h: 0, resposta_7d: 0, mediana_resposta_h: null, plano: 0, pagaram: 0, mediana_pago_dias: null, codigos_pedidos: 5, codigos_usados: 2, retomados: 1, retomados_voltaram: 0, fechada: false },
@@ -147,13 +147,13 @@ export const DADOS = {
     pode_desfazer: false, registro_id: null, linha: [{ quando: '2026-12-03T17:20:00Z', tipo: 'conta' }] } },
   // sql/124 (DEC-264): os leads, um por pessoa (nomes e telefones inventados)
   leads: { dados: { visao: 'sem_resposta', contagem: { sem_resposta: 3, sem_resposta_24h: 1, conversa: 2, teste: 2, contratou: 1, encerrados: 1 }, leads: [
-    { id: 'a'.repeat(32), nome: 'Paulo Reis', clinica: 'Clínica Mar Azul', telefone: '48999990010', email: 'paulo@exemplo.com.br', origem: 'campanha frente-b', fontes: ['pedido'], horas: 26, estado: 'sem_resposta',
+    { id: 'a'.repeat(32), nome: 'Paulo Reis', clinica: 'Clínica Mar Azul', telefone: '48999990010', email: 'paulo@exemplo.com.br', origem: 'Google, anúncio, campanha frente-b (/precos.html)', fontes: ['pedido'], horas: 26, estado: 'sem_resposta',
       maria: { situacao: 'pediu_link', quando: '2026-12-04T15:00:00Z' } },
-    { id: 'b'.repeat(32), nome: null, clinica: 'Clínica Pequenos Passos', telefone: '48999990011', email: null, origem: 'campanha frente-a', fontes: ['teste', 'cadastro'], horas: 2, estado: 'sem_resposta' },
+    { id: 'b'.repeat(32), nome: null, clinica: 'Clínica Pequenos Passos', telefone: '48999990011', email: null, origem: 'ChatGPT (página inicial)', fontes: ['teste', 'cadastro'], horas: 2, estado: 'sem_resposta' },
     // rxsync-sistema sql/224 (DEC-407): a clínica que criou a conta sem ter sido lead, no teste (sem fontes: o toque abre a ficha)
     { id: 'c-CLI-002', nome: 'Rita Lima', clinica: 'Clínica Sol Nascente', telefone: '48999990012', email: null, origem: null, fontes: [], horas: 30, estado: 'encerrado',
       cliente_id: 'CLI-002', etapa: 'teste', situacao: 'Em teste até 20/12/2026' }] } },
-  lead: { dados: { id: 'a'.repeat(32), nome: 'Paulo Reis', clinica: 'Clínica Mar Azul', telefone: '48999990010', email: 'paulo@exemplo.com.br', origem: 'campanha frente-b', fontes: ['pedido', 'cadastro'], horas: 26,
+  lead: { dados: { id: 'a'.repeat(32), nome: 'Paulo Reis', clinica: 'Clínica Mar Azul', telefone: '48999990010', email: 'paulo@exemplo.com.br', origem: 'Google, anúncio, campanha frente-b (/precos.html)', fontes: ['pedido', 'cadastro'], horas: 26,
     primeiro: '2026-12-04T13:12:00Z', ultimo: '2026-12-04T13:12:00Z', estado: 'sem_resposta', aceite_whatsapp: true,
     // rxsync-sistema sql/182 (DEC-341): o que a Maria fez com o lead
     maria: { situacao: 'pediu_link', quando: '2026-12-04T15:00:00Z' },
