@@ -220,6 +220,9 @@ for (const arq of ['painel/index.html']) {
       // do assets/ancora/tokens.css (o arquivo único de cores e tamanhos).
       try { const { montar } = await import('./painel_montar.mjs'); if (montar() !== s) erro(`${arq}: diferente do que painel/fonte/ monta (rode node scripts/painel_montar.mjs e não edite a página à mão)`); }
       catch (e) { erro(`painel/fonte: não consegui montar o painel (${e.message})`); }
+      // O teste de unidade do enxugarJs e do enxugarCss (DEC-421): os casos-limite, inclusive a barra ambígua, que para a montagem.
+      try { const { casosEnxugar } = await import('./painel_enxugar.mjs'); for (const f of casosEnxugar().falhas) erro(`scripts/painel_enxugar.mjs: ${f}`); }
+      catch (e) { erro(`scripts/painel_enxugar.mjs: não consegui rodar (${e.message})`); }
       // Peso: o painel não pode passar de 400 KB (rxsync-sistema docs/front/plano.md).
       const kb = Buffer.byteLength(s, 'utf8') / 1024;
       if (kb > LIMITE_PAINEL_KB) erro(`${arq}: ${kb.toFixed(0)} KB, acima do limite de ${LIMITE_PAINEL_KB} KB (rxsync-sistema docs/front/plano.md)`);

@@ -5,8 +5,8 @@
 // com NAVEGADOR=webkit).
 import fs from 'node:fs'; import path from 'node:path'; import { spawn } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const PASTA = path.dirname(fileURLToPath(import.meta.url));
-// Ferramentas (não são testes): o servidor simulado, as regras de segurança (e o que os testes delas fazem igual), a montagem da Central e as conferências (o SEO, a velocidade e as capturas da Central rodam na Action "SEO e velocidade").
-const FERRAMENTAS = ['painel_prints.mjs', 'prancheta_fotos.mjs', 'central_simulado.mjs', 'guias_montar.mjs', 'central_csp.mjs', 'csp_comum.mjs', 'central_montar.mjs', 'painel_montar.mjs', 'csp.mjs', 'verificar_site.mjs', 'testes_tela.mjs', 'caminhos_conferir.mjs', 'seo.mjs', 'seo_velocidade.mjs', 'central_capturas.mjs'];
+// Ferramentas (não são testes): o servidor simulado, as regras de segurança (e o que os testes delas fazem igual), a montagem da Central e as conferências (o SEO, a velocidade e as capturas da Central rodam na Action "SEO e velocidade"; o teste do enxugar roda no verificar_site.mjs).
+const FERRAMENTAS = ['painel_prints.mjs', 'prancheta_fotos.mjs', 'central_simulado.mjs', 'guias_montar.mjs', 'central_csp.mjs', 'csp_comum.mjs', 'central_montar.mjs', 'painel_montar.mjs', 'csp.mjs', 'verificar_site.mjs', 'testes_tela.mjs', 'caminhos_conferir.mjs', 'seo.mjs', 'seo_velocidade.mjs', 'central_capturas.mjs', 'painel_enxugar.mjs'];
 const SEM_FOTOS = ['central_telas.mjs'];
 const testes = fs.readdirSync(PASTA).filter(f => f.endsWith('.mjs') && !FERRAMENTAS.includes(f) && f.startsWith(process.argv[2] || '')).sort();
 const rodar = f => new Promise(ok => {

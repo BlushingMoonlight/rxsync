@@ -75,6 +75,8 @@ const site = await servirSite(); const browser = await abrirNavegador();
 for (const formato of OBJETO ? ['objeto'] : ['lista', 'objeto']) for (const largura of [820, 1180]) {
   const ctx = await browser.newContext({ viewport: { width: largura, height: 900 }, hasTouch: true });
   await ctx.addInitScript(() => { try { sessionStorage.setItem('painel_sessao', 'a'.repeat(64)); } catch (e) {} });
+  // O endereço que o painel já tratou: o setTimeout roda depois de todos os ouvintes do hashchange (o rotear incluído).
+  await ctx.addInitScript(() => { window.__hashVisto = location.hash; addEventListener('hashchange', () => setTimeout(() => { window.__hashVisto = location.hash; }, 0)); });
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => {
     const q = r.request();
     if (!q.url().startsWith(N8N)) return r.abort();
@@ -94,14 +96,26 @@ for (const formato of OBJETO ? ['objeto'] : ['lista', 'objeto']) for (const larg
     const c = s.cloneNode(true); c.querySelectorAll('.voltar, .cab-tela, .subtitulo, .tela-falhou').forEach(x => x.remove());
     return { n: c.textContent.replace(/\s+/g, '').length + c.querySelectorAll('input, select, textarea, button').length, falhou: !!s.querySelector('.tela-falhou') };
   }, rota);
+  // Esperar a tela, no lugar de um tempo fixo (antes, 1,8 s de espera por tela, 44 telas e 4 rodadas: mais de 5 minutos):
+  // o painel já tratou o endereço, a tela aberta não mostra nada carregando (o esqueleto escondido não conta) e já mostra conteúdo (ou a rede de segurança). Se
+  // não chegar lá em 3 s, segue, e a conferência abaixo acusa a tela vazia.
+  const pronta = () => page.waitForFunction(() => {
+    if (window.__hashVisto !== location.hash) return false;
+    const s = [...document.querySelectorAll('#telas > section')].filter(x => !x.hidden).pop();
+    if (!s || [...s.querySelectorAll('[aria-busy="true"]')].some(x => x.getClientRects().length) || /Carregando/.test(s.innerText)) return false;
+    if (s.querySelector('.tela-falhou')) return true;
+    const c = s.cloneNode(true); c.querySelectorAll('.voltar, .cab-tela, .subtitulo').forEach(x => x.remove());
+    return c.textContent.replace(/\s+/g, '').length + c.querySelectorAll('input, select, textarea, button').length >= 5;
+  }, null, { timeout: 3000, polling: 50 }).catch(() => {});
+  const ir = async x => { await page.evaluate(x => { location.hash = x; }, x); await pronta(); };
   const vazias = [], falhas2 = [];
   for (const rota of ROTAS_PAINEL.filter(r => r !== 'hoje')) {
-    await page.evaluate(x => { location.hash = x; }, rota); await page.waitForTimeout(450);
+    await ir(rota);
     const a = await conteudo(rota);
-    await page.evaluate(() => { location.hash = 'hoje'; }); await page.waitForTimeout(250);
-    await page.evaluate(x => { location.hash = x; }, rota); await page.waitForTimeout(450);
+    await ir('hoje');
+    await ir(rota);
     const b2 = await conteudo(rota);
-    await page.goBack(); await page.waitForTimeout(200); await page.goForward(); await page.waitForTimeout(450);
+    await page.goBack(); await pronta(); await page.goForward(); await pronta();
     const c2 = await conteudo(rota);
     for (const [vez, x] of [['1ª', a], ['volta', b2], ['voltar do navegador', c2]]) {
       if (x.falhou) falhas2.push(`${rota} (${vez})`); else if (x.n < 5) vazias.push(`${rota} (${vez})`);
@@ -111,7 +125,7 @@ for (const formato of OBJETO ? ['objeto'] : ['lista', 'objeto']) for (const larg
   const itens = async () => page.locator('[data-tela="agenda/horarios"] #horIndice .linha').count();
   const contagens = [];
   for (const passo of ['agenda/horarios', 'agenda/horarios/feriados', 'agenda/horarios', 'pacientes', 'agenda/horarios', 'conta', 'agenda/horarios', 'agenda', 'agenda/horarios']) {
-    await page.evaluate(x => { location.hash = x; }, passo); await page.waitForTimeout(500);
+    await ir(passo);
     if (passo === 'agenda/horarios') contagens.push(await itens());
   }
   ok(!vazias.length, `${formato}, ${largura} px: nenhuma tela fica só com o título, na 1ª vez, ao voltar e no voltar do navegador` + (vazias.length ? ': ' + vazias.join(', ') : ''));
