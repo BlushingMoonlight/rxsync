@@ -70,6 +70,14 @@ function responderPainel(caminho, b) {
   return { ok: true, conectado: false };
 }
 
+// O ritmo das trocas de endereço: o WebKit ignora, calado, a troca de endereço (location e history) depois de 200 em 10 s
+// (na prova: a 204ª e a 205ª não navegaram). No máximo 150 a cada 10 s, nos dois navegadores; abaixo disso, sem espera.
+const TROCAS = [];
+const ritmo = async () => {
+  const agora = Date.now(); while (TROCAS.length && TROCAS[0] <= agora - 10000) TROCAS.shift();
+  if (TROCAS.length >= 150) await new Promise(r => setTimeout(r, TROCAS[0] + 10000 - agora + 20));
+  TROCAS.push(Date.now());
+};
 const OBJETO = process.argv.includes('--objeto');
 const site = await servirSite(); const browser = await abrirNavegador();
 rodadas: for (const formato of OBJETO ? ['objeto'] : ['lista', 'objeto']) for (const largura of [820, 1180]) {
@@ -107,11 +115,14 @@ rodadas: for (const formato of OBJETO ? ['objeto'] : ['lista', 'objeto']) for (c
     const c = s.cloneNode(true); c.querySelectorAll('.voltar, .cab-tela, .subtitulo').forEach(x => x.remove());
     return c.textContent.replace(/\s+/g, '').length + c.querySelectorAll('input, select, textarea, button').length >= 5;
   }, null, { timeout: 3000, polling: 50 }).catch(() => {});
-  const ir = async x => { await page.evaluate(x => { location.hash = x; }, x); await pronta(); };
+  const ir = async x => { await ritmo(); await page.evaluate(x => { location.hash = x; }, x); await pronta(); };
   const historico = async (passo, alvo) => {
+    await ritmo();
     await page.evaluate(p => history.go(p), passo);
     await page.waitForFunction(h => location.hash === h, '#' + alvo, { timeout: 3000 }).catch(() => {});
-    await pronta();
+    // Não chegou ao endereço: falha explícita, para o "voltar do navegador" nunca passar medindo a tela de onde não saiu.
+    if (await page.evaluate(() => location.hash) !== '#' + alvo) return false;
+    await pronta(); return true;
   };
   const vazias = [], falhas2 = [];
   for (const rota of ROTAS_PAINEL.filter(r => r !== 'hoje')) {
@@ -122,7 +133,8 @@ rodadas: for (const formato of OBJETO ? ['objeto'] : ['lista', 'objeto']) for (c
     const b2 = await conteudo(rota);
     // O voltar e o avançar do navegador pelo history, não pelo page.goBack(): dentro do painel só muda o #, e o WebKit
     // não dispara o "load" que o goBack() espera (na CI, Timeout de 8 s). Espera o endereço mudar e depois a tela.
-    await historico(-1, 'hoje'); await historico(1, rota);
+    if (!await historico(-1, 'hoje')) { falhas2.push(`${rota} (voltar)`); break; }
+    if (!await historico(1, rota)) { falhas2.push(`${rota} (avançar)`); break; }
     const c2 = await conteudo(rota);
     for (const [vez, x] of [['1ª', a], ['volta', b2], ['voltar do navegador', c2]]) {
       if (x.falhou) falhas2.push(`${rota} (${vez})`); else if (x.n < 5) vazias.push(`${rota} (${vez})`);
@@ -138,7 +150,7 @@ rodadas: for (const formato of OBJETO ? ['objeto'] : ['lista', 'objeto']) for (c
     if (passo === 'agenda/horarios') contagens.push(await itens());
   }
   ok(!vazias.length, `${formato}, ${largura} px: nenhuma tela fica só com o título, na 1ª vez, ao voltar e no voltar do navegador` + (vazias.length ? ': ' + vazias.join(', ') : ''));
-  ok(!falhas2.length, `${formato}, ${largura} px: nenhuma tela cai na rede de segurança` + (falhas2.length ? ': ' + falhas2.join(', ') : ''));
+  ok(!falhas2.length, `${formato}, ${largura} px: nenhuma tela cai na rede de segurança, e o voltar e o avançar do navegador mudam de tela` + (falhas2.length ? ': ' + falhas2.join(', ') : ''));
   ok(contagens.every(n => n === 10), `${formato}, ${largura} px: Agenda › Ajustes da agenda mostra os 10 itens toda vez (${contagens.join(', ')})`);
   ok(!erros.length, `${formato}, ${largura} px: nenhum erro de JavaScript` + (erros.length ? ': ' + erros.slice(0, 3).join(' | ') : ''));
   await ctx.close();
