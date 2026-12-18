@@ -213,7 +213,7 @@ for (const arq of ['painel/index.html']) {
     } else {
       // O painel novo fala com o n8n por um lugar só (pedir), sempre com cab(); o outro fetch é a lista de municípios do site.
       const fetches = [...s.matchAll(/\bfetch\(([^,)]*)/g)].map(m => m[1].trim());
-      if (fetches.filter(f => f === 'url').length !== 1 || !/fetch\(url, \{ method: 'POST', headers: cab\(/.test(s)) erro(`${arq}: todo pedido ao n8n passa pelo pedir(), com headers: cab() (a sessão do painel)`);
+      if (fetches.filter(f => f === 'url').length !== 1 || !/fetch\(url,\s*\{\s*method:\s*'POST',\s*headers:\s*cab\(/.test(s)) erro(`${arq}: todo pedido ao n8n passa pelo pedir(), com headers: cab() (a sessão do painel)`);
       for (const f of fetches) if (f !== 'url' && !/^'\/assets\//.test(f)) erro(`${arq}: fetch(${f}): fora do pedir(), só arquivo do próprio site (/assets/)`);
       if (!/<meta name="robots" content="noindex, nofollow">/.test(s)) erro(`${arq}: falta noindex`);
       // Página montada (DEC-156): painel/index.html é exatamente o que o painel_montar.mjs gera a partir de painel/fonte/ e
