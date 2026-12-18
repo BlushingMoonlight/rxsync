@@ -44,12 +44,18 @@ export function montar() {
 // O peso (rxsync-sistema DEC-421): tira do código os espaços e os comentários do fim da linha que não mudam nada. Lê o
 // código pedaço por pedaço: o texto entre aspas e a expressão regular passam inteiros; o espaço entre duas palavras
 // (return x, const a) fica; o espaço que juntaria dois sinais num só (a + +b, a - -b) fica; as quebras de linha ficam
-// (nada muda no ponto e vírgula automático). Qualquer dúvida (aspas sem fim) para a montagem com erro.
+// (nada muda no ponto e vírgula automático). Qualquer dúvida (aspas sem fim, ou uma barra que pode ser divisão ou
+// expressão regular) para a montagem com erro, em vez de adivinhar. A barra é ambígua para esta leitura: depois de }
+// (fim de bloco ou de objeto), depois do ) de if, while, for ou with (no JavaScript, ali começa uma expressão regular) e
+// no começo de uma linha que vem depois de um valor (no JavaScript, ali é divisão). Nesses casos, escreva a expressão
+// regular numa constante ou entre parênteses, ou junte a divisão na linha de cima. O teste é o painel_enxugar.mjs.
 const PALAVRA = /[\w$\u0080-\uffff]/;
 const ANTES_DE_REGEX = new Set(['return', 'typeof', 'instanceof', 'in', 'of', 'new', 'delete', 'void', 'throw', 'case', 'do', 'else', 'yield', 'await']);
+const CONTROLE = new Set(['if', 'while', 'for', 'with']);
 export function enxugarJs(src, nome = 'código') {
-  let out = '', i = 0, ult = '', palavra = '', espaco = false;
-  const n = src.length;
+  let out = '', i = 0, ult = '', palavra = '', espaco = false, linha = 1, fecha = '', antes = null;
+  const n = src.length, parens = [];
+  const ambigua = motivo => { throw new Error(`${nome}, linha ${linha}: barra ambígua (${motivo}); a montagem não adivinha se é divisão ou expressão regular. Escreva a expressão regular numa constante ou entre parênteses, ou junte a divisão na linha de cima.`); };
   const emitir = (t, tipo) => {
     if (espaco && out && !out.endsWith('\n')) {
       const a = out[out.length - 1], b = t[0];
@@ -60,13 +66,18 @@ export function enxugarJs(src, nome = 'código') {
   while (i < n) {
     const c = src[i];
     if (c === ' ' || c === '\t') { espaco = true; i++; continue; }
-    if (c === '\n') { if (out && !out.endsWith('\n')) out += '\n'; espaco = false; ult = 'linha'; i++; continue; }
+    if (c === '\n') { if (out && !out.endsWith('\n')) out += '\n'; if (ult !== 'linha') antes = { ult, palavra }; espaco = false; ult = 'linha'; linha++; i++; continue; }
     if (c === '/' && src[i + 1] === '/') { while (i < n && src[i] !== '\n') i++; continue; }
-    if (c === '/' && src[i + 1] === '*') { const j = src.indexOf('*/', i + 2); if (j < 0) throw new Error(nome + ': comentário /* sem fim'); espaco = true; i = j + 2; continue; }
+    if (c === '/' && src[i + 1] === '*') { const j = src.indexOf('*/', i + 2); if (j < 0) throw new Error(nome + ': comentário /* sem fim'); linha += src.slice(i, j).split('\n').length - 1; espaco = true; i = j + 2; continue; }
     if (c === '\'' || c === '"') {
       let j = i + 1; while (j < n && src[j] !== c) { if (src[j] === '\\') j++; if (src[j] === '\n') throw new Error(nome + ': texto entre aspas sem fim'); j++; }
       if (j >= n) throw new Error(nome + ': texto entre aspas sem fim');
       emitir(src.slice(i, j + 1), 'texto'); i = j + 1; continue;
+    }
+    if (c === '/') {
+      if (ult === 'fecha' && fecha === '}') ambigua('depois de }');
+      if (ult === 'fecha' && fecha === 'controle') ambigua('depois do ) de if, while, for ou with');
+      if (ult === 'linha' && antes && (['numero', 'texto', 'fecha', 'regex'].includes(antes.ult) || (antes.ult === 'palavra' && !ANTES_DE_REGEX.has(antes.palavra)))) ambigua('no começo da linha, depois de um valor');
     }
     if (c === '/' && !(ult === 'palavra' && !ANTES_DE_REGEX.has(palavra)) && !['numero', 'texto', 'fecha', 'regex'].includes(ult)) {
       let j = i + 1, classe = false;
@@ -78,6 +89,8 @@ export function enxugarJs(src, nome = 'código') {
       let j = i; while (j < n && PALAVRA.test(src[j])) j++;
       const t = src.slice(i, j); palavra = t; emitir(t, /^\d/.test(t) ? 'numero' : 'palavra'); i = j; continue;
     }
+    if (c === '(') parens.push(ult === 'palavra' && CONTROLE.has(palavra));
+    fecha = c === ')' ? (parens.pop() ? 'controle' : ')') : c;
     emitir(c, c === ')' || c === ']' || c === '}' ? 'fecha' : 'sinal'); i++;
   }
   return out.trimEnd();
