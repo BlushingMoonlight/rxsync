@@ -28,6 +28,8 @@ const JS = [
 const AMBIGUO = [
   ['expressão regular depois do ) de if', "let r; const ok = 1; if (ok) / a b/.test('a b');"],
   ['expressão regular depois do ) de while', 'while (x) /a/.test(y);'],
+  ['expressão regular depois do ) de for', 'for (;;) / a /.test(y);'],
+  ['expressão regular depois do ) de with', 'with (o) / a /.test(y);'],
   ['barra depois de }', 'const f = () => {} / a b/;'],
   ['barra no começo da linha, depois de um valor', 'const r = a\n/ b /g'],
   ['barra no começo da linha, depois de )', 'const r = f()\n/ 2'],

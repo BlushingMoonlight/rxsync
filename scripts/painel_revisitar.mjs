@@ -72,7 +72,7 @@ function responderPainel(caminho, b) {
 
 const OBJETO = process.argv.includes('--objeto');
 const site = await servirSite(); const browser = await abrirNavegador();
-for (const formato of OBJETO ? ['objeto'] : ['lista', 'objeto']) for (const largura of [820, 1180]) {
+rodadas: for (const formato of OBJETO ? ['objeto'] : ['lista', 'objeto']) for (const largura of [820, 1180]) {
   const ctx = await browser.newContext({ viewport: { width: largura, height: 900 }, hasTouch: true });
   await ctx.addInitScript(() => { try { sessionStorage.setItem('painel_sessao', 'a'.repeat(64)); } catch (e) {} });
   // O endereço que o painel já tratou: o setTimeout roda depois de todos os ouvintes do hashchange (o rotear incluído).
@@ -108,6 +108,11 @@ for (const formato of OBJETO ? ['objeto'] : ['lista', 'objeto']) for (const larg
     return c.textContent.replace(/\s+/g, '').length + c.querySelectorAll('input, select, textarea, button').length >= 5;
   }, null, { timeout: 3000, polling: 50 }).catch(() => {});
   const ir = async x => { await page.evaluate(x => { location.hash = x; }, x); await pronta(); };
+  const historico = async (passo, alvo) => {
+    await page.evaluate(p => history.go(p), passo);
+    await page.waitForFunction(h => location.hash === h, '#' + alvo, { timeout: 3000 }).catch(() => {});
+    await pronta();
+  };
   const vazias = [], falhas2 = [];
   for (const rota of ROTAS_PAINEL.filter(r => r !== 'hoje')) {
     await ir(rota);
@@ -115,11 +120,15 @@ for (const formato of OBJETO ? ['objeto'] : ['lista', 'objeto']) for (const larg
     await ir('hoje');
     await ir(rota);
     const b2 = await conteudo(rota);
-    await page.goBack(); await pronta(); await page.goForward(); await pronta();
+    // O voltar e o avançar do navegador pelo history, não pelo page.goBack(): dentro do painel só muda o #, e o WebKit
+    // não dispara o "load" que o goBack() espera (na CI, Timeout de 8 s). Espera o endereço mudar e depois a tela.
+    await historico(-1, 'hoje'); await historico(1, rota);
     const c2 = await conteudo(rota);
     for (const [vez, x] of [['1ª', a], ['volta', b2], ['voltar do navegador', c2]]) {
       if (x.falhou) falhas2.push(`${rota} (${vez})`); else if (x.n < 5) vazias.push(`${rota} (${vez})`);
     }
+    // A primeira tela vazia ou na rede de segurança já dá o veredito: para aqui, sem esperar os 3 s de cada tela seguinte.
+    if (vazias.length || falhas2.length) break;
   }
   // Agenda › Ajustes da agenda, o caso visto pelo Jean: os 10 itens toda vez (as 6 de cima e as 4 do grupo "Integração e planilhas", que antes eram uma linha só, AF-25), também depois de passar pelas subtelas e pelo menu.
   const itens = async () => page.locator('[data-tela="agenda/horarios"] #horIndice .linha').count();
@@ -133,6 +142,7 @@ for (const formato of OBJETO ? ['objeto'] : ['lista', 'objeto']) for (const larg
   ok(contagens.every(n => n === 10), `${formato}, ${largura} px: Agenda › Ajustes da agenda mostra os 10 itens toda vez (${contagens.join(', ')})`);
   ok(!erros.length, `${formato}, ${largura} px: nenhum erro de JavaScript` + (erros.length ? ': ' + erros.slice(0, 3).join(' | ') : ''));
   await ctx.close();
+  if (falhas) break rodadas;   // com uma falha, o veredito já está dado
 }
 await browser.close(); site.fechar();
 console.log(falhas ? `${falhas} falha(s).` : 'Tudo certo.');
