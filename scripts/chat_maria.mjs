@@ -17,12 +17,12 @@
 //   6. nada fica no navegador (nem a dúvida, nem o nome, nem o WhatsApp).
 // Uso (precisa do Playwright): node scripts/chat_maria.mjs   (NAVEGADOR=webkit roda no motor do Safari)
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
-import { contextoCsp, conferidor } from './csp_teste.mjs';
+import { contextoCsp, conferidor } from './csp_comum.mjs';
 
 const { ok, semBloqueio, falhas } = conferidor();
 const site = await servirSite(); const browser = await abrirNavegador();
 // O onboarding.html e o conectar.html saíram da lista com o CP-5 (rxsync-sistema DEC-301): só levam ao painel, sem script e sem chat.
-const PAGINAS = ['/', '/contratar.html', '/assistente-whatsapp-clinica/', '/painel-da-clinica/', '/precos/'];
+const PAGINAS = ['/', '/contratar.html', '/painel-da-clinica/', '/precos/'];
 const LARGURAS = [360, 390, 820, 1024];
 const DUVIDA = 'Funciona com o Reservio que uso hoje na clínica?';
 
@@ -230,7 +230,7 @@ for (const pg of ['/precos/', '/contratar.html']) {
 // 5. O limite e o pedido de uma pessoa.
 {
   modo = { maria: true, envio: 'limite' };
-  const { ctx, page } = await abrirPagina('/assistente-whatsapp-clinica/', 820);
+  const { ctx, page } = await abrirPagina('/precos/', 820);
   await page.click('.rxc-chat');
   await page.getByRole('button', { name: 'Quero falar com uma pessoa' }).click();
   await page.getByText('Eu combino com você pelo WhatsApp um horário para conversar com o Jean, da RXSync.').waitFor();

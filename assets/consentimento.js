@@ -1,4 +1,4 @@
-// Aviso de cookies e chat sob demanda (rxsync-sistema DEC-112; Consent Mode básico e a chegada pelo anúncio, DEC-191).
+// Aviso de cookies e chat sob demanda (rxsync-sistema DEC-112; Consent Mode básico, DEC-191; sem o Google Ads desde 15/12/2026).
 // - Google Analytics: só carrega depois de "Aceitar". Sem escolha, ou com "Só os necessários", o gtag() da página não faz
 //   nada (os eventos são descartados) e nenhum cookie do Google é gravado. A escolha fica no aparelho (localStorage
 //   'rx_cookies': 'sim' ou 'nao'); window.rxCookies.reabrir() mostra o aviso de novo ("Preferências de cookies").
@@ -18,15 +18,16 @@
   var temGA = !(tag.hasAttribute && tag.hasAttribute('data-sem-ga'));
   var semQuery = !!(tag.hasAttribute && tag.hasAttribute('data-ga-sem-query'));
 
-  // ---------- chegada pelo anúncio (rxsync-sistema DEC-190) ----------
-  // Ao abrir a página com o gclid ou as utm_*, guarda na aba (sessionStorage) o endereço de chegada, para o Google ler na
+  // ---------- chegada pela campanha (rxsync-sistema DEC-190) ----------
+  // Ao abrir a página com as utm_*, guarda na aba (sessionStorage) o endereço de chegada, para o Google Analytics ler na
   // primeira página vista depois do "Aceitar" (quem aceita na página seguinte não perde a campanha). Nada disso vai a
-  // lugar nenhum sem o "Aceitar".
+  // lugar nenhum sem o "Aceitar". O Google Ads saiu (15/12/2026): o gclid não conta mais como chegada e, como os outros
+  // códigos de clique de anúncio, é tirado do endereço (semToken) antes de ir ao Google.
   function lerAba(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
   function gravarAba(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { /* aba privada */ } }
   (function guardarChegada() {
     var q; try { q = new URL(location.href).searchParams; } catch (e) { return; }
-    if (!q.get('gclid') && !q.get('utm_source') && !q.get('utm_medium') && !q.get('utm_campaign')) return;
+    if (!q.get('utm_source') && !q.get('utm_medium') && !q.get('utm_campaign')) return;
     gravarAba('rx_chegada', semToken(location.href));
   })();
   // A campanha que trouxe a pessoa (rxsync-sistema DEC-259): as utm_* da chegada ficam na aba (sessionStorage 'rx_utm') e
@@ -64,8 +65,8 @@
     });
     return o;
   };
-  // A página para os formulários: o endereço sem a query, mais só a campanha e o domínio de onde a pessoa veio (nunca o código do clique do Google nem
-  // outro identificador de anúncio, que ficam só na aba, para o Google, depois do "Aceitar").
+  // A página para os formulários: o endereço sem a query, mais só a campanha e o domínio de onde a pessoa veio (nunca um
+  // código de clique de anúncio).
   window.rxPagina = function () {
     var o = window.rxOrigem(), q = [];
     try { var u = new URL(location.href); ['utm_source', 'utm_medium', 'utm_campaign'].forEach(function (k) { var v = (u.searchParams.get(k) || '').replace(/[^\w.+-]/g, '').slice(0, 80); if (v) o[k] = v; }); } catch (e) { /* segue com a da aba */ }
@@ -82,12 +83,13 @@
   function ler() { try { return localStorage.getItem('rx_cookies'); } catch (e) { return null; } }
   function gravar(v) { try { localStorage.setItem('rx_cookies', v); } catch (e) { /* aba privada: vale só nesta página */ } }
 
-  // Endereço sem o ?t= e sem o ?ref= de links antigos (e sem o #): o que sobra da query fica na mesma ordem.
+  // Endereço sem o ?t=, sem o ?ref= de links antigos, sem os códigos de clique de anúncio (gclid, gbraid, wbraid, dclid:
+  // o Google Ads saiu) e sem o #: o que sobra da query fica na mesma ordem.
   function semToken(u) {
     if (!u) return '';
     try {
       var url = new URL(u);
-      url.searchParams.delete('t'); url.searchParams.delete('ref'); url.hash = '';
+      ['t', 'ref', 'gclid', 'gbraid', 'wbraid', 'dclid'].forEach(function (k) { url.searchParams.delete(k); }); url.hash = '';
       return url.toString();
     } catch (e) { return ''; }
   }
@@ -96,14 +98,14 @@
     if (gaLigado || !temGA) return;
     gaLigado = true;
     // Consent Mode básico (rxsync-sistema DEC-191): o Google só carrega depois do "Aceitar" (como antes) e recebe o
-    // consentimento junto: negado por padrão; o "Aceitar" libera só o necessário para medir as visitas e as conversões
-    // dos anúncios (analytics_storage, ad_storage e ad_user_data). ad_personalization fica SEMPRE negado: sem anúncio
-    // personalizado nem remarketing (Política, seção 9). Sem "Aceitar", nada vai ao Google.
+    // consentimento junto: negado por padrão; o "Aceitar" libera só a medição das visitas (analytics_storage). Sem o
+    // Google Ads (15/12/2026), as permissões de anúncio (ad_storage, ad_user_data e ad_personalization) ficam SEMPRE
+    // negadas (Política, seção 9). Sem "Aceitar", nada vai ao Google.
     window.gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' });
-    window.gtag('consent', 'update', { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'denied', analytics_storage: 'granted' });
+    window.gtag('consent', 'update', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
     window.gtag('js', new Date());
-    // A primeira página vista depois do "Aceitar" leva o endereço de chegada (com o gclid e as UTMs), uma vez por aba.
-    var chegada = lerAba('rx_chegada');
+    // A primeira página vista depois do "Aceitar" leva o endereço de chegada (com as UTMs, sem o gclid), uma vez por aba.
+    var chegada = semToken(lerAba('rx_chegada'));
     if (chegada && !semQuery) gravarAba('rx_chegada', '');
     window.gtag('config', GA_ID, semQuery ? { page_location: location.origin + location.pathname, page_path: location.pathname, page_referrer: semToken(document.referrer) }
       : { page_location: chegada || semToken(location.href), page_referrer: semToken(document.referrer) });
@@ -129,7 +131,7 @@
     aviso.setAttribute('role', 'region');
     aviso.setAttribute('aria-label', 'Aviso de cookies');
     var p = document.createElement('p');
-    p.appendChild(document.createTextNode('Usamos cookies do Google Analytics e do Google Ads para medir as visitas e os anúncios, só se você aceitar. Veja a '));
+    p.appendChild(document.createTextNode('Usamos cookies do Google Analytics para medir as visitas, só se você aceitar. Veja a '));
     var a = document.createElement('a'); a.href = '/privacidade.html'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Política de Privacidade';
     p.appendChild(a); p.appendChild(document.createTextNode('.'));
     var acoes = document.createElement('div'); acoes.className = 'rxc-acoes';

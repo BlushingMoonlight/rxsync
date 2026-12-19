@@ -16,7 +16,7 @@ function responder(url, h, b) {
   const caminho = url.slice(N8N.length);
   chamadas.push({ caminho, acao: b.acao, dados: b.dados || b });
   if (caminho === 'autoedicao' && b.acao === 'abrir') return { ok: true, editaveis: { nome_exibicao: 'Clínica Médicos', fuso_horario: 'America/Sao_Paulo', func_medicos: estado.botao },
-    somenteLeitura: { plano: estado.gestao ? 'Gestão Inteligente' : 'Essencial' }, recursos: Object.fromEntries(RECURSOS.map(k => [k, estado.gestao])), limite_catalogo: 500 };
+    somenteLeitura: { plano: estado.gestao ? 'Gestão' : 'Essencial' }, recursos: Object.fromEntries(RECURSOS.map(k => [k, estado.gestao])), limite_catalogo: 500 };
   if (caminho === 'autoedicao' && b.acao === 'salvar') { if ('func_medicos' in (b.dados || {})) estado.botao = b.dados.func_medicos; return { ok: true, mensagem: 'Salvo!' }; }
   if (caminho === 'autoedicao' && b.acao === 'agenda_medicos_listar') return { ok: true, data: { modo_medicos: estado.gestao && estado.botao === 'SIM', reservio_ativo: false,
     funcoes_padrao: { agendamento: true, paga_consultorio: false }, medicos: [{ id: 1, nome: 'Dra. Ana', ativo: true, funcoes: {}, tipos: [], grade: [] }] } };

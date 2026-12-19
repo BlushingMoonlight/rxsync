@@ -14,12 +14,12 @@
     {
       "id": "R-003",
       "pergunta": "Quanto custa?",
-      "resposta": "O Essencial custa R$ 299 por mês, e o Gestão Inteligente, R$ 599 por mês. No anual, o Essencial sai por 12x de R$ 269,10 ou R$ 2.990 à vista, e o Gestão Inteligente, por 12x de R$ 539,10 ou R$ 5.990 à vista. A Implantação completa, opcional, custa R$ 999, uma vez só. Os primeiros 7 dias são grátis, sem cartão."
+      "resposta": "O Essencial custa R$ 299 por mês, e o Gestão, R$ 599 por mês. No anual, o Essencial sai por 12x de R$ 269,10 ou R$ 2.990 à vista, e o Gestão, por 12x de R$ 539,10 ou R$ 5.990 à vista. A Implantação completa, opcional, custa R$ 999, uma vez só. Os primeiros 7 dias são grátis, sem cartão."
     },
     {
       "id": "R-004",
       "pergunta": "Como funciona?",
-      "resposta": "Você escolhe o plano, conta como a clínica funciona num formulário guiado de cerca de 10 minutos e conecta o WhatsApp da clínica lendo um QR Code. A partir daí, a assistente responde os pacientes com o que você cadastrou, marca na agenda da RXSync e avisa a equipe quando o paciente precisa de uma pessoa. Pelo painel, você acompanha tudo e muda o que ela responde."
+      "resposta": "Você cria a conta em https://rxsync.com.br/contratar.html com o seu nome, o e-mail e o WhatsApp da clínica, confirmados por um código no e-mail, sem senha, sem cartão e sem plano para escolher agora. No painel, conta como a clínica funciona em \"Sobre a clínica\" e conecta o WhatsApp da clínica pelo código que o painel mostra (ou por um QR Code). A partir daí, a assistente responde os pacientes com o que você cadastrou, marca na agenda da RXSync e avisa a equipe quando o paciente precisa de uma pessoa. Pelo painel, você acompanha tudo e muda o que ela responde. O plano é escolhido depois, no painel."
     },
     {
       "id": "R-005",
@@ -74,7 +74,7 @@
     {
       "id": "R-015",
       "pergunta": "O que acontece no fim dos 7 dias?",
-      "resposta": "Durante o teste, você usa tudo do Gestão Inteligente. No fim, nada é cobrado sozinho: avisamos antes por e-mail, inclusive o que o plano que você escolheu não inclui. Para continuar, você paga a primeira mensalidade (e a Implantação completa, se você a contratou). Se não continuar, a assistente para e o atendimento volta a ser só da equipe; seus dados ficam guardados por 15 dias, para você voltar se quiser, e depois são apagados."
+      "resposta": "Durante o teste, você usa tudo do Gestão. No fim, nada é cobrado sozinho: avisamos antes por e-mail, inclusive o que o plano que você escolheu não inclui. Para continuar, você paga a primeira mensalidade (e a Implantação completa, se você a contratou). Se não continuar, a assistente para e o atendimento volta a ser só da equipe; seus dados ficam guardados por 15 dias, para você voltar se quiser, e depois são apagados."
     },
     {
       "id": "R-016",
@@ -95,6 +95,11 @@
       "id": "R-019",
       "pergunta": "A assistente segue as regras do CFM?",
       "resposta": "Ela foi feita para elas: se apresenta na primeira resposta como a assistente virtual da clínica e, se perguntarem, diz que não é uma pessoa; cuida só do administrativo e passa para a equipe tudo o que exige o profissional. A Resolução CFM nº 2.454/2026 cita a IA de agendamento de consultas como exemplo de baixo risco (Anexo II). O que a clínica divulga continua sendo responsabilidade do médico."
+    },
+    {
+      "id": "R-044",
+      "pergunta": "Uma mensagem automática no WhatsApp da clínica atrapalha a assistente?",
+      "resposta": "A assistente não responde à mensagem que sai do próprio WhatsApp da clínica, então ela não conversa com a mensagem automática. Mas, quando essa mensagem fica registrada como enviada pela clínica, a assistente entende que a equipe assumiu aquela conversa e fica pelo menos 12 horas sem responder nela: o que o paciente escrever nesse tempo fica para a equipe. Nas outras conversas, ela segue atendendo. Por isso, recomendamos mandar a mensagem de Boas Festas num horário em que a equipe consiga acompanhar as respostas e, enquanto a assistente atende, deixar desligadas as mensagens automáticas do WhatsApp Business, como a saudação e a ausência."
     }
   ]
 }

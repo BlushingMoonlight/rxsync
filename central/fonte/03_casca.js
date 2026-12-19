@@ -6,7 +6,7 @@ const SECOES = [
   { id: 'hoje', nome: 'Hoje', ic: 'hoje', grupo: 'Operação' },
   { id: 'clientes', nome: 'Clientes', ic: 'clientes', grupo: 'Operação' },
   // Os leads (sql/124, DEC-264): ação do dia, entre Clientes e Financeiro, e na barra e no trilho (Q-LD-5).
-  { id: 'leads', nome: 'Leads', ic: 'leads', grupo: 'Operação', chave: 'tela_leads', escondeDesligada: true, desc: 'Pedidos de demonstração, testes ao vivo e cadastros parados, um por pessoa' },
+  { id: 'leads', nome: 'Leads', ic: 'leads', grupo: 'Operação', chave: 'tela_leads', escondeDesligada: true, desc: 'O funil do lead ao teste e à contratação, uma pessoa por etapa' },
   { id: 'financeiro', nome: 'Financeiro', ic: 'financeiro', grupo: 'Operação', chave: 'tela_dinheiro', desc: 'Receita, pagantes e cobranças' },
   { id: 'avisos', nome: 'Avisos', ic: 'avisos', grupo: 'Operação', chave: 'tela_avisos', desc: 'A central de avisos: o que aconteceu, com o texto' },
   { id: 'crescimento', nome: 'Crescimento', ic: 'crescimento', grupo: 'Análise', chave: 'tela_funil', desc: 'Os números do funil e dos leads' },
@@ -38,7 +38,7 @@ function montarNav() {
   const contMais = fora => { const n = SECOES.filter(s => visivel(s) && !fora.some(f => f.id === s.id)).reduce((t, s) => t + (Number(est.contadores[s.id]) || 0), 0);
     return n ? el('span', { class: 'contador', text: n, 'aria-label': n + ' pendências' }) : null; };
   // só o contador do Hoje é vermelho (um aviso por vez, rxsync-sistema DEC-367); os outros ficam em cinza
-  const cont = id => est.contadores[id] ? el('span', { class: id === 'hoje' ? 'contador alarme' : 'contador', text: est.contadores[id], 'aria-label': est.contadores[id] + (id === 'avisos' ? (est.contadores[id] === 1 ? ' aviso não lido' : ' avisos não lidos') : ' pendências') }) : null;
+  const cont = id => est.contadores[id] ? el('span', { class: id === 'hoje' ? 'contador alarme' : 'contador', text: est.contadores[id], 'aria-label': est.contadores[id] + (id === 'avisos' ? (est.contadores[id] === 1 ? ' aviso pede ação' : ' avisos pedem ação') : ' pendências') }) : null;
   const lat = $('lateral');
   trocar(lat, el('div', { class: 'cab' }, el('img', { class: 'marca', src: '/assets/icones/rxsync-192.png', alt: '', width: '32', height: '32' }), el('div', { class: 'nome' }, 'Central RXSync', el('small', { text: 'Administração' })),
     el('button', { class: 'btn-ic', type: 'button', 'aria-label': est.recolhida ? 'Abrir o menu' : 'Recolher o menu', 'aria-expanded': String(!est.recolhida), onclick: () => { est.recolhida = !est.recolhida; $('app').classList.toggle('recolhida', est.recolhida); montarNav(); } }, icone(est.recolhida ? 'expandir' : 'recolher'))));
@@ -115,7 +115,7 @@ function abrirBusca() {
     const cl = (clientes || []).filter(x => !q || semAcento(x.nome + ' ' + x.cliente_id).includes(q)).slice(0, 8);
     const tl = telas.filter(t => q && semAcento(t.nome + ' ' + t.desc).includes(q)).slice(0, 5);
     itens = [...cl.map(x => ({ rota: 'clientes/' + encodeURIComponent(x.cliente_id), no: el('button', { class: 'linha cli', type: 'button', role: 'option', tabindex: '-1' },
-      el('span', { class: 'avatar ' + tomStatus(x.status), text: iniciais(x.nome), 'aria-hidden': 'true' }), el('div', { class: 'cresce' }, el('div', { class: 't1', text: x.nome }), el('div', { class: 't2', text: x.cliente_id + ' · ' + (x.plano || '—') })), etq(x.status || '—', tomStatus(x.status))) })),
+      el('span', { class: 'avatar ' + tomDe(x), text: iniciais(x.nome), 'aria-hidden': 'true' }), el('div', { class: 'cresce' }, el('div', { class: 't1', text: x.nome }), el('div', { class: 't2', text: x.cliente_id + ' · ' + planoMostrado(x) })), etq(rotuloStatus(x), tomDe(x))) })),
       ...tl.map(t => ({ rota: t.rota, no: el('button', { class: 'linha', type: 'button', role: 'option', tabindex: '-1' }, el('span', { class: 'icone-caixa' }, icone(t.ic)), el('div', { class: 'cresce' }, el('div', { class: 't1', text: t.nome }), el('div', { class: 't2', text: t.desc }))) }))];
     sel = 0;
     trocar(res, cl.length ? el('p', { class: 'menu-grupo', text: 'Clínicas' }) : null, ...itens.slice(0, cl.length).map(i => i.no),

@@ -58,7 +58,8 @@ export const PAGINAS = {
   // - página de preços (/precos/, decisão do Jean de 05/12/2026): o mesmo da página do painel (o aviso de cookies, o Google
   //   Analytics e o n8n do chat da Maria); o resto é texto.
   'precos/index.html': { script: juntar("'self'", GA.script), estilo: "'self'", img: juntar("'self'", GA.img), connect: juntar(N8N, GA.connect) },
-  'assistente-whatsapp-clinica/index.html': { script: juntar("'self'", GA.script), estilo: "'self'", img: juntar("'self'", GA.img), connect: juntar(N8N, GA.connect) },
+  // - o endereço antigo da página do anúncio (saiu em 19/12/2026): só leva à página inicial; nada roda.
+  'assistente-whatsapp-clinica/index.html': { estilo: "'self'", img: "'self'", connect: "'none'" },
   // - os endereços antigos do onboarding e do conectar (rxsync-sistema DEC-301, o CP-5): levam ao painel; nada roda.
   'onboarding.html': { estilo: "'self'", img: "'self'", connect: "'none'" },
   'conectar.html': { estilo: "'self'", img: "'self'", connect: "'none'" },
@@ -85,6 +86,7 @@ export const PAGINAS = {
   'termos/2026-12-v14.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
   'termos/2026-12-v15.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
   'termos/2026-12-v16.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
+  'termos/2026-12-v17.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
   // O endereço fixo (/termos/, DEC-281): a cópia da versão mais nova, com a mesma regra dela.
   'termos/index.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
 };

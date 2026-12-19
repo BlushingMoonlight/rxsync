@@ -9,9 +9,18 @@
 //   3. com o Reservio conectado: os livres vêm do 12 (horarios), a janela avisa e a mensagem rápida vem sem "Desfazer";
 //   4. celular (390 px): a consulta › "Remarcar" abre a folha com os horários livres (agenda_livres); um toque no horário
 //      abre a mesma janela; sem rolar para o lado a 390 e 820 px.
+// O teste espera a tela, nunca um tempo fixo: cada conferência espera até 8 s pelo que deve aparecer (ate), e o arrastar
+// espera o n8n simulado responder tudo o que a página pediu e a agenda ser desenhada de novo (quieta). Antes, ele lia a
+// janela antes de a prévia do aviso chegar, arrastava a consulta de uma agenda que ia ser redesenhada e soltava antes de o
+// status do Reservio chegar; numa máquina lenta, falhava às vezes (rxsync#275). ATRASO=ms atrasa cada resposta do n8n
+// simulado até esse tanto, ao acaso, para provar que o teste não depende da velocidade (node scripts/painel_arrastar.mjs
+// com ATRASO=800 passa).
 // Uso (precisa do Playwright): node scripts/painel_arrastar.mjs
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
 let falhas = 0; const ok = (c, m) => { if (!c) { console.log('✗ ' + m); falhas++; } else console.log('✓ ' + m); return c; };
+// Espera até fn() dar verdadeiro (no máximo ms); devolve se deu.
+const ate = async (fn, ms = 8000) => { const fim = Date.now() + ms; for (;;) { try { if (await fn()) return true; } catch {} if (Date.now() > fim) return false; await new Promise(r => setTimeout(r, 50)); } };
+const ATRASO = +(process.env.ATRASO || 0); let pendentes = 0;
 const N8N = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/';
 const SESSAO = 'a'.repeat(64);
 const chamadas = []; const estado = { rsv: false };
@@ -49,16 +58,24 @@ const erros = [];
 async function abrir(largura) {
   const ctx = await browser.newContext({ viewport: { width: largura, height: 900 } });
   await ctx.addInitScript(s => { try { sessionStorage.setItem('painel_sessao', s); } catch (e) {} }, SESSAO);
-  await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => {
+  await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, async r => {
     const q = r.request();
     if (!q.url().startsWith(N8N)) return r.abort();
     if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } });
     let b = {}; try { b = JSON.parse(q.postData() || '{}'); } catch {}
-    return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(responder(q.url(), q.headers(), b)) });
+    pendentes++;
+    if (ATRASO) await new Promise(z => setTimeout(z, ATRASO * Math.random()));
+    try { await r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(responder(q.url(), q.headers(), b)) }); } finally { pendentes--; }
   });
   const page = await ctx.newPage(); page.setDefaultTimeout(8000); page.on('pageerror', e => erros.push(String(e)));
   await page.goto(site.base + '/painel/#agenda'); await page.waitForFunction(() => !document.getElementById('app').hidden);
   return page;
+}
+// Quieta: nenhum pedido ao n8n simulado sem resposta por 150 ms seguidos e dois quadros desenhados depois.
+async function quieta(page) {
+  let desde = 0;
+  await ate(async () => { if (pendentes) { desde = 0; return false; } if (!desde) desde = Date.now(); return Date.now() - desde >= 150; }, 15000);
+  await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
 }
 const semRolarLado = p => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 const editar = () => chamadas.filter(c => c.acao === 'agenda_editar');
@@ -67,13 +84,21 @@ async function diaDeAmanha(page) {
   await page.locator('#calViews').getByRole('button', { name: 'Dia' }).click();
   await page.click('#calProx');
   await page.locator('.cal-ev', { hasText: 'Ana Souza' }).waitFor();
+  await quieta(page);
 }
 async function arrastar(page, nome, dh) {
-  const b = await page.locator('.cal-ev', { hasText: nome }).boundingBox();
+  // Espera a agenda quieta: depois do "Desfazer", ela é desenhada de novo, e a medida no meio disso pega a consulta velha.
+  await quieta(page);
+  const ev = page.locator('.cal-ev', { hasText: nome });
+  await ev.waitFor();
+  const b = await ev.boundingBox();
   const x = b.x + b.width / 2, y = b.y + 10;
   await page.mouse.move(x, y); await page.mouse.down();
-  for (let i = 1; i <= 8; i++) await page.mouse.move(x, y + dh * 52 * i / 8);
+  // O primeiro passo começa o arrastar, que pede os horários livres; soltar antes deles não confere o horário.
+  for (let i = 1; i <= 8; i++) { await page.mouse.move(x, y + dh * 52 * i / 8); if (i === 1) await quieta(page); }
   await page.mouse.up();
+  // A janela pede a prévia do aviso (e, com o Reservio, os livres de lá): "Remarcar" antes dela sai sem o aviso.
+  await quieta(page);
 }
 
 // 1. computador: arrastar, a janela, "Voltar", "Remarcar" e "Desfazer".
@@ -82,9 +107,9 @@ await diaDeAmanha(page);
 ok(await page.locator('#arrDica').isVisible(), 'a dica "Arraste a consulta para outro horário." aparece na grade');
 await arrastar(page, 'Ana Souza', 1.5);
 let jan = page.locator('#remJanela'); await jan.waitFor();
-ok(/Remarcar a consulta de Ana Souza\?/.test(await jan.innerText()) && /10:30/.test(await jan.locator('dd').nth(1).innerText()), 'soltar abre "Remarcar a consulta de Ana Souza?" com o horário novo (10:30)');
+ok(await ate(async () => /Remarcar a consulta de Ana Souza\?/.test(await jan.innerText()) && /10:30/.test(await jan.locator('dd').nth(1).innerText())), 'soltar abre "Remarcar a consulta de Ana Souza?" com o horário novo (10:30)');
 await jan.getByText('Avisar o paciente no WhatsApp').waitFor();
-ok(await page.locator('#remAvisar').isChecked() && /Sai em 1 minuto: “Sua consulta mudou para 10:30/.test(await jan.innerText()), 'a caixa "Avisar o paciente no WhatsApp" vem marcada, com o texto da prévia');
+ok(await ate(async () => await page.locator('#remAvisar').isChecked() && /Sai em 1 minuto: “Sua consulta mudou para 10:30/.test(await jan.innerText())), 'a caixa "Avisar o paciente no WhatsApp" vem marcada, com o texto da prévia');
 ok(!editar().length, 'soltar não grava nada');
 await jan.getByRole('button', { name: 'Voltar ao horário antigo' }).click();
 await jan.waitFor({ state: 'detached' });
@@ -121,7 +146,6 @@ ok(!/Fora dos horários de atendimento/.test(await jan.innerText()), 'no feriado
 await jan.getByRole('button', { name: 'Deixar como estava' }).click(); await jan.waitFor({ state: 'detached' });
 const antes = editar().length;
 await arrastar(page, 'Bloqueado', 2);
-await page.waitForTimeout(300);
 ok(!(await page.locator('#remJanela').count()) && editar().length === antes, 'o bloqueio não arrasta');
 await page.keyboard.press('Escape');
 await page.context().close();
@@ -129,7 +153,6 @@ await page.context().close();
 // 3. Reservio: os livres de lá e sem "Desfazer".
 estado.rsv = true;
 page = await abrir(1024); jan = page.locator('#remJanela');
-await page.waitForTimeout(300);
 await diaDeAmanha(page);
 await arrastar(page, 'Ana Souza', 1.5);
 await jan.waitFor();
@@ -157,7 +180,7 @@ const alvos = await folha.locator('button').evaluateAll(bs => bs.filter(b => b.o
 ok(alvos, 'celular: os botões da folha têm pelo menos 44 px');
 ok(await folha.getByRole('button', { name: 'Outro dia ou hora à mão' }).isVisible(), 'a folha tem "Outro dia ou hora à mão"');
 await folha.getByRole('button', { name: '10:30' }).click();
-await jan.waitFor();
+await jan.waitFor(); await quieta(page);
 ok(await jan.getByRole('button', { name: 'Escolher outro horário' }).isVisible(), 'o toque no horário abre a janela, com "Escolher outro horário"');
 await page.locator('#remOk').click();
 await page.locator('#toast', { hasText: 'Remarcada para' }).waitFor();

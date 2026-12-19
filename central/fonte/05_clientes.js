@@ -88,8 +88,8 @@ const FILTROS_CLI = [['todos', 'Todas', x => !x.saiu], ['ar', 'No ar', x => !x.s
   ['interna', 'Clínicas de teste', x => !!x.interna && !['Excluir agora', 'Dados apagados'].includes(x.status)]];
 // O selo da clínica: "Pausada" (no ar, com a assistente parada) e "Congelada" no lugar do status do cadastro.
 const saiuHoje = x => !!x.saiu || (!!x.cancelar_em && String(x.cancelar_em) <= hojeISO());
-const rotuloStatus = x => x.status === 'Congelado' ? 'Congelada' : x.status === 'Ativo' && !x.ativo && !saiuHoje(x) ? 'Pausada' : (x.status || '—');
-const tomDe = x => x.status === 'Congelado' ? 'info' : x.status === 'Ativo' && !x.ativo && !saiuHoje(x) ? 'atencao' : tomStatus(x.status);
+const rotuloStatus = x => x.status === 'Congelado' ? 'Congelada' : x.status === 'Ativo' && !x.ativo && !saiuHoje(x) ? 'Pausada' : (x.situacao_nome || x.status || '—');
+const tomDe = x => x.status === 'Congelado' ? 'info' : x.status === 'Ativo' && !x.ativo && !saiuHoje(x) ? 'atencao' : tomStatus(x.situacao_nome || x.status);
 est.filtroCli = 'todos'; est.buscaCli = '';
 function listaDeClientes(todos, selecionado) {
   const lista = el('ul', { class: 'lista' }); const filtros = el('div', { class: 'filtros', role: 'toolbar', 'aria-label': 'Filtrar clínicas' }); const acoesLote = el('div', { class: 'acoes' });
@@ -107,10 +107,10 @@ function listaDeClientes(todos, selecionado) {
       btn(sel ? 'Cancelar a seleção' : 'Selecionar', () => { est.selCli = sel ? null : new Set(); desenhar(); }, 'sec')] : []));
     if (sel) { trocar(lista, ...vis.map(x => el('li', {}, el('label', { class: 'linha cli sel' }, el('input', { type: 'checkbox', checked: sel.has(x.cliente_id) || null,
       onchange: e => { if (e.target.checked) sel.add(x.cliente_id); else sel.delete(x.cliente_id); desenhar(); } }),
-      el('div', { class: 'cresce' }, el('div', { class: 't1', text: x.nome }), el('div', { class: 't2', text: x.cliente_id + ' · ' + (x.status || '—') })))))); return; }
+      el('div', { class: 'cresce' }, el('div', { class: 't1', text: x.nome }), el('div', { class: 't2', text: x.cliente_id + ' · ' + rotuloStatus(x) })))))); return; }
     trocar(lista, ...vis.map(x => el('li', {}, el('button', { class: 'linha cli', type: 'button', 'aria-current': selecionado === x.cliente_id ? 'true' : null, onclick: () => irCliente(x.cliente_id) },
       el('span', { class: 'avatar ' + tomDe(x), text: iniciais(x.nome), 'aria-hidden': 'true' }),
-      el('div', { class: 'cresce' }, el('div', { class: 't1', text: x.nome }), el('div', { class: 't2', text: `${x.cliente_id} · ${x.plano || '—'} · ${fmtNum(x.mensagens_mes)} de ${fmtNum(x.franquia)}` + (x.whatsapp && x.whatsapp !== 'open' ? ' · WhatsApp fora' : '') }), barraUso(x.mensagens_mes, x.franquia)),
+      el('div', { class: 'cresce' }, el('div', { class: 't1', text: x.nome }), el('div', { class: 't2', text: `${x.cliente_id} · ${planoMostrado(x)} · ${fmtNum(x.mensagens_mes)} de ${fmtNum(x.franquia)}` + (x.whatsapp && x.whatsapp !== 'open' ? ' · WhatsApp fora' : '') }), barraUso(x.mensagens_mes, x.franquia)),
       el('div', { class: 'direita' }, x.interna ? etq('clínica de teste', '', true) : null, etq(rotuloStatus(x), tomDe(x)))))));
     if (!vis.length) trocar(lista, el('li', {}, vazio('Nenhuma clínica com esse filtro.', 'clientes')));
   };
@@ -156,7 +156,7 @@ async function ficha(alvo, id, aba, embutida) {
   const cab = cartao(null, null, corpo(
     el('div', { class: 'ficha-cab' }, el('span', { class: 'avatar ' + tomDe(x), text: iniciais(x.nome), 'aria-hidden': 'true' }),
       el('div', { class: 'texto' }, el(embutida ? 'h2' : 'h1', { class: 'nome-ficha', text: x.nome }),
-        el('div', { class: 'etqs' }, etq(rotuloStatus(x), tomDe(x)), etq(x.plano || '—', 'info', true), etq(x.cliente_id, '', true), x.interna ? etq('clínica de teste', '', true) : null, ehTesteCobranca(x) ? etq('teste da cobrança', 'atencao') : null)),
+        el('div', { class: 'etqs' }, etq(rotuloStatus(x), tomDe(x)), etq(planoMostrado(x), 'info', true), etq(x.cliente_id, '', true), x.interna ? etq('clínica de teste', '', true) : null, ehTesteCobranca(x) ? etq('teste da cobrança', 'atencao') : null)),
       el('div', { class: 'acoes' }, ligada('tela_assistente') ? btn('Perguntar ao assistente', () => abrirAssistente('Sobre a ' + x.cliente_id + ' (' + x.nome + '): '), 'sec', 'assistente') : null,
         btn('Ações', () => menuAcoes(x), 'sec', 'mais'))),
     el('div', { class: 'abas', role: 'tablist', 'aria-label': 'Partes da ficha' }, ABAS.map(([k, n]) => el('button', { role: 'tab', type: 'button', 'aria-selected': String(aba === k), onclick: () => irCliente(x.cliente_id, k) }, n)))));
@@ -211,7 +211,7 @@ function abaCobranca(c, x, pode) {
     const atual = semAcento(x.plano).split(' ')[0];
     fazer('plano_trocar', { cliente_id: x.cliente_id }, { titulo: 'Trocar o plano de ' + x.nome, nome: x.nome, ok: 'Plano trocado.',
       texto: 'Essencial e Gestão: o valor oficial da tabela. Enterprise: o valor da proposta. A assinatura do Asaas muda pela fila (até 15 minutos) e a clínica recebe um e-mail.',
-      campos: [{ k: 'plano', rot: 'Plano novo', opcoes: [['essencial', 'Essencial'], ['gestao', 'Gestão Inteligente'], ['enterprise', 'Enterprise']].filter(([k]) => k !== atual) },
+      campos: [{ k: 'plano', rot: 'Plano novo', opcoes: [['essencial', 'Essencial'], ['gestao', 'Gestão'], ['enterprise', 'Enterprise']].filter(([k]) => k !== atual) },
         { k: 'valor', rot: 'Valor da proposta (só no Enterprise)', inputmode: 'decimal', ph: 'ex.: 1.490,00' }, MOTIVO, { k: 'combinado', rot: 'Como foi combinado com a clínica (obrigatório no Enterprise)', longo: true }] });
   }));
   if (pode('editar_preco')) acoesPlano.push(btn('Preço especial', () => fazer('preco_especial', { cliente_id: x.cliente_id }, { titulo: 'Preço especial para ' + x.nome, nome: x.nome, ok: 'Preço especial gravado.',
@@ -224,7 +224,7 @@ function abaCobranca(c, x, pode) {
   else if (pode('editar_cobranca') && x.modalidade === 'contratado') acoesPlano.push(btn('Marcar Pix combinado', () => fazer('cobranca_pix_combinado', { cliente_id: x.cliente_id, valor: 'SIM' }, { titulo: 'Pix combinado fora do Asaas para ' + x.nome, nome: x.nome,
     texto: 'A clínica paga por Pix combinado com a RXSync: não recebe atraso, aviso de suspensão nem suspensão; a mensalidade vencida só avisa você. O painel mostra "Pagamento por Pix combinado com a RXSync".',
     campos: [MOTIVO, { k: 'combinado', rot: 'Como foi combinado com a clínica', longo: true, obrig: true, minimo: 5, erro: 'Escreva como foi combinado.' }] })));
-  anexar(c, cartao('Plano e preço', null, corpo(dados([['Plano', x.plano], ['Valor mensal', fmtReal(x.valor_mensal)], ['Implantação', fmtReal(x.valor_setup)], ['Ciclo', x.ciclo], ['Forma', x.forma_pagamento],
+  anexar(c, cartao('Plano e preço', null, corpo(dados([['Plano', planoMostrado(x)], ['Valor mensal', fmtReal(x.valor_mensal)], ['Implantação', fmtReal(x.valor_setup)], ['Ciclo', x.ciclo], ['Forma', x.forma_pagamento],
       ['Pagamento', x.pagamento_fora_asaas ? 'Pix combinado fora do Asaas' : 'Pelo Asaas']]),
     acoesPlano.length ? el('div', { class: 'acoes mt' }, acoesPlano) : null)));
   // O bloco Indicação (rxsync-sistema sql/147, DEC-297): quem a indicou, o código dela, quem ela indicou e os meses grátis.
@@ -234,7 +234,7 @@ function abaCobranca(c, x, pode) {
     const partes = [Number(ic.pagaram) ? pl(ic.pagaram, 'pagou', 'pagaram') : null, Number(ic.em_teste) ? fmtNum(ic.em_teste) + ' em teste' : null,
       Number(ic.conferir) ? fmtNum(ic.conferir) + ' para conferir' : null, Number(ic.nao_valeram) ? pl(ic.nao_valeram, 'não valeu', 'não valeram') : null].filter(Boolean);
     const usados = (im.usados || []).filter(u => u && u.vencimento);
-    // Tirar do programa (rxsync-sistema sql/204, DEC-375): o caso de abuso. Nível 2, com o motivo; o estado em palavra na
+    // Tirar do programa (rxsync-sistema sql/237, DEC-428): o caso de abuso. Nível 2, com o motivo; o estado em palavra na
     // linha "Programa". Fora, o link dela não vale e ela não ganha meses novos; o que já ganhou fica.
     const fora = ind.fora;
     const tirar = () => fazer('indicacao_marcar', { cliente_id: x.cliente_id, valor: 'fora' }, { nivel: 2, titulo: 'Tirar ' + x.nome + ' do programa de indicação?', nome: x.nome,
@@ -304,17 +304,22 @@ function abaRecursos(c, x) {
   const comp = x.completa || null;
   if (comp) {
     const rec = comp.recursos || {}, libs = (comp.liberacoes || []).filter(l => l.em_vigor), essencial = /^essencial/i.test(String(x.plano || '').trim());
+    // DEC-392: no teste grátis em curso (a mesma regra da rx_teste_em_curso, sql/209), a liberação fica marcada qualquer
+    // que seja o plano escolhido e passa a valer sozinha quando a clínica fica num plano sem o recurso.
+    const emTeste = x.modalidade === 'teste' && !['Teste encerrado', 'Suspenso', 'Cancelado', 'Dados apagados'].includes(String(x.status || '').trim());
+    const liberados = rec.liberados || [];
     const acoes = [];
-    if (ligada('liberar_recursos') && essencial) acoes.push(btn('Liberar um recurso', () => {
-      const ops = (comp.liberaveis || []).filter(k => !rec[k]).map(k => [k, RECURSOS_NOMES[k] || k]);
+    if (ligada('liberar_recursos') && (essencial || emTeste)) acoes.push(btn('Liberar um recurso', () => {
+      const ops = (comp.liberaveis || []).filter(k => !liberados.includes(k) && (emTeste || !rec[k])).map(k => [k, RECURSOS_NOMES[k] || k]);
       if (!ops.length) { rapida('Todos os recursos já estão liberados.'); return; }
       fazer('recurso_liberar', { cliente_id: x.cliente_id }, { titulo: 'Liberar recurso para ' + x.nome, ok: 'Recurso liberado.',
-        texto: 'Os recursos do Enterprise (API, avisos de eventos, envio de mensagens) não se liberam: troque o plano. A chave do recurso em "O que ela faz" continua valendo.',
+        texto: (emTeste ? 'No teste, a clínica já usa tudo do Gestão. A liberação fica marcada e passa a valer sozinha se ela escolher um plano sem o recurso. ' : '')
+          + 'Os recursos do Enterprise (API, avisos de eventos, envio de mensagens) não se liberam: troque o plano. A chave do recurso em "O que ela faz" continua valendo.',
         campos: [{ k: 'recurso', rot: 'Recurso', opcoes: ops }, { k: 'ate', rot: 'Até (vazio = sem data de fim)', tipo: 'date', min: somaDias(hojeISO(), 1) }, MOTIVO] });
     }, 'pri'));
     anexar(c, cartao('Recursos', null, el('ul', { class: 'lista' }, Object.keys(RECURSOS_NOMES).map(k => el('li', {}, el('div', { class: 'linha' },
       el('div', { class: 'cresce t1', text: RECURSOS_NOMES[k] }),
-      el('div', { class: 'direita' }, etq(rec[k] ? (essencial && (rec.liberados || []).includes(k) ? 'liberado' : 'pelo plano') : 'não', rec[k] ? 'ok' : '')))))),
+      el('div', { class: 'direita' }, etq(rec[k] ? ((essencial || emTeste) && liberados.includes(k) ? 'liberado' : 'pelo plano') : 'não', rec[k] ? 'ok' : '')))))),
       corpo(el('p', { class: 'mudo peq', text: 'Informações extras: até ' + fmtNum(rec.info_extra) + ' letras.' }), acoes.length ? el('div', { class: 'acoes' }, acoes) : null)));
     if (libs.length) anexar(c, cartao('Liberações em vigor', null, el('ul', { class: 'lista' }, libs.map(l => el('li', {}, el('div', { class: 'linha' }, el('div', { class: 'cresce' },
       el('div', { class: 't1', text: RECURSOS_NOMES[l.recurso] || l.recurso }), el('div', { class: 't2', text: 'desde ' + fmtData(l.liberado_em) + (l.ate ? ' · até ' + fmtData(l.ate) : ' · sem data de fim') + ' · ' + (l.motivo || '') })),
@@ -559,9 +564,19 @@ function menuAcoes(x) {
       texto: 'É uma clínica de teste: a agenda, os pacientes, o painel, as conversas, o WhatsApp e o Chatwoot dela saem agora. Não tem volta.' }), true);
     // rxsync-sistema DEC-205 (sql/093): a clínica de verdade sai na hora só se ela pediu e abriu mão dos 15 dias (cláusula
     // 19.2); sem o pedido, encerra hoje (a assistente para e o WhatsApp desconecta agora) e os dados saem em 15 dias.
+    // rxsync-sistema sql/232 (DEC-422): o lead sem aceite que repete uma conta da mesma clínica (sql/212 e sql/213) sai na hora,
+    // sem e-mail; o diálogo diz qual lead sai e qual conta continua igual, só pelos códigos (nunca nome nem e-mail).
+    else if (x.lead_repetido && !x.lead_repetido.fora) item('Excluir a clínica', 'Nível 3. Lead repetido da conta ' + x.lead_repetido.conta + ': os dados do lead saem agora, sem e-mail.', () => fazer('cliente_excluir', { cliente_id: x.cliente_id }, {
+      titulo: 'Excluir o lead repetido ' + x.cliente_id, nome: x.nome, botao: 'Excluir', ok: 'Pronto.', depois: () => { est.clientes = null; ir('clientes'); },
+      texto: 'Este lead (' + x.cliente_id + ') ainda não aceitou os Termos e tem ' + x.lead_repetido.por + ' da conta ' + x.lead_repetido.conta + '. Os dados do lead ' + x.cliente_id + ' saem agora, a conta ' + x.lead_repetido.conta + ' continua igual e a clínica não recebe e-mail.',
+      linhas: [['Lead ' + x.cliente_id, 'Lead sem aceite', 'Dados apagados'], ['Conta ' + x.lead_repetido.conta, 'como está', 'continua igual']],
+      campos: [MOTIVO] }), true);
     else if (st !== 'Cancelado') item('Excluir a clínica', 'Nível 3. A pedido dela, apaga agora; sem o pedido, encerra hoje e os dados saem em 15 dias.', () => fazer('cliente_excluir', { cliente_id: x.cliente_id }, {
       titulo: 'Excluir ' + x.nome, nome: x.nome, botao: 'Excluir', ok: 'Pronto.', depois: () => { est.clientes = null; ir('clientes'); },
-      texto: 'Pedido da clínica: a agenda, os pacientes, o painel, as conversas, o WhatsApp e o Chatwoot saem agora; ficam só o cadastro, o aceite e o pedido, por 5 anos. Sem o pedido: o contrato termina hoje, a assistente para e o WhatsApp desconecta agora, e os dados saem em 15 dias. Nos dois casos, a clínica recebe um e-mail e ela some da lista.',
+      // O lead repetido com algo fora do banco (instância na Evolution, cliente no Asaas ou caixa no Chatwoot) segue o caminho de
+      // sempre, pelo 31 (sql/213); o diálogo diz qual lead é e qual conta continua igual.
+      texto: (x.lead_repetido ? 'Este lead (' + x.cliente_id + ') tem ' + x.lead_repetido.por + ' da conta ' + x.lead_repetido.conta + ', mas tem algo fora do banco (WhatsApp, Asaas ou Chatwoot): segue o caminho de sempre, abaixo, e a conta ' + x.lead_repetido.conta + ' continua igual. ' : '')
+        + 'Pedido da clínica: a agenda, os pacientes, o painel, as conversas, o WhatsApp e o Chatwoot saem agora; ficam só o cadastro, o aceite e o pedido, por 5 anos. Sem o pedido: o contrato termina hoje, a assistente para e o WhatsApp desconecta agora, e os dados saem em 15 dias. Nos dois casos, a clínica recebe um e-mail e ela some da lista.',
       campos: [{ k: 'a_pedido', rot: 'A clínica pediu para apagar agora?', opcoes: [['false', 'Não: encerrar hoje, dados saem em 15 dias'], ['true', 'Sim: ela pediu e abriu mão dos 15 dias']], valor: 'false' },
         MOTIVO, { k: 'combinado', rot: 'Como a clínica pediu (se pediu)', ph: 'Ex.: e-mail do dono de 10/11' }] }), true);
   }

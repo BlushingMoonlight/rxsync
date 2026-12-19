@@ -32,11 +32,13 @@
 - [ ] Formulário em uma coluna; um jeito de salvar por seção.
 - [ ] Site: a ordem de página de venda e uma chamada só por página.
 - [ ] Texto na linguagem do CFM: sem "melhor", "garante", "100%" nem promessa de resultado.
-- [ ] Números tabulares; gráfico de barra ou linha; estado com cor, ícone e palavra; animação até 300 ms.
+- [ ] Números tabulares; gráfico de barra ou linha; estado com cor, ícone e palavra; animação até 250 ms.
+- [ ] Site: o conferidor de SEO "tudo igual" (ou a referência gravada de novo, dito no resumo) e a velocidade sem piorar.
+- [ ] Ajuste só visual: o fluxo da tela conferido contra as diretrizes, sem mudar texto, seção, nome de botão nem caminho.
 
 ## Issue que resolve
 
-<!-- As Issues ficam no repositório privado: escreva BlushingMoonlight/rxsync-sistema#NN. -->
+<!-- As Issues ficam no rxsync-sistema (público, sem dado de terceiro): escreva BlushingMoonlight/rxsync-sistema#NN. -->
 BlushingMoonlight/rxsync-sistema#
 
 ## Antes do Merge

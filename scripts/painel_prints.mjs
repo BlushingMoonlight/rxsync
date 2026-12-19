@@ -58,7 +58,7 @@ export function responder(caminho, b) {
   if (caminho === 'assistente-dono') return { ok: true, resposta: 'ok' };
   if (caminho !== 'autoedicao') return { ok: true, data: [] };
   switch (b.acao) {
-    case 'abrir': return { ok: true, papel: 'dono', editaveis: EDITAVEIS, somenteLeitura: { plano: 'Gestão Inteligente' }, recursos: RECURSOS, limite_catalogo: 2000, conta: { situacao: '', no_ar: true } };
+    case 'abrir': return { ok: true, papel: 'dono', editaveis: EDITAVEIS, somenteLeitura: { plano: 'Gestão' }, recursos: RECURSOS, limite_catalogo: 2000, conta: { situacao: '', no_ar: true } };
     case 'agenda_listar': return { ok: true, data: d.nao_pagas ? [] : AGENDA };
     case 'agenda_chamados': return { ok: true, data: CHAMADOS };
     case 'indicadores': return { ok: true, data: IND };

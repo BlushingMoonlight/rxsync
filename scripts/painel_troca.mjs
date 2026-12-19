@@ -57,7 +57,7 @@ const id = await page.evaluate(async () => {
   return { m, tema: document.querySelector('meta[name="theme-color"]').content, icone: await carrega(document.querySelector('link[rel="icon"]').href),
     toque: await carrega(document.querySelector('link[rel="apple-touch-icon"]').href), mf512: await carrega(m.icons.find(i => i.sizes === '512x512').src) };
 });
-ok(id.m.name === 'RXSync' && id.m.theme_color === '#FFFFFF' && id.m.background_color === '#FFFFFF' && id.tema === '#FFFFFF', 'manifest próprio: "RXSync", branco, e theme-color branco');
+ok(id.m.name === 'Painel RXSync' && id.m.short_name === 'RXSync' && id.m.theme_color === '#FFFFFF' && id.m.background_color === '#FFFFFF' && id.tema === '#FFFFFF', 'manifest próprio: "Painel RXSync" (curto "RXSync"), branco, e theme-color branco');
 ok(id.icone === 32 && id.toque === 180 && id.mf512 === 512, 'os ícones carregam nos tamanhos certos (32, 180 e 512 px)');
 
 // 3. O que mudou

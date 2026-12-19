@@ -80,7 +80,7 @@ const foneBonito = n => { const d = String(n || '').replace(/\D/g, ''); return d
 const ASSIN_PRECOS = {
   essencial: { nome: "Essencial", mensal: "299", parcelado: "269,10", avista: "2.990,00",
     itens: ['Atendimento 24 horas por texto e áudio', 'Agenda da RXSync e integração com o Reservio', 'Lembretes com confirmação', 'Painel com resultados', 'Até 3 pessoas da equipe no painel', 'Informações extras até 500 letras'] },
-  gestao: { nome: "Gestão Inteligente", mensal: "599", parcelado: "539,10", avista: "5.990,00",
+  gestao: { nome: "Gestão", mensal: "599", parcelado: "539,10", avista: "5.990,00",
     itens: ['Tudo do Essencial', 'Lista de espera e avaliação no Google', 'Avisos de retorno e convite para quem sumiu', 'Agenda por médico e perguntas antes de agendar', 'Leitura de fotos e PDFs e a aba Pacientes', 'Assistente de gestão', 'Informações extras até 2.000 letras', 'Em implantação: integração com sistema de gestão e acompanhamento de orçamentos'] }
 };
 const assinSufixo = forma => forma === 'avista' ? '/ano' : '/mês';
@@ -253,7 +253,8 @@ function zapBlocoRender() {
   if (fase === 'nunca') {
     trocar(ZAP_EL, h, el('div', { class: 'cartao pad' },
       el('p', { class: 'tit-bloco' }, el('span', { class: 'ponto' }), 'Falta conectar o WhatsApp ', el('span', { class: 'etq', text: 'Não conectado' })),
-      el('p', { class: 'mudo', text: 'A assistente começa a responder os pacientes assim que o WhatsApp da clínica conectar. Enquanto isso, dá para conversar com ela no teste.' }),
+      el('p', { class: 'mudo', text: PRIM_LANCAR ? 'Lance antes as consultas já marcadas, em Agenda › Nova consulta: a assistente oferece só os horários livres no painel. Quando terminar, conecte o WhatsApp e ela começa a responder os pacientes.'
+        : 'A assistente começa a responder os pacientes assim que o WhatsApp da clínica conectar. Enquanto isso, dá para conversar com ela no teste.' }),
       el('div', { class: 'zap-acoes' }, dono ? btn('Conectar o WhatsApp', () => zapIniciar(), 'pri', null, { id: 'btnZapConectar' }) : null,
         btn('Testar a assistente', () => testar(), 'sec')),
       dono ? null : el('p', { class: 'dica', text: 'Conectar o WhatsApp é com o dono da conta.' }), ultima));
@@ -266,7 +267,12 @@ function zapBlocoRender() {
     el('span', { class: 'seta' }, icone('seta')))), ultima);
 }
 // "Reconectar" (Hoje, a faixa ou o estado do alto) e "Trocar o número" (Conta): o código abre no bloco de Hoje (1 toque).
+// rxsync-sistema DEC-395: lançando as consultas já marcadas antes de ir ao ar (o painel aberto pelo passo Agenda do primeiro
+// acesso); conectar volta ao primeiro acesso, que pergunta de novo pelas consultas antes do número.
+let PRIM_LANCAR = false;
+function primeiroVoltar() { location.href = location.pathname; }
 function zapIniciar() {
+  if (PRIM_LANCAR) { primeiroVoltar(); return; }
   if (!hojeAberta()) { ZAP_COMECAR = true; ir('hoje'); return; }
   // Já reconectando (o código pedido ou na tela): não pede outro (o 23 desfaria a sessão de novo; DEC-251).
   if (ZAPH.fase === 'reconectando' && $('zapQrBox')) return;

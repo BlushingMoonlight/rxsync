@@ -147,6 +147,10 @@ const CASOS = [
   { acao: 'cliente_descongelar', rota: F, extra: { status: 'Congelado', ativo: false, ciclo: 'anual', forma_pagamento: 'avista', congelado: { desde: daqui(-10), ate: daqui(80), sugerido: daqui(200) } },
     abrirCom: () => menu('Reativar'), campos: { vencimento: daqui(200) }, nome: NOME, espera: { ...C, vencimento: daqui(200), motivo: '' } },
   { acao: 'cliente_excluir', rota: F, extra: { interna: true }, abrirCom: () => menu('Excluir a clínica'), nome: NOME, espera: C },
+  // rxsync-sistema sql/232 (DEC-422): o lead repetido de uma conta sai só com o motivo (sem o "a pedido" nem o combinado);
+  // com algo fora do banco, segue o caminho de sempre, com os campos de antes.
+  { acao: 'cliente_excluir', rota: F, extra: { status: 'Lead sem aceite', lead_repetido: { conta: 'CLI-002', por: 'o mesmo telefone', fora: false } }, abrirCom: () => menu('Excluir a clínica'), campos: { motivo: M }, nome: NOME, espera: { ...C, motivo: M } },
+  { acao: 'cliente_excluir', rota: F, extra: { status: 'Lead sem aceite', lead_repetido: { conta: 'CLI-002', por: 'o mesmo e-mail', fora: true } }, abrirCom: () => menu('Excluir a clínica'), campos: { motivo: M }, nome: NOME, espera: { ...C, a_pedido: 'false', motivo: M, combinado: '' } },
   { acao: 'cliente_excluir_lote', rota: 'clientes', antes: async () => { await page.locator('.filtros button', { hasText: 'Clínicas de teste' }).click(); await botao('Selecionar').click();
       await page.locator('.linha.cli.sel input[type=checkbox]').first().check(); }, abrirCom: () => botao(/^Excluir as selecionadas/).click(), campos: { quantas: '1' }, nome: 'EXCLUIR',
     espera: { ids: ['RX-TESTE-INTERNA'], quantas: '1' } },
@@ -171,6 +175,7 @@ for (const k of CASOS) {
 // Toda ação com nível no servidor foi testada pela tela.
 const testadas = new Set(CASOS.map(k => k.acao));
 testadas.add('indicacao_marcar');   // testada no bloco das indicações, mais abaixo (o "Vale" e o "Não vale" com o motivo)
+testadas.add('falha_feita_mao');     // testada em scripts/central_avisos_app.mjs (o "Já troquei no Asaas" só aparece com a falha aberta do e-mail)
 for (const a of Object.keys(NIVEIS)) ok(testadas.has(a), `${a}: ação sem teste pela tela`);
 
 // Entra de novo para os testes que sobram.
@@ -365,7 +370,9 @@ await page.fill('input.codigo', '123456'); await page.click('button[type=submit]
   await page.locator(janela).getByRole('button', { name: 'Não vale', exact: true }).click(); await page.waitForTimeout(200);
   ok(!chamadas.some(x => x.acao === 'indicacao_marcar'), 'indicação: sem o motivo, nada sai');
   await page.fill('#c-motivo', 'Mesmo dono, mesma clínica.'); await page.locator(janela).getByRole('button', { name: 'Não vale', exact: true }).click();
-  await page.locator('#rapida button', { hasText: 'Desfazer' }).click(); await page.waitForTimeout(300);
+  // espera o diálogo sair e a mensagem desta ação (não a de uma anterior) antes do "Desfazer": na CI lenta o véu ainda cobria o botão
+  await page.waitForSelector(janela, { state: 'detached' });
+  await page.locator('#rapida', { hasText: 'A indicação não vale.' }).locator('button', { hasText: 'Desfazer' }).click(); await page.waitForTimeout(300);
   ok(chamadas.some(x => x.acao === 'indicacao_marcar' && x.dados.id === 31 && x.dados.valor === 'nao_vale' && x.dados.motivo === 'Mesmo dono, mesma clínica.')
     && chamadas.some(x => x.acao === 'desfazer' && x.dados.registro_id === 93), 'indicação: "Não vale" com o motivo e o "Desfazer"');
   await abrir('financeiro/indicacoes/31');
@@ -380,7 +387,7 @@ await page.fill('input.codigo', '123456'); await page.click('button[type=submit]
   ok(/Mês grátis por indicação/.test(await page.locator('#conteudo').innerText()), 'ficha › Cobrança: a cobrança do mês grátis marcada');
   await bloco.getByRole('button', { name: 'Ver as indicações' }).click(); await page.waitForTimeout(400);
   ok(chamadas.some(x => x.acao === 'indicacoes' && x.dados.cliente_id === 'CLI-001' && x.dados.visao === 'todas'), 'ficha › Cobrança: "Ver as indicações" filtrado pela clínica');
-  // Tirar do programa (rxsync-sistema sql/204, DEC-375): nível 2, com o motivo; o estado em palavra; "Devolver ao programa".
+  // Tirar do programa (rxsync-sistema sql/237, DEC-428): nível 2, com o motivo; o estado em palavra; "Devolver ao programa".
   respostas.indicacao_marcar = d => ({ ok: true, registro_id: 94, mensagem: d.valor === 'fora' ? 'A clínica saiu do programa de indicação.' : 'A clínica voltou ao programa de indicação.' });
   await abrir('clientes/CLI-001/cobranca');
   ok(/Programa\s*Participa/.test(await page.locator('#conteudo').innerText()), 'ficha › Cobrança: o estado em palavra (Participa)');
@@ -400,6 +407,33 @@ await page.fill('input.codigo', '123456'); await page.click('button[type=submit]
   ok(chamadas.some(x => x.acao === 'indicacao_marcar' && x.dados.valor === 'volta' && x.dados.confirmacao === 'CONFIRMAR'), 'indicação: "Devolver ao programa" (nível 2)');
   respostas.cliente = () => ({ ok: true, cliente: { ...ficha(), ...fichaExtra } }); delete respostas.indicacao_marcar;
   feitos += 15;
+}
+// rxsync-sistema sql/232 (DEC-422): o diálogo do lead repetido cita os dois códigos; o "Ver mais" dos Leads traz os
+// próximos no mesmo lugar e some no fim; o endereço "#leads/c-CLI-…" aberto à mão leva à ficha.
+{
+  await abrir(F, { status: 'Lead sem aceite', lead_repetido: { conta: 'CLI-002', por: 'o mesmo telefone', fora: false } });
+  await menu('Excluir a clínica');
+  const txt = await page.locator(janela).innerText();
+  ok(/Este lead \(CLI-001\) ainda não aceitou os Termos e tem o mesmo telefone da conta CLI-002/.test(txt) && /a conta CLI-002 continua igual e a clínica não recebe e-mail/.test(txt)
+    && !/Nos dois casos/.test(txt), 'lead repetido: o diálogo cita o lead e a conta pelos códigos');
+  await page.keyboard.press('Escape');
+  const pessoa = i => ({ id: String(i).padStart(32, '0'), nome: 'Pessoa ' + i, clinica: 'Clínica ' + i, telefone: '4890000' + String(i).padStart(4, '0'), email: null, origem: null,
+    fontes: ['pedido'], horas: 3, estado: 'sem_resposta', etapa: 'sem_resposta' });
+  respostas.leads = d => ({ ok: true, dados: { visao: 'sem_resposta', contagem: { sem_resposta: 3, sem_resposta_24h: 0, conversa: 0, teste: 0, contratou: 0, encerrados: 0 },
+    desde: Number(d.desde) || 0, mais: !d.desde, leads: d.desde ? [pessoa(3)] : [pessoa(1), pessoa(2)] } });
+  const antes = chamadas.length;
+  await abrir('leads');
+  ok(/Mostrando 2 de 3\./.test(await page.locator('#conteudo').innerText()), 'Leads: "Mostrando 2 de 3" com o "Ver mais"');
+  await botao('Ver mais').click(); await page.waitForTimeout(400);
+  ok(chamadas.slice(antes).some(x => x.acao === 'leads' && x.dados.desde === 2), 'Leads: o "Ver mais" pede a partir do 2');
+  ok(await page.locator('#conteudo .lista > li').count() === 3 && !(await botao('Ver mais').isVisible()), 'Leads: os 3 na lista e o "Ver mais" some no fim');
+  delete respostas.leads;
+  await page.evaluate(() => { location.hash = 'leads/c-CLI-001'; });
+  await page.waitForFunction(() => location.hash.startsWith('#clientes/CLI-001'));
+  await page.waitForTimeout(600);
+  const tela = await page.locator('#conteudo').innerText();
+  ok(tela.includes(NOME) && !/não existe mais/.test(tela) && (await page.evaluate(() => location.hash)) === '#clientes/CLI-001', 'Leads: "#leads/c-CLI-…" abre a ficha');
+  feitos += 4;
 }
 // Nenhuma chamada saiu sem a origem certa: o simulado só responde ao n8n da Central (o resto é bloqueado).
 ok(!erros.length, 'erro no console: ' + erros.join(' | '));

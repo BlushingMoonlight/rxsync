@@ -17,6 +17,7 @@ on:
       - 'scripts/seo_referencia.json'
       - 'scripts/central_capturas.mjs'
       - 'scripts/painel_capturas.mjs'
+      - 'scripts/prancheta_fotos.mjs'
       - '.github/workflows/seo.yml'
 
 permissions:
@@ -28,7 +29,7 @@ concurrency:
 
 jobs:
   seo:
-    name: SEO (o que o Google, o Analytics e o Ads leem)
+    name: SEO (o que o Google e o Analytics leem)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -77,6 +78,13 @@ jobs:
         run: node scripts/central_capturas.mjs --antes=_antes --depois=. --saida=_capturas/central
       - if: hashFiles('painel/index.html') != hashFiles('_antes/painel/index.html')
         run: node scripts/painel_capturas.mjs --antes=_antes --depois=. --saida=_capturas/painel
+      # as pranchetas novas ou mudadas (ADR 0004): cada tela a 390, 820 e 1024 px, para o Jean aprovar pelas fotos
+      - name: As pranchetas que o PR muda
+        run: |
+          for f in _pranchetas/*.html; do
+            cmp -s "$f" "_antes/$f" && continue
+            for l in 390 820 1024; do node scripts/prancheta_fotos.mjs "$f" "_capturas/pranchetas/$(basename "$f" .html)" --largura=$l; done
+          done
       - name: As capturas (390, 820 e 1024 px, antes e depois)
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

@@ -10,7 +10,7 @@ Este repositório segue os padrões de `saas-standards` (fonte única da verdade
 - **Alinhamento perfeito:** o PR escreve a doc no estado de **depois do merge** ("saiu", "concluída", nunca "aberto" sobre si mesmo); o último PR de um trabalho fecha tudo; Issues e índice são atualizados logo depois do merge.
 - **Transversal é ADR; local é DEC; ADR vence DEC.**
 - **Banco:** mora no projeto de cada um no Dokploy, no Postgres do modelo "n8n with Postgres", num banco separado do banco do n8n (ADR 0012). **Sem Supabase.** Mudança de banco só por plano aprovado — não migre nem adapte por conta própria.
-- **Tarefas do Jean:** a lista única do que o Jean faz à mão é a Issue "Tarefas do Jean" do `saas-standards` (saas-standards#2, ADR 0015); só o orquestrador escreve nela. A sessão não mantém lista própria: termina cada resultado com "O que o Jean faz à mão", só o obrigatório, passo a passo.
+- **Uma lista só:** tudo o que falta, de todos os projetos (inclusive o que o Jean faz à mão), mora só na Issue saas-standards#88 (ADR 0024); só o orquestrador escreve nela, e nenhum outro arquivo guarda pendência. A sessão não mantém lista própria: termina cada resultado com "O que o Jean faz à mão", só o obrigatório, passo a passo.
 - **GitHub Actions econômico (ADR 0016):** todo workflow de PR com `concurrency` e `cancel-in-progress` (a publicação e a cópia não cancelam), `timeout-minutes`, `paths` nos testes pesados (os de tela só quando mexe em tela; PR só de `docs/` roda só a conferência leve), o leve antes do pesado, cache, só `ubuntu-latest` e rotina agendada no mínimo necessário.
 - **Começo, meio e fim (ADR 0018):** todo prompt diz quando está pronto; chegou lá, pare e responda. Achado novo que não impede o fim vai para as Pendências do PR, não vira trabalho agora (só segurança, dado de terceiro, cliente parado ou dinheiro entram na hora). No máximo 3 itens por prompt e teto duro de 1 hora: perto disso, abra o PR com o que está pronto, liste o que faltou e pare; uma rodada de revisor por PR e só os testes do que mudou; o cliente esperando vem antes da melhoria; abra o PR e pare, sem esperar a CI longa.
 - **Recurso compartilhado: pare e pergunte.** Qualquer coisa que não seja só deste site (servidor, automações, banco, formulários que chamam o sistema) é transversal; confira no repositório do sistema (o `-sistema`) antes de mexer.
@@ -58,7 +58,8 @@ navegador, celular 390 e iPad 820 e 1024 px sem rolar para o lado, contraste de 
 - Antes de abrir o PR: `node scripts/verificar_site.mjs` (roda também o conferidor de SEO, `scripts/seo.mjs`). Mudou de
   propósito um título, uma descrição, o canonical, os dados estruturados ou a medida de uma imagem: grave a referência
   (`node scripts/seo.mjs --gravar`) no mesmo PR e diga isso no resumo (rxsync-sistema DEC-367).
-- Nunca abra Issue aqui (tudo é público). Pendências ficam nas Issues do `rxsync-sistema`, e decisões no
+- Nunca abra Issue aqui (tudo é público). Pendências vão no fim da descrição do PR, e o orquestrador as leva à
+  saas-standards#88, a lista única (ADR 0024); o detalhe fica nas Issues do `rxsync-sistema`, e as decisões no
   `docs/decisoes.md` de lá. No PR, cite a Issue como `BlushingMoonlight/rxsync-sistema#NN`.
 - Site e n8n: os workflows ficam no `BlushingMoonlight/rxsync-sistema`; webhooks em
   `https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/...` (cabeçalho

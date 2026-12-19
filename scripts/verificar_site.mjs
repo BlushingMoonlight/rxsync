@@ -114,7 +114,7 @@ function conferirP12(nome, css, pagina) {
     // As indicações (rxsync-sistema sql/147, DEC-297): indicacao_marcar é nível 1, com o motivo, conferido pela rx_central_indicacoes (como os leads).
     const NIVEIS = { 1: ['indicacao_marcar', 'lead_marcar', 'lead_encerrar', 'cliente_editar_assistente', 'cliente_editar_configuracoes', 'cliente_editar_recursos', 'editar_limites', 'franquia_aviso_registrar', 'chave_api_limites', 'asaas_foto_atualizar', 'ligar_chave',
         'custo_ia_preco_salvar'],
-      2: ['avisos_apagar_lidos', 'situacao_pausar', 'situacao_retomar', 'situacao_reativar', 'cancelamento_desfazer', 'link_painel_reenviar', 'link_conectar_reenviar', 'reenviar_onboarding', 'recurso_liberar', 'recurso_revogar',
+      2: ['avisos_apagar_lidos', 'falha_feita_mao', 'situacao_pausar', 'situacao_retomar', 'situacao_reativar', 'cancelamento_desfazer', 'link_painel_reenviar', 'link_conectar_reenviar', 'reenviar_onboarding', 'recurso_liberar', 'recurso_revogar',
         'chave_api_criar', 'aviso_destino_definir', 'aviso_destino_desligar', 'desfazer', 'sair_todos', 'aparelho_esquecer',
         'conversas_enviar', 'cliente_congelar_renovar', 'cliente_editar_cadastro'],
       3: ['cliente_excluir', 'cliente_excluir_lote', 'cliente_marcar_teste', 'cliente_congelar', 'cliente_descongelar', 'plano_trocar', 'situacao_suspender', 'cancelamento_agendar', 'preco_especial', 'cobranca_proxima_data', 'cobranca_vencimento', 'implantacao_isentar', 'pagamento_receber_dinheiro', 'cobranca_pix_combinado',
@@ -213,13 +213,16 @@ for (const arq of ['painel/index.html']) {
     } else {
       // O painel novo fala com o n8n por um lugar só (pedir), sempre com cab(); o outro fetch é a lista de municípios do site.
       const fetches = [...s.matchAll(/\bfetch\(([^,)]*)/g)].map(m => m[1].trim());
-      if (fetches.filter(f => f === 'url').length !== 1 || !/fetch\(url, \{ method: 'POST', headers: cab\(/.test(s)) erro(`${arq}: todo pedido ao n8n passa pelo pedir(), com headers: cab() (a sessão do painel)`);
+      if (fetches.filter(f => f === 'url').length !== 1 || !/fetch\(url,\s*\{\s*method:\s*'POST',\s*headers:\s*cab\(/.test(s)) erro(`${arq}: todo pedido ao n8n passa pelo pedir(), com headers: cab() (a sessão do painel)`);
       for (const f of fetches) if (f !== 'url' && !/^'\/assets\//.test(f)) erro(`${arq}: fetch(${f}): fora do pedir(), só arquivo do próprio site (/assets/)`);
       if (!/<meta name="robots" content="noindex, nofollow">/.test(s)) erro(`${arq}: falta noindex`);
       // Página montada (DEC-156): painel/index.html é exatamente o que o painel_montar.mjs gera a partir de painel/fonte/ e
       // do assets/ancora/tokens.css (o arquivo único de cores e tamanhos).
       try { const { montar } = await import('./painel_montar.mjs'); if (montar() !== s) erro(`${arq}: diferente do que painel/fonte/ monta (rode node scripts/painel_montar.mjs e não edite a página à mão)`); }
       catch (e) { erro(`painel/fonte: não consegui montar o painel (${e.message})`); }
+      // O teste de unidade do enxugarJs e do enxugarCss (DEC-421): os casos-limite, inclusive a barra ambígua, que para a montagem.
+      try { const { casosEnxugar } = await import('./painel_enxugar.mjs'); for (const f of casosEnxugar().falhas) erro(`scripts/painel_enxugar.mjs: ${f}`); }
+      catch (e) { erro(`scripts/painel_enxugar.mjs: não consegui rodar (${e.message})`); }
       // Peso: o painel não pode passar de 400 KB (rxsync-sistema docs/front/plano.md).
       const kb = Buffer.byteLength(s, 'utf8') / 1024;
       if (kb > LIMITE_PAINEL_KB) erro(`${arq}: ${kb.toFixed(0)} KB, acima do limite de ${LIMITE_PAINEL_KB} KB (rxsync-sistema docs/front/plano.md)`);
@@ -263,12 +266,19 @@ for (const arq of ['painel/index.html']) {
     if (!/<meta name="theme-color" content="#FFFFFF">/i.test(s)) erro(`${arq}: falta o theme-color branco (<meta name="theme-color" content="#FFFFFF">)`);
   }
   // O painel e a Central têm manifest próprio, para "Adicionar à Tela de Início": nome, cores do Âncora (branco) e os ícones.
-  for (const [arq, nome, inicio] of [['painel/index.html', 'RXSync', '/painel/'], ['central/index.html', 'Central RXSync', '/central/']]) {
+  // O padrão dos nomes na Tela de Início: o nome inteiro "Painel RXSync" e "Central RXSync"; o nome curto (embaixo do ícone,
+  // no Android pelo short_name e no iPhone pelo apple-mobile-web-app-title) "RXSync" e "Central". A Central tem o ícone
+  // próprio (assets/icones/central-*), para não confundir com o painel instalado no mesmo aparelho.
+  const iconesApp = {};
+  for (const [arq, nome, curto, inicio] of [['painel/index.html', 'Painel RXSync', 'RXSync', '/painel/'], ['central/index.html', 'Central RXSync', 'Central', '/central/']]) {
   const s = fs.readFileSync(arq, 'utf8'), mf = (s.match(/<link rel="manifest" href="([^"]+)">/) || [])[1];
+  const tituloApple = (s.match(/<meta name="apple-mobile-web-app-title" content="([^"]*)">/) || [])[1];
+  if (tituloApple !== curto) erro(`${arq}: o nome no iPhone (<meta name="apple-mobile-web-app-title">) é "${curto}"`);
   if (!mf || !existe(mf)) erro(`${arq}: falta o manifest (<link rel="manifest">)`);
   else {
     let m = {}; try { m = JSON.parse(fs.readFileSync('.' + mf, 'utf8')); } catch (e) { erro(`${mf}: não é um JSON válido`); }
-    if (m.name !== nome || m.start_url !== inicio || m.display !== 'standalone') erro(`${mf}: nome "${nome}", start_url "${inicio}" e display "standalone"`);
+    if (m.name !== nome || m.short_name !== curto || m.id !== inicio || m.start_url !== inicio || m.display !== 'standalone') erro(`${mf}: nome "${nome}", nome curto "${curto}", id e start_url "${inicio}" e display "standalone"`);
+    iconesApp[inicio] = [(s.match(/<link rel="apple-touch-icon"[^>]*href="([^"]+)"/) || [])[1], ...(m.icons || []).map(i => i.src)];
     if (String(m.theme_color).toUpperCase() !== '#FFFFFF' || String(m.background_color).toUpperCase() !== '#FFFFFF') erro(`${mf}: theme_color e background_color brancos (#FFFFFF, o Âncora)`);
     const tam = (m.icons || []).filter(i => existe(i.src)).map(i => i.sizes);
     if (!tam.includes('192x192') || !tam.includes('512x512')) erro(`${mf}: precisa dos ícones de 192 e 512 px (arquivos que existam)`);
@@ -276,6 +286,7 @@ for (const arq of ['painel/index.html']) {
     for (const p of ['any', 'maskable']) for (const t of ['192x192', '512x512']) if (!(m.icons || []).some(i => existe(i.src) && i.sizes === t && i.purpose === p)) erro(`${mf}: falta o ícone ${t} com "purpose": "${p}" (DEC-202)`);
   }
   }
+  if (iconesApp['/painel/'] && iconesApp['/central/'] && iconesApp['/central/'].some(i => iconesApp['/painel/'].includes(i))) erro('central/: a Central usa um ícone do painel; o dela é o assets/icones/central-* (para não confundir na Tela de Início)');
 }
 // Preços (BlushingMoonlight/rxsync-sistema#79): o index.html, o contratar.html e o painel mostram os preços da cópia
 // oficial (scripts/precos_oficiais.json, que espelha a tabela precos do banco).
@@ -317,7 +328,7 @@ for (const arq of ['painel/index.html']) {
   // JSON-LD (rxsync-sistema DEC-117 e DEC-210): uma oferta para cada preço oficial, pelo nome (mensal, anual parcelado em
   // 12 vezes, anual à vista de cada plano e a Implantação completa como oferta própria), e nenhum preço fora delas.
   const precoLd = t => num(t).toFixed(2);
-  const nomesLd = { essencial: 'Essencial', gestao: 'Gestão Inteligente' };
+  const nomesLd = { essencial: 'Essencial', gestao: 'Gestão' };
   const esperadasLd = new Map([
     ...planos.flatMap(k => [[`${nomesLd[k]} (mensal)`, precoLd(P[k].mensal)], [`${nomesLd[k]} (anual parcelado em 12 vezes)`, precoLd(P[k].parcelado)], [`${nomesLd[k]} (anual à vista)`, precoLd(P[k].avista)]]),
     ['Implantação completa (opcional, uma vez só)', precoLd(P.implantacao)],
@@ -407,15 +418,17 @@ for (const arq of ['painel/index.html']) {
 }
 // O chat da equipe do site (a caixa "RXSync" do Chatwoot) saiu no passo 16 do plano da Maria (rxsync-sistema DEC-288): o
 // chat do site é só a janela da Maria. O Chatwoot fica só na teste.html, o chat de teste da assistente da clínica (o
-// Chatwoot das clínicas). Acusa a volta do widget, do endereço ou do código público da caixa do site em qualquer outro
+// Chatwoot das clínicas). Acusa a volta do widget (o SDK, a configuração ou a marca dele) em qualquer outro
 // arquivo publicado (as pastas que começam com "_" não são publicadas), a volta do chat da equipe e a regra de segurança
 // que libere o Chatwoot em outra página.
 {
-  const WIDGET = /chatwootSDK|\$chatwoot|chatwoot:ready|chatwootSettings|\/packs\/js\/sdk\.js|woot-widget|umo8eLwQSe9QsAzdQAMKAQVu|rxsync-chatwoot-/i;
+  const WIDGET = /chatwootSDK|\$chatwoot|chatwoot:ready|chatwootSettings|\/packs\/js\/sdk\.js|woot-widget|rxsync-chatwoot-/i;
   const EQUIPE = /rxChat\.equipe|Abrir o chat da equipe/;
   for (const f of todos.map(t => t.split(path.sep).join('/'))) {
-    if (f === 'teste.html' || /(^|\/)_/.test(f) || !/\.(html|js|css|json|xml|txt|webmanifest)$/.test(f)) continue;
+    if (f === 'teste.html' || !/\.(html|js|css|json|xml|txt|webmanifest)$/.test(f)) continue;
     const s = fs.readFileSync(f, 'utf8');
+    // As pranchetas (_pranchetas/) não são publicadas, mas também não mostram mais o atalho do chat da equipe (a faxina de 15/12/2026).
+    if (/(^|\/)_/.test(f)) { if (f.startsWith('_pranchetas/') && /Abrir o chat da equipe/.test(s)) erro(`${f}: a prancheta mostra o "Abrir o chat da equipe", que saiu do site (rxsync-sistema DEC-288)`); continue; }
     if (WIDGET.test(s)) erro(`${f}: o widget do Chatwoot saiu do site (rxsync-sistema DEC-288); o chat do site é a janela da Maria (o Chatwoot só no teste.html)`);
     if (EQUIPE.test(s)) erro(`${f}: o chat da equipe saiu do site (rxsync-sistema DEC-288); o pedido de uma pessoa segue pela janela da Maria`);
   }
@@ -485,8 +498,8 @@ if (avisosTermos) console.log(`⚠️ ${avisosTermos} citação(ões) de Termos 
 }
 // Sitemap
 {
-  // A página do anúncio tem noindex: fica fora do sitemap.
-  if (fs.existsSync('sitemap.xml') && /assistente-whatsapp-clinica/.test(fs.readFileSync('sitemap.xml', 'utf8'))) erro('sitemap.xml: a página do anúncio (noindex) fica fora do sitemap');
+  // O endereço antigo da página do anúncio (saiu em 19/12/2026) só redireciona: fica fora do sitemap.
+  if (fs.existsSync('sitemap.xml') && /assistente-whatsapp-clinica/.test(fs.readFileSync('sitemap.xml', 'utf8'))) erro('sitemap.xml: o endereço antigo da página do anúncio (só redireciona) fica fora do sitemap');
   // A página do painel (/painel-da-clinica/, rxsync-sistema DEC-199): os prints do próprio painel (scripts/painel_prints.mjs)
   // existem, nas duas larguras, com texto alternativo, largura e altura (a página não pula ao carregar); e um aviso quando o
   // painel mudou depois dos prints (o resumo do painel/index.html do prints.json).
@@ -550,9 +563,12 @@ if (avisosTermos) console.log(`⚠️ ${avisosTermos} citação(ões) de Termos 
   // As páginas de venda com Google Analytics têm o botão "Preferências de cookies" (data-cookies), que o consentimento.js
   // abre (rxsync-sistema DEC-200; o contratar.html desde a nota de 04/11/2026 na mesma decisão; o onboarding.html saiu da
   // lista com o CP-5, rxsync-sistema DEC-301: virou uma página que só leva ao painel, sem Google Analytics).
-  for (const f of ['index.html', 'painel-da-clinica/index.html', 'precos/index.html', 'assistente-whatsapp-clinica/index.html', 'contratar.html'])
+  for (const f of ['index.html', 'painel-da-clinica/index.html', 'precos/index.html', 'contratar.html'])
     if (fs.existsSync(f) && !/<button type="button"[^>]*data-cookies[^>]*>Preferências de cookies<\/button>/.test(fs.readFileSync(f, 'utf8'))) erro(`${f}: falta o botão "Preferências de cookies" (data-cookies) no rodapé`);
-  if (fs.existsSync('assistente-whatsapp-clinica/index.html') && !/<meta name="robots" content="noindex/.test(fs.readFileSync('assistente-whatsapp-clinica/index.html', 'utf8'))) erro('assistente-whatsapp-clinica/index.html: a página do anúncio precisa do noindex');
+  if (fs.existsSync('assistente-whatsapp-clinica/index.html') && !/<meta name="robots" content="noindex/.test(fs.readFileSync('assistente-whatsapp-clinica/index.html', 'utf8'))) erro('assistente-whatsapp-clinica/index.html: o redirecionamento precisa do noindex');
+  if (fs.existsSync('assistente-whatsapp-clinica/index.html') && !/<meta http-equiv="refresh" content="0; url=\/">/.test(fs.readFileSync('assistente-whatsapp-clinica/index.html', 'utf8'))) erro('assistente-whatsapp-clinica/index.html: o redirecionamento para a página inicial (meta refresh) sumiu');
+  // Nenhuma página do site linka o endereço antigo da página do anúncio.
+  for (const f of ['index.html', 'contratar.html', 'painel-da-clinica/index.html', 'precos/index.html', 'privacidade.html', 'llms.txt', 'robots.txt']) if (fs.existsSync(f) && /assistente-whatsapp-clinica/.test(fs.readFileSync(f, 'utf8'))) erro(`${f}: link para a página do anúncio, que saiu (19/12/2026)`);
   // O lastmod do sitemap acompanha a página (rxsync-sistema DEC-210; antes só avisava). Bloqueia: a página mudou depois do
   // lastmod (o último commit dela, ou uma mudança ainda não gravada, conta como hoje), lastmod no futuro e página que
   // pede para ser indexada (index, follow) fora do sitemap. Os guias usam a data de revisão (guias_montar.mjs).
@@ -621,7 +637,21 @@ if (avisosTermos) console.log(`⚠️ ${avisosTermos} citação(ões) de Termos 
       if (fs.existsSync('sitemap.xml') && fs.readFileSync('sitemap.xml', 'utf8').includes('<loc>https://rxsync.com.br' + p)) erro(`robots.txt: ${p} fica fora e não pode estar no sitemap`);
     }
     if (!/^Sitemap:\s*https:\/\/rxsync\.com\.br\/sitemap\.xml\s*$/m.test(r)) erro('robots.txt: falta a linha do Sitemap');
-    if (fs.existsSync('llms.txt')) erro('llms.txt: fica de fora (GEO é SEO bem feito, sem arquivo à parte; DEC-210)');
+    // llms.txt (rxsync-sistema DEC-408, que muda a DEC-210 só neste ponto): o formato do llmstxt.org (um H1, o resumo em
+    // citação, seções com listas de links), só links do próprio site que existem, sem preço escrito e na linguagem do CFM.
+    if (fs.existsSync('llms.txt')) {
+      const l = fs.readFileSync('llms.txt', 'utf8'), ls = l.split('\n');
+      if (!/^# \S/.test(ls[0]) || ls.filter(x => /^# /.test(x)).length !== 1) erro('llms.txt: precisa de um título H1 só, na primeira linha');
+      if (!/^> \S/m.test(l)) erro('llms.txt: falta o resumo em citação (> ...)');
+      if (!/^## \S/m.test(l)) erro('llms.txt: faltam as seções (## ...) com a lista de links');
+      if (/R\$|\bmelhor(es)?\b|\bgarant(e|em|ido|ida)\b|\b100\s*%/i.test(l)) erro('llms.txt: sem preço escrito (aponte para /precos/) e sem "melhor", "garante" nem "100%"');
+      for (const m of l.matchAll(/\]\((https?:[^)\s]*)\)/g)) {
+        const u = m[1];
+        if (!u.startsWith('https://rxsync.com.br/')) { erro(`llms.txt: o link ${u} não é do próprio site`); continue; }
+        const rel = u.slice('https://rxsync.com.br/'.length);
+        if (!(rel === '' ? fs.existsSync('index.html') : rel.endsWith('/') ? fs.existsSync(rel + 'index.html') : fs.existsSync(rel))) erro(`llms.txt: o link ${u} não existe no site`);
+      }
+    }
   } else erro('robots.txt: falta o arquivo');
 }
 // Método de produto (rxsync-sistema docs/front/metodo.md; o resumo público está no CLAUDE.md): o que dá para conferir
@@ -681,7 +711,7 @@ if (avisosTermos) console.log(`⚠️ ${avisosTermos} citação(ões) de Termos 
       + '\n' + [...h.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]).join('\n');
   };
   const fontes = [];
-  for (const f of ['index.html', 'contratar.html', 'onboarding.html', 'conectar.html', 'teste.html', 'conta-excluir.html', 'parar-de-receber.html', '404.html', 'assistente-whatsapp-clinica/index.html', 'painel-da-clinica/index.html', 'precos/index.html'])
+  for (const f of ['index.html', 'contratar.html', 'onboarding.html', 'conectar.html', 'teste.html', 'conta-excluir.html', 'parar-de-receber.html', '404.html', 'painel-da-clinica/index.html', 'precos/index.html'])
     if (fs.existsSync(f)) fontes.push([f, textoHtml(fs.readFileSync(f, 'utf8'))]);
   for (const d of ['painel/fonte'])
     if (fs.existsSync(d)) for (const f of fs.readdirSync(d).filter(x => x.endsWith('.js'))) fontes.push([d + '/' + f, strings(fs.readFileSync(path.join(d, f), 'utf8'))]);
@@ -852,7 +882,7 @@ for (const arq of ['painel/app.js', 'painel/sw.js', 'painel/tour.js', 'painel/fa
   } catch (e) { erro('FAQ da página de preços: ' + e.message); }
 }
 // O Âncora refinado (rxsync-sistema DEC-367, etapa 0 do refino visual): as regras que valem para o site, o painel e a
-// Central. O conferidor de SEO (scripts/seo.mjs) garante que o acabamento não mude o que o Google, o Analytics e o Ads leem.
+// Central. O conferidor de SEO (scripts/seo.mjs) garante que o acabamento não mude o que o Google e o Analytics leem.
 {
   const { conferir } = await import('./seo.mjs');
   const r = conferir();
@@ -886,6 +916,14 @@ for (const arq of ['painel/app.js', 'painel/sw.js', 'painel/tour.js', 'painel/fa
       const ms = x[3] ? (MOV[x[3]] ?? 9999) : x[2] === 's' ? +x[1] * 1000 : +x[1];
       if (ms > MOV_MAX) erro(`${f}: animação de ${x[0]} (máximo ${MOV_MAX} ms; use os tempos --mov-* do tokens.css, DEC-367)`);
     }
+  }
+  // As páginas de uso (excluir a conta, parar de receber e o teste da assistente) saíram da paleta própria na etapa 4:
+  // o <style> delas só com as variáveis do tokens.css, sem cor, tamanho de letra nem canto à mão (DEC-367).
+  for (const f of ['conta-excluir.html', 'parar-de-receber.html', 'teste.html']) if (fs.existsSync(f)) {
+    const t = semComent((fs.readFileSync(f, 'utf8').match(/<style>([\s\S]*?)<\/style>/) || [])[1] || '');
+    for (const m of t.matchAll(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)/g)) erro(`${f}: cor solta ${m[0]}; use uma variável do assets/ancora/tokens.css (DEC-367)`);
+    for (const m of t.matchAll(/font-size:\s*([^;}]+)/g)) if (!/^var\(--t-[\w-]+\)$/.test(m[1].trim())) erro(`${f}: tamanho de letra ${m[1].trim()} fora dos tokens; use as variáveis --t-* do tokens.css (DEC-367)`);
+    for (const m of t.matchAll(/border-radius:\s*([^;}]+)/g)) if (!/^(0|50%|var\(--r-[\w-]+\))$/.test(m[1].trim())) erro(`${f}: canto ${m[1].trim()} fora dos tokens (DEC-367)`);
   }
   if (!/--r-marcar:\s*6px;\s*--r-botao:\s*8px;\s*--r-cartao:\s*12px;\s*--r-janela:\s*16px;\s*--r-capsula:\s*999px;/.test(tokens)) erro('assets/ancora/tokens.css: os cantos são 6, 8, 12, 16 e a cápsula (DEC-367)');
   for (const [k, v] of Object.entries(MOV)) if (!(v <= MOV_MAX)) erro(`assets/ancora/tokens.css: ${k} de ${v} ms (máximo ${MOV_MAX}, DEC-367)`);

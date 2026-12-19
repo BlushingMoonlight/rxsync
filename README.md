@@ -8,7 +8,7 @@ Os workflows do n8n e o banco ficam no repositório privado `rxsync-sistema`.
 | Arquivo | O que é |
 |---|---|
 | `index.html` | página inicial, com o mini teste da assistente |
-| `assistente-whatsapp-clinica/` | página da assistente no WhatsApp para clínicas |
+| `assistente-whatsapp-clinica/` | endereço antigo da página do anúncio (saiu): só leva à página inicial |
 | `painel-da-clinica/` | página que apresenta o painel da clínica |
 | `precos/` | página de preços (os planos e a tabela de preços) |
 | `contratar.html` | criar a conta (teste grátis, código no e-mail) |
@@ -45,7 +45,8 @@ ou com a regra desatualizada, e os testes de tela abrem cada página com a regra
 Tudo neste repositório é público, inclusive Issues, PRs, `README.md` e `CLAUDE.md` (o GitHub Pages publica o repositório
 inteiro). Por isso:
 
-- **Issues ficam no repositório privado `rxsync-sistema`**, mesmo as corrigidas aqui. As Issues deste repositório estão
+- **O que falta mora só na saas-standards#88** (a lista única, ADR 0024); o detalhe fica nas **Issues do
+  `rxsync-sistema`**, mesmo as corrigidas aqui. As Issues deste repositório estão
   desligadas.
 - **Decisões** ficam no registro do `rxsync-sistema` (`docs/decisoes.md`).
 - **Mapa** do site e do painel fica no `rxsync-sistema` (`docs/mapa/site.md` e `docs/mapa/painel-novo.md`). PR que muda uma

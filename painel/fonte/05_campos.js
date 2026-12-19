@@ -6,7 +6,7 @@ const LIGAR_NIVEL2 = { pesquisa_ativa: 'A assistente passa a mandar a pesquisa d
 // Qual recurso destrava cada campo do Gestão (o mesmo que o servidor confere ao salvar).
 const CAMPO_RECURSO = { pesquisa_ativa: 'pesquisa', pesquisa_horas: 'pesquisa', link_avaliacao_google: 'pesquisa', func_empilhamento: 'empilhamento',
   assistente_dono_ativa: 'assistente_painel', dono_whatsapp: 'assistente_dono', dono_pode_editar: 'assistente_painel', briefing_horario: 'assistente_dono', briefing_dias: 'assistente_dono',
-  func_documentos: 'documentos', func_fila: 'fila', func_reconhecer: 'reconhecer', func_tipo_visita: 'tipo_visita', func_preconsulta: 'preconsulta', func_medicos: 'medicos',
+  func_documentos: 'documentos', func_fila: 'fila', func_reconhecer: 'reconhecer', func_tipo_visita: 'tipo_visita', func_preconsulta: 'preconsulta', func_preconsulta_reservio: 'preconsulta', func_medicos: 'medicos',
   func_retorno: 'relacionamento', retorno_prazo_dias: 'relacionamento', func_reativacao: 'relacionamento', reativacao_dias: 'relacionamento', relac_limite_dia: 'relacionamento' };
 const GESTAO = ['documentos', 'fila', 'pesquisa', 'reconhecer', 'tipo_visita', 'empilhamento', 'preconsulta', 'medicos', 'relacionamento', 'assistente_dono', 'pacientes'];
 // Só o dono muda (DEC-115): a equipe vê travado. Quem recusa de verdade é o banco.
@@ -163,7 +163,7 @@ function blocoCampos(chaves, op) {
 }
 // Recurso de outro plano: fica travado no lugar, com o benefício uma vez por bloco (regra 10).
 function travaPlano(beneficio) {
-  return el('div', { class: 'trava' }, icone('cadeado'), el('div', { class: 'tx' }, el('strong', { text: 'Recurso do plano Gestão Inteligente. ' }),
+  return el('div', { class: 'trava' }, icone('cadeado'), el('div', { class: 'tx' }, el('strong', { text: 'Recurso do plano Gestão. ' }),
     beneficio || 'Com ele, a assistente faz mais pela clínica.', el('div', {}, ehDono() ? btn('Conhecer o plano Gestão', () => ir('conta/assinatura'), 'sec') : null)));
 }
 function aplicarFuso(v) { if (!v || v === TZ) return; TZ = v; if (typeof calRef !== 'undefined') { calRef = hojeLocal(); agCarregar(); } }

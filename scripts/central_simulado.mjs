@@ -53,9 +53,10 @@ export const CHAVES = ['tela_inicio', 'tela_clientes', 'tela_dinheiro', 'tela_us
   'tela_cliente_asaas', 'editar_empresa', 'editar_assistente', 'editar_configuracoes', 'editar_recursos', 'liberar_recursos', 'editar_plano', 'editar_preco', 'editar_cobranca', 'editar_teste',
   'editar_situacao', 'editar_links',
   'tela_assistente', 'tela_metricas', 'tela_leads'];
-export const cli = (id, nome, plano, status, extra) => ({ cliente_id: id, nome, plano, status, ativo: status === 'Ativo', modalidade: 'contratado', mensagens_mes: 1800, franquia: 5000, whatsapp: 'open', interna: false, ...extra });
+// plano_nome e situacao_nome: o que o banco manda para mostrar (rxsync-sistema sql/218, DEC-402).
+export const cli = (id, nome, plano, status, extra) => ({ cliente_id: id, nome, plano, status, plano_nome: String(plano || '').replace(/^gest[aã]o/i, 'Gestão'), situacao_nome: status, ativo: status === 'Ativo', modalidade: 'contratado', mensagens_mes: 1800, franquia: 5000, whatsapp: 'open', interna: false, ...extra });
 export const ficha = () => ({ cliente_id: 'CLI-001', nome: 'Clínica Sorriso Odontologia Integrada', razao_social: 'Sorriso Ltda', representante: 'Ana', email: 'ana@exemplo.com', telefone: '48999990001', email_entrada: 'dono@clinica-sorriso.com.br',
-  plano: 'Essencial', status: 'Ativo', modalidade: 'teste', ativo: true, interna: false, valor_mensal: 299, valor_setup: 999, ciclo: 'mensal', forma_pagamento: 'boleto', aceite: '2026-10-01',
+  plano: 'Essencial', status: 'Ativo', plano_nome: 'Teste (Gestão)', situacao_nome: 'Em teste até 20/10/2026', modalidade: 'teste', ativo: true, interna: false, valor_mensal: 299, valor_setup: 999, ciclo: 'mensal', forma_pagamento: 'boleto', aceite: '2026-10-01',
   versao_termos: '2026-10-v3', go_live: '2026-10-05', fim_teste: '2026-10-20', onboarding: 'concluido', ultimo_pagamento: null, origem: 'site', sistema_gestao: 'Clinicorp', cidade: 'Florianópolis/SC',
   limites: { franquia_mensagens: '', limitar_franquia: '', dono_limite_dia: '', relac_limite_dia: '' }, funcoes: { fila: 'SIM', documentos: '', lembretes: 'SIM', agendamento: 'SIM' }, franquia: 5000,
   mensagens_mes: 1200, uso_30d: dias(30, (d, i) => ({ dia: d, recebidas: 10 + i, enviadas: 12 + i })), medicos_ativos: 2, whatsapp: { estado: 'open', desde: '2026-10-05T10:00:00Z' },
@@ -84,7 +85,7 @@ export const IA_RESPOSTA = () => ({ ok: true, tokens_entrada: 3200, tokens_saida
     { id: 11, acao: 'editar_limites', resumo: 'Subir a franquia da Clínica Sorriso para 6.000', nivel: 1, nome_nivel3: '', vence_em: daquiMin(30),
       antes: { clinica: 'Clínica Sorriso Odontologia Integrada', situacao: 'Ativo', plano: 'Essencial', ativo: true, campos: { franquia_mensagens: '' } }, depois: { campos: { franquia_mensagens: '6000' }, cliente_id: 'CLI-001' } },
     { id: 12, acao: 'situacao_pausar', resumo: 'Pausar a assistente da Clínica Vida a pedido', nivel: 2, nome_nivel3: '', vence_em: daquiMin(30),
-      antes: { clinica: 'Clínica Vida', situacao: 'Ativo', plano: 'Gestao', ativo: true }, depois: { cliente_id: 'CLI-002' } },
+      antes: { clinica: 'Clínica Vida', situacao: 'Ativo', plano: 'Gestão', ativo: true }, depois: { cliente_id: 'CLI-002' } },
     { id: 13, acao: 'teste_estender', resumo: 'Estender o teste da Clínica Sorriso em 7 dias', nivel: 3, nome_nivel3: 'Clínica Sorriso Odontologia Integrada', vence_em: daquiMin(30),
       antes: { clinica: 'Clínica Sorriso Odontologia Integrada', situacao: 'Ativo', plano: 'Essencial', ativo: true }, depois: { cliente_id: 'CLI-001', dias: 7, motivo: 'pedido da clínica' } }] });
 export const DADOS = {
@@ -106,17 +107,17 @@ export const DADOS = {
     numeros: { asaas_ambiente: 'sandbox', pagantes_no_ar: 12, receita_mensal: 5388, em_teste: 4, em_implantacao: 2, mensagens_hoje: 830, falhas_hoje: 1, avisos_hoje: 27 },
     funil_30d: { totais: { pedidos_demonstracao: 9, mini_testes: 41, mini_testes_com_consulta: 12, cadastros_teste: 7, cadastros_contratacao: 3, go_lives: 4 }, por_dia: dias(30, (d, i) => ({ dia: d, pedidos: i % 3, mini_testes: i % 5, cadastros: i % 2 })) },
     ultimos_avisos: [{ recebido_em: '2026-10-15T10:00:00Z', categoria: 'vendas', tipo: 'pedido_demonstracao', cliente_id: '' }, { recebido_em: '2026-10-15T09:00:00Z', categoria: 'financeiro', tipo: 'mensalidade_recebida', cliente_id: 'CLI-001', nome: 'Clínica Sorriso' }] } },
-  clientes: { dados: { clientes: [cli('CLI-001', 'Clínica Sorriso Odontologia Integrada', 'Essencial', 'Ativo', { modalidade: 'teste' }), cli('CLI-002', 'Clínica Vida', 'Gestao', 'Ativo', { whatsapp: 'close' }),
+  clientes: { dados: { clientes: [cli('CLI-001', 'Clínica Sorriso Odontologia Integrada', 'Essencial', 'Ativo', { modalidade: 'teste', plano_nome: 'Teste (Gestão)', situacao_nome: 'Em teste até 20/10/2026' }), cli('CLI-002', 'Clínica Vida', 'Gestao', 'Ativo', { whatsapp: 'close' }),
     cli('CLI-003', 'Odonto Mais', 'Gestao', 'Suspenso'), cli('CLI-004', 'Derma Sul', 'Enterprise', 'Aguardando dados'), cli('RX-TESTE-INTERNA', 'Clínica interna', 'Gestao', 'Ativo', { interna: true }),
     // sql/093 (DEC-206): pausada e congelada continuam em "Todas"; a cancelada só em "Canceladas e excluídas"
     cli('CLI-005', 'Instituto Pele', 'Gestao', 'Ativo', { ativo: false }), cli('CLI-006', 'Psico Centro', 'Gestao', 'Congelado', { congelado_ate: '2027-01-20' }),
     cli('CLI-007', 'Consultório Antigo', 'Essencial', 'Cancelado', { saiu: true })] } },
   dinheiro: { dados: { asaas_ambiente: 'sandbox', pagantes_no_ar: 12, receita_mensal: 5388, em_teste: 4, em_implantacao: 2, receita_12_meses: dias(12, (d, i) => ({ dia: d, receita_mensal: 300 * i })),
-    pagantes: [{ cliente_id: 'CLI-002', nome: 'Clínica Vida', valor_no_mes: 599, plano: 'Gestao' }], testes: [{ cliente_id: 'CLI-001', nome: 'Clínica Sorriso', fim_teste: '2026-10-20' }],
+    pagantes: [{ cliente_id: 'CLI-002', nome: 'Clínica Vida', valor_no_mes: 599, plano: 'Gestao', plano_nome: 'Gestão' }], testes: [{ cliente_id: 'CLI-001', nome: 'Clínica Sorriso', fim_teste: '2026-10-20' }],
     aviso_atraso: [], suspensos: [{ cliente_id: 'CLI-003', nome: 'Odonto Mais', desde: '2026-10-01' }], cancelamentos: [{ cliente_id: 'CLI-004', nome: 'Derma Sul', em: '2026-11-01' }],
     indicacoes: { ligada: false, conferir: 1, esperando: 2, em_teste: 1, meses_a_usar: 3, clinicas_a_usar: 2, descontos_mes: 134.7, descontos_mes_n: 2, total: 9 } } },
   uso: { dados: { dia_do_mes: 15, dias_no_mes: 31, total_30d: dias(30, (d, i) => ({ dia: d, mensagens: 300 + i * 10 })), clinicas: [{ cliente_id: 'CLI-001', nome: 'Clínica Sorriso', mensagens_mes: 4100, franquia: 5000, franquia_padrao: true, plano: 'Essencial' },
-    { cliente_id: 'CLI-002', nome: 'Clínica Vida', mensagens_mes: 5200, franquia: 5000, limitar_franquia: true, plano: 'Gestao' }] } },
+    { cliente_id: 'CLI-002', nome: 'Clínica Vida', mensagens_mes: 5200, franquia: 5000, limitar_franquia: true, plano: 'Gestao', plano_nome: 'Gestão' }] } },
   sistema: { dados: { ultimo_aviso_recebido: '2026-10-15T10:00:00Z', ultima_foto_indicadores: '2026-10-14T23:50:00Z', whatsapp: [{ cliente_id: 'CLI-002', nome: 'Clínica Vida', estado: 'close', desde: '2026-10-15T08:00:00Z', verificado_em: '2026-10-15T10:00:00Z' },
       { cliente_id: 'CLI-001', nome: 'Clínica Sorriso', estado: 'open', desde: '2026-10-05T10:00:00Z', verificado_em: '2026-10-15T10:00:00Z' }],
     falhas_por_workflow_7d: [{ workflow: '10 - Atendimento - IA de atendimento', falhas: 3, ultima: '2026-10-15T07:00:00Z' }], ultimas_falhas: [{ workflow: '10 - Atendimento - IA de atendimento', quando: '2026-10-15T07:00:00Z', no: 'Agente IA', execucao_id: '12345' }],
@@ -126,7 +127,7 @@ export const DADOS = {
   avisos: { dados: { por_categoria_7d: { vendas: 9, financeiro: 14 }, avisos: [{ recebido_em: '2026-10-15T10:00:00Z', categoria: 'vendas', tipo: 'pedido_demonstracao' }, { recebido_em: '2026-10-15T09:00:00Z', categoria: 'financeiro', tipo: 'mensalidade_recebida', cliente_id: 'CLI-001', nome: 'Clínica Sorriso' }] } },
   funil: { dados: { totais: { pedidos_demonstracao: 9, mini_testes: 41, mini_testes_com_consulta: 12, cadastros_teste: 7, cadastros_contratacao: 3, go_lives: 4 }, por_dia: dias(30, (d, i) => ({ dia: d, pedidos: i % 3, mini_testes: i % 5, cadastros: i % 2 })),
     // sql/124 (DEC-264): as listas saíram para Leads; fica a medição dos leads
-    leads: { total: 23, pedidos: 9, testes: 11, cadastros: 3, respondidos_24h: 21, mediana_min: 100, clientes: 4, por_origem: [{ origem: 'campanha frente-a', leads: 12 }, { origem: 'direto', leads: 11 }] },
+    leads: { total: 23, pedidos: 9, testes: 11, cadastros: 3, respondidos_24h: 21, mediana_min: 100, clientes: 4, por_origem: [{ origem: 'ChatGPT', leads: 9 }, { origem: 'Google', leads: 8 }, { origem: 'direto', leads: 6 }] },
     // sql/155 (DEC-304): a medição do cadastro progressivo por semana, com o resumo das 4 últimas semanas fechadas
     cadastro: { desde: '2026-12-06T10:00:00-03:00', semanas: [
       { semana: '2026-12-28', comecaram: 4, contas: 2, whatsapp_24h: 0, resposta_7d: 0, mediana_resposta_h: null, plano: 0, pagaram: 0, mediana_pago_dias: null, codigos_pedidos: 5, codigos_usados: 2, retomados: 1, retomados_voltaram: 0, fechada: false },
@@ -145,11 +146,14 @@ export const DADOS = {
     quem: { cliente_id: 'CLI-031', nome: 'Clínica Aurora', status: 'Ativo', go_live: '2026-10-10' }, indicado: { cliente_id: 'CLI-057', nome: 'Aurora Centro', status: 'Ativo', fim_teste: '2026-12-10' },
     pode_desfazer: false, registro_id: null, linha: [{ quando: '2026-12-03T17:20:00Z', tipo: 'conta' }] } },
   // sql/124 (DEC-264): os leads, um por pessoa (nomes e telefones inventados)
-  leads: { dados: { visao: 'sem_resposta', contagem: { sem_resposta: 3, sem_resposta_24h: 1, conversa: 2, encerrados: 1 }, leads: [
-    { id: 'a'.repeat(32), nome: 'Paulo Reis', clinica: 'Clínica Mar Azul', telefone: '48999990010', email: 'paulo@exemplo.com.br', origem: 'campanha frente-b', fontes: ['pedido'], horas: 26, estado: 'sem_resposta',
+  leads: { dados: { visao: 'sem_resposta', contagem: { sem_resposta: 3, sem_resposta_24h: 1, conversa: 2, teste: 2, contratou: 1, encerrados: 1 }, leads: [
+    { id: 'a'.repeat(32), nome: 'Paulo Reis', clinica: 'Clínica Mar Azul', telefone: '48999990010', email: 'paulo@exemplo.com.br', origem: 'Google, anúncio, campanha frente-b (/precos.html)', fontes: ['pedido'], horas: 26, estado: 'sem_resposta',
       maria: { situacao: 'pediu_link', quando: '2026-12-04T15:00:00Z' } },
-    { id: 'b'.repeat(32), nome: null, clinica: 'Clínica Pequenos Passos', telefone: '48999990011', email: null, origem: 'campanha frente-a', fontes: ['teste', 'cadastro'], horas: 2, estado: 'sem_resposta' }] } },
-  lead: { dados: { id: 'a'.repeat(32), nome: 'Paulo Reis', clinica: 'Clínica Mar Azul', telefone: '48999990010', email: 'paulo@exemplo.com.br', origem: 'campanha frente-b', fontes: ['pedido', 'cadastro'], horas: 26,
+    { id: 'b'.repeat(32), nome: null, clinica: 'Clínica Pequenos Passos', telefone: '48999990011', email: null, origem: 'ChatGPT (página inicial)', fontes: ['teste', 'cadastro'], horas: 2, estado: 'sem_resposta' },
+    // rxsync-sistema sql/224 (DEC-407): a clínica que criou a conta sem ter sido lead, no teste (sem fontes: o toque abre a ficha)
+    { id: 'c-CLI-002', nome: 'Rita Lima', clinica: 'Clínica Sol Nascente', telefone: '48999990012', email: null, origem: null, fontes: [], horas: 30, estado: 'encerrado',
+      cliente_id: 'CLI-002', etapa: 'teste', situacao: 'Em teste até 20/12/2026' }] } },
+  lead: { dados: { id: 'a'.repeat(32), nome: 'Paulo Reis', clinica: 'Clínica Mar Azul', telefone: '48999990010', email: 'paulo@exemplo.com.br', origem: 'Google, anúncio, campanha frente-b (/precos.html)', fontes: ['pedido', 'cadastro'], horas: 26,
     primeiro: '2026-12-04T13:12:00Z', ultimo: '2026-12-04T13:12:00Z', estado: 'sem_resposta', aceite_whatsapp: true,
     // rxsync-sistema sql/182 (DEC-341): o que a Maria fez com o lead
     maria: { situacao: 'pediu_link', quando: '2026-12-04T15:00:00Z' },
@@ -175,7 +179,7 @@ export const DADOS = {
 // Só as que a tela usa: o link_conectar_reenviar segue no servidor, mas saiu da tela (rxsync-sistema DEC-301).
 export const NIVEIS = { cliente_editar_assistente: 1, cliente_editar_configuracoes: 1, cliente_editar_recursos: 1, editar_limites: 1, franquia_aviso_registrar: 1, chave_api_limites: 1, asaas_foto_atualizar: 1,
   situacao_pausar: 2, situacao_retomar: 2, situacao_reativar: 2, cancelamento_desfazer: 2, link_painel_reenviar: 2, reenviar_onboarding: 2, recurso_liberar: 2, recurso_revogar: 2,
-  chave_api_criar: 2, aviso_destino_definir: 2, aviso_destino_desligar: 2, desfazer: 2,
+  chave_api_criar: 2, aviso_destino_definir: 2, aviso_destino_desligar: 2, desfazer: 2, falha_feita_mao: 2,
   plano_trocar: 3, situacao_suspender: 3, cancelamento_agendar: 3, preco_especial: 3, cobranca_proxima_data: 3, cobranca_vencimento: 3, implantacao_isentar: 3, pagamento_receber_dinheiro: 3, cobranca_pix_combinado: 3,
   teste_estender: 3, link_painel_novo: 3, chave_api_revogar: 3, cobranca_teste_definir: 3,
   // o preço da OpenAI (custo de IA da Central, em Métricas)

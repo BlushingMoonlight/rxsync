@@ -58,49 +58,40 @@
      "/assets/icones/rxsync-192.png 32x32 alt=\"\""
     ]
    },
-   "pesoKB": 69.6
+   "pesoKB": 71
   },
   "assistente-whatsapp-clinica/index.html": {
    "seo": {
-    "titulo": "Secretária virtual no WhatsApp para clínicas | RXSync",
-    "descricao": "Ela responde os pacientes no WhatsApp a qualquer hora, marca na agenda e manda os lembretes. 7 dias grátis, sem cartão.",
+    "titulo": "RXSync",
+    "descricao": "Esta página saiu. A RXSync está na página inicial.",
     "canonical": "https://rxsync.com.br/",
     "robots": "noindex, follow",
     "og": {
      "og:type": "website",
      "og:site_name": "RXSync",
      "og:locale": "pt_BR",
-     "og:url": "https://rxsync.com.br/assistente-whatsapp-clinica/",
-     "og:title": "Secretária virtual no WhatsApp para clínicas | RXSync",
-     "og:description": "Ela responde os pacientes no WhatsApp a qualquer hora, marca na agenda e manda os lembretes. 7 dias grátis, sem cartão.",
+     "og:url": "https://rxsync.com.br/",
+     "og:title": "RXSync",
+     "og:description": "Esta página saiu. A RXSync está na página inicial.",
      "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
      "og:image:width": "1200",
      "og:image:height": "630",
      "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
      "twitter:card": "summary_large_image",
-     "twitter:title": "Secretária virtual no WhatsApp para clínicas | RXSync",
-     "twitter:description": "Ela responde os pacientes no WhatsApp a qualquer hora, marca na agenda e manda os lembretes. 7 dias grátis, sem cartão.",
+     "twitter:title": "RXSync",
+     "twitter:description": "Esta página saiu. A RXSync está na página inicial.",
      "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
     },
     "dados": [],
     "titulos": [
-     "h1: Secretária virtual no WhatsApp para clínicas",
-     "h2: Dúvidas"
+     "h1: Esta página saiu"
     ],
     "marcas": [],
-    "eventos": [
-     "consent:default",
-     "consent:update",
-     "event:abrir_chat"
-    ],
-    "ids": [
-     "G-G5ZS8DRHNM"
-    ],
-    "imagens": [
-     "/assets/icones/rxsync-192.png 32x32 alt=\"\""
-    ]
+    "eventos": [],
+    "ids": [],
+    "imagens": []
    },
-   "pesoKB": 88.4
+   "pesoKB": 58.5
   },
   "central/fonte/pagina.html": {
    "seo": {
@@ -118,7 +109,7 @@
      "/assets/icones/rxsync-192.png 40x40 alt=\"\""
     ]
    },
-   "pesoKB": 54.6
+   "pesoKB": 35.1
   },
   "central/index.html": {
    "seo": {
@@ -136,7 +127,7 @@
      "/assets/icones/rxsync-192.png 40x40 alt=\"\""
     ]
    },
-   "pesoKB": 317.9
+   "pesoKB": 308.3
   },
   "conectar.html": {
    "seo": {
@@ -171,7 +162,7 @@
      "/assets/icones/rxsync-32.png 28x28 alt=\"\""
     ]
    },
-   "pesoKB": 58.7
+   "pesoKB": 60.2
   },
   "conta-excluir.html": {
    "seo": {
@@ -204,7 +195,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 51.5
+   "pesoKB": 55.5
   },
   "contratar.html": {
    "seo": {
@@ -248,7 +239,7 @@
      "/assets/icones/rxsync-32.png 28x28 alt=\"\""
     ]
    },
-   "pesoKB": 91.6
+   "pesoKB": 93.2
   },
   "guias/agenda-de-pacientes/index.html": {
    "seo": {
@@ -398,7 +389,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 97.9
+   "pesoKB": 99.5
   },
   "guias/agendamento-pelo-whatsapp/index.html": {
    "seo": {
@@ -533,7 +524,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 90.6
+   "pesoKB": 92.3
   },
   "guias/calculadora-faltas/index.html": {
    "seo": {
@@ -677,12 +668,12 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 90.2
+   "pesoKB": 91.9
   },
   "guias/cfm-whatsapp/index.html": {
    "seo": {
-    "titulo": "CFM e WhatsApp: o que o médico pode fazer | RXSync",
-    "descricao": "CFM e WhatsApp: o que o Parecer CFM nº 14/2017 permite entre médico e paciente, o que a mensagem não substitui e o que muda com a resposta automática.",
+    "titulo": "CFM e WhatsApp: o que pode e o que não pode | RXSync",
+    "descricao": "CFM e WhatsApp: o que o Parecer CFM nº 14/2017 permite entre médico e paciente, o que a mensagem não substitui e o cuidado com a resposta automática.",
     "canonical": "https://rxsync.com.br/guias/cfm-whatsapp/",
     "robots": "index, follow",
     "og": {
@@ -690,7 +681,7 @@
      "og:site_name": "RXSync",
      "og:url": "https://rxsync.com.br/guias/cfm-whatsapp/",
      "og:title": "CFM e WhatsApp: o que o médico pode fazer com o paciente pela mensagem",
-     "og:description": "CFM e WhatsApp: o que o Parecer CFM nº 14/2017 permite entre médico e paciente, o que a mensagem não substitui e o que muda com a resposta automática.",
+     "og:description": "CFM e WhatsApp: o que o Parecer CFM nº 14/2017 permite entre médico e paciente, o que a mensagem não substitui e o cuidado com a resposta automática.",
      "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
      "og:image:width": "1200",
      "og:image:height": "630",
@@ -698,7 +689,7 @@
      "og:locale": "pt_BR",
      "twitter:card": "summary_large_image",
      "twitter:title": "CFM e WhatsApp: o que o médico pode fazer com o paciente pela mensagem",
-     "twitter:description": "CFM e WhatsApp: o que o Parecer CFM nº 14/2017 permite entre médico e paciente, o que a mensagem não substitui e o que muda com a resposta automática.",
+     "twitter:description": "CFM e WhatsApp: o que o Parecer CFM nº 14/2017 permite entre médico e paciente, o que a mensagem não substitui e o cuidado com a resposta automática.",
      "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
     },
     "dados": [
@@ -708,7 +699,7 @@
        {
         "@type": "Article",
         "headline": "CFM e WhatsApp: o que o médico pode fazer com o paciente pela mensagem",
-        "description": "CFM e WhatsApp: o que o Parecer CFM nº 14/2017 permite entre médico e paciente, o que a mensagem não substitui e o que muda com a resposta automática.",
+        "description": "CFM e WhatsApp: o que o Parecer CFM nº 14/2017 permite entre médico e paciente, o que a mensagem não substitui e o cuidado com a resposta automática.",
         "datePublished": "2026-12-05",
         "dateModified": "2026-12-05",
         "inLanguage": "pt-BR",
@@ -825,12 +816,12 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 102.4
+   "pesoKB": 104.1
   },
   "guias/confirmacao-de-consulta/index.html": {
    "seo": {
-    "titulo": "Mensagem de confirmação de consulta: modelos | RXSync",
-    "descricao": "Modelos de mensagem de confirmação de consulta para copiar, após marcar e na véspera. Veja o que fazer se o paciente diz não ou não responde.",
+    "titulo": "Mensagem de confirmação de consulta: 5 modelos | RXSync",
+    "descricao": "Mensagem de confirmação de consulta: 5 modelos para copiar no WhatsApp, após marcar e na véspera, e o que fazer se o paciente diz não ou não responde.",
     "canonical": "https://rxsync.com.br/guias/confirmacao-de-consulta/",
     "robots": "index, follow",
     "og": {
@@ -838,7 +829,7 @@
      "og:site_name": "RXSync",
      "og:url": "https://rxsync.com.br/guias/confirmacao-de-consulta/",
      "og:title": "Mensagem de confirmação de consulta: modelos e o que fazer com a resposta",
-     "og:description": "Modelos de mensagem de confirmação de consulta para copiar, após marcar e na véspera. Veja o que fazer se o paciente diz não ou não responde.",
+     "og:description": "Mensagem de confirmação de consulta: 5 modelos para copiar no WhatsApp, após marcar e na véspera, e o que fazer se o paciente diz não ou não responde.",
      "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
      "og:image:width": "1200",
      "og:image:height": "630",
@@ -846,7 +837,7 @@
      "og:locale": "pt_BR",
      "twitter:card": "summary_large_image",
      "twitter:title": "Mensagem de confirmação de consulta: modelos e o que fazer com a resposta",
-     "twitter:description": "Modelos de mensagem de confirmação de consulta para copiar, após marcar e na véspera. Veja o que fazer se o paciente diz não ou não responde.",
+     "twitter:description": "Mensagem de confirmação de consulta: 5 modelos para copiar no WhatsApp, após marcar e na véspera, e o que fazer se o paciente diz não ou não responde.",
      "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
     },
     "dados": [
@@ -856,7 +847,7 @@
        {
         "@type": "Article",
         "headline": "Mensagem de confirmação de consulta: modelos e o que fazer com a resposta",
-        "description": "Modelos de mensagem de confirmação de consulta para copiar, após marcar e na véspera. Veja o que fazer se o paciente diz não ou não responde.",
+        "description": "Mensagem de confirmação de consulta: 5 modelos para copiar no WhatsApp, após marcar e na véspera, e o que fazer se o paciente diz não ou não responde.",
         "datePublished": "2026-12-05",
         "dateModified": "2026-12-11",
         "inLanguage": "pt-BR",
@@ -965,7 +956,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 95.4
+   "pesoKB": 97.1
   },
   "guias/escolher-sistema-whatsapp/index.html": {
    "seo": {
@@ -1110,7 +1101,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 91.7
+   "pesoKB": 93.3
   },
   "guias/ia-whatsapp-clinica-cfm/index.html": {
    "seo": {
@@ -1254,7 +1245,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 92.8
+   "pesoKB": 94.4
   },
   "guias/index.html": {
    "seo": {
@@ -1319,12 +1310,12 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 84.3
+   "pesoKB": 86
   },
   "guias/lembrete-de-consulta/index.html": {
    "seo": {
-    "titulo": "Lembrete de consulta: quando enviar e modelos | RXSync",
-    "descricao": "Lembrete de consulta: quando mandar, quantos enviar e o que escrever, com modelos para o WhatsApp da clínica e o que fazer com quem não responde.",
+    "titulo": "Lembrete de consulta: quando enviar e 3 modelos | RXSync",
+    "descricao": "Lembrete de consulta: quando enviar, quantos mandar e 3 modelos para copiar no WhatsApp da clínica, e o que fazer com quem não responde ou desmarca.",
     "canonical": "https://rxsync.com.br/guias/lembrete-de-consulta/",
     "robots": "index, follow",
     "og": {
@@ -1332,7 +1323,7 @@
      "og:site_name": "RXSync",
      "og:url": "https://rxsync.com.br/guias/lembrete-de-consulta/",
      "og:title": "Lembrete de consulta: quando enviar, quantos mandar e modelos para copiar",
-     "og:description": "Lembrete de consulta: quando mandar, quantos enviar e o que escrever, com modelos para o WhatsApp da clínica e o que fazer com quem não responde.",
+     "og:description": "Lembrete de consulta: quando enviar, quantos mandar e 3 modelos para copiar no WhatsApp da clínica, e o que fazer com quem não responde ou desmarca.",
      "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
      "og:image:width": "1200",
      "og:image:height": "630",
@@ -1340,7 +1331,7 @@
      "og:locale": "pt_BR",
      "twitter:card": "summary_large_image",
      "twitter:title": "Lembrete de consulta: quando enviar, quantos mandar e modelos para copiar",
-     "twitter:description": "Lembrete de consulta: quando mandar, quantos enviar e o que escrever, com modelos para o WhatsApp da clínica e o que fazer com quem não responde.",
+     "twitter:description": "Lembrete de consulta: quando enviar, quantos mandar e 3 modelos para copiar no WhatsApp da clínica, e o que fazer com quem não responde ou desmarca.",
      "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
     },
     "dados": [
@@ -1350,7 +1341,7 @@
        {
         "@type": "Article",
         "headline": "Lembrete de consulta: quando enviar, quantos mandar e modelos para copiar",
-        "description": "Lembrete de consulta: quando mandar, quantos enviar e o que escrever, com modelos para o WhatsApp da clínica e o que fazer com quem não responde.",
+        "description": "Lembrete de consulta: quando enviar, quantos mandar e 3 modelos para copiar no WhatsApp da clínica, e o que fazer com quem não responde ou desmarca.",
         "datePublished": "2026-12-05",
         "dateModified": "2026-12-05",
         "inLanguage": "pt-BR",
@@ -1466,12 +1457,12 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 96.5
+   "pesoKB": 98.2
   },
   "guias/lgpd-whatsapp-recepcao/index.html": {
    "seo": {
-    "titulo": "LGPD no WhatsApp da clínica: o que a recepção faz | RXSync",
-    "descricao": "O que a recepção pode pedir ao paciente no WhatsApp, como cuidar do celular e das senhas e o que fazer se os dados vazarem. Veja o passo a passo.",
+    "titulo": "LGPD no WhatsApp da clínica: o que pedir e guardar | RXSync",
+    "descricao": "LGPD no WhatsApp da clínica: o que a recepção pode pedir ao paciente, como cuidar do celular e das senhas e o que fazer se os dados vazarem.",
     "canonical": "https://rxsync.com.br/guias/lgpd-whatsapp-recepcao/",
     "robots": "index, follow",
     "og": {
@@ -1479,7 +1470,7 @@
      "og:site_name": "RXSync",
      "og:url": "https://rxsync.com.br/guias/lgpd-whatsapp-recepcao/",
      "og:title": "LGPD no WhatsApp da recepção: dados de pacientes sem descuido",
-     "og:description": "O que a recepção pode pedir ao paciente no WhatsApp, como cuidar do celular e das senhas e o que fazer se os dados vazarem. Veja o passo a passo.",
+     "og:description": "LGPD no WhatsApp da clínica: o que a recepção pode pedir ao paciente, como cuidar do celular e das senhas e o que fazer se os dados vazarem.",
      "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
      "og:image:width": "1200",
      "og:image:height": "630",
@@ -1487,7 +1478,7 @@
      "og:locale": "pt_BR",
      "twitter:card": "summary_large_image",
      "twitter:title": "LGPD no WhatsApp da recepção: dados de pacientes sem descuido",
-     "twitter:description": "O que a recepção pode pedir ao paciente no WhatsApp, como cuidar do celular e das senhas e o que fazer se os dados vazarem. Veja o passo a passo.",
+     "twitter:description": "LGPD no WhatsApp da clínica: o que a recepção pode pedir ao paciente, como cuidar do celular e das senhas e o que fazer se os dados vazarem.",
      "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
     },
     "dados": [
@@ -1497,7 +1488,7 @@
        {
         "@type": "Article",
         "headline": "LGPD no WhatsApp da recepção: dados de pacientes sem descuido",
-        "description": "O que a recepção pode pedir ao paciente no WhatsApp, como cuidar do celular e das senhas e o que fazer se os dados vazarem. Veja o passo a passo.",
+        "description": "LGPD no WhatsApp da clínica: o que a recepção pode pedir ao paciente, como cuidar do celular e das senhas e o que fazer se os dados vazarem.",
         "datePublished": "2026-12-05",
         "dateModified": "2026-12-11",
         "inLanguage": "pt-BR",
@@ -1611,28 +1602,28 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 94.3
+   "pesoKB": 96
   },
   "guias/lista-de-espera-e-encaixe/index.html": {
    "seo": {
-    "titulo": "Lista de espera de consultas: como encaixar a vaga | RXSync",
-    "descricao": "Como montar a lista de espera da clínica e oferecer a vaga que abriu, sem deixar o horário vazio. Veja a diferença entre lista e encaixe.",
+    "titulo": "Encaixe de consulta e lista de espera: como fazer | RXSync",
+    "descricao": "Encaixe de consulta e lista de espera no consultório: quando encaixar, como oferecer a vaga que abriu pelo WhatsApp e um modelo de mensagem.",
     "canonical": "https://rxsync.com.br/guias/lista-de-espera-e-encaixe/",
     "robots": "index, follow",
     "og": {
      "og:type": "article",
      "og:site_name": "RXSync",
      "og:url": "https://rxsync.com.br/guias/lista-de-espera-e-encaixe/",
-     "og:title": "Lista de espera e encaixe de consultas: como organizar",
-     "og:description": "Como montar a lista de espera da clínica e oferecer a vaga que abriu, sem deixar o horário vazio. Veja a diferença entre lista e encaixe.",
+     "og:title": "Encaixe de consulta e lista de espera: como organizar",
+     "og:description": "Encaixe de consulta e lista de espera no consultório: quando encaixar, como oferecer a vaga que abriu pelo WhatsApp e um modelo de mensagem.",
      "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
      "og:image:width": "1200",
      "og:image:height": "630",
      "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
      "og:locale": "pt_BR",
      "twitter:card": "summary_large_image",
-     "twitter:title": "Lista de espera e encaixe de consultas: como organizar",
-     "twitter:description": "Como montar a lista de espera da clínica e oferecer a vaga que abriu, sem deixar o horário vazio. Veja a diferença entre lista e encaixe.",
+     "twitter:title": "Encaixe de consulta e lista de espera: como organizar",
+     "twitter:description": "Encaixe de consulta e lista de espera no consultório: quando encaixar, como oferecer a vaga que abriu pelo WhatsApp e um modelo de mensagem.",
      "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
     },
     "dados": [
@@ -1641,10 +1632,10 @@
       "@graph": [
        {
         "@type": "Article",
-        "headline": "Lista de espera e encaixe de consultas: como organizar",
-        "description": "Como montar a lista de espera da clínica e oferecer a vaga que abriu, sem deixar o horário vazio. Veja a diferença entre lista e encaixe.",
+        "headline": "Encaixe de consulta e lista de espera: como organizar",
+        "description": "Encaixe de consulta e lista de espera no consultório: quando encaixar, como oferecer a vaga que abriu pelo WhatsApp e um modelo de mensagem.",
         "datePublished": "2026-12-05",
-        "dateModified": "2026-12-11",
+        "dateModified": "2026-12-15",
         "inLanguage": "pt-BR",
         "image": "https://rxsync.com.br/assets/og-rxsync.png",
         "mainEntityOfPage": "https://rxsync.com.br/guias/lista-de-espera-e-encaixe/",
@@ -1675,7 +1666,7 @@
          {
           "@type": "ListItem",
           "position": 2,
-          "name": "Lista de espera e encaixe de consultas: como organizar",
+          "name": "Encaixe de consulta e lista de espera: como organizar",
           "item": "https://rxsync.com.br/guias/lista-de-espera-e-encaixe/"
          }
         ]
@@ -1729,7 +1720,7 @@
      }
     ],
     "titulos": [
-     "h1: Lista de espera e encaixe de consultas: como organizar",
+     "h1: Encaixe de consulta e lista de espera: como organizar",
      "h2: Lista de espera e encaixe não são a mesma coisa",
      "h2: Como montar a lista de espera",
      "h2: Como oferecer a vaga que abriu",
@@ -1755,7 +1746,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 90.4
+   "pesoKB": 92.2
   },
   "guias/mensagens-prontas-recepcao/index.html": {
    "seo": {
@@ -1890,12 +1881,12 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 91.8
+   "pesoKB": 93.5
   },
   "guias/paciente-manda-audio/index.html": {
    "seo": {
-    "titulo": "Paciente manda áudio na clínica: como responder | RXSync",
-    "descricao": "O paciente mandou áudio no WhatsApp da clínica? Veja como a recepção responde sem perder informação e quando vale pedir para escrever.",
+    "titulo": "Paciente manda áudio no WhatsApp: como responder | RXSync",
+    "descricao": "Paciente manda áudio no WhatsApp da clínica? Veja como a recepção responde por escrito sem perder informação, com 3 modelos de resposta para copiar.",
     "canonical": "https://rxsync.com.br/guias/paciente-manda-audio/",
     "robots": "index, follow",
     "og": {
@@ -1903,7 +1894,7 @@
      "og:site_name": "RXSync",
      "og:url": "https://rxsync.com.br/guias/paciente-manda-audio/",
      "og:title": "Paciente que manda áudio no WhatsApp da clínica: como a recepção responde",
-     "og:description": "O paciente mandou áudio no WhatsApp da clínica? Veja como a recepção responde sem perder informação e quando vale pedir para escrever.",
+     "og:description": "Paciente manda áudio no WhatsApp da clínica? Veja como a recepção responde por escrito sem perder informação, com 3 modelos de resposta para copiar.",
      "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
      "og:image:width": "1200",
      "og:image:height": "630",
@@ -1911,7 +1902,7 @@
      "og:locale": "pt_BR",
      "twitter:card": "summary_large_image",
      "twitter:title": "Paciente que manda áudio no WhatsApp da clínica: como a recepção responde",
-     "twitter:description": "O paciente mandou áudio no WhatsApp da clínica? Veja como a recepção responde sem perder informação e quando vale pedir para escrever.",
+     "twitter:description": "Paciente manda áudio no WhatsApp da clínica? Veja como a recepção responde por escrito sem perder informação, com 3 modelos de resposta para copiar.",
      "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
     },
     "dados": [
@@ -1921,7 +1912,7 @@
        {
         "@type": "Article",
         "headline": "Paciente que manda áudio no WhatsApp da clínica: como a recepção responde",
-        "description": "O paciente mandou áudio no WhatsApp da clínica? Veja como a recepção responde sem perder informação e quando vale pedir para escrever.",
+        "description": "Paciente manda áudio no WhatsApp da clínica? Veja como a recepção responde por escrito sem perder informação, com 3 modelos de resposta para copiar.",
         "datePublished": "2026-12-05",
         "dateModified": "2026-12-11",
         "inLanguage": "pt-BR",
@@ -2033,7 +2024,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 90.4
+   "pesoKB": 92.2
   },
   "guias/paciente-sem-resposta-whatsapp/index.html": {
    "seo": {
@@ -2168,7 +2159,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 92.6
+   "pesoKB": 94.3
   },
   "guias/reduzir-faltas-consultorio/index.html": {
    "seo": {
@@ -2313,7 +2304,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 93
+   "pesoKB": 94.7
   },
   "guias/secretaria-virtual/index.html": {
    "seo": {
@@ -2458,7 +2449,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 92.1
+   "pesoKB": 93.8
   },
   "guias/whatsapp-pessoal-e-da-clinica/index.html": {
    "seo": {
@@ -2592,7 +2583,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 90.2
+   "pesoKB": 91.9
   },
   "index.html": {
    "seo": {
@@ -2682,7 +2673,7 @@
          },
          {
           "@type": "Offer",
-          "name": "Gestão Inteligente (mensal)",
+          "name": "Gestão (mensal)",
           "price": "599.00",
           "priceCurrency": "BRL",
           "priceSpecification": {
@@ -2717,7 +2708,7 @@
          },
          {
           "@type": "Offer",
-          "name": "Gestão Inteligente (anual parcelado em 12 vezes)",
+          "name": "Gestão (anual parcelado em 12 vezes)",
           "price": "539.10",
           "priceCurrency": "BRL",
           "priceSpecification": {
@@ -2741,7 +2732,7 @@
          },
          {
           "@type": "Offer",
-          "name": "Gestão Inteligente (anual à vista)",
+          "name": "Gestão (anual à vista)",
           "price": "5990.00",
           "priceCurrency": "BRL"
          },
@@ -2777,7 +2768,7 @@
           "name": "Quanto custa?",
           "acceptedAnswer": {
            "@type": "Answer",
-           "text": "O Essencial custa R$ 299 por mês, e o Gestão Inteligente, R$ 599 por mês. No anual, o Essencial sai por 12x de R$ 269,10 ou R$ 2.990 à vista, e o Gestão Inteligente, por 12x de R$ 539,10 ou R$ 5.990 à vista. A Implantação completa, opcional, custa R$ 999, uma vez só. Os primeiros 7 dias são grátis, sem cartão."
+           "text": "O Essencial custa R$ 299 por mês, e o Gestão, R$ 599 por mês. No anual, o Essencial sai por 12x de R$ 269,10 ou R$ 2.990 à vista, e o Gestão, por 12x de R$ 539,10 ou R$ 5.990 à vista. A Implantação completa, opcional, custa R$ 999, uma vez só. Os primeiros 7 dias são grátis, sem cartão."
           }
          },
          {
@@ -2785,7 +2776,7 @@
           "name": "Como funciona?",
           "acceptedAnswer": {
            "@type": "Answer",
-           "text": "Você escolhe o plano, conta como a clínica funciona num formulário guiado de cerca de 10 minutos e conecta o WhatsApp da clínica lendo um QR Code. A partir daí, a assistente responde os pacientes com o que você cadastrou, marca na agenda da RXSync e avisa a equipe quando o paciente precisa de uma pessoa. Pelo painel, você acompanha tudo e muda o que ela responde."
+           "text": "Você cria a conta em https://rxsync.com.br/contratar.html com o seu nome, o e-mail e o WhatsApp da clínica, confirmados por um código no e-mail, sem senha, sem cartão e sem plano para escolher agora. No painel, conta como a clínica funciona em \"Sobre a clínica\" e conecta o WhatsApp da clínica pelo código que o painel mostra (ou por um QR Code). A partir daí, a assistente responde os pacientes com o que você cadastrou, marca na agenda da RXSync e avisa a equipe quando o paciente precisa de uma pessoa. Pelo painel, você acompanha tudo e muda o que ela responde. O plano é escolhido depois, no painel."
           }
          },
          {
@@ -2838,6 +2829,14 @@
          },
          {
           "@type": "Question",
+          "name": "Uma mensagem automática no WhatsApp da clínica atrapalha a assistente?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "A assistente não responde à mensagem que sai do próprio WhatsApp da clínica, então ela não conversa com a mensagem automática. Mas, quando essa mensagem fica registrada como enviada pela clínica, a assistente entende que a equipe assumiu aquela conversa e fica pelo menos 12 horas sem responder nela: o que o paciente escrever nesse tempo fica para a equipe. Nas outras conversas, ela segue atendendo. Por isso, recomendamos mandar a mensagem de Boas Festas num horário em que a equipe consiga acompanhar as respostas e, enquanto a assistente atende, deixar desligadas as mensagens automáticas do WhatsApp Business, como a saudação e a ausência."
+          }
+         },
+         {
+          "@type": "Question",
           "name": "Preciso trocar de sistema?",
           "acceptedAnswer": {
            "@type": "Answer",
@@ -2873,7 +2872,7 @@
           "name": "O que acontece no fim dos 7 dias?",
           "acceptedAnswer": {
            "@type": "Answer",
-           "text": "Durante o teste, você usa tudo do Gestão Inteligente. No fim, nada é cobrado sozinho: avisamos antes por e-mail, inclusive o que o plano que você escolheu não inclui. Para continuar, você paga a primeira mensalidade (e a Implantação completa, se você a contratou). Se não continuar, a assistente para e o atendimento volta a ser só da equipe; seus dados ficam guardados por 15 dias, para você voltar se quiser, e depois são apagados."
+           "text": "Durante o teste, você usa tudo do Gestão. No fim, nada é cobrado sozinho: avisamos antes por e-mail, inclusive o que o plano que você escolheu não inclui. Para continuar, você paga a primeira mensalidade (e a Implantação completa, se você a contratou). Se não continuar, a assistente para e o atendimento volta a ser só da equipe; seus dados ficam guardados por 15 dias, para você voltar se quiser, e depois são apagados."
           }
          },
          {
@@ -2935,7 +2934,7 @@
      "h3: Link de pagamento",
      "h3: A equipe assume quando quiser",
      "h3: Sua agenda ou a nossa",
-     "h3: No plano Gestão Inteligente",
+     "h3: No plano Gestão",
      "h3: Lista de espera Gestão",
      "h3: Avaliação no Google Gestão",
      "h3: Retornos e quem sumiu Gestão",
@@ -2950,7 +2949,7 @@
      "h3: IA com transferência informada",
      "h2: Preço fixo por mês, sem cobrança por mensagem.",
      "h3: Essencial",
-     "h3: Gestão Inteligente",
+     "h3: Gestão",
      "h3: Enterprise",
      "h3: Implantação completa (opcional): R$ 999, uma vez só",
      "h2: O que dizem as clínicas que já usam.",
@@ -2997,7 +2996,7 @@
      "/assets/fotos/celular-balcao-1x.webp 560x315 alt=\"Celular sobre a mesa de madeira de um consultório, com um estetoscópio apoiado na tela\""
     ]
    },
-   "pesoKB": 743.3
+   "pesoKB": 739.1
   },
   "onboarding.html": {
    "seo": {
@@ -3032,7 +3031,7 @@
      "/assets/icones/rxsync-32.png 28x28 alt=\"\""
     ]
    },
-   "pesoKB": 58.8
+   "pesoKB": 60.2
   },
   "painel-da-clinica/index.html": {
    "seo": {
@@ -3150,7 +3149,7 @@
      "/assets/painel-da-clinica/receber-1x.webp 390x844 alt=\"Tela Receber dos pacientes: a escolha entre Meus links de pagamento e Asaas da clínica, o link da clínica e o link de cada tipo de consulta\""
     ]
    },
-   "pesoKB": 1007.2
+   "pesoKB": 1014.1
   },
   "painel/fonte/pagina.html": {
    "seo": {
@@ -3192,7 +3191,7 @@
      "/assets/icones/rxsync-192.png 40x40 alt=\"\""
     ]
    },
-   "pesoKB": 414.4
+   "pesoKB": 378.4
   },
   "parar-de-receber.html": {
    "seo": {
@@ -3225,12 +3224,12 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 50.4
+   "pesoKB": 54.4
   },
   "precos/index.html": {
    "seo": {
     "titulo": "Preços da RXSync: planos a partir de R$&nbsp;299/mês",
-    "descricao": "Essencial a R$&nbsp;299/mês e Gestão Inteligente a R$&nbsp;599/mês, sem cobrança por mensagem. Veja o que cada plano inclui e teste 7 dias grátis, sem cartão.",
+    "descricao": "Essencial a R$&nbsp;299/mês e Gestão a R$&nbsp;599/mês, sem cobrança por mensagem. Veja o que cada plano inclui e teste 7 dias grátis, sem cartão.",
     "canonical": "https://rxsync.com.br/precos/",
     "robots": "index, follow",
     "og": {
@@ -3266,7 +3265,7 @@
         "@id": "https://rxsync.com.br/precos/",
         "url": "https://rxsync.com.br/precos/",
         "name": "Preços da RXSync",
-        "description": "Os planos da RXSync, o preço de cada um e o que cada plano inclui: Essencial, Gestão Inteligente e Enterprise.",
+        "description": "Os planos da RXSync, o preço de cada um e o que cada plano inclui: Essencial, Gestão e Enterprise.",
         "inLanguage": "pt-BR",
         "isPartOf": {
          "@id": "https://rxsync.com.br/#site"
@@ -3328,7 +3327,7 @@
          },
          {
           "@type": "Offer",
-          "name": "Gestão Inteligente (mensal)",
+          "name": "Gestão (mensal)",
           "price": "599.00",
           "priceCurrency": "BRL",
           "priceSpecification": {
@@ -3363,7 +3362,7 @@
          },
          {
           "@type": "Offer",
-          "name": "Gestão Inteligente (anual parcelado em 12 vezes)",
+          "name": "Gestão (anual parcelado em 12 vezes)",
           "price": "539.10",
           "priceCurrency": "BRL",
           "priceSpecification": {
@@ -3387,7 +3386,7 @@
          },
          {
           "@type": "Offer",
-          "name": "Gestão Inteligente (anual à vista)",
+          "name": "Gestão (anual à vista)",
           "price": "5990.00",
           "priceCurrency": "BRL"
          },
@@ -3406,7 +3405,7 @@
      "h1: Preços da RXSync",
      "h2: Os planos",
      "h3: Essencial",
-     "h3: Gestão Inteligente",
+     "h3: Gestão",
      "h3: Enterprise",
      "h2: Compare os planos",
      "h2: Implantação completa (opcional): R$ 999, uma vez só",
@@ -3433,7 +3432,7 @@
     ],
     "imagens": []
    },
-   "pesoKB": 110.8
+   "pesoKB": 112.5
   },
   "privacidade.html": {
    "seo": {
@@ -3483,7 +3482,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 151.5
+   "pesoKB": 155.1
   },
   "termos/2026-10-v1.html": {
    "seo": {
@@ -3541,7 +3540,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 475.3
+   "pesoKB": 474.5
   },
   "termos/2026-10-v2.html": {
    "seo": {
@@ -3599,7 +3598,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 480.2
+   "pesoKB": 479.4
   },
   "termos/2026-10-v3.html": {
    "seo": {
@@ -3657,7 +3656,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 481.3
+   "pesoKB": 480.5
   },
   "termos/2026-10-v4.html": {
    "seo": {
@@ -3715,7 +3714,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 482.3
+   "pesoKB": 481.5
   },
   "termos/2026-10-v5.html": {
    "seo": {
@@ -3773,7 +3772,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 482.6
+   "pesoKB": 481.9
   },
   "termos/2026-10-v6.html": {
    "seo": {
@@ -3831,7 +3830,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 483.2
+   "pesoKB": 482.5
   },
   "termos/2026-10-v7.html": {
    "seo": {
@@ -3889,7 +3888,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 495.1
+   "pesoKB": 496.5
   },
   "termos/2026-11-v8.html": {
    "seo": {
@@ -3947,7 +3946,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 494.5
+   "pesoKB": 495.9
   },
   "termos/2026-11-v9.html": {
    "seo": {
@@ -4005,7 +4004,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 495.2
+   "pesoKB": 496.6
   },
   "termos/2026-12-v10.html": {
    "seo": {
@@ -4063,7 +4062,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 495.3
+   "pesoKB": 496.7
   },
   "termos/2026-12-v11.html": {
    "seo": {
@@ -4121,7 +4120,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 497.7
+   "pesoKB": 499.1
   },
   "termos/2026-12-v12.html": {
    "seo": {
@@ -4179,7 +4178,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 499.4
+   "pesoKB": 500.9
   },
   "termos/2026-12-v13.html": {
    "seo": {
@@ -4238,7 +4237,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 503
+   "pesoKB": 504.5
   },
   "termos/2026-12-v14.html": {
    "seo": {
@@ -4297,7 +4296,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 502.9
+   "pesoKB": 504.4
   },
   "termos/2026-12-v15.html": {
    "seo": {
@@ -4356,7 +4355,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 504.6
+   "pesoKB": 506
   },
   "termos/2026-12-v16.html": {
    "seo": {
@@ -4415,27 +4414,27 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 505.4
+   "pesoKB": 505.7
   },
-  "termos/index.html": {
+  "termos/2026-12-v17.html": {
    "seo": {
-    "titulo": "Termos de Uso RXSync — versão 2026-12-v16",
-    "descricao": "Os Termos de Uso da RXSync na versão vigente: o serviço, o teste grátis, os planos e a cobrança, os dados e as responsabilidades da clínica e da RXSync.",
-    "canonical": "https://rxsync.com.br/termos/",
-    "robots": "index, follow",
+    "titulo": "Termos de Uso RXSync — versão 2026-12-v17",
+    "descricao": null,
+    "canonical": null,
+    "robots": "noindex, follow",
     "og": {
      "og:type": "website",
      "og:site_name": "RXSync",
      "og:locale": "pt_BR",
-     "og:url": "https://rxsync.com.br/termos/",
-     "og:title": "Termos de Uso RXSync — versão 2026-12-v16",
+     "og:url": "https://rxsync.com.br/termos/2026-12-v17.html",
+     "og:title": "Termos de Uso RXSync — versão 2026-12-v17",
      "og:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
      "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
      "og:image:width": "1200",
      "og:image:height": "630",
      "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
      "twitter:card": "summary_large_image",
-     "twitter:title": "Termos de Uso RXSync — versão 2026-12-v16",
+     "twitter:title": "Termos de Uso RXSync — versão 2026-12-v17",
      "twitter:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
      "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
     },
@@ -4474,7 +4473,66 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 505.8
+   "pesoKB": 506
+  },
+  "termos/index.html": {
+   "seo": {
+    "titulo": "Termos de Uso RXSync — versão 2026-12-v17",
+    "descricao": "Os Termos de Uso da RXSync na versão vigente: o serviço, o teste grátis, os planos e a cobrança, os dados e as responsabilidades da clínica e da RXSync.",
+    "canonical": "https://rxsync.com.br/termos/",
+    "robots": "index, follow",
+    "og": {
+     "og:type": "website",
+     "og:site_name": "RXSync",
+     "og:locale": "pt_BR",
+     "og:url": "https://rxsync.com.br/termos/",
+     "og:title": "Termos de Uso RXSync — versão 2026-12-v17",
+     "og:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Termos de Uso RXSync — versão 2026-12-v17",
+     "twitter:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [],
+    "titulos": [
+     "h1: Termos de Uso e Condições de Contratação",
+     "h1: 1. ACEITE ELETRÔNICO E PROVA DA CONTRATAÇÃO",
+     "h1: 2. DEFINIÇÕES",
+     "h1: 3. OBJETO E NATUREZA DA RELAÇÃO",
+     "h1: 4. PLANOS, PREÇOS E MODALIDADES",
+     "h1: 5. ESCOPO E FASES DE EXECUÇÃO",
+     "h1: 6. OBRIGAÇÕES DA RXSYNC",
+     "h1: 7. OBRIGAÇÕES DO CLIENTE",
+     "h1: 8. LIMITES DE ATUAÇÃO DA INTELIGÊNCIA ARTIFICIAL",
+     "h1: 9. APROVAÇÃO DE CONTEÚDO PELO RESPONSÁVEL TÉCNICO",
+     "h1: 10. CANAL DE MENSAGERIA E RISCO DE BLOQUEIO",
+     "h1: 11. PAGAMENTO, REAJUSTE E INADIMPLEMENTO",
+     "h1: 12. NÍVEL DE SERVIÇO",
+     "h1: 13. PROTEÇÃO DE DADOS PESSOAIS",
+     "h1: 14. CONFIDENCIALIDADE",
+     "h1: 15. PROPRIEDADE INTELECTUAL",
+     "h1: 16. LIMITAÇÃO DE RESPONSABILIDADE",
+     "h1: 17. INDENIDADE",
+     "h1: 18. VIGÊNCIA, CANCELAMENTO E RENOVAÇÃO",
+     "h1: 19. TRANSIÇÃO DE SAÍDA",
+     "h1: 20. ALTERAÇÕES DESTES TERMOS",
+     "h1: 21. DISPOSIÇÕES GERAIS",
+     "h1: ANEXO I — ESCOPO FUNCIONAL POR PLANO",
+     "h1: ANEXO II — ACORDO DE TRATAMENTO DE DADOS PESSOAIS",
+     "h1: ANEXO III — NÍVEL DE SERVIÇO E SUPORTE",
+     "h1: ANEXO IV — INSUMOS E RESPONSABILIDADES DE IMPLANTAÇÃO",
+     "h1: ANEXO V — PROGRAMA DE INDICAÇÃO"
+    ],
+    "marcas": [],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 506.4
   },
   "teste.html": {
    "seo": {
@@ -4507,7 +4565,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 49.9
+   "pesoKB": 54.1
   }
  }
 }
