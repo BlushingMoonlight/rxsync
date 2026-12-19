@@ -29,7 +29,7 @@ concurrency:
 
 jobs:
   seo:
-    name: SEO (o que o Google, o Analytics e o Ads leem)
+    name: SEO (o que o Google e o Analytics leem)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

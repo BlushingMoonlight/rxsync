@@ -38,7 +38,7 @@
 
 ## Issue que resolve
 
-<!-- As Issues ficam no repositório privado: escreva BlushingMoonlight/rxsync-sistema#NN. -->
+<!-- As Issues ficam no rxsync-sistema (público, sem dado de terceiro): escreva BlushingMoonlight/rxsync-sistema#NN. -->
 BlushingMoonlight/rxsync-sistema#
 
 ## Antes do Merge
