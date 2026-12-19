@@ -1,7 +1,10 @@
 # Segurança
 
-Achou uma falha de segurança no site ou na plataforma da RXSync? Escreva para **contato@rxsync.com.br**, com o assunto
-**"Segurança"**, dizendo o que encontrou e como reproduzir.
+Achou uma falha de segurança no site ou na plataforma da RXSync? Use o canal privado do GitHub: na aba **Security**
+deste repositório, **"Report a vulnerability"**
+([abrir o formulário](https://github.com/BlushingMoonlight/rxsync/security/advisories/new)), dizendo o que encontrou e
+como reproduzir. Só a equipe da RXSync vê o relato. Sem conta no GitHub, escreva para **contato@rxsync.com.br**, com o
+assunto **"Segurança"**.
 
 - Não abra Issue nem PR público sobre a falha.
 - Não acesse, altere nem guarde dados de outras pessoas além do mínimo para mostrar o problema.
