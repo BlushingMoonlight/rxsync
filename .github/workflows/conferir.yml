@@ -31,7 +31,11 @@ concurrency:
 
 jobs:
   conferir:
-    # Editar só o título ou a descrição do PR não roda nada; trocar a base, sim.
+    # Editar só o título ou a descrição do PR não roda nada; trocar a base, sim. O job pulado da edição ganha outro nome:
+    # o GitHub conta o pulado como verde, e com o mesmo nome ele ficaria por cima do resultado da conferência no mesmo
+    # commit (vale a última de cada nome). Assim, um "conferir" verde sempre quer dizer que a conferência rodou
+    # (saas-standards#120; o marialuisa-sistema faz igual, DEC-431).
+    name: ${{ github.event.action == 'edited' && !github.event.changes.base && 'conferir (edição do PR, não roda)' || 'conferir' }}
     if: github.event.action != 'edited' || github.event.changes.base != null
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -80,7 +84,8 @@ jobs:
 
   # Os testes de tela, com o n8n simulado (nada sai para a internet; dados inventados). Sem nenhum segredo.
   telas:
-    name: Testes de tela
+    # Pulado na edição só do título ou da descrição (o "conferir" pula): outro nome, para não ficar por cima do resultado.
+    name: ${{ github.event.action == 'edited' && !github.event.changes.base && 'Testes de tela (edição do PR, não roda)' || 'Testes de tela' }}
     needs: conferir
     # ADR 0016, item 13: só no PR que vai para a main e não é rascunho.
     if: >-
@@ -114,7 +119,8 @@ jobs:
 
   # Os testes do painel também no motor do Safari (WebKit), o do iPhone e do iPad (rxsync-sistema DEC-156).
   safari:
-    name: Testes do painel no Safari
+    # Pulado na edição só do título ou da descrição (o "conferir" pula): outro nome, para não ficar por cima do resultado.
+    name: ${{ github.event.action == 'edited' && !github.event.changes.base && 'Testes do painel no Safari (edição do PR, não roda)' || 'Testes do painel no Safari' }}
     needs: conferir
     # ADR 0016, item 13: só no PR que vai para a main e não é rascunho.
     if: >-
