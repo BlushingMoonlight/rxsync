@@ -45,7 +45,8 @@ ou com a regra desatualizada, e os testes de tela abrem cada página com a regra
 Tudo neste repositório é público, inclusive Issues, PRs, `README.md` e `CLAUDE.md` (o GitHub Pages publica o repositório
 inteiro). Por isso:
 
-- **Issues ficam no repositório privado `rxsync-sistema`**, mesmo as corrigidas aqui. As Issues deste repositório estão
+- **O que falta mora só na saas-standards#88** (a lista única, ADR 0024); o detalhe fica nas **Issues do
+  `rxsync-sistema`**, mesmo as corrigidas aqui. As Issues deste repositório estão
   desligadas.
 - **Decisões** ficam no registro do `rxsync-sistema` (`docs/decisoes.md`).
 - **Mapa** do site e do painel fica no `rxsync-sistema` (`docs/mapa/site.md` e `docs/mapa/painel-novo.md`). PR que muda uma
