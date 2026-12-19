@@ -174,6 +174,9 @@ TELAS.avisos = async (c, [cat]) => {
       a.fecha_a_mao ? btn('Já troquei no Asaas', () => fazer('falha_feita_mao', { id: a.id }, { nivel: 2, titulo: 'Fechar a falha do e-mail de cobrança',
         texto: 'Confirme só se você já trocou o e-mail de cobrança desta clínica à mão no Asaas. A falha fecha na próxima hora, com o aviso "Voltou a funcionar".',
         botao: 'Já troquei no Asaas' }), 'sec') : null,
+      // rxsync-sistema DEC-426 (sql/235): "Lido" tira o aviso de "Pede ação" sem apagar (vai para o Histórico), um toque, com
+      // "Desfazer". Não aparece na falha que fecha à mão, para o item ficar em até 3 ações; o "Apagar" continua apagando de vez.
+      !a.lido && !a.fecha_a_mao ? btn('Lido', () => avisoLido(a), 'sec') : null,
       btn('Apagar', async () => { const x = await chamar('aviso_apagar', { id: a.id }); rapida(x.mensagem || (x.ok ? 'Aviso apagado.' : 'Não consegui.')); rotear(); }, 'fant'))));
   // Em Falhas, o "lido" é só "Já vi": não resolve a falha, que só volta a funcionar com 3 rodadas com sucesso seguidas (rxsync-sistema DEC-349).
   const jaVi = cat === 'falhas';
@@ -191,6 +194,14 @@ TELAS.avisos = async (c, [cat]) => {
         btn('Apagar os lidos', () => fazer('avisos_apagar_lidos', {}, { nivel: 2, titulo: 'Apagar os avisos lidos', texto: 'Os avisos já lidos saem da Central de vez. Os não lidos ficam.', botao: 'Apagar os lidos', perigo: true }), 'perigo-sec')) : null,
       el('p', { class: 'mudo peq', text: 'Em "Pede ação" fica o que espera você; o mesmo aviso repetido aparece uma vez, com as vezes. O que só conta o que aconteceu e o que você já leu vão para o Histórico. Os avisos ficam 90 dias. Alertas e falhas também chegam por e-mail. A falha avisa uma vez, de novo a cada 6 horas se continuar, e avisa que voltou a funcionar quando o mesmo caminho do workflow roda 3 vezes seguidas com sucesso. "Fechada" é a falha antiga, fechada por 6 horas sem repetir, sem a prova de que voltou. Para testar o e-mail e a notificação: Mais › Segurança, "Mandar alerta de teste".' })));
 };
+// O "Lido" de um aviso (rxsync-sistema DEC-426, aviso_lido): nível 1, sem janela, porque não apaga nada; o "Desfazer" da
+// mensagem rápida volta o aviso para "Pede ação" (o servidor aceita até 15 minutos depois).
+async function avisoLido(a) {
+  const x = await chamar('aviso_lido', { id: a.id });
+  rapida(x.mensagem || (x.ok ? 'Aviso lido.' : 'Não consegui.'), x.ok ? async () => {
+    const y = await chamar('aviso_lido', { id: a.id, desfazer: true }); rapida(y.mensagem || (y.ok ? 'Desfeito.' : 'Não consegui.')); rotear(); } : null);
+  rotear();
+}
 // Um título por dia (Hoje, Ontem, quarta-feira, 29/10), o mais novo no alto.
 function avisosPorDia(lista, linha) {
   const chave = v => { const d = new Date(String(v).replace(' ', 'T')); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return isNaN(d) ? '' : d.toISOString().slice(0, 10); };

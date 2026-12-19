@@ -2,7 +2,8 @@
 //   1. a entrada pelo e-mail: "Código de entrada", o texto do servidor ("Mandei um código... e-mail de cadastro"), o código
 //      de 6 dígitos vai só com números; nenhum "Usar um código de recuperação";
 //   2. Avisos: o texto de cada aviso, o não lido em destaque, "Marcar todos como lidos" (avisos_lidos), "Apagar"
-//      (aviso_apagar com o id), "Mandar alerta de teste" (aviso_teste) e "Pede ação" e "Histórico" (rxsync-sistema DEC-404);
+//      (aviso_apagar com o id), "Lido" (aviso_lido com o id, e o "Desfazer"; rxsync-sistema DEC-426), "Mandar alerta de teste"
+//      (aviso_teste) e "Pede ação" e "Histórico" (rxsync-sistema DEC-404);
 //   2b. Avisos › Falhas: o estado de cada falha em palavra ("Aberta", "Voltou a funcionar"), as vezes e o "Já vi" (DEC-346);
 //       o "Já troquei no Asaas" na falha do e-mail de cobrança (DEC-401);
 //   3. Mais › Segurança: sem o cartão do app autenticador; o cartão das notificações explica como instalar (no navegador);
@@ -26,6 +27,7 @@ const chamadas = [];
 const respostas = {
   entrar: { ok: true, desafio: 'd', mensagem: 'Mandei um código de 6 dígitos para o e-mail de cadastro da Central. Ele vale 10 minutos.' },
   aviso_teste: { ok: true, mensagem: 'Alerta de teste enviado. Ele chega em Avisos, como notificação e por e-mail.' },
+  aviso_lido: d => d && d.desfazer ? { ok: true, mensagem: 'O aviso voltou para "Pede ação".' } : { ok: true, mensagem: 'Aviso lido. Ele fica no Histórico.' },
   avisos_ver: () => ({ ok: true, ...DADOS.avisos_ver, avisos: [...DADOS.avisos_ver.avisos, ...FALHAS, ...MAIS] }),
 };
 const ctx = await browser.newContext({ viewport: { width: 1024, height: 900 } }); const page = await ctx.newPage(); page.setDefaultTimeout(8000);
@@ -55,6 +57,16 @@ await page.getByRole('button', { name: 'Marcar todos como lidos' }).click();
 await page.waitForTimeout(300); ok(chamadas.some(c => c.acao === 'avisos_lidos'), 'Avisos: "Marcar todos como lidos"');
 await page.locator('li.nao-lido').getByRole('button', { name: 'Apagar' }).click();
 await page.waitForTimeout(300); ok(chamadas.find(c => c.acao === 'aviso_apagar')?.dados.id === 7, 'Avisos: "Apagar" manda o id do aviso');
+// rxsync-sistema DEC-426 (sql/235): "Lido" no aviso em "Pede ação" (um toque, sem janela) manda o id; o "Desfazer" da
+// mensagem rápida manda o mesmo id com desfazer; o aviso lido não tem "Lido".
+ok(await page.locator('li.nao-lido').getByRole('button', { name: 'Lido', exact: true }).count() === 1
+  && await page.locator('li:not(.nao-lido)').getByRole('button', { name: 'Lido', exact: true }).count() === 0, 'Avisos: "Lido" só no aviso que pede ação');
+await page.locator('li.nao-lido').getByRole('button', { name: 'Lido', exact: true }).click();
+await page.waitForTimeout(300);
+ok(chamadas.filter(c => c.acao === 'aviso_lido').pop()?.dados.id === 7 && !(await page.locator('#camada .veu').count()), 'Avisos: "Lido" manda o id do aviso, sem janela de confirmação');
+ok(await page.locator('#rapida').getByText('Aviso lido. Ele fica no Histórico.').isVisible(), 'Avisos: "Lido" diz que o aviso fica no Histórico');
+await page.locator('#rapida').getByRole('button', { name: 'Desfazer' }).click(); await page.waitForTimeout(300);
+ok(chamadas.filter(c => c.acao === 'aviso_lido').pop()?.dados.desfazer === true, 'Avisos: o "Desfazer" do "Lido" volta o aviso para "Pede ação"');
 ok(await page.locator('h3.aviso-dia').count() >= 2, 'Avisos: agrupados por dia (FD-24)');
 ok(await page.locator('.aviso-linha').count() === 50 && await page.getByRole('button', { name: 'Mostrar mais 50' }).count() === 1, 'Avisos: os 50 mais novos e "Mostrar mais 50"');
 await page.getByRole('button', { name: 'Mostrar mais 50' }).click(); await page.waitForTimeout(400);
