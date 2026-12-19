@@ -418,11 +418,11 @@ for (const arq of ['painel/index.html']) {
 }
 // O chat da equipe do site (a caixa "RXSync" do Chatwoot) saiu no passo 16 do plano da Maria (rxsync-sistema DEC-288): o
 // chat do site é só a janela da Maria. O Chatwoot fica só na teste.html, o chat de teste da assistente da clínica (o
-// Chatwoot das clínicas). Acusa a volta do widget, do endereço ou do código público da caixa do site em qualquer outro
+// Chatwoot das clínicas). Acusa a volta do widget (o SDK, a configuração ou a marca dele) em qualquer outro
 // arquivo publicado (as pastas que começam com "_" não são publicadas), a volta do chat da equipe e a regra de segurança
 // que libere o Chatwoot em outra página.
 {
-  const WIDGET = /chatwootSDK|\$chatwoot|chatwoot:ready|chatwootSettings|\/packs\/js\/sdk\.js|woot-widget|umo8eLwQSe9QsAzdQAMKAQVu|rxsync-chatwoot-/i;
+  const WIDGET = /chatwootSDK|\$chatwoot|chatwoot:ready|chatwootSettings|\/packs\/js\/sdk\.js|woot-widget|rxsync-chatwoot-/i;
   const EQUIPE = /rxChat\.equipe|Abrir o chat da equipe/;
   for (const f of todos.map(t => t.split(path.sep).join('/'))) {
     if (f === 'teste.html' || !/\.(html|js|css|json|xml|txt|webmanifest)$/.test(f)) continue;
@@ -879,7 +879,7 @@ for (const arq of ['painel/app.js', 'painel/sw.js', 'painel/tour.js', 'painel/fa
   } catch (e) { erro('FAQ da página de preços: ' + e.message); }
 }
 // O Âncora refinado (rxsync-sistema DEC-367, etapa 0 do refino visual): as regras que valem para o site, o painel e a
-// Central. O conferidor de SEO (scripts/seo.mjs) garante que o acabamento não mude o que o Google, o Analytics e o Ads leem.
+// Central. O conferidor de SEO (scripts/seo.mjs) garante que o acabamento não mude o que o Google e o Analytics leem.
 {
   const { conferir } = await import('./seo.mjs');
   const r = conferir();

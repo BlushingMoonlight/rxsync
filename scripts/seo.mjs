@@ -1,11 +1,11 @@
-// O conferidor de SEO (rxsync-sistema DEC-367): guarda, por página, o que o Google, o Analytics e o Ads leem e o peso
+// O conferidor de SEO (rxsync-sistema DEC-367): guarda, por página, o que o Google e o Analytics leem e o peso
 // dela, e recusa o PR que mudar qualquer um sem gravar a referência de propósito. O refino visual muda o acabamento,
 // nunca isto.
 //   node scripts/seo.mjs            confere contra scripts/seo_referencia.json (o verificar_site.mjs e a CI rodam)
 //   node scripts/seo.mjs --gravar   grava a referência (só quando a mudança é de propósito; o PR diz isso no resumo)
 // O que guarda por página: o <title>, a descrição, o canonical, o robots, as tags Open Graph, os dados estruturados
 // (JSON-LD), os títulos h1 a h3, as marcas que o Analytics lê (data-origem, data-teste, data-cta), as chamadas do gtag
-// (o Analytics e o Ads) da página e dos scripts dela, e cada imagem (endereço, largura, altura e texto alternativo).
+// (o Analytics; o anúncio saiu, rxsync#260) da página e dos scripts dela, e cada imagem (endereço, largura, altura e texto alternativo).
 // Regras que valem sempre: toda imagem tem largura, altura e texto alternativo (o vazio, alt="", só na decorativa), e o
 // peso da página (o HTML e o CSS, o JavaScript, as imagens e as fontes do próprio site que ela carrega) não cresce mais
 // que a margem fixa sobre a referência. A velocidade medida (LCP e CLS) fica no scripts/seo_velocidade.mjs.
@@ -87,7 +87,7 @@ export function conferir() {
     if (!antes) { erros.push(`${f}: página nova; grave a referência do SEO (node scripts/seo.mjs --gravar)`); continue; }
     for (const k of Object.keys(atual.seo)) {
       const a = JSON.stringify(atual.seo[k]), b = JSON.stringify(antes.seo[k]);
-      if (a !== b) erros.push(`${f}: mudou ${k} (o que o Google, o Analytics ou o Ads leem). Antes: ${b.slice(0, 300)} | agora: ${a.slice(0, 300)}. Se foi de propósito, grave a referência (node scripts/seo.mjs --gravar) e diga no PR`);
+      if (a !== b) erros.push(`${f}: mudou ${k} (o que o Google ou o Analytics leem). Antes: ${b.slice(0, 300)} | agora: ${a.slice(0, 300)}. Se foi de propósito, grave a referência (node scripts/seo.mjs --gravar) e diga no PR`);
     }
     const limite = antes.pesoKB + Math.max(antes.pesoKB * MARGEM_PESO.fracao, MARGEM_PESO.minimoKB);
     if (atual.pesoKB > limite) erros.push(`${f}: a página pesa ${atual.pesoKB} KB, mais que a margem sobre a referência (${antes.pesoKB} KB, até ${Math.round(limite * 10) / 10} KB)`);
