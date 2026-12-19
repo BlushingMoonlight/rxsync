@@ -247,6 +247,9 @@ const LEAD_VISOES = [['', 'Sem resposta', 'sem_resposta'], ['conversa', 'Em conv
   ['contratou', 'Contratou', 'contratou'], ['encerrados', 'Encerrados', 'encerrados']];
 
 TELAS.leads = async (c, [visao]) => {
+  // A clínica que chegou sem lead tem o id "c-" e o código (rxsync-sistema sql/224): o endereço aberto à mão leva à ficha,
+  // no lugar do endereço (o "Voltar" não cai de novo aqui).
+  if (visao && /^c-CLI-/.test(visao)) { location.replace('#clientes/' + encodeURIComponent(visao.slice(2))); return; }
   if (visao && !LEAD_VISOES.some(v => v[0] === visao)) return telaLead(c, visao);
   const v = LEAD_VISOES.find(x => x[0] === (visao || '')) || LEAD_VISOES[0];
   topo('Leads', [['Leads']]);
@@ -268,10 +271,26 @@ TELAS.leads = async (c, [visao]) => {
     teste: 'Nenhuma clínica no teste grátis.', contratou: 'Nenhuma clínica contratou ainda.', encerrados: 'Nenhum lead encerrado nos prazos da Política.' };
   const subtitulos = { encerrados: 'não quis, pediu para parar, sem retorno, o teste terminou ou cancelou', teste: 'clínicas no teste grátis, com o fim do teste',
     contratou: 'clínicas que contrataram, com a situação de cada uma' };
+  // O "Ver mais" (rxsync-sistema sql/232, DEC-422): a lista vem de 100 em 100; o fim do cartão diz quantos estão na tela e
+  // traz os próximos 100 no mesmo lugar, sem sair da etapa.
+  const lista = el('ul', { class: 'lista' }, (d.leads || []).map(item)), total = Number(n[v[2]]) || 0;
+  let mostrados = (d.leads || []).length;
+  const resumo = el('p', { class: 'mudo peq', role: 'status' }), erro = el('p', { class: 'erro', role: 'alert' });
+  const maisBtn = btn('Ver mais', async () => {
+    maisBtn.disabled = true; erro.textContent = '';
+    const r2 = await chamar('leads', { visao: v[2], desde: mostrados });
+    maisBtn.disabled = false;
+    if (!r2.ok) { erro.textContent = r2.mensagem || 'Não consegui carregar mais. Tente de novo.'; return; }
+    const novos = (r2.dados && r2.dados.leads) || [];
+    novos.forEach(l => lista.append(item(l))); mostrados += novos.length; mostrar(!!r2.dados.mais && novos.length > 0);
+  }, 'sec');
+  const fim = el('div', { class: 'corpo' }, resumo, erro, el('div', { class: 'acoes mt' }, maisBtn));
+  const mostrar = mais => { fim.hidden = !mais; resumo.textContent = 'Mostrando ' + fmtNum(mostrados) + ' de ' + fmtNum(Math.max(total, mostrados)) + '.'; };
+  mostrar(!!d.mais);
   trocar(c, cabecalho('Leads', subtitulos[v[2]] || 'o funil do lead ao teste e à contratação, cada pessoa numa etapa'),
     el('div', { class: 'pilha' }, filtros,
       v[2] === 'sem_resposta' && Number(n.sem_resposta_24h) ? el('div', { class: 'aviso atencao', role: 'status' }, icone('alerta'), el('div', { text: pl(n.sem_resposta_24h, 'lead sem resposta há mais de 24 horas', 'leads sem resposta há mais de 24 horas') + '.' })) : null,
-      cartao(null, null, (d.leads || []).length ? el('ul', { class: 'lista' }, d.leads.map(item)) : vazio(vazios[v[2]], v[2] === 'sem_resposta' ? 'ok' : 'leads'))));
+      cartao(null, null, mostrados ? lista : vazio(vazios[v[2]], v[2] === 'sem_resposta' ? 'ok' : 'leads'), mostrados ? fim : null)));
 };
 
 async function telaLead(c, id) {
