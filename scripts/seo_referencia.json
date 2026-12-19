@@ -62,45 +62,36 @@
   },
   "assistente-whatsapp-clinica/index.html": {
    "seo": {
-    "titulo": "Secretária virtual no WhatsApp para clínicas | RXSync",
-    "descricao": "Ela responde os pacientes no WhatsApp a qualquer hora, marca na agenda e manda os lembretes. 7 dias grátis, sem cartão.",
+    "titulo": "RXSync",
+    "descricao": "Esta página saiu. A RXSync está na página inicial.",
     "canonical": "https://rxsync.com.br/",
     "robots": "noindex, follow",
     "og": {
      "og:type": "website",
      "og:site_name": "RXSync",
      "og:locale": "pt_BR",
-     "og:url": "https://rxsync.com.br/assistente-whatsapp-clinica/",
-     "og:title": "Secretária virtual no WhatsApp para clínicas | RXSync",
-     "og:description": "Ela responde os pacientes no WhatsApp a qualquer hora, marca na agenda e manda os lembretes. 7 dias grátis, sem cartão.",
+     "og:url": "https://rxsync.com.br/",
+     "og:title": "RXSync",
+     "og:description": "Esta página saiu. A RXSync está na página inicial.",
      "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
      "og:image:width": "1200",
      "og:image:height": "630",
      "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
      "twitter:card": "summary_large_image",
-     "twitter:title": "Secretária virtual no WhatsApp para clínicas | RXSync",
-     "twitter:description": "Ela responde os pacientes no WhatsApp a qualquer hora, marca na agenda e manda os lembretes. 7 dias grátis, sem cartão.",
+     "twitter:title": "RXSync",
+     "twitter:description": "Esta página saiu. A RXSync está na página inicial.",
      "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
     },
     "dados": [],
     "titulos": [
-     "h1: Secretária virtual no WhatsApp para clínicas",
-     "h2: Dúvidas"
+     "h1: Esta página saiu"
     ],
     "marcas": [],
-    "eventos": [
-     "consent:default",
-     "consent:update",
-     "event:abrir_chat"
-    ],
-    "ids": [
-     "G-G5ZS8DRHNM"
-    ],
-    "imagens": [
-     "/assets/icones/rxsync-192.png 32x32 alt=\"\""
-    ]
+    "eventos": [],
+    "ids": [],
+    "imagens": []
    },
-   "pesoKB": 90.1
+   "pesoKB": 58.5
   },
   "central/fonte/pagina.html": {
    "seo": {
@@ -136,7 +127,7 @@
      "/assets/icones/rxsync-192.png 40x40 alt=\"\""
     ]
    },
-   "pesoKB": 305.2
+   "pesoKB": 308.3
   },
   "conectar.html": {
    "seo": {
