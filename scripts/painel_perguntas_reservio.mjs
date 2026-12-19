@@ -6,13 +6,16 @@
 //   2. com o Reservio e a chave nova ligada: a chave aparece, "Vale para" com os serviços que a assistente oferece, o
 //      rótulo "Serviço do Reservio" uma vez só (também no serviço sem nome), o estado "Ligada" e a linha da chave nova;
 //   3. pausado (a chave nova desligada): "Pausada com o Reservio", e ligar a chave manda func_preconsulta_reservio = SIM;
-//   4. desligado (a chave "Perguntas antes de agendar" desligada): "Desligada".
+//   4. desligado (a chave "Perguntas antes de agendar" desligada): "Desligada";
+//   5. ligado, mas não conectado (a chave do Reservio ligada e o 12 diz conectado: false): a página fica como sem o
+//      Reservio (a chave nova escondida, "Vale para" com os tipos) e "O que ela faz" diz "Ligada", sem a linha da chave
+//      nova, mesmo com a chave nova desligada (a rsvOn() pede ligado e conectado; rxsync-sistema DEC-384).
 // Uso (precisa do Playwright): node scripts/painel_perguntas_reservio.mjs
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
 let falhas = 0; const ok = (c, m) => { if (!c) { console.log('✗ ' + m); falhas++; } else console.log('✓ ' + m); return c; };
 const N8N = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/';
 const SESSAO = 'a'.repeat(64);
-let chamadas = []; const estado = { pre: 'SIM', reservio: '', preRsv: '' };
+let chamadas = []; const estado = { pre: 'SIM', reservio: '', preRsv: '', conectado: true };
 const RECURSOS = ['documentos', 'fila', 'pesquisa', 'reconhecer', 'tipo_visita', 'empilhamento', 'preconsulta', 'medicos', 'relacionamento', 'assistente_dono', 'pacientes'];
 // Dados inventados: uma pergunta geral, uma de um tipo, uma de um serviço oferecido e uma de um serviço sem nome.
 const PERGUNTAS = [{ id: 1, texto: 'Tem convênio?', ordem: 0, obrigatoria: false, ativo: true },
@@ -28,7 +31,7 @@ function responder(url, h, b) {
   if (caminho === 'autoedicao' && b.acao === 'agenda_medicos_listar') return { ok: true, data: { modo_medicos: false, reservio_ativo: false, funcoes_padrao: { agendamento: true },
     medicos: [{ id: 1, nome: 'Dra. Ana', ativo: true, funcoes: {}, tipos: [{ id: 7, nome: 'Primeira consulta', ativo: true }], grade: [] }] } };
   if (caminho === 'autoedicao' && b.acao === 'agenda_preconsulta_listar') return { ok: true, data: { ok: true, perguntas: PERGUNTAS, ligado: estado.pre === 'SIM', limite_por_tipo: 10, limite_texto: 300 } };
-  if (caminho === 'integracao-agenda') return { ok: true, conectado: true, servicos: [{ id: 's1', nome: 'Consulta online' }, { id: 's2', nome: 'Retorno' }], servicos_ia: [{ id: 's1', nome: 'Consulta online' }] };
+  if (caminho === 'integracao-agenda') return !estado.conectado ? { ok: true, conectado: false } : { ok: true, conectado: true, servicos: [{ id: 's1', nome: 'Consulta online' }, { id: 's2', nome: 'Retorno' }], servicos_ia: [{ id: 's1', nome: 'Consulta online' }] };
   return { ok: true, data: [] };
 }
 const site = await servirSite(); const browser = await abrirNavegador();
@@ -42,7 +45,9 @@ await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => {
   return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(responder(q.url(), q.headers(), b)) });
 });
 const erros = [];
+// resp12: a resposta do status do 12 (a tela é redesenhada com ela); null quando a página não pede.
 const abrir = async rota => { chamadas = []; const p = await ctx.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', e => erros.push(String(e)));
+  p.resp12 = p.waitForResponse(r => r.url().startsWith(N8N + 'integracao-agenda'), { timeout: 8000 }).catch(() => null);
   await p.goto(site.base + '/painel/#' + rota); await p.waitForFunction(() => !document.getElementById('app').hidden); return p; };
 const consultas12 = () => chamadas.filter(c => c.caminho === 'integracao-agenda').length;
 const lista = p => p.locator('#preLista');
@@ -51,7 +56,10 @@ const valorFuncao = async (p, titulo) => { const l = p.locator('#funcOutras .lin
   return await l.count() ? l.locator('.valor').innerText() : null; };
 // Com o Reservio, espera a lista redesenhada com o status do 12 (a linha da chave nova); sem ele, não há o que esperar.
 const funcoes = async () => { const p = await abrir('assistente/funcoes'); await p.locator('#funcOutras .linha').first().waitFor();
-  if (estado.reservio === 'SIM') await p.locator('#funcOutras .t1', { hasText: 'também com o Reservio' }).waitFor(); else await p.waitForTimeout(400); return p; };
+  if (estado.reservio === 'SIM' && estado.conectado) await p.locator('#funcOutras .t1', { hasText: 'também com o Reservio' }).waitFor(); else await redesenhada(p); return p; };
+// Sem a linha nova para esperar: a resposta do 12 (se a página pediu) e a volta seguinte do navegador, que redesenha.
+const redesenhada = async p => { if (estado.reservio === 'SIM') ok(await p.resp12, 'a página pediu o status ao workflow 12'); else await p.waitForTimeout(400);
+  await p.evaluate(() => new Promise(r => setTimeout(() => requestAnimationFrame(() => r()), 50))); };
 const opcoes = async p => { await p.locator('#preNovoBtn').click(); const s = p.locator('#preVale'); await s.waitFor(); const o = await s.locator('option').allInnerTexts(); await p.keyboard.press('Escape'); return o; };
 
 // 1. Sem o Reservio.
@@ -106,6 +114,21 @@ await page.close();
 Object.assign(estado, { pre: '', preRsv: 'SIM' });
 page = await funcoes();
 ok(await valorFuncao(page, 'Perguntas antes de agendar') === 'Desligada', 'desligado: "O que ela faz" diz Desligada');
+await page.close();
+
+// 5. Ligado, mas não conectado: com a chave nova desligada (conectado, seria "Pausada com o Reservio").
+Object.assign(estado, { pre: 'SIM', reservio: 'SIM', preRsv: '', conectado: false });
+page = await abrir('agenda/horarios/perguntas');
+await lista(page).getByText('Prefere vídeo ou telefone?').waitFor(); await redesenhada(page);
+ok(await page.locator('#fld_func_preconsulta_reservio').isHidden(), 'ligado, não conectado: a chave "Também com o Reservio" fica escondida');
+ok(await lista(page).locator('.linha', { hasText: 'Prefere vídeo ou telefone?' }).getByText('Só com o Reservio').count() === 1
+  && !(await lista(page).getByText('Não é feita com o Reservio').count()), 'ligado, não conectado: as etiquetas como sem o Reservio');
+op = await opcoes(page);
+ok(op.includes('Dra. Ana · Primeira consulta') && !op.some(t => /Reservio/.test(t)), 'ligado, não conectado: "Vale para" com os tipos de consulta, sem serviço do Reservio');
+await page.close();
+page = await funcoes();
+ok(await valorFuncao(page, 'Perguntas antes de agendar') === 'Ligada' && await valorFuncao(page, 'Perguntas antes de agendar também com o Reservio') === null,
+  'ligado, não conectado: "O que ela faz" diz Ligada, sem a linha da chave nova');
 await page.close();
 
 ok(!erros.length, 'sem erro de JavaScript na página' + (erros.length ? ': ' + erros.join(' | ') : ''));
