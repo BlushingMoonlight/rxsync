@@ -553,9 +553,19 @@ function menuAcoes(x) {
       texto: 'É uma clínica de teste: a agenda, os pacientes, o painel, as conversas, o WhatsApp e o Chatwoot dela saem agora. Não tem volta.' }), true);
     // rxsync-sistema DEC-205 (sql/093): a clínica de verdade sai na hora só se ela pediu e abriu mão dos 15 dias (cláusula
     // 19.2); sem o pedido, encerra hoje (a assistente para e o WhatsApp desconecta agora) e os dados saem em 15 dias.
+    // rxsync-sistema sql/232 (DEC-422): o lead sem aceite que repete uma conta da mesma clínica (sql/212 e sql/213) sai na hora,
+    // sem e-mail; o diálogo diz qual lead sai e qual conta continua igual, só pelos códigos (nunca nome nem e-mail).
+    else if (x.lead_repetido && !x.lead_repetido.fora) item('Excluir a clínica', 'Nível 3. Lead repetido da conta ' + x.lead_repetido.conta + ': os dados do lead saem agora, sem e-mail.', () => fazer('cliente_excluir', { cliente_id: x.cliente_id }, {
+      titulo: 'Excluir o lead repetido ' + x.cliente_id, nome: x.nome, botao: 'Excluir', ok: 'Pronto.', depois: () => { est.clientes = null; ir('clientes'); },
+      texto: 'Este lead (' + x.cliente_id + ') ainda não aceitou os Termos e tem ' + x.lead_repetido.por + ' da conta ' + x.lead_repetido.conta + '. Os dados do lead ' + x.cliente_id + ' saem agora, a conta ' + x.lead_repetido.conta + ' continua igual e a clínica não recebe e-mail.',
+      linhas: [['Lead ' + x.cliente_id, 'Lead sem aceite', 'Dados apagados'], ['Conta ' + x.lead_repetido.conta, 'como está', 'continua igual']],
+      campos: [MOTIVO] }), true);
     else if (st !== 'Cancelado') item('Excluir a clínica', 'Nível 3. A pedido dela, apaga agora; sem o pedido, encerra hoje e os dados saem em 15 dias.', () => fazer('cliente_excluir', { cliente_id: x.cliente_id }, {
       titulo: 'Excluir ' + x.nome, nome: x.nome, botao: 'Excluir', ok: 'Pronto.', depois: () => { est.clientes = null; ir('clientes'); },
-      texto: 'Pedido da clínica: a agenda, os pacientes, o painel, as conversas, o WhatsApp e o Chatwoot saem agora; ficam só o cadastro, o aceite e o pedido, por 5 anos. Sem o pedido: o contrato termina hoje, a assistente para e o WhatsApp desconecta agora, e os dados saem em 15 dias. Nos dois casos, a clínica recebe um e-mail e ela some da lista.',
+      // O lead repetido com algo fora do banco (instância na Evolution, cliente no Asaas ou caixa no Chatwoot) segue o caminho de
+      // sempre, pelo 31 (sql/213); o diálogo diz qual lead é e qual conta continua igual.
+      texto: (x.lead_repetido ? 'Este lead (' + x.cliente_id + ') tem ' + x.lead_repetido.por + ' da conta ' + x.lead_repetido.conta + ', mas tem algo fora do banco (WhatsApp, Asaas ou Chatwoot): segue o caminho de sempre, abaixo, e a conta ' + x.lead_repetido.conta + ' continua igual. ' : '')
+        + 'Pedido da clínica: a agenda, os pacientes, o painel, as conversas, o WhatsApp e o Chatwoot saem agora; ficam só o cadastro, o aceite e o pedido, por 5 anos. Sem o pedido: o contrato termina hoje, a assistente para e o WhatsApp desconecta agora, e os dados saem em 15 dias. Nos dois casos, a clínica recebe um e-mail e ela some da lista.',
       campos: [{ k: 'a_pedido', rot: 'A clínica pediu para apagar agora?', opcoes: [['false', 'Não: encerrar hoje, dados saem em 15 dias'], ['true', 'Sim: ela pediu e abriu mão dos 15 dias']], valor: 'false' },
         MOTIVO, { k: 'combinado', rot: 'Como a clínica pediu (se pediu)', ph: 'Ex.: e-mail do dono de 10/11' }] }), true);
   }

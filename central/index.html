@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kGQOUPGHVX5e9akMMgPBHvINNDUIDJXJuzhsfcDe1IQ='; style-src 'sha256-CiObPOkA90KgOc8+ejHphZNvhSUXiW9874hZHOI2koQ='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-thpzXGkewlPwg8vrVBZVQyWIex2PGva8DH3cdT8uX2c='; style-src 'sha256-CiObPOkA90KgOc8+ejHphZNvhSUXiW9874hZHOI2koQ='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -1717,9 +1717,19 @@ function menuAcoes(x) {
       texto: 'É uma clínica de teste: a agenda, os pacientes, o painel, as conversas, o WhatsApp e o Chatwoot dela saem agora. Não tem volta.' }), true);
     // rxsync-sistema DEC-205 (sql/093): a clínica de verdade sai na hora só se ela pediu e abriu mão dos 15 dias (cláusula
     // 19.2); sem o pedido, encerra hoje (a assistente para e o WhatsApp desconecta agora) e os dados saem em 15 dias.
+    // rxsync-sistema sql/232 (DEC-422): o lead sem aceite que repete uma conta da mesma clínica (sql/212 e sql/213) sai na hora,
+    // sem e-mail; o diálogo diz qual lead sai e qual conta continua igual, só pelos códigos (nunca nome nem e-mail).
+    else if (x.lead_repetido && !x.lead_repetido.fora) item('Excluir a clínica', 'Nível 3. Lead repetido da conta ' + x.lead_repetido.conta + ': os dados do lead saem agora, sem e-mail.', () => fazer('cliente_excluir', { cliente_id: x.cliente_id }, {
+      titulo: 'Excluir o lead repetido ' + x.cliente_id, nome: x.nome, botao: 'Excluir', ok: 'Pronto.', depois: () => { est.clientes = null; ir('clientes'); },
+      texto: 'Este lead (' + x.cliente_id + ') ainda não aceitou os Termos e tem ' + x.lead_repetido.por + ' da conta ' + x.lead_repetido.conta + '. Os dados do lead ' + x.cliente_id + ' saem agora, a conta ' + x.lead_repetido.conta + ' continua igual e a clínica não recebe e-mail.',
+      linhas: [['Lead ' + x.cliente_id, 'Lead sem aceite', 'Dados apagados'], ['Conta ' + x.lead_repetido.conta, 'como está', 'continua igual']],
+      campos: [MOTIVO] }), true);
     else if (st !== 'Cancelado') item('Excluir a clínica', 'Nível 3. A pedido dela, apaga agora; sem o pedido, encerra hoje e os dados saem em 15 dias.', () => fazer('cliente_excluir', { cliente_id: x.cliente_id }, {
       titulo: 'Excluir ' + x.nome, nome: x.nome, botao: 'Excluir', ok: 'Pronto.', depois: () => { est.clientes = null; ir('clientes'); },
-      texto: 'Pedido da clínica: a agenda, os pacientes, o painel, as conversas, o WhatsApp e o Chatwoot saem agora; ficam só o cadastro, o aceite e o pedido, por 5 anos. Sem o pedido: o contrato termina hoje, a assistente para e o WhatsApp desconecta agora, e os dados saem em 15 dias. Nos dois casos, a clínica recebe um e-mail e ela some da lista.',
+      // O lead repetido com algo fora do banco (instância na Evolution, cliente no Asaas ou caixa no Chatwoot) segue o caminho de
+      // sempre, pelo 31 (sql/213); o diálogo diz qual lead é e qual conta continua igual.
+      texto: (x.lead_repetido ? 'Este lead (' + x.cliente_id + ') tem ' + x.lead_repetido.por + ' da conta ' + x.lead_repetido.conta + ', mas tem algo fora do banco (WhatsApp, Asaas ou Chatwoot): segue o caminho de sempre, abaixo, e a conta ' + x.lead_repetido.conta + ' continua igual. ' : '')
+        + 'Pedido da clínica: a agenda, os pacientes, o painel, as conversas, o WhatsApp e o Chatwoot saem agora; ficam só o cadastro, o aceite e o pedido, por 5 anos. Sem o pedido: o contrato termina hoje, a assistente para e o WhatsApp desconecta agora, e os dados saem em 15 dias. Nos dois casos, a clínica recebe um e-mail e ela some da lista.',
       campos: [{ k: 'a_pedido', rot: 'A clínica pediu para apagar agora?', opcoes: [['false', 'Não: encerrar hoje, dados saem em 15 dias'], ['true', 'Sim: ela pediu e abriu mão dos 15 dias']], valor: 'false' },
         MOTIVO, { k: 'combinado', rot: 'Como a clínica pediu (se pediu)', ph: 'Ex.: e-mail do dono de 10/11' }] }), true);
   }
@@ -1978,6 +1988,9 @@ const LEAD_VISOES = [['', 'Sem resposta', 'sem_resposta'], ['conversa', 'Em conv
   ['contratou', 'Contratou', 'contratou'], ['encerrados', 'Encerrados', 'encerrados']];
 
 TELAS.leads = async (c, [visao]) => {
+  // A clínica que chegou sem lead tem o id "c-" e o código (rxsync-sistema sql/224): o endereço aberto à mão leva à ficha,
+  // no lugar do endereço (o "Voltar" não cai de novo aqui).
+  if (visao && /^c-CLI-/.test(visao)) { location.replace('#clientes/' + encodeURIComponent(visao.slice(2))); return; }
   if (visao && !LEAD_VISOES.some(v => v[0] === visao)) return telaLead(c, visao);
   const v = LEAD_VISOES.find(x => x[0] === (visao || '')) || LEAD_VISOES[0];
   topo('Leads', [['Leads']]);
@@ -1999,10 +2012,26 @@ TELAS.leads = async (c, [visao]) => {
     teste: 'Nenhuma clínica no teste grátis.', contratou: 'Nenhuma clínica contratou ainda.', encerrados: 'Nenhum lead encerrado nos prazos da Política.' };
   const subtitulos = { encerrados: 'não quis, pediu para parar, sem retorno, o teste terminou ou cancelou', teste: 'clínicas no teste grátis, com o fim do teste',
     contratou: 'clínicas que contrataram, com a situação de cada uma' };
+  // O "Ver mais" (rxsync-sistema sql/232, DEC-422): a lista vem de 100 em 100; o fim do cartão diz quantos estão na tela e
+  // traz os próximos 100 no mesmo lugar, sem sair da etapa.
+  const lista = el('ul', { class: 'lista' }, (d.leads || []).map(item)), total = Number(n[v[2]]) || 0;
+  let mostrados = (d.leads || []).length;
+  const resumo = el('p', { class: 'mudo peq', role: 'status' }), erro = el('p', { class: 'erro', role: 'alert' });
+  const maisBtn = btn('Ver mais', async () => {
+    maisBtn.disabled = true; erro.textContent = '';
+    const r2 = await chamar('leads', { visao: v[2], desde: mostrados });
+    maisBtn.disabled = false;
+    if (!r2.ok) { erro.textContent = r2.mensagem || 'Não consegui carregar mais. Tente de novo.'; return; }
+    const novos = (r2.dados && r2.dados.leads) || [];
+    novos.forEach(l => lista.append(item(l))); mostrados += novos.length; mostrar(!!r2.dados.mais && novos.length > 0);
+  }, 'sec');
+  const fim = el('div', { class: 'corpo' }, resumo, erro, el('div', { class: 'acoes mt' }, maisBtn));
+  const mostrar = mais => { fim.hidden = !mais; resumo.textContent = 'Mostrando ' + fmtNum(mostrados) + ' de ' + fmtNum(Math.max(total, mostrados)) + '.'; };
+  mostrar(!!d.mais);
   trocar(c, cabecalho('Leads', subtitulos[v[2]] || 'o funil do lead ao teste e à contratação, cada pessoa numa etapa'),
     el('div', { class: 'pilha' }, filtros,
       v[2] === 'sem_resposta' && Number(n.sem_resposta_24h) ? el('div', { class: 'aviso atencao', role: 'status' }, icone('alerta'), el('div', { text: pl(n.sem_resposta_24h, 'lead sem resposta há mais de 24 horas', 'leads sem resposta há mais de 24 horas') + '.' })) : null,
-      cartao(null, null, (d.leads || []).length ? el('ul', { class: 'lista' }, d.leads.map(item)) : vazio(vazios[v[2]], v[2] === 'sem_resposta' ? 'ok' : 'leads'))));
+      cartao(null, null, mostrados ? lista : vazio(vazios[v[2]], v[2] === 'sem_resposta' ? 'ok' : 'leads'), mostrados ? fim : null)));
 };
 
 async function telaLead(c, id) {
