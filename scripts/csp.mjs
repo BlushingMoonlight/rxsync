@@ -58,7 +58,8 @@ export const PAGINAS = {
   // - página de preços (/precos/, decisão do Jean de 05/12/2026): o mesmo da página do painel (o aviso de cookies, o Google
   //   Analytics e o n8n do chat da Maria); o resto é texto.
   'precos/index.html': { script: juntar("'self'", GA.script), estilo: "'self'", img: juntar("'self'", GA.img), connect: juntar(N8N, GA.connect) },
-  'assistente-whatsapp-clinica/index.html': { script: juntar("'self'", GA.script), estilo: "'self'", img: juntar("'self'", GA.img), connect: juntar(N8N, GA.connect) },
+  // - o endereço antigo da página do anúncio (saiu em 19/12/2026): só leva à página inicial; nada roda.
+  'assistente-whatsapp-clinica/index.html': { estilo: "'self'", img: "'self'", connect: "'none'" },
   // - os endereços antigos do onboarding e do conectar (rxsync-sistema DEC-301, o CP-5): levam ao painel; nada roda.
   'onboarding.html': { estilo: "'self'", img: "'self'", connect: "'none'" },
   'conectar.html': { estilo: "'self'", img: "'self'", connect: "'none'" },

@@ -498,8 +498,8 @@ if (avisosTermos) console.log(`⚠️ ${avisosTermos} citação(ões) de Termos 
 }
 // Sitemap
 {
-  // A página do anúncio tem noindex: fica fora do sitemap.
-  if (fs.existsSync('sitemap.xml') && /assistente-whatsapp-clinica/.test(fs.readFileSync('sitemap.xml', 'utf8'))) erro('sitemap.xml: a página do anúncio (noindex) fica fora do sitemap');
+  // O endereço antigo da página do anúncio (saiu em 19/12/2026) só redireciona: fica fora do sitemap.
+  if (fs.existsSync('sitemap.xml') && /assistente-whatsapp-clinica/.test(fs.readFileSync('sitemap.xml', 'utf8'))) erro('sitemap.xml: o endereço antigo da página do anúncio (só redireciona) fica fora do sitemap');
   // A página do painel (/painel-da-clinica/, rxsync-sistema DEC-199): os prints do próprio painel (scripts/painel_prints.mjs)
   // existem, nas duas larguras, com texto alternativo, largura e altura (a página não pula ao carregar); e um aviso quando o
   // painel mudou depois dos prints (o resumo do painel/index.html do prints.json).
@@ -563,9 +563,12 @@ if (avisosTermos) console.log(`⚠️ ${avisosTermos} citação(ões) de Termos 
   // As páginas de venda com Google Analytics têm o botão "Preferências de cookies" (data-cookies), que o consentimento.js
   // abre (rxsync-sistema DEC-200; o contratar.html desde a nota de 04/11/2026 na mesma decisão; o onboarding.html saiu da
   // lista com o CP-5, rxsync-sistema DEC-301: virou uma página que só leva ao painel, sem Google Analytics).
-  for (const f of ['index.html', 'painel-da-clinica/index.html', 'precos/index.html', 'assistente-whatsapp-clinica/index.html', 'contratar.html'])
+  for (const f of ['index.html', 'painel-da-clinica/index.html', 'precos/index.html', 'contratar.html'])
     if (fs.existsSync(f) && !/<button type="button"[^>]*data-cookies[^>]*>Preferências de cookies<\/button>/.test(fs.readFileSync(f, 'utf8'))) erro(`${f}: falta o botão "Preferências de cookies" (data-cookies) no rodapé`);
-  if (fs.existsSync('assistente-whatsapp-clinica/index.html') && !/<meta name="robots" content="noindex/.test(fs.readFileSync('assistente-whatsapp-clinica/index.html', 'utf8'))) erro('assistente-whatsapp-clinica/index.html: a página do anúncio precisa do noindex');
+  if (fs.existsSync('assistente-whatsapp-clinica/index.html') && !/<meta name="robots" content="noindex/.test(fs.readFileSync('assistente-whatsapp-clinica/index.html', 'utf8'))) erro('assistente-whatsapp-clinica/index.html: o redirecionamento precisa do noindex');
+  if (fs.existsSync('assistente-whatsapp-clinica/index.html') && !/<meta http-equiv="refresh" content="0; url=\/">/.test(fs.readFileSync('assistente-whatsapp-clinica/index.html', 'utf8'))) erro('assistente-whatsapp-clinica/index.html: o redirecionamento para a página inicial (meta refresh) sumiu');
+  // Nenhuma página do site linka o endereço antigo da página do anúncio.
+  for (const f of ['index.html', 'contratar.html', 'painel-da-clinica/index.html', 'precos/index.html', 'privacidade.html', 'llms.txt', 'robots.txt']) if (fs.existsSync(f) && /assistente-whatsapp-clinica/.test(fs.readFileSync(f, 'utf8'))) erro(`${f}: link para a página do anúncio, que saiu (19/12/2026)`);
   // O lastmod do sitemap acompanha a página (rxsync-sistema DEC-210; antes só avisava). Bloqueia: a página mudou depois do
   // lastmod (o último commit dela, ou uma mudança ainda não gravada, conta como hoje), lastmod no futuro e página que
   // pede para ser indexada (index, follow) fora do sitemap. Os guias usam a data de revisão (guias_montar.mjs).
@@ -708,7 +711,7 @@ if (avisosTermos) console.log(`⚠️ ${avisosTermos} citação(ões) de Termos 
       + '\n' + [...h.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]).join('\n');
   };
   const fontes = [];
-  for (const f of ['index.html', 'contratar.html', 'onboarding.html', 'conectar.html', 'teste.html', 'conta-excluir.html', 'parar-de-receber.html', '404.html', 'assistente-whatsapp-clinica/index.html', 'painel-da-clinica/index.html', 'precos/index.html'])
+  for (const f of ['index.html', 'contratar.html', 'onboarding.html', 'conectar.html', 'teste.html', 'conta-excluir.html', 'parar-de-receber.html', '404.html', 'painel-da-clinica/index.html', 'precos/index.html'])
     if (fs.existsSync(f)) fontes.push([f, textoHtml(fs.readFileSync(f, 'utf8'))]);
   for (const d of ['painel/fonte'])
     if (fs.existsSync(d)) for (const f of fs.readdirSync(d).filter(x => x.endsWith('.js'))) fontes.push([d + '/' + f, strings(fs.readFileSync(path.join(d, f), 'utf8'))]);
