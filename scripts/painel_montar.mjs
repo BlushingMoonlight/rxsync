@@ -17,7 +17,9 @@ export const TOKENS = path.join(RAIZ, 'assets', 'ancora', 'tokens.css');
 export const ENTRADA = path.join(RAIZ, 'assets', 'ancora', 'entrada.css');
 export const DESTINO = path.join(RAIZ, 'painel', 'index.html');
 
-export function montar() {
+// enxugar: false monta sem o enxugarJs e o enxugarCss (só para o painel_esbuild.mjs conferir que eles não mudam nada).
+export function montar({ enxugar = true } = {}) {
+  const xJs = enxugar ? enxugarJs : t => t, xCss = enxugar ? enxugarCss : t => t;
   const ler = f => fs.readFileSync(path.isAbsolute(f) ? f : path.join(FONTE, f), 'utf8').replace(/\r\n/g, '\n').trimEnd();
   const lista = ext => fs.readdirSync(FONTE).filter(f => f.endsWith(ext)).sort();
   // O peso (rxsync-sistema DEC-363, o arrastar para remarcar): a página não leva os comentários do CSS nem o recuo das
@@ -31,9 +33,9 @@ export function montar() {
   });
   for (const f of [TOKENS, ENTRADA, ...lista('.css'), ...lista('.js')]) conferir(path.basename(f), ler(f));
   const enxuto = t => t.split('\n').map(l => l.trim()).filter(Boolean).join('\n');
-  const css = enxugarCss(enxuto([ler(TOKENS), ler(ENTRADA), ...lista('.css').map(ler)].join('\n').replace(/\/\*[\s\S]*?\*\//g, '')));
+  const css = xCss(enxuto([ler(TOKENS), ler(ENTRADA), ...lista('.css').map(ler)].join('\n').replace(/\/\*[\s\S]*?\*\//g, '')));
   const semComentario = t => enxuto(t.split('\n').filter(l => !/^\s*\/\//.test(l)).join('\n'));
-  const js = "'use strict';\n(function () {\n" + lista('.js').map(f => '// ==== ' + f + '\n' + enxugarJs(semComentario(ler(f)), f)).join('\n\n') + '\n})();';
+  const js = "'use strict';\n(function () {\n" + lista('.js').map(f => '// ==== ' + f + '\n' + xJs(semComentario(ler(f)), f)).join('\n\n') + '\n})();';
   for (const [nome, txt] of [['estilo', css], ['código', js]]) if (/<\/(script|style)/i.test(txt)) throw new Error(`O ${nome} do painel não pode conter "</script" nem "</style".`);
   let html = ler('pagina.html') + '\n';
   html = html.replace('{{CSS}}', () => css).replace('{{JS}}', () => js);

@@ -66,7 +66,17 @@ jobs:
           # O Safari roda só os testes do painel: o painel e a Central (o painel_alcance percorre as duas), os assets, os Termos e a
           # Política (abertos pelo painel), os scripts de teste dele e as Actions.
           if grep -qE '^(tudo$|painel/|central/|assets/|termos/|privacidade\.html|scripts/(painel_|testes_tela|central_simulado|csp_comum|csp\.mjs|caminhos_validos\.json)|\.github/workflows/)' /tmp/mudou.txt; then echo "safari=true" >> "$GITHUB_OUTPUT"; else echo "safari=false" >> "$GITHUB_OUTPUT"; fi
+          # O enxugar do painel (rxsync-sistema DEC-421) pelo esbuild: só quando o PR mexe nas fontes do painel, no estilo que
+          # ele leva ou na montagem.
+          if grep -qE '^(tudo$|painel/|assets/ancora/(tokens|entrada)\.css$|scripts/(painel_montar|painel_esbuild)\.mjs$|\.github/workflows/conferir\.yml$)' /tmp/mudou.txt; then echo "painel=true" >> "$GITHUB_OUTPUT"; else echo "painel=false" >> "$GITHUB_OUTPUT"; fi
       - run: node scripts/verificar_site.mjs
+      # O esbuild entra só nesta conferência, na versão fixa, sem package.json e sem rodar script de instalação; nada dele vai
+      # para o site. Leva poucos segundos.
+      - name: O enxugar do painel não muda nada além dos espaços (esbuild)
+        if: steps.mudou.outputs.painel == 'true'
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts esbuild@0.25.12
+          node scripts/painel_esbuild.mjs
 
   # Os testes de tela, com o n8n simulado (nada sai para a internet; dados inventados). Sem nenhum segredo.
   telas:
@@ -77,7 +87,8 @@ jobs:
       needs.conferir.outputs.tela == 'true'
       && (github.event_name != 'pull_request' || (github.event.pull_request.base.ref == 'main' && github.event.pull_request.draft == false))
     runs-on: ubuntu-latest
-    # Os testes no Chrome levam de 25 a 37 minutos (o painel_revisitar.mjs percorre todas as telas duas vezes).
+    # Os testes no Chrome levam de 22 a 23 minutos (medido na aba Actions em 18 e 19/12/2026, depois do rxsync#276; quase
+    # 14 deles são do painel_alcance.mjs, que toca em tudo do painel e da Central; o painel_revisitar.mjs leva cerca de 1).
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -110,7 +121,7 @@ jobs:
       needs.conferir.outputs.safari == 'true'
       && (github.event_name != 'pull_request' || (github.event.pull_request.base.ref == 'main' && github.event.pull_request.draft == false))
     runs-on: ubuntu-latest
-    timeout-minutes: 45   # levam de 17 a 42 minutos: a instalação do Safari de teste às vezes demora (rxsync-sistema DEC-217)
+    timeout-minutes: 45   # levam de 14 a 15 minutos (medido em 18 e 19/12/2026); a instalação do Safari de teste às vezes demora (rxsync-sistema DEC-217)
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
