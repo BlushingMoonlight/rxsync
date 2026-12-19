@@ -370,7 +370,9 @@ await page.fill('input.codigo', '123456'); await page.click('button[type=submit]
   await page.locator(janela).getByRole('button', { name: 'Não vale', exact: true }).click(); await page.waitForTimeout(200);
   ok(!chamadas.some(x => x.acao === 'indicacao_marcar'), 'indicação: sem o motivo, nada sai');
   await page.fill('#c-motivo', 'Mesmo dono, mesma clínica.'); await page.locator(janela).getByRole('button', { name: 'Não vale', exact: true }).click();
-  await page.locator('#rapida button', { hasText: 'Desfazer' }).click(); await page.waitForTimeout(300);
+  // espera o diálogo sair e a mensagem desta ação (não a de uma anterior) antes do "Desfazer": na CI lenta o véu ainda cobria o botão
+  await page.waitForSelector(janela, { state: 'detached' });
+  await page.locator('#rapida', { hasText: 'A indicação não vale.' }).locator('button', { hasText: 'Desfazer' }).click(); await page.waitForTimeout(300);
   ok(chamadas.some(x => x.acao === 'indicacao_marcar' && x.dados.id === 31 && x.dados.valor === 'nao_vale' && x.dados.motivo === 'Mesmo dono, mesma clínica.')
     && chamadas.some(x => x.acao === 'desfazer' && x.dados.registro_id === 93), 'indicação: "Não vale" com o motivo e o "Desfazer"');
   await abrir('financeiro/indicacoes/31');
