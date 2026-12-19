@@ -5,13 +5,14 @@
 //      Google Analytics, e a primeira página vista leva o endereço de chegada (com as UTMs, sem o gclid), uma vez por aba;
 //   3. o contratar não manda ao cadastro o código do clique do Google; só a campanha (utm_*, DEC-259);
 //   4. o contratar manda o begin_checkout (em BRL, sem valor: o plano é escolhido no painel, DEC-285) uma vez, no "Criar a conta";
-//   5. a página do anúncio tem noindex, uma chamada principal e a regra de segurança ligada, sem bloqueio.
+//   5. a regra de segurança está ligada, sem bloqueio. (A página do anúncio saiu em 19/12/2026: a chegada pelo anúncio
+//      agora é a página inicial; o endereço antigo só redireciona.)
 // Uso (precisa do Playwright): node scripts/anuncio_analytics.mjs
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
 import { contextoCsp, bloqueios, regraDa } from './csp_comum.mjs';
 let falhas = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) falhas++; return c; };
 const site = await servirSite(); const browser = await abrirNavegador();
-const CHEGADA = '/assistente-whatsapp-clinica/?gclid=TESTE123&utm_source=Google&utm_medium=cpc&utm_campaign=Clinicas%20SP';
+const CHEGADA = '/?gclid=TESTE123&utm_source=Google&utm_medium=cpc&utm_campaign=Clinicas%20SP';
 const fila = p => p.evaluate(() => Array.from(window.dataLayer || []).map(a => Array.from(a)));
 
 // 1. Sem o "Aceitar"
@@ -26,8 +27,6 @@ let aba = await abaDaChegada(page);
 ok(Object.keys(aba).every(k => ['rx_chegada', 'rx_utm', 'rx_ref'].includes(k)) && SO_DOMINIO.test(aba.rx_ref ?? ''),
   'nada mais da chegada fica guardado na aba (o endereço, a campanha da DEC-259 e, desde a DEC-325, só o domínio de origem)');
 ok(await page.evaluate(() => { const o = JSON.parse(sessionStorage.getItem('rx_utm') || '{}'); return Object.keys(o).every(k => /^utm_(source|medium|campaign)$/.test(k)) && !JSON.stringify(o).includes('TESTE123'); }), 'a campanha guardada para o cadastro tem só os nomes da campanha, sem o código do clique do Google (DEC-259)');
-ok(await page.locator('meta[name="robots"][content^="noindex"]').count() === 1, 'a página do anúncio tem noindex');
-ok(await page.locator('main a.chamada').first().textContent() === 'Testar 7 dias grátis, sem cartão', 'a chamada principal: "Testar 7 dias grátis, sem cartão"');
 ok(/default-src 'none'/.test(await regraDa(page)) && !(await bloqueios(page)).length, 'a regra de segurança está ligada e nada é bloqueado');
 // 1b. Vindo de outro site (DEC-325): na aba fica só o domínio, sem "www.", nunca o caminho nem a busca
 {

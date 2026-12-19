@@ -84,7 +84,7 @@ for (const w of [390, 820, 1024]) {
   ok(await p.locator('.menu-m-lista a[href="/painel-da-clinica/"]').isVisible(), 'o menu do celular abre e tem "O painel da clínica"');
   const rod = await p.locator('footer.rodape').innerText();
   ok(/O painel da clínica/.test(rod) && /Termos de Uso/.test(rod) && /Política de Privacidade/.test(rod) && /contato@rxsync\.com\.br/.test(rod) && /Guias/.test(rod), 'o rodapé do site completo, com "O painel da clínica"');
-  for (const [url, nome] of [['/painel-da-clinica/', 'página do painel'], ['/assistente-whatsapp-clinica/', 'página do anúncio'], ['/contratar.html', 'contratar']]) {
+  for (const [url, nome] of [['/painel-da-clinica/', 'página do painel'], ['/contratar.html', 'contratar']]) {
     await p.goto(site.base + url, { waitUntil: 'load' });
     ok(!(await p.locator('.rxc-aviso').count()), `${nome}: com a escolha feita, o aviso de cookies não aparece`);
     await p.getByRole('button', { name: 'Preferências de cookies' }).click();
