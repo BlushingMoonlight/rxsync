@@ -8,7 +8,7 @@ Os workflows do n8n e o banco ficam no repositório privado `rxsync-sistema`.
 | Arquivo | O que é |
 |---|---|
 | `index.html` | página inicial, com o mini teste da assistente |
-| `assistente-whatsapp-clinica/` | página da assistente no WhatsApp para clínicas |
+| `assistente-whatsapp-clinica/` | endereço antigo da página do anúncio (saiu): só leva à página inicial |
 | `painel-da-clinica/` | página que apresenta o painel da clínica |
 | `precos/` | página de preços (os planos e a tabela de preços) |
 | `contratar.html` | criar a conta (teste grátis, código no e-mail) |
