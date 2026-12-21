@@ -127,7 +127,7 @@
      "/assets/icones/rxsync-192.png 40x40 alt=\"\""
     ]
    },
-   "pesoKB": 308.3
+   "pesoKB": 310.8
   },
   "conectar.html": {
    "seo": {
@@ -239,7 +239,7 @@
      "/assets/icones/rxsync-32.png 28x28 alt=\"\""
     ]
    },
-   "pesoKB": 93.2
+   "pesoKB": 93.1
   },
   "guias/agenda-de-pacientes/index.html": {
    "seo": {
@@ -4475,25 +4475,25 @@
    },
    "pesoKB": 506
   },
-  "termos/index.html": {
+  "termos/2026-12-v18.html": {
    "seo": {
-    "titulo": "Termos de Uso RXSync — versão 2026-12-v17",
-    "descricao": "Os Termos de Uso da RXSync na versão vigente: o serviço, o teste grátis, os planos e a cobrança, os dados e as responsabilidades da clínica e da RXSync.",
-    "canonical": "https://rxsync.com.br/termos/",
-    "robots": "index, follow",
+    "titulo": "Termos de Uso RXSync — versão 2026-12-v18",
+    "descricao": null,
+    "canonical": null,
+    "robots": "noindex, follow",
     "og": {
      "og:type": "website",
      "og:site_name": "RXSync",
      "og:locale": "pt_BR",
-     "og:url": "https://rxsync.com.br/termos/",
-     "og:title": "Termos de Uso RXSync — versão 2026-12-v17",
+     "og:url": "https://rxsync.com.br/termos/2026-12-v18.html",
+     "og:title": "Termos de Uso RXSync — versão 2026-12-v18",
      "og:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
      "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
      "og:image:width": "1200",
      "og:image:height": "630",
      "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
      "twitter:card": "summary_large_image",
-     "twitter:title": "Termos de Uso RXSync — versão 2026-12-v17",
+     "twitter:title": "Termos de Uso RXSync — versão 2026-12-v18",
      "twitter:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
      "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
     },
@@ -4532,7 +4532,66 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 506.4
+   "pesoKB": 507.4
+  },
+  "termos/index.html": {
+   "seo": {
+    "titulo": "Termos de Uso RXSync — versão 2026-12-v18",
+    "descricao": "Os Termos de Uso da RXSync na versão vigente: o serviço, o teste grátis, os planos e a cobrança, os dados e as responsabilidades da clínica e da RXSync.",
+    "canonical": "https://rxsync.com.br/termos/",
+    "robots": "index, follow",
+    "og": {
+     "og:type": "website",
+     "og:site_name": "RXSync",
+     "og:locale": "pt_BR",
+     "og:url": "https://rxsync.com.br/termos/",
+     "og:title": "Termos de Uso RXSync — versão 2026-12-v18",
+     "og:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "Termos de Uso RXSync — versão 2026-12-v18",
+     "twitter:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [],
+    "titulos": [
+     "h1: Termos de Uso e Condições de Contratação",
+     "h1: 1. ACEITE ELETRÔNICO E PROVA DA CONTRATAÇÃO",
+     "h1: 2. DEFINIÇÕES",
+     "h1: 3. OBJETO E NATUREZA DA RELAÇÃO",
+     "h1: 4. PLANOS, PREÇOS E MODALIDADES",
+     "h1: 5. ESCOPO E FASES DE EXECUÇÃO",
+     "h1: 6. OBRIGAÇÕES DA RXSYNC",
+     "h1: 7. OBRIGAÇÕES DO CLIENTE",
+     "h1: 8. LIMITES DE ATUAÇÃO DA INTELIGÊNCIA ARTIFICIAL",
+     "h1: 9. APROVAÇÃO DE CONTEÚDO PELO RESPONSÁVEL TÉCNICO",
+     "h1: 10. CANAL DE MENSAGERIA E RISCO DE BLOQUEIO",
+     "h1: 11. PAGAMENTO, REAJUSTE E INADIMPLEMENTO",
+     "h1: 12. NÍVEL DE SERVIÇO",
+     "h1: 13. PROTEÇÃO DE DADOS PESSOAIS",
+     "h1: 14. CONFIDENCIALIDADE",
+     "h1: 15. PROPRIEDADE INTELECTUAL",
+     "h1: 16. LIMITAÇÃO DE RESPONSABILIDADE",
+     "h1: 17. INDENIDADE",
+     "h1: 18. VIGÊNCIA, CANCELAMENTO E RENOVAÇÃO",
+     "h1: 19. TRANSIÇÃO DE SAÍDA",
+     "h1: 20. ALTERAÇÕES DESTES TERMOS",
+     "h1: 21. DISPOSIÇÕES GERAIS",
+     "h1: ANEXO I — ESCOPO FUNCIONAL POR PLANO",
+     "h1: ANEXO II — ACORDO DE TRATAMENTO DE DADOS PESSOAIS",
+     "h1: ANEXO III — NÍVEL DE SERVIÇO E SUPORTE",
+     "h1: ANEXO IV — INSUMOS E RESPONSABILIDADES DE IMPLANTAÇÃO",
+     "h1: ANEXO V — PROGRAMA DE INDICAÇÃO"
+    ],
+    "marcas": [],
+    "eventos": [],
+    "ids": [],
+    "imagens": []
+   },
+   "pesoKB": 507.7
   },
   "teste.html": {
    "seo": {
