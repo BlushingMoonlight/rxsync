@@ -59,7 +59,7 @@
     {
       "id": "R-012",
       "pergunta": "Preciso entender de inteligência artificial?",
-      "resposta": "Não. Você responde um formulário guiado sobre a clínica, de cerca de 10 minutos, e a assistente sai configurada. Se preferir, preenchemos com você."
+      "resposta": "Não. Você responde um formulário guiado sobre a clínica, de cerca de 10 minutos, e a assistente sai configurada. Se travar em alguma parte, a gente te ajuda no passo a passo."
     },
     {
       "id": "R-013",
