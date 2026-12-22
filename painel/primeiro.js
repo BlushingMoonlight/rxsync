@@ -257,7 +257,7 @@
       const ate = conta && conta.trial_fim_br ? ' Os 7 dias grátis começam hoje e vão até ' + conta.trial_fim_br + '.' : teste() ? ' Os 7 dias grátis começam hoje.' : '';
       mostrar(Q.passosF('primPassos', NOMES, 5), cab('A assistente está no ar'),
         el('div', { class: 'aviso ok', role: 'status', id: 'primNoAr' }, icone('ok'), el('div', { class: 'tx' }, el('strong', { text: 'WhatsApp conectado.' }), ate)),
-        el('p', { class: 'bloco', text: 'Para testar, mande "oi" de outro celular para o WhatsApp da clínica. Se alguém responder por lá, a assistente fica 12 horas quieta naquela conversa. Daqui para frente, ela pede no painel o que faltar, um assunto por vez.' }),
+        el('p', { class: 'bloco', text: 'Para testar, use outro celular, que não seja o que recebe os avisos, e mande "oi" para o WhatsApp da clínica. Se alguém responder por lá, a assistente fica 12 horas quieta naquela conversa. Daqui para frente, ela pede no painel o que faltar, um assunto por vez.' }),
         btn('Ir para o painel', () => { location.hash = 'hoje'; location.reload(); }, 'pri plena', null, { id: 'primPainel' }));
     };
     c24('abrir').then(a => pronto(a && a.ok ? a.conta : null)).catch(() => pronto(null));

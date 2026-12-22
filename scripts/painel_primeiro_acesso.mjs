@@ -177,7 +177,7 @@ for (const largura of [390, 820, 1024]) {
     && await page.locator('#primPainel').textContent() === 'Ir para o painel', 'conectado: "A assistente está no ar", o fim do teste e "Ir para o painel"' + L);
   ok(await page.locator('#primPassos li.feito').count() === 4, 'os 4 passos feitos' + L);
   // rxsync-sistema DEC-443: antes de testar, de onde mandar o "oi" e o que cala a assistente.
-  ok((await page.locator('#primTela').textContent()).includes('Para testar, mande "oi" de outro celular para o WhatsApp da clínica. Se alguém responder por lá, a assistente fica 12 horas quieta naquela conversa.')
+  ok((await page.locator('#primTela').textContent()).includes('Para testar, use outro celular, que não seja o que recebe os avisos, e mande "oi" para o WhatsApp da clínica. Se alguém responder por lá, a assistente fica 12 horas quieta naquela conversa.')
     && await semRolarDoLado(page), 'no ar: testar de outro celular e as 12 horas, sem passar da largura' + L);
   await foto(page, 'd4-ok', largura);
   op.passo = '';

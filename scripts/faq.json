@@ -54,7 +54,7 @@
     {
       "id": "R-011",
       "pergunta": "Preciso trocar de sistema?",
-      "resposta": "Não. A agenda da RXSync vem com todos os planos: a assistente marca ali, e a recepção acompanha e marca também. Se a sua agenda online tem integração com a RXSync, ela se conecta a ela. Se não tem, ela pode enviar ao paciente o link de agendamento do seu sistema."
+      "resposta": "Não. A agenda da RXSync vem com todos os planos: a assistente marca ali, e a recepção acompanha e marca também. Das agendas de fora, só o Reservio conecta direto. O Google Agenda entra por arquivo. Nos outros sistemas, ela pode enviar ao paciente o link de agendamento da clínica."
     },
     {
       "id": "R-012",
