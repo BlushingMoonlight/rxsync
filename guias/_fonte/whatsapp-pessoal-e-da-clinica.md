@@ -6,7 +6,7 @@ endereco: whatsapp-pessoal-e-da-clinica
 tema: atendimento
 pesquisa-alvo: separar WhatsApp pessoal do médico e da clínica
 publicado-em: 2026-10-28
-revisado-em: 2026-12-05
+revisado-em: 2026-12-21
 rascunho: não
 relacionados: lgpd-whatsapp-recepcao, paciente-manda-audio, ia-whatsapp-clinica-cfm
 perguntas:
