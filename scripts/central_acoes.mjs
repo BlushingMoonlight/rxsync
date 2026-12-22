@@ -6,7 +6,7 @@
 // Confere também: interruptor de Ajustes num toque, com Desfazer; dados protegidos fora do armazenamento do navegador
 // e escondidos quando a Central vai para o fundo; Desfazer do registro e da mensagem rápida.
 // Uso (precisa do Playwright): node scripts/central_acoes.mjs
-import { abrirNavegador, servirSite, entrar, CHAVES_LIGADAS, NIVEIS, ficha } from './central_simulado.mjs';
+import { abrirNavegador, servirSite, entrar, CHAVES_LIGADAS, PRECOS_IA, NIVEIS, ficha } from './central_simulado.mjs';
 let falhas = 0, feitos = 0; const ok = (c, m) => { if (!c) { console.log('✗ ' + m); falhas++; } return c; };
 const NOME = 'Clínica Sorriso Odontologia Integrada';
 const hoje = new Date().toISOString().slice(0, 10), daqui = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
@@ -162,9 +162,9 @@ const CASOS = [
   { acao: 'chave_api_criar', rota: 'api', abrirCom: () => botao('Criar chave').click(), campos: { cliente_id: 'CLI-004', nome: 'Painel novo' }, espera: { cliente_id: 'CLI-004', nome: 'Painel novo' } },
   // Segurança
   { acao: 'desfazer', rota: 'seguranca/registro', abrirCom: () => botao('Desfazer').click(), espera: { registro_id: 50 } },
-  // O preço da OpenAI: a folha do cartão "Custo de IA", em Métricas; só os 2 preços.
-  { acao: 'custo_ia_preco_salvar', rota: 'metricas', abrirCom: () => botao('Mudar o preço').click(), campos: { entrada: '0,02', saida: '0,08' },
-    espera: { itens: [{ tipo: 'preco_mil_tokens_entrada', valor: '0.02', descricao: '' }, { tipo: 'preco_mil_tokens_saida', valor: '0.08', descricao: '' }] } },
+  // O preço da IA: a folha do cartão "Custo de IA do mês", em Métricas, já preenchida com o dólar e os preços por modelo.
+  { acao: 'custo_ia_preco_salvar', rota: 'metricas', abrirCom: () => botao('Mudar o preço').click(), campos: { dolar: '5,40', pia_preco_claude_sonnet_5_5_saida: '10,5' },
+    espera: { itens: Object.entries({ ...PRECOS_IA, ia_dolar: '5.40', 'ia_preco_claude-sonnet-5-5_saida': '10.5' }).map(([tipo, valor]) => ({ tipo, valor, descricao: '' })) } },
   { acao: 'sair_todos', nivel: 2, rota: 'seguranca', abrirCom: () => botao('Sair de todos os aparelhos').click(), espera: {} }
 ];
 for (const k of CASOS) {

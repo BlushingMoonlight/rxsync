@@ -96,8 +96,10 @@ export const DADOS = {
   metricas: { dados: { mrr: { total: 5388, mensal: 4190, anual_parcelado: 599, anual_a_vista_mes: 599, regra: 'Clínicas contratadas e no ar; o anual à vista entra dividido por 12.' },
     pagantes_no_ar: 12, ticket_medio: 449, cancelamentos_mes: { clinicas: 1, receita_perdida: 299, regra: 'Clínicas contratadas com o cancelamento neste mês (o valor é o que ainda está no cadastro).' },
     conversao_teste_90d: { testes: 9, viraram_contrato: 4, percentual: 44.4, regra: 'Testes grátis começados nos últimos 90 dias e quantos viraram contrato.' }, dias_ate_go_live_90d: 6.5,
-    custo_ia_mes: { nome: 'Custo de IA (assistente da Central)', central: { tokens_entrada: 182000, tokens_saida: 9400, reais: 1.42 },
-      total_reais: 1.42, preco_preenchido: true, aviso: 'O atendimento das clínicas não entra: o banco só conta as mensagens, não os tokens.', mensagens_atendimento_mes: 24830 },
+    custo_ia_mes: { nome: 'Custo de IA do mês', dolar: 5.59, limite_aviso_reais: 300, total_reais: 187.42, preco_preenchido: true,
+      por_origem: [{ origem: '10', nome: 'Atendimento das clínicas', reais: 171.3 }, { origem: '13', nome: 'Assistente de gestão', reais: 14.7 }, { origem: '06', nome: 'Assistente da Central', reais: 1.42 }],
+      por_modelo: [{ modelo: 'claude-sonnet-5-5', provedor: 'claude', reais: 180.1, tem_preco: true }, { modelo: 'gpt-5.6-luna', provedor: 'openai', reais: 7.32, tem_preco: true }],
+      sem_preco: [], aviso: 'Ficam de fora, por enquanto: o áudio e o documento do atendimento, o mini teste do site e a volta da reserva (não passam pelo mesmo caminho da IA).', mensagens_atendimento_mes: 24830 },
     uso_ia_central_mes: { perguntas: 37, propostas: 9, confirmadas: 6 } } },
   inicio: { dados: { pendencias: { whatsapp_fora: [{ cliente_id: 'CLI-002', nome: 'Clínica Vida', desde: '2026-10-15T08:00:00Z' }], suspensos: [{ cliente_id: 'CLI-003', nome: 'Odonto Mais' }], aviso_atraso: [],
       cancelamentos_agendados: [{ cliente_id: 'CLI-004', nome: 'Derma Sul', em: '2026-11-01' }], onboarding_vencido: [], franquia_80: [{ cliente_id: 'CLI-001', nome: 'Clínica Sorriso', usadas: 4100, franquia: 5000 }],
@@ -192,8 +194,11 @@ export const NIVEIS = { cliente_editar_assistente: 1, cliente_editar_configuraco
   cliente_congelar: 3, cliente_congelar_renovar: 2, cliente_descongelar: 3, cliente_editar_cadastro: 2,
   // o "Vale" e o "Não vale" das indicações (sql/147, DEC-297): nível 1, com o motivo
   indicacao_marcar: 1 };
-export const CHAVES_LIGADAS = () => ({ ...Object.fromEntries(CHAVES.map(k => [k, 'SIM'])), asaas_ambiente: 'sandbox', cobranca_teste_cliente: '', assistente_politica: 'SIM' });
-const SO_POR_SQL = ['cobranca_teste_cliente', 'asaas_ambiente', 'assistente_politica'];
+// Os preços da IA (sql/239, DEC-429), que a folha "Mudar o preço" traz preenchidos.
+export const PRECOS_IA = { ia_dolar: '5.59', 'ia_preco_claude-sonnet-5-5_entrada': '2', 'ia_preco_claude-sonnet-5-5_saida': '10', 'ia_preco_claude-sonnet-5-5_cache_leitura': '0.1', 'ia_preco_claude-sonnet-5-5_cache_escrita': '2.5',
+  'ia_preco_gpt-5.6-luna_entrada': '0.2', 'ia_preco_gpt-5.6-luna_saida': '1.2', 'ia_preco_gpt-5.6-luna_cache_leitura': '0.02', 'ia_preco_gpt-5.6-luna_cache_escrita': '0.25' };
+export const CHAVES_LIGADAS = () => ({ ...PRECOS_IA, ...Object.fromEntries(CHAVES.map(k => [k, 'SIM'])), asaas_ambiente: 'sandbox', cobranca_teste_cliente: '', assistente_politica: 'SIM' });
+const SO_POR_SQL = ['cobranca_teste_cliente', 'asaas_ambiente', 'assistente_politica', ...Object.keys(PRECOS_IA)];
 export const SENSIVEL = { ok: true, dados: { cliente_id: 'CLI-001', nome: 'Clínica Sorriso Odontologia Integrada', empresa: { razao_social: 'Sorriso Ltda', cnpj: '11222333000181', representante_nome: 'Ana Souza', representante_cpf: '11122233344', email: 'ana@exemplo.com', telefone: '48999990001' },
   aceite: { data_aceite: '01/10/2026, 10:00:00', versao_termos: '2026-10-v3', ip_aceite: '10.0.0.9', aceite_dpa: 'SIM' }, copia_do_aceite: null } };
 // Responde o n8n simulado. Guarda cada chamada em "chamadas" ({acao, dados}) para os testes conferirem.
