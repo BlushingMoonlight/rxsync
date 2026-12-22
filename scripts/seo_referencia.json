@@ -2845,6 +2845,14 @@
          },
          {
           "@type": "Question",
+          "name": "Funciona com o iClinic?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "Direto na agenda do iClinic ela não grava. Ela manda ao paciente o link do agendamento online de vocês, ou marca na agenda da RXSync."
+          }
+         },
+         {
+          "@type": "Question",
           "name": "Preciso entender de inteligência artificial?",
           "acceptedAnswer": {
            "@type": "Answer",
@@ -2889,6 +2897,14 @@
           "acceptedAnswer": {
            "@type": "Answer",
            "text": "Conta cada mensagem enviada ou recebida pela assistente. As 5.000 do mês dão cerca de 166 por dia. O consumo aparece no painel; podemos avisar perto do limite e, se passar, só cobramos a mais com o seu aceite por escrito."
+          }
+         },
+         {
+          "@type": "Question",
+          "name": "Vocês usam a API oficial do WhatsApp?",
+          "acceptedAnswer": {
+           "@type": "Answer",
+           "text": "A conexão é por QR Code, como no WhatsApp Web, e as conversas continuam no celular da clínica. Não é pela API oficial do WhatsApp."
           }
          },
          {
@@ -2996,7 +3012,7 @@
      "/assets/fotos/celular-balcao-1x.webp 560x315 alt=\"Celular sobre a mesa de madeira de um consultório, com um estetoscópio apoiado na tela\""
     ]
    },
-   "pesoKB": 739.1
+   "pesoKB": 740.8
   },
   "onboarding.html": {
    "seo": {

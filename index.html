@@ -676,6 +676,14 @@ input[type=range] { width: 100%; margin-top: 12px; accent-color: var(--primaria)
         },
         {
           "@type": "Question",
+          "name": "Funciona com o iClinic?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Direto na agenda do iClinic ela não grava. Ela manda ao paciente o link do agendamento online de vocês, ou marca na agenda da RXSync."
+          }
+        },
+        {
+          "@type": "Question",
           "name": "Preciso entender de inteligência artificial?",
           "acceptedAnswer": {
             "@type": "Answer",
@@ -720,6 +728,14 @@ input[type=range] { width: 100%; margin-top: 12px; accent-color: var(--primaria)
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "Conta cada mensagem enviada ou recebida pela assistente. As 5.000 do mês dão cerca de 166 por dia. O consumo aparece no painel; podemos avisar perto do limite e, se passar, só cobramos a mais com o seu aceite por escrito."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Vocês usam a API oficial do WhatsApp?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A conexão é por QR Code, como no WhatsApp Web, e as conversas continuam no celular da clínica. Não é pela API oficial do WhatsApp."
           }
         },
         {
@@ -1320,6 +1336,10 @@ input[type=range] { width: 100%; margin-top: 12px; accent-color: var(--primaria)
           <button type="button" data-faq aria-expanded="false" aria-controls="faq-r-2-0">Preciso trocar de sistema?<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
           <div class="faq-content" id="faq-r-2-0"><div><p>Não. A agenda da RXSync vem com todos os planos: a assistente marca ali, e a recepção acompanha e marca também. Se a sua agenda online tem integração com a RXSync, ela se conecta a ela. Se não tem, ela pode enviar ao paciente o link de agendamento do seu sistema.</p></div></div>
         </div>
+        <div class="faq-item">
+          <button type="button" data-faq aria-expanded="false" aria-controls="faq-r-2-1">Funciona com o iClinic?<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="faq-content" id="faq-r-2-1"><div><p>Direto na agenda do iClinic ela não grava. Ela manda ao paciente o link do agendamento online de vocês, ou marca na agenda da RXSync.</p></div></div>
+        </div>
       </div>
       <div class="faq-panel hidden" id="faq-panel-3" role="tabpanel" aria-labelledby="faq-tab-3">
         <div class="faq-item">
@@ -1351,12 +1371,16 @@ input[type=range] { width: 100%; margin-top: 12px; accent-color: var(--primaria)
       </div>
       <div class="faq-panel hidden" id="faq-panel-5" role="tabpanel" aria-labelledby="faq-tab-5">
         <div class="faq-item">
-          <button type="button" data-faq aria-expanded="false" aria-controls="faq-r-5-0">Posso perder o meu número?<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-          <div class="faq-content" id="faq-r-5-0"><div><p>Existe risco. A conexão do número à RXSync não é a oficial do WhatsApp, e o WhatsApp pode restringir ou bloquear números conectados assim, mesmo seguindo as boas práticas. Para reduzir o risco, nunca fazemos disparo em massa e as mensagens automáticas vão só para quem já conversou com a clínica, entre 8h e 20h, no fuso da clínica. Recomendamos um número reserva: se houver bloqueio, começamos a reconexão nele em até 1 dia útil depois de termos acesso ao aparelho.</p></div></div>
+          <button type="button" data-faq aria-expanded="false" aria-controls="faq-r-5-0">Vocês usam a API oficial do WhatsApp?<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="faq-content" id="faq-r-5-0"><div><p>A conexão é por QR Code, como no WhatsApp Web, e as conversas continuam no celular da clínica. Não é pela API oficial do WhatsApp.</p></div></div>
         </div>
         <div class="faq-item">
-          <button type="button" data-faq aria-expanded="false" aria-controls="faq-r-5-1">A assistente segue as regras do CFM?<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-          <div class="faq-content" id="faq-r-5-1"><div><p>Ela foi feita para elas: se apresenta na primeira resposta como a assistente virtual da clínica e, se perguntarem, diz que não é uma pessoa; cuida só do administrativo e passa para a equipe tudo o que exige o profissional. A Resolução CFM nº 2.454/2026 cita a IA de agendamento de consultas como exemplo de baixo risco (Anexo II). O que a clínica divulga continua sendo responsabilidade do médico.</p></div></div>
+          <button type="button" data-faq aria-expanded="false" aria-controls="faq-r-5-1">Posso perder o meu número?<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="faq-content" id="faq-r-5-1"><div><p>Existe risco. A conexão do número à RXSync não é a oficial do WhatsApp, e o WhatsApp pode restringir ou bloquear números conectados assim, mesmo seguindo as boas práticas. Para reduzir o risco, nunca fazemos disparo em massa e as mensagens automáticas vão só para quem já conversou com a clínica, entre 8h e 20h, no fuso da clínica. Recomendamos um número reserva: se houver bloqueio, começamos a reconexão nele em até 1 dia útil depois de termos acesso ao aparelho.</p></div></div>
+        </div>
+        <div class="faq-item">
+          <button type="button" data-faq aria-expanded="false" aria-controls="faq-r-5-2">A assistente segue as regras do CFM?<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="faq-content" id="faq-r-5-2"><div><p>Ela foi feita para elas: se apresenta na primeira resposta como a assistente virtual da clínica e, se perguntarem, diz que não é uma pessoa; cuida só do administrativo e passa para a equipe tudo o que exige o profissional. A Resolução CFM nº 2.454/2026 cita a IA de agendamento de consultas como exemplo de baixo risco (Anexo II). O que a clínica divulga continua sendo responsabilidade do médico.</p></div></div>
         </div>
       </div>
       <p class="faq-mais">Não achou sua pergunta? <button type="button" data-cta="faq_perguntar_chat" data-abre-chat>Pergunte no chat.</button></p>

@@ -3,10 +3,10 @@
   "abas": [
     { "nome": "A RXSync", "ids": ["R-001", "R-002", "R-003", "R-004"] },
     { "nome": "Atendimento", "ids": ["R-005", "R-006", "R-007", "R-008", "R-009", "R-010", "R-044"] },
-    { "nome": "Agenda", "ids": ["R-011"] },
+    { "nome": "Agenda", "ids": ["R-011", "R-047"] },
     { "nome": "Começar", "ids": ["R-012", "R-013", "R-014"] },
     { "nome": "Preço e contrato", "ids": ["R-015", "R-016", "R-017"] },
-    { "nome": "WhatsApp e dados", "ids": ["R-018", "R-019"] }
+    { "nome": "WhatsApp e dados", "ids": ["R-046", "R-018", "R-019"] }
   ],
   "pagina_precos": { "_sobre": "As perguntas de preço da página /precos/ (precos/index.html), na ordem, pelo id da resposta; o texto é o mesmo do FAQ da página inicial.", "ids": ["R-015", "R-016", "R-017"] }
 }
