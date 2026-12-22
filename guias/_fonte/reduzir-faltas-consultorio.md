@@ -6,7 +6,7 @@ endereco: reduzir-faltas-consultorio
 tema: agenda
 pesquisa-alvo: como reduzir faltas no consultório
 publicado-em: 2026-10-28
-revisado-em: 2026-12-05
+revisado-em: 2026-12-21
 rascunho: não
 relacionados: calculadora-faltas, lista-de-espera-e-encaixe, paciente-sem-resposta-whatsapp, mensagens-prontas-recepcao
 perguntas:
