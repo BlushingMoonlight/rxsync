@@ -6,7 +6,7 @@ endereco: ia-whatsapp-clinica-cfm
 tema: regras
 pesquisa-alvo: inteligência artificial no WhatsApp da clínica CFM
 publicado-em: 2026-10-28
-revisado-em: 2026-12-05
+revisado-em: 2026-12-21
 rascunho: não
 relacionados: lgpd-whatsapp-recepcao, escolher-sistema-whatsapp, whatsapp-pessoal-e-da-clinica, secretaria-virtual
 perguntas:
@@ -35,7 +35,7 @@ Este guia resume a resolução para a rotina da recepção. Ele não é um parec
 
 A Resolução CFM nº 2.454/2026 foi publicada no Diário Oficial em 27/02/2026 e diz que entra em vigor 180 dias depois, o que dá 26/08/2026 ([fonte: Resolução CFM nº 2.454/2026, art. 23](https://sistemas.cfm.org.br/normas/arquivos/resolucoes/BR/2026/2454_2026.pdf)). Ela vale também para os sistemas que já estavam em uso nessa data (art. 21).
 
-Em agosto de 2026, entidades de hospitais e clínicas entraram na Justiça pedindo a suspensão da resolução ([fonte: Futuro da Saúde, 25/08/2026](https://futurodasaude.com.br/acao-judicial-suspender-regras-cfm-inteligencia-artificial/)). Até 19/10/2026, o pedido ainda esperava decisão do tribunal, e a resolução continuava valendo ([fonte: Estado de Minas, 19/10/2026](https://www.em.com.br/mundo-corporativo/2026/10/7523698-trf1-analisa-pedido-de-suspensao-da-regra-de-ia-na-medicina.html)). Esse texto é de divulgação; para a situação de hoje, confira o site do CFM.
+Em agosto de 2026, entidades de hospitais e clínicas entraram na Justiça pedindo a suspensão da resolução ([fonte: Futuro da Saúde, 25/08/2026](https://futurodasaude.com.br/acao-judicial-suspender-regras-cfm-inteligencia-artificial/)). Em 25/09/2026, a primeira instância encerrou a ação, por entender que aquele tipo de ação não servia para contestar a resolução, e houve recurso. Até 19/10/2026, o pedido de suspensão ainda esperava decisão do tribunal, e a resolução continuava valendo ([fonte: Estado de Minas, 19/10/2026](https://www.em.com.br/mundo-corporativo/2026/10/7523698-trf1-analisa-pedido-de-suspensao-da-regra-de-ia-na-medicina.html)). Esse texto é de divulgação; para a situação de hoje, confira o site do CFM.
 
 ## O que a resolução pede
 
@@ -81,7 +81,7 @@ Baixo risco não quer dizer sem regra: a avaliação do risco, o aviso ao pacien
 :::
 
 :::na-rxsync
-Na RXSync, a assistente se apresenta pela primeira mensagem que a clínica escreve no painel e, na primeira resposta, diz que é a assistente virtual da clínica, um atendimento automatizado e não uma pessoa. Ela não diagnostica nem indica tratamento, e passa a conversa para a equipe quando o paciente pede uma pessoa ou fala de urgência. A avaliação de risco é da clínica.
+Na RXSync, a assistente se apresenta na primeira resposta como a assistente virtual da clínica, a partir da primeira mensagem que a clínica escreve no painel. Se o paciente perguntar se fala com uma pessoa ou com um robô, ela não finge ser uma pessoa. Ela não diagnostica nem indica tratamento, e passa a conversa para a equipe quando o paciente pede uma pessoa ou fala de urgência. A avaliação de risco é da clínica.
 :::
 
 ## E a LGPD

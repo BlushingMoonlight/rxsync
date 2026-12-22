@@ -6,7 +6,7 @@ endereco: agendamento-pelo-whatsapp
 tema: agenda
 pesquisa-alvo: agendamento de consultas pelo WhatsApp
 publicado-em: 2026-10-28
-revisado-em: 2026-12-10
+revisado-em: 2026-12-21
 rascunho: não
 relacionados: lista-de-espera-e-encaixe, secretaria-virtual, escolher-sistema-whatsapp, mensagens-prontas-recepcao
 perguntas:

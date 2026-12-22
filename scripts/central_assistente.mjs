@@ -213,10 +213,10 @@ async function chamada(page, chamadas, acao, desde) {
   ok(/enviado/.test(await env.innerText()) && /1\.840 mensagens/.test(await env.innerText()) && /falhou/.test(await env.innerText()) && /recusou o anexo/.test(await env.innerText()), 'ficha: os envios das conversas com a situação, as mensagens e o motivo');
   // Métricas.
   await page.evaluate(() => { location.hash = 'metricas'; });
-  await page.getByRole('heading', { name: 'Custo de IA (assistente da Central)' }).waitFor();
+  await page.getByRole('heading', { name: 'Custo de IA do mês' }).waitFor();
   const txt = await page.locator('#conteudo').innerText();
   ok(/Receita do mês/.test(txt) && /MRR/.test(txt) && !/go-live/.test(txt) && /Pagantes no ar/.test(txt) && /Ticket médio/.test(txt) && /Cancelamentos do mês/.test(txt) && /44,4%/.test(txt) && /6,5/.test(txt), 'Métricas: receita do mês (MRR embaixo), sem "go-live", pagantes, ticket médio, cancelamentos, conversão e dias até ir ao ar');
-  ok(/Mensagens do atendimento no mês/.test(txt) && /24\.830/.test(txt) && /O atendimento das clínicas não entra/.test(txt), 'Métricas: o custo de IA com as mensagens do atendimento ao lado e o aviso');
+  ok(/Mensagens do atendimento no mês/.test(txt) && /24\.830/.test(txt) && /o áudio e o documento/.test(txt), 'Métricas: o custo de IA com as mensagens do atendimento ao lado e o aviso');
   ok(/Perguntas\s*37/.test(txt.replace(/\n/g, ' ')), 'Métricas: o uso do assistente');
   // Ajustes: grupo "IA da Central", ligar = nível 2; desligar = um toque.
   chaves.tela_assistente = 'NAO';
@@ -237,15 +237,18 @@ async function chamada(page, chamadas, acao, desde) {
 }
 {
   const ch = { ...CHAVES_LIGADAS(), tela_assistente: 'NAO', assistente_politica: 'NAO' };
-  const { ctx, page } = await sessao({ chaves: ch, respostas: { metricas: { ok: true, dados: { ...DADOS.metricas.dados, custo_ia_mes: { ...DADOS.metricas.dados.custo_ia_mes, preco_preenchido: false } } } } });
+  const { ctx, page } = await sessao({ chaves: ch, respostas: { metricas: { ok: true, dados: { ...DADOS.metricas.dados, custo_ia_mes: { ...DADOS.metricas.dados.custo_ia_mes, preco_preenchido: false, sem_preco: ['modelo-inventado'] } } } } });
   ok(await page.locator('#btn-assistente').count() === 0, 'chave desligada: sem o botão do assistente');
   await page.evaluate(() => { location.hash = 'ajustes'; });
   const linha = page.locator('#conteudo li', { hasText: 'Assistente (IA da Central)' });
   await linha.waitFor();
   ok(/Travado até a Política v18/.test(await linha.innerText()) && await linha.getByRole('switch').count() === 0, 'Ajustes: sem a assistente_politica, o assistente aparece travado');
   await page.evaluate(() => { location.hash = 'metricas'; });
-  await page.getByText('Preencha o preço por mil tokens').waitFor();
-  ok(await page.getByRole('button', { name: 'Preencher o preço' }).count() === 1 && await page.getByRole('link', { name: 'Abrir Custos' }).count() === 0, 'Métricas sem o preço: a nota do J-37 e o "Preencher o preço" ali mesmo (a página Custos saiu, DEC-211)');
+  await page.getByText('Sem preço, fora da soma: modelo-inventado').waitFor();
+  const metricas = await page.locator('#conteudo').innerText();
+  ok(['Atendimento das clínicas', 'Assistente de gestão', 'Assistente da Central', 'Total do mês', 'Dólar usado', 'Aviso acima de', 'o áudio e o documento'].every(t => metricas.includes(t)), 'Métricas: uma linha por origem, o total, o dólar, o limite e o que fica de fora');
+  await page.getByRole('button', { name: 'Mudar o preço' }).click();
+  ok(await page.locator('#c-dolar').inputValue() === '5,59' && await page.locator('#c-pia_preco_modelo_inventado_entrada').inputValue() === '' && await page.getByRole('link', { name: 'Abrir Custos' }).count() === 0, 'Métricas: a folha traz o dólar preenchido e o modelo sem preço vazio, ali mesmo (a página Custos saiu, DEC-211)');
   await ctx.close();
 }
 

@@ -6,7 +6,7 @@ endereco: mensagens-prontas-recepcao
 tema: atendimento
 pesquisa-alvo: mensagens prontas para recepção de clínica
 publicado-em: 2026-10-28
-revisado-em: 2026-12-05
+revisado-em: 2026-12-21
 rascunho: não
 relacionados: paciente-manda-audio, lista-de-espera-e-encaixe, agendamento-pelo-whatsapp, reduzir-faltas-consultorio
 perguntas:
@@ -19,7 +19,7 @@ perguntas:
   - pergunta: Vale mandar mensagem em áudio?
     resposta: Para avisos da clínica, o texto é mais prático: o paciente lê quando puder e não precisa ouvir em público. Mas a clínica deve aceitar e ouvir os áudios dos pacientes, porque muita gente prefere mandar assim.
 chamada-titulo: A assistente usa as mensagens que a clínica escreve
-chamada-texto: No teste grátis, você escreve a primeira mensagem e a resposta fora do horário, escolhe quando os lembretes saem e vê a assistente usar cada uma.
+chamada-texto: No teste grátis, você escreve a primeira mensagem e o recado para fora do horário da equipe, escolhe quando os lembretes saem e vê a assistente usar cada uma.
 ---
 :::resposta-curta
 Abaixo estão os modelos prontos para copiar, do primeiro contato ao depois da consulta; os que mais ajudam são boas-vindas, fora do horário, valor e formas de pagamento, confirmação, lembrete na véspera, remarcação, pedido de orientação médica e urgência. Eles poupam tempo e deixam a recepção falando do mesmo jeito. Todos podem dizer valor, horário e como marcar; nenhum pode prometer resultado nem orientar tratamento.
@@ -98,7 +98,7 @@ Olá, [nome]! Obrigado por vir à [nome da clínica]. Se precisar marcar o retor
 :::
 
 :::na-rxsync
-Na RXSync, a clínica escreve no painel a primeira mensagem, a resposta fora do horário, e a resposta de urgência, e escolhe quando os lembretes saem; a assistente usa cada um no momento certo. As perguntas frequentes da clínica também ficam no painel, para a assistente responder com as palavras da clínica.
+Na RXSync, a clínica escreve no painel a primeira mensagem, a resposta de urgência e o que dizer quando o paciente pede uma pessoa fora do horário da equipe, e escolhe quando os lembretes saem; a assistente usa cada um no momento certo. As perguntas frequentes da clínica também ficam no painel, para a assistente responder com as palavras da clínica.
 :::
 
 :::perguntas
