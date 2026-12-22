@@ -6,7 +6,7 @@ endereco: paciente-sem-resposta-whatsapp
 tema: atendimento
 pesquisa-alvo: paciente não respondido no WhatsApp da clínica
 publicado-em: 2026-10-28
-revisado-em: 2026-12-05
+revisado-em: 2026-12-21
 rascunho: não
 relacionados: paciente-manda-audio, calculadora-faltas, whatsapp-pessoal-e-da-clinica, mensagens-prontas-recepcao
 perguntas:
