@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+IbulRk0YYdqZMR8ndLxlPkFUJ4NNny4RnwGgtFda5s='; style-src 'sha256-CiObPOkA90KgOc8+ejHphZNvhSUXiW9874hZHOI2koQ='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EOUz5ohOh+3aGvEKem+3U2/wLHUx9wkrfjHSYUAfF9s='; style-src 'sha256-CiObPOkA90KgOc8+ejHphZNvhSUXiW9874hZHOI2koQ='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -2531,15 +2531,35 @@ async function descartarProposta(p) {
 }
 
 // ---------------------------------------------------------------- Análise › Métricas (DEC-146)
-// Preço da OpenAI por mil tokens (entrada e saída), para o custo de IA em reais (custo_ia_preco_salvar), só com os 2 preços.
-// "0,0015" (vírgula, o teclado do iPad) ou "0.0015" (ponto) viram "0.0015"; com vírgula, os pontos são de milhar.
+// O custo da IA em reais (rxsync-sistema DEC-429): o dólar e os preços por modelo, em dólar por milhão de tokens, gravados
+// pelo custo_ia_preco_salvar. "0,10" (vírgula, o teclado do iPad) ou "0.10" viram "0.10"; com vírgula, o ponto é de milhar.
 const precoReais = v => { const t = String(v || '').trim(); return t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t; };
-function precoOpenAI() {
-  return fazer('custo_ia_preco_salvar', {}, { titulo: 'Preço da OpenAI', texto: 'Por mil tokens, em reais (ex.: 0,0015). Vale para o custo de IA da Central.',
-    campos: [{ k: 'entrada', rot: 'Mil tokens de entrada (R$)', inputmode: 'decimal', obrig: true, erro: 'Digite o preço (ex.: 0,0015).' },
-      { k: 'saida', rot: 'Mil tokens de saída (R$)', inputmode: 'decimal', obrig: true, erro: 'Digite o preço (ex.: 0,006).' }],
-    preparar: v => { const { entrada, saida, ...resto } = v;
-      return { ...resto, itens: [{ tipo: 'preco_mil_tokens_entrada', valor: precoReais(entrada), descricao: '' }, { tipo: 'preco_mil_tokens_saida', valor: precoReais(saida), descricao: '' }] }; },
+const IA_MODELOS = { 'claude-sonnet-5-5': 'Claude Sonnet 5.5', 'gpt-5.6-luna': 'GPT-5.6 Luna' };
+const IA_CAMPOS = [['entrada', 'entrada'], ['saida', 'saída'], ['cache_leitura', 'leitura do cache'], ['cache_escrita', 'gravação do cache']];
+// Os modelos da folha: os dois de sempre, os que já têm preço e os que apareceram no mês (só os que o servidor aceita).
+function modelosIa(ci) {
+  const salvos = Object.keys(est.chaves).map(k => (k.match(/^ia_preco_(.+)_(entrada|saida|cache_leitura|cache_escrita)$/) || [])[1]);
+  const usados = [...(ci.por_modelo || []).map(m => m.modelo), ...(ci.sem_preco || [])];
+  return [...new Set([...Object.keys(IA_MODELOS), ...salvos, ...usados])].filter(m => /^[a-z0-9][a-z0-9._-]{0,59}$/.test(m || ''));
+}
+async function mudarPrecoIa(ci) {
+  await carregarConfig(); // os preços de agora preenchem a folha
+  const atual = k => est.chaves[k] == null ? '' : String(est.chaves[k]).replace('.', ',');
+  const precos = modelosIa(ci).flatMap(m => IA_CAMPOS.map(([c, rot], i) => {
+    const tipo = 'ia_preco_' + m + '_' + c;
+    return { k: 'p' + tipo.replace(/[^a-z0-9]/g, '_'), tipo, rot: (IA_MODELOS[m] || m) + ': ' + rot + ' (US$)', valor: atual(tipo), inputmode: 'decimal',
+      ajuda: i ? null : 'Em dólar por milhão de tokens. Em branco, o preço não muda; o modelo novo precisa dos 4.' };
+  }));
+  return fazer('custo_ia_preco_salvar', {}, { titulo: 'Preço da IA', texto: 'O dólar e o preço de cada modelo, como o fornecedor publica. Vale para o custo da IA do mês.',
+    campos: [{ k: 'dolar', rot: 'Dólar (reais por US$ 1)', valor: atual('ia_dolar'), inputmode: 'decimal', obrig: true, erro: 'Digite o dólar (ex.: 5,59).' }, ...precos],
+    preparar: v => {
+      const resto = { ...v }, itens = [];
+      for (const [k, tipo] of [['dolar', 'ia_dolar'], ...precos.map(p => [p.k, p.tipo])]) {
+        if (resto[k]) itens.push({ tipo, valor: precoReais(resto[k]), descricao: '' });
+        delete resto[k];
+      }
+      return { ...resto, itens };
+    },
     ok: 'Preço salvo.' });
 }
 TELAS.metricas = async c => {
@@ -2547,7 +2567,9 @@ TELAS.metricas = async c => {
   const r = await chamar('metricas'); if (falhou(c, r, 'Métricas')) return;
   const d = r.dados || {}, m = d.mrr || {}, can = d.cancelamentos_mes || {}, conv = d.conversao_teste_90d || {}, ci = d.custo_ia_mes || {}, uso = d.uso_ia_central_mes || {};
   const regra = t => t ? el('p', { class: 'mudo peq', text: t }) : null;
-  const tok = x => x ? `${fmtNum(x.tokens_entrada)} de entrada · ${fmtNum(x.tokens_saida)} de saída` : '—';
+  // Com o dólar, o custo aparece mesmo faltando o preço de algum modelo (ele fica fora da soma e na lista).
+  const reais = v => Number(ci.dolar) > 0 ? fmtReal(v) : '—';
+  const semPreco = (ci.sem_preco || []).map(x => IA_MODELOS[x] || x || 'sem nome');
   trocar(c, cabecalho('Métricas', 'os números do mês, sem a clínica de teste'), el('div', { class: 'pilha' },
     el('div', { class: 'kpis' }, kpi('Receita do mês', fmtReal(m.total), 'MRR, a receita recorrente'), kpi('Pagantes no ar', fmtNum(d.pagantes_no_ar)),
       kpi('Ticket médio', d.ticket_medio == null ? '—' : fmtReal(d.ticket_medio), 'MRR ÷ pagantes'), kpi('Cancelamentos do mês', fmtNum(can.clinicas), fmtReal(can.receita_perdida) + ' perdidos')),
@@ -2556,16 +2578,16 @@ TELAS.metricas = async c => {
       cartao('Teste grátis e ida ao ar (90 dias)', null, corpo(dados([['Testes começados', fmtNum(conv.testes)], ['Viraram contrato', fmtNum(conv.viraram_contrato)],
         ['Conversão', conv.percentual == null ? '—' : String(conv.percentual).replace('.', ',') + '%'], ['Dias até ir ao ar (média)', d.dias_ate_go_live_90d == null ? '—' : String(d.dias_ate_go_live_90d).replace('.', ',')]]),
         regra(conv.regra), regra(can.regra)))),
-    cartao(ci.nome || 'Custo de IA (assistente da Central)', ci.preco_preenchido ? null : etq('sem o preço', 'atencao'), corpo(
+    cartao(ci.nome || 'Custo de IA do mês', ci.preco_preenchido ? null : etq('falta preço', 'atencao'), corpo(
       el('div', { class: 'grade-2 iguais' },
-        dados([['Central (assistente)', tok(ci.central) + (ci.preco_preenchido ? ' · ' + fmtReal((ci.central || {}).reais) : '')],
-          ['Total do mês', ci.preco_preenchido ? fmtReal(ci.total_reais) : '—']]),
+        dados([...(ci.por_origem || []).map(o => [o.nome, reais(o.reais)]), ['Total do mês', reais(ci.total_reais)],
+          ['Dólar usado', Number(ci.dolar) > 0 ? fmtReal(ci.dolar) : '—'],
+          ['Aviso acima de', ci.limite_aviso_reais == null ? '—' : fmtReal(ci.limite_aviso_reais) + ' no mês']]),
         el('div', { class: 'cartao kpi ia-mensagens' }, el('div', { class: 'rot', text: 'Mensagens do atendimento no mês' }), el('div', { class: 'val num', text: fmtNum(ci.mensagens_atendimento_mes) }),
-          el('div', { class: 'var', text: 'todas as clínicas; fora do custo acima' }))),
-      el('div', { class: 'aviso info mt' }, icone('info'), el('div', { text: ci.aviso || 'O atendimento das clínicas não entra: o banco só conta as mensagens, não os tokens.' })),
-      // O preço da OpenAI: uma folha só com os 2 preços.
-      ci.preco_preenchido ? null : el('div', { class: 'aviso atencao mt' }, icone('alerta'), el('div', {}, 'Para ver o custo em reais, preencha o preço por mil tokens (entrada e saída).')),
-      ligada('tela_metricas') ? el('div', { class: 'acoes mt' }, btn(ci.preco_preenchido ? 'Mudar o preço' : 'Preencher o preço', precoOpenAI, 'sec')) : null)),
+          el('div', { class: 'var', text: 'todas as clínicas' }))),
+      semPreco.length ? el('div', { class: 'aviso atencao mt' }, icone('alerta'), el('div', { text: 'Sem preço, fora da soma: ' + semPreco.join(', ') + '. Preencha em "Mudar o preço".' })) : null,
+      el('div', { class: 'aviso info mt' }, icone('info'), el('div', { text: ci.aviso || 'Ficam de fora, por enquanto: o áudio e o documento do atendimento e o mini teste do site.' })),
+      ligada('tela_metricas') ? el('div', { class: 'acoes mt' }, btn('Mudar o preço', () => mudarPrecoIa(ci), 'sec')) : null)),
     cartao('Uso do assistente no mês', null, corpo(dados([['Perguntas', fmtNum(uso.perguntas)], ['Propostas', fmtNum(uso.propostas)], ['Confirmadas', fmtNum(uso.confirmadas)]])))));
 };
 
