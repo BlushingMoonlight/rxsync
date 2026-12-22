@@ -282,10 +282,15 @@ function abaCobranca(c, x, pode) {
   }
   if (x.modalidade === 'teste' && pode('editar_teste')) {
     const usados = Number(sit.teste_dias_estendidos) || 0;
-    anexar(c, cartao('Teste grátis', null, corpo(dados([['Fim do teste', fmtData(x.fim_teste)], comp ? ['Dias já estendidos', usados + ' de 30'] : null]),
+    anexar(c, cartao('Teste grátis', null, corpo(dados([['Fim do teste', fmtData(x.fim_teste)], x.teste_volta ? ['Conta da volta', x.teste_volta.sem_dia ? 'sem dia aberto na agenda' : fmtData(x.teste_volta.volta)] : null, comp ? ['Dias já estendidos', usados + ' de 30'] : null]),
+      // rxsync-sistema DEC-451: o teste pode contar da volta da clínica (o primeiro dia de atendimento da agenda depois da data).
+      // Antes de ir ao ar, só isso; no ar, a data (se houver) vale no lugar dos dias.
       el('div', { class: 'acoes mt' }, btn('Estender o teste', () => fazer('teste_estender', { cliente_id: x.cliente_id }, { titulo: 'Estender o teste de ' + x.nome, nome: x.nome,
-        texto: 'Até 30 dias a mais no total por clínica. Se o teste já acabou, a assistente volta a atender. Se a cobrança do fim do teste já existe, o vencimento vai junto.',
-        campos: [{ k: 'dias', rot: 'Quantos dias a mais', inputmode: 'numeric', obrig: true, valor: '7' }, MOTIVO, { k: 'combinado', rot: 'Combinado com a clínica (se houver)', longo: true }] }))))));
+        texto: x.go_live ? 'Até 30 dias a mais no total por clínica. Se o teste já acabou, a assistente volta a atender. Se a cobrança do fim do teste já existe, o vencimento vai junto.'
+          : 'A assistente atende desde a conexão do WhatsApp, e os 7 dias grátis contam do primeiro dia em que a agenda da clínica atende depois da data. Se a agenda mudar antes, a conta acompanha.',
+        campos: [x.go_live ? { k: 'dias', rot: 'Quantos dias a mais', inputmode: 'numeric', obrig: true, valor: '7' } : null,
+          { k: 'volta_depois_de', rot: x.go_live ? 'Ou contar da volta: atende depois de (no lugar dos dias)' : 'Contar da volta: atende depois de', tipo: 'date', min: hojeISO(), max: somaDias(hojeISO(), 30), obrig: !x.go_live },
+          MOTIVO, { k: 'combinado', rot: 'Combinado com a clínica (se houver)', longo: true }].filter(Boolean) }))))));
   }
   if (comp) {
     const peds = comp.pedidos_asaas || [], comb = comp.combinados || [];

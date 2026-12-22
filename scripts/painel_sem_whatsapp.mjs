@@ -10,12 +10,13 @@ let falhas = 0; const ok = (c, m) => { if (!c) { console.log('✗ ' + m); falhas
 const N8N = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/';
 const SESSAO = 'a'.repeat(64);
 const chamadas = [];
+let VOLTA = '';       // rxsync-sistema DEC-451: o teste que conta da volta da clínica
 let PARADO = false;   // rxsync-sistema DEC-315: o WhatsApp conectado e o go-live parado
 function responder(url, h, b) {
   const caminho = url.slice(N8N.length);
   chamadas.push({ caminho, acao: b.acao });
   if (caminho === 'autoedicao' && b.acao === 'abrir') return { ok: true, editaveis: { nome_exibicao: 'Clínica Nova', fuso_horario: 'America/Sao_Paulo', assistente_dono_ativa: 'SIM' }, papel: 'dono',
-    recursos: { pacientes: true, assistente_dono: true, assistente_painel: true }, conta: { no_ar: false, situacao: 'teste_aguardando', atendendo_teste: false, golive_parado: PARADO } };
+    recursos: { pacientes: true, assistente_dono: true, assistente_painel: true }, conta: { no_ar: false, situacao: 'teste_aguardando', atendendo_teste: false, golive_parado: PARADO, teste_volta: VOLTA } };
   if (caminho === 'conectar' && b.acao === 'testar') return { ok: true, link: 'https://rxsync.com.br/teste.html?token=abc', mensagem: 'Pronto! Também enviamos por e-mail.' };
   if (caminho === 'conectar' && b.acao === 'whatsapp') return { ok: true, sem_whatsapp: true, mensagem: 'Teste encerrado. A assistente começa a atender quando você conectar o WhatsApp.' };
   if (caminho === 'assistente-dono') return { ok: true, resposta: '## Hoje\n**Amanhã:** 3 consultas\n* 9h – Ana\nObservação *solta', confirmar: false, mudou: [], areas: [] };
@@ -41,6 +42,14 @@ const cartao = page.locator('#hojeZap');
 await cartao.getByText('Falta conectar o WhatsApp').waitFor();
 ok((await cartao.textContent()).includes('Falta conectar o WhatsApp') && (await page.locator('[data-estado-curto]').first().textContent()) === 'Falta conectar', 'Hoje: o bloco "Falta conectar o WhatsApp" e, no alto, "Falta conectar"');
 ok(await cartao.getByRole('button', { name: 'Conectar o WhatsApp' }).count() === 1 && await cartao.getByRole('button', { name: 'Testar a assistente' }).count() === 1, 'Hoje: "Conectar o WhatsApp" (principal) e "Testar a assistente"');
+// 1a. o teste combinado para contar da volta (rxsync-sistema DEC-451): diz de que dia os 7 dias contam, sem contagem nem "Pagar"
+const estado = async () => { await page.locator('#btnEstadoIa').click(); const t = await page.getByRole('dialog').textContent(); await page.keyboard.press('Escape'); return t; };
+ok((await estado()).includes('Os 7 dias de teste só começam a contar quando a assistente entrar no ar.'), 'sem a volta combinada: o texto de sempre');
+for (const [v, frase] of [['04/01/2027', 'Os 7 dias de teste contam a partir de 04/01/2027, a volta do atendimento.'], ['sem_data', 'Os 7 dias de teste contam a partir da volta do atendimento.']]) {
+  VOLTA = v; await page.reload(); await cartao.getByText('Falta conectar o WhatsApp').waitFor(); const t = await estado();
+  ok(t.includes(frase) && !t.includes('entrar no ar') && !t.includes('faltam') && !t.includes('Pagar'), 'com a volta combinada (' + v + '): "' + frase + '"');
+}
+VOLTA = ''; await page.reload(); await cartao.getByText('Falta conectar o WhatsApp').waitFor();
 // Auditoria de 01/11/2026, FD-01 e FD-02: nada empilhado no alto de Hoje. O WhatsApp não se repete nos primeiros passos, o
 // instalar é uma linha dos primeiros passos (abre a folha com o passo a passo) e "Agora não" vale 30 dias neste aparelho.
 await page.locator('#hojePassos #appInstalar').waitFor();

@@ -100,7 +100,9 @@ const CASOS = [
   // Pix combinado fora do Asaas (DEC-226): marcar só na contratada (com o combinado); desmarcar na marcada (só o motivo)
   { acao: 'cobranca_pix_combinado', rota: F + '/cobranca', extra: { modalidade: 'contratado' }, abrirCom: () => botao('Marcar Pix combinado').click(), campos: { motivo: M, combinado: 'por telefone' }, nome: NOME, espera: { ...C, valor: 'SIM', motivo: M, combinado: 'por telefone' } },
   { acao: 'cobranca_pix_combinado', rota: F + '/cobranca', extra: { modalidade: 'contratado', pagamento_fora_asaas: true }, abrirCom: () => botao('Voltar a cobrar pelo Asaas').click(), campos: { motivo: M }, nome: NOME, espera: { ...C, valor: 'NAO', motivo: M } },
-  { acao: 'teste_estender', rota: F + '/cobranca', abrirCom: () => botao('Estender o teste').click(), campos: { dias: '5', motivo: M }, nome: NOME, espera: { ...C, dias: '5', motivo: M, combinado: '' } },
+  { acao: 'teste_estender', rota: F + '/cobranca', abrirCom: () => botao('Estender o teste').click(), campos: { dias: '5', motivo: M }, nome: NOME, espera: { ...C, dias: '5', volta_depois_de: '', motivo: M, combinado: '' } },
+  // rxsync-sistema DEC-451: antes de ir ao ar, o mesmo botão faz o teste contar da volta da clínica.
+  { acao: 'teste_estender', rota: F + '/cobranca', extra: { go_live: null, fim_teste: null, status: 'Em implantação' }, abrirCom: () => botao('Estender o teste').click(), campos: { volta_depois_de: daqui(12), motivo: M }, nome: NOME, espera: { ...C, volta_depois_de: daqui(12), motivo: M, combinado: '' } },
   // Plano e recursos
   { acao: 'recurso_liberar', rota: F + '/recursos', abrirCom: () => botao('Liberar um recurso').click(), campos: { recurso: 'pesquisa', ate: daqui(30), motivo: M }, espera: { ...C, recurso: 'pesquisa', ate: daqui(30), motivo: M } },
   { acao: 'recurso_revogar', rota: F + '/recursos', abrirCom: () => botao('Revogar').click(), campos: { motivo: M }, espera: { ...C, id: 7, motivo: M } },
