@@ -132,6 +132,8 @@ function pausaTexto() {
   if (m === 'pedido') return 'Pausada pela RXSync a pedido da clínica' + (desde ? ' em ' + desde : '') + '.' + efeito + ' Para ela voltar, fale com a RXSync respondendo um e-mail nosso.';
   return 'Pausada pela RXSync.' + efeito + ' Para ela voltar, fale com a RXSync respondendo um e-mail nosso.';
 }
+// rxsync-sistema DEC-451: o teste combinado para contar da volta da clínica (o primeiro dia aberto na agenda).
+const voltaTexto = () => CONTA.teste_volta === 'sem_data' ? 'da volta do atendimento' : 'de ' + CONTA.teste_volta + ', a volta do atendimento';
 function estadoAssistente() {
   const c = CONTA || {}, s = c.situacao;
   // DEC-166 (rxsync-sistema sql/068): o teste novo libera tudo do Gestão; o servidor diz em recursos.teste_gestao.
@@ -146,7 +148,7 @@ function estadoAssistente() {
   if (s === 'em_teste') { const d = c.dias_restantes; return { ponto: 'on', curto: 'Em teste grátis', t1: 'Teste grátis: ' + (d === 0 ? 'termina hoje' : d === 1 ? 'termina amanhã' : d == null ? 'em andamento' : 'faltam ' + d + ' dias'), t2: 'A assistente está atendendo no WhatsApp da clínica.' + gestaoNoTeste, cartao: true, acao: ['Pagar', 'conta/assinatura'] }; }
   // rxsync-sistema DEC-315: o WhatsApp conectou, mas o go-live não aconteceu (o 23 não achou a caixa); a RXSync foi avisada.
   if (c.golive_parado === true) return { ponto: 'alerta', curto: 'Ainda não está no ar', t1: 'A assistente ainda não está no ar', t2: 'O WhatsApp da clínica está conectado, mas falta a RXSync terminar de ligar a assistente. Se não ligar em alguns minutos, a RXSync é avisada e fala com você pelo e-mail da clínica. Até lá, ela não responde os pacientes.', cartao: true };
-  if (s === 'teste_aguardando') return { ponto: 'alerta', curto: 'Falta conectar', t1: 'Falta conectar o WhatsApp', t2: 'A assistente começa a responder os pacientes assim que o WhatsApp da clínica conectar. Os 7 dias de teste só começam a contar quando a assistente entrar no ar.' + gestaoNoTeste, zap: true };
+  if (s === 'teste_aguardando') return { ponto: 'alerta', curto: 'Falta conectar', t1: 'Falta conectar o WhatsApp', t2: 'A assistente começa a responder os pacientes assim que o WhatsApp da clínica conectar. ' + (c.teste_volta ? 'Os 7 dias de teste contam a partir ' + voltaTexto() + '.' : 'Os 7 dias de teste só começam a contar quando a assistente entrar no ar.') + gestaoNoTeste, zap: true };
   if (s === 'teste_encerrado') return { ponto: 'off', curto: 'Assistente parada', t1: 'O teste terminou e a assistente está parada', t2: 'As mensagens chegam para a sua equipe. Seus dados ficam guardados por 15 dias.', cartao: true, acao: ['Pagar o teste agora', 'conta/assinatura'] };
   if (s === 'suspenso') return { ponto: 'off', curto: 'Assistente suspensa', t1: 'Assistente suspensa por falta de pagamento', t2: 'As mensagens chegam para a sua equipe. Para ela voltar, pague a mensalidade em aberto ou fale com a RXSync respondendo um e-mail nosso.', acao: ['Pagar', 'conta/assinatura'] };
   if (c.no_ar === false) return { ponto: 'alerta', curto: 'Falta conectar', t1: 'Falta conectar o WhatsApp', t2: 'A assistente começa a responder os pacientes assim que o WhatsApp da clínica conectar. Enquanto isso, dá para conversar com ela no teste.', zap: true };

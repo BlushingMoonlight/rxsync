@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WTpp+fJEr/n4g4ApwOPi6GtIAd2y23naBgBXkzdsB84='; style-src 'sha256-CiObPOkA90KgOc8+ejHphZNvhSUXiW9874hZHOI2koQ='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4mfWynx3LD20cgkkIMKLwGyLSHFxH7aUkA0UCs7yzYQ='; style-src 'sha256-CiObPOkA90KgOc8+ejHphZNvhSUXiW9874hZHOI2koQ='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -1446,7 +1446,7 @@ function abaCobranca(c, x, pode) {
   }
   if (x.modalidade === 'teste' && pode('editar_teste')) {
     const usados = Number(sit.teste_dias_estendidos) || 0;
-    anexar(c, cartao('Teste grátis', null, corpo(dados([['Fim do teste', fmtData(x.fim_teste)], comp ? ['Dias já estendidos', usados + ' de 30'] : null]),
+    anexar(c, cartao('Teste grátis', null, corpo(dados([['Fim do teste', fmtData(x.fim_teste)], x.teste_volta ? ['Conta da volta', x.teste_volta.sem_dia ? 'sem dia aberto na agenda' : fmtData(x.teste_volta.volta)] : null, comp ? ['Dias já estendidos', usados + ' de 30'] : null]),
       // rxsync-sistema DEC-451: o teste pode contar da volta da clínica (o primeiro dia de atendimento da agenda depois da data).
       // Antes de ir ao ar, só isso; no ar, a data (se houver) vale no lugar dos dias.
       el('div', { class: 'acoes mt' }, btn('Estender o teste', () => fazer('teste_estender', { cliente_id: x.cliente_id }, { titulo: 'Estender o teste de ' + x.nome, nome: x.nome,

@@ -282,7 +282,7 @@ function abaCobranca(c, x, pode) {
   }
   if (x.modalidade === 'teste' && pode('editar_teste')) {
     const usados = Number(sit.teste_dias_estendidos) || 0;
-    anexar(c, cartao('Teste grátis', null, corpo(dados([['Fim do teste', fmtData(x.fim_teste)], comp ? ['Dias já estendidos', usados + ' de 30'] : null]),
+    anexar(c, cartao('Teste grátis', null, corpo(dados([['Fim do teste', fmtData(x.fim_teste)], x.teste_volta ? ['Conta da volta', x.teste_volta.sem_dia ? 'sem dia aberto na agenda' : fmtData(x.teste_volta.volta)] : null, comp ? ['Dias já estendidos', usados + ' de 30'] : null]),
       // rxsync-sistema DEC-451: o teste pode contar da volta da clínica (o primeiro dia de atendimento da agenda depois da data).
       // Antes de ir ao ar, só isso; no ar, a data (se houver) vale no lugar dos dias.
       el('div', { class: 'acoes mt' }, btn('Estender o teste', () => fazer('teste_estender', { cliente_id: x.cliente_id }, { titulo: 'Estender o teste de ' + x.nome, nome: x.nome,

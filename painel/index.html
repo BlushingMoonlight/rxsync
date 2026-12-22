@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-j4cf1IfoXgc0R2Lf5x+duDW+VthkjG3yEpnaVsibaAk=' 'self'; style-src 'sha256-XAlue7p0RyBBrq1L0Ngt42m6OdGB6RVEomi+KyuvemQ=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://brasilapi.com.br; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MfOOtyXYEwvpbSoFAujMViVz+vgNU4t0czq10oQ/HeM=' 'self'; style-src 'sha256-XAlue7p0RyBBrq1L0Ngt42m6OdGB6RVEomi+KyuvemQ=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://brasilapi.com.br; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -554,6 +554,7 @@ if(m==='painel')return'Pausada pelo painel'+(desde?' em '+desde:'')+', antes de 
 if(m==='pedido')return'Pausada pela RXSync a pedido da clínica'+(desde?' em '+desde:'')+'.'+efeito+' Para ela voltar, fale com a RXSync respondendo um e-mail nosso.';
 return'Pausada pela RXSync.'+efeito+' Para ela voltar, fale com a RXSync respondendo um e-mail nosso.';
 }
+const voltaTexto=()=>CONTA.teste_volta==='sem_data'?'da volta do atendimento':'de '+CONTA.teste_volta+', a volta do atendimento';
 function estadoAssistente(){
 const c=CONTA||{},s=c.situacao;
 const gestaoNoTeste=REC&&REC.teste_gestao===true?' Durante o teste, tudo do plano Gestão está liberado.':'';
@@ -563,7 +564,7 @@ if(ZAPH.fase==='voltou')return{ponto:'alerta',curto:'Voltando',t1:'Conectado',t2
 if(desconectada()&&!semWhats())return{ponto:'off',curto:'Desconectado',t1:'Desconectado, a assistente parou',t2:'Ela volta a responder sozinha quando o WhatsApp da clínica conectar de novo.',zap:true};
 if(s==='em_teste'){const d=c.dias_restantes;return{ponto:'on',curto:'Em teste grátis',t1:'Teste grátis: '+(d===0?'termina hoje':d===1?'termina amanhã':d==null?'em andamento':'faltam '+d+' dias'),t2:'A assistente está atendendo no WhatsApp da clínica.'+gestaoNoTeste,cartao:true,acao:['Pagar','conta/assinatura']};}
 if(c.golive_parado===true)return{ponto:'alerta',curto:'Ainda não está no ar',t1:'A assistente ainda não está no ar',t2:'O WhatsApp da clínica está conectado, mas falta a RXSync terminar de ligar a assistente. Se não ligar em alguns minutos, a RXSync é avisada e fala com você pelo e-mail da clínica. Até lá, ela não responde os pacientes.',cartao:true};
-if(s==='teste_aguardando')return{ponto:'alerta',curto:'Falta conectar',t1:'Falta conectar o WhatsApp',t2:'A assistente começa a responder os pacientes assim que o WhatsApp da clínica conectar. Os 7 dias de teste só começam a contar quando a assistente entrar no ar.'+gestaoNoTeste,zap:true};
+if(s==='teste_aguardando')return{ponto:'alerta',curto:'Falta conectar',t1:'Falta conectar o WhatsApp',t2:'A assistente começa a responder os pacientes assim que o WhatsApp da clínica conectar. '+(c.teste_volta?'Os 7 dias de teste contam a partir '+voltaTexto()+'.':'Os 7 dias de teste só começam a contar quando a assistente entrar no ar.')+gestaoNoTeste,zap:true};
 if(s==='teste_encerrado')return{ponto:'off',curto:'Assistente parada',t1:'O teste terminou e a assistente está parada',t2:'As mensagens chegam para a sua equipe. Seus dados ficam guardados por 15 dias.',cartao:true,acao:['Pagar o teste agora','conta/assinatura']};
 if(s==='suspenso')return{ponto:'off',curto:'Assistente suspensa',t1:'Assistente suspensa por falta de pagamento',t2:'As mensagens chegam para a sua equipe. Para ela voltar, pague a mensalidade em aberto ou fale com a RXSync respondendo um e-mail nosso.',acao:['Pagar','conta/assinatura']};
 if(c.no_ar===false)return{ponto:'alerta',curto:'Falta conectar',t1:'Falta conectar o WhatsApp',t2:'A assistente começa a responder os pacientes assim que o WhatsApp da clínica conectar. Enquanto isso, dá para conversar com ela no teste.',zap:true};
@@ -3027,7 +3028,7 @@ const blocos=[el('div',{class:'cartao pad bloco'},el('div',{class:'item-cab'},el
 a.sem_plano?null:el('p',{class:'mudo',text:'R$\u00a0'+(a.valor||'—')+assinSufixo(a.forma)+' · '+assinForma(a.forma)}),
 a.implantacao_suporte_ate?el('p',{class:'mudo',text:'Implantação completa: suporte no WhatsApp até '+String(a.implantacao_suporte_ate).split('-').reverse().join('/')+'.'}):null),etq(sit[0],sit[1])),
 a.cancelar_em?aviso('atencao','Cancelamento agendado para '+a.cancelar_em+'. Até lá tudo funciona normalmente.'):null,
-a.situacao==='teste'?el('p',{class:'dica',text:a.trial_fim?'O teste grátis vai até '+a.trial_fim+'. Nada é cobrado sem você confirmar.':'Os 7 dias grátis começam quando a assistente entrar no ar, depois que você conectar o WhatsApp.'}):null,
+a.situacao==='teste'?el('p',{class:'dica',text:a.trial_fim?'O teste grátis vai até '+a.trial_fim+'. Nada é cobrado sem você confirmar.':CONTA.teste_volta?'Os 7 dias grátis contam a partir '+voltaTexto()+'.':'Os 7 dias grátis começam quando a assistente entrar no ar, depois que você conectar o WhatsApp.'}):null,
 a.situacao==='teste_encerrado'?el('p',{class:'dica',text:'O teste terminou e a assistente está parada. Pague abaixo para ela voltar ao ar.'}):null,
 a.situacao==='pix_combinado'?el('p',{class:'dica',text:'As mensalidades são pagas por Pix, como combinado com a RXSync. Não há nada para pagar por aqui.'}):null,
 a.indicacao&&comoLista(a.indicacao.gratis).length?el('p',{class:'dica',text:pl(comoLista(a.indicacao.gratis).length,'mês grátis','meses grátis')+' por indicação. '
