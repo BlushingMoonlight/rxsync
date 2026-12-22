@@ -64,7 +64,7 @@ for (const largura of [390, 820, 1024]) {
   const d = pedido && pedido.corpo.dados || {};
   ok(pedido && pedido.caminho === 'cadastro' && pedido.origem === 'rxsync-site-2026' && pedido.corpo._armadilha === '', 'o conta_pedir vai ao cadastro com a origem do site e a armadilha vazia' + L);
   ok(d.nome === 'Ana Inventada' && d.email === 'ana@clinica-inventada.test' && d.whatsapp === '41999990101' && d.aceite === true && d.aceite_whatsapp === true
-    && d.versao_termos === '2026-12-v17' && d.versao_politica === '2026-12-v41', 'com o nome, o e-mail, o WhatsApp só com dígitos, o aceite único, as versões e a caixa do WhatsApp' + L);
+    && d.versao_termos === '2026-12-v18' && d.versao_politica === '2026-12-v41', 'com o nome, o e-mail, o WhatsApp só com dígitos, o aceite único, as versões e a caixa do WhatsApp' + L);
   ok(d.utm_source === 'google' && d.utm_campaign === 'verao' && /\/contratar\.html$/.test(d.origem) && !JSON.stringify(pedido.corpo).includes('XYZ') && !('plano' in d) && !('ciclo' in d),
     'com a campanha da aba e o endereço sem a query, sem o código do clique e sem o plano' + L);
   ok((await page.locator('#emailMostrado').textContent()) === 'a•••@clinica-inventada.test' && /Reenviar em \d:\d\d/.test(await page.locator('#reenviarEspera').textContent())
@@ -95,10 +95,10 @@ for (const largura of [390, 820, 1024]) {
     await foto(page, 'd1-ja', largura);
     await page.click('#btnOutroNumero');
     ok(await page.locator('#d1').isVisible(), '"‹ Usar outro número" volta ao D1');
-    // 6. o link de indicação (rxsync-sistema DEC-299): o código vai no pedido; a linha dos 15% fica escondida até ligar
+    // 6. o link de indicação (rxsync-sistema DEC-299 e DEC-427): o código vai no pedido e a linha dos 15% aparece
     modo = 'ok';
     await page.goto(site.base + '/contratar.html?indicacao=abc234');
-    ok(await page.locator('#indicacaoLinha').isHidden(), 'o link de indicação: a linha dos 15% fica escondida com o programa desligado');
+    ok(await page.locator('#indicacaoLinha').isVisible(), 'o link de indicação: a linha dos 15% aparece com o programa ligado (rxsync-sistema DEC-427)');
     await page.fill('#nome', 'Caio Inventado'); await page.fill('#email', 'caio@clinica-inventada.test'); await page.fill('#whatsapp', '41999990303'); await page.check('#aceite');
     await page.click('#btnCriar'); await page.locator('#d2:visible').waitFor();
     const pInd = chamadas.filter(c => c.corpo.acao === 'conta_pedir').pop();
