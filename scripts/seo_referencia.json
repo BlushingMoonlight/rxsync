@@ -2856,7 +2856,7 @@
           "name": "Preciso entender de inteligência artificial?",
           "acceptedAnswer": {
            "@type": "Answer",
-           "text": "Não. Você responde um formulário guiado sobre a clínica, de cerca de 10 minutos, e a assistente sai configurada. Se preferir, preenchemos com você."
+           "text": "Não. Você responde um formulário guiado sobre a clínica, de cerca de 10 minutos, e a assistente sai configurada. Se travar em alguma parte, a gente te ajuda no passo a passo."
           }
          },
          {
@@ -3012,7 +3012,7 @@
      "/assets/fotos/celular-balcao-1x.webp 560x315 alt=\"Celular sobre a mesa de madeira de um consultório, com um estetoscópio apoiado na tela\""
     ]
    },
-   "pesoKB": 740.8
+   "pesoKB": 740.9
   },
   "onboarding.html": {
    "seo": {
