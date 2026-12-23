@@ -11,8 +11,8 @@
   // aponta para os "Primeiros passos"; cada passo leva à tela dele, com a parada daquela tarefa. Cada parada diz o que fazer.
   // O que está escrito no botão não precisa de parada. Cada passo: o que apontar e o texto.
   const PASSOS = {
-    hoje: [['#hojePassos', 'Bem-vinda ao painel. Faltam 4 coisas para a assistente atender bem os seus pacientes. Vamos na ordem: toque na primeira.'],
-      ['#btnEstadoIa', 'Agora o teste de verdade: do seu celular, mande "oi" para o WhatsApp da clínica. Em segundos ela responde, e aqui aparece "Atendendo".'],
+    hoje: [['#hojePassos', 'Bem-vinda ao painel. Faltam poucas coisas para a assistente atender bem os seus pacientes. Vamos na ordem: toque na primeira.'],
+      ['#btnEstadoIa', 'Agora o teste de verdade: do seu celular, mande "oi" para o WhatsApp da clínica. Em segundos ela responde. O estado dela fica sempre aqui.'],
       ['#hojeAtencao', 'Quando um paciente pede para falar com uma pessoa ou tem urgência, aparece aqui e no celular de avisos. Toque, resolva no WhatsApp e toque em "Resolvido".']],
     'conta/whatsapp': [['#zapNumero', 'Este é o WhatsApp que a assistente usa. Se ela parar de responder, o aviso e o código para reconectar aparecem em Hoje. Se a clínica mudar de número, o dono toca em "Trocar o número".']],
     'agenda/horarios/grade': [['#gradeBox', 'A assistente só marca dentro destes horários. Confira os dias e o intervalo de almoço. Feriados ficam em Agenda › Ajustes da agenda › Feriados.']],

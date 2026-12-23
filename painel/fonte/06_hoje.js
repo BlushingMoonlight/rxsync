@@ -84,7 +84,7 @@ function hojeRender() {
       el('div', { id: 'hojeLinha' }, AG.carregou ? (lista.length ? el('div', { class: 'lista' }, lista.map(a => consultaLinha(a, { hora: true }))) : el('div', { class: 'cartao' }, vazio('Nenhuma consulta hoje', 'Quando a assistente ou a equipe marcar, a consulta aparece aqui.', btn('Nova consulta', () => { ir('agenda'); setTimeout(() => consultaNova(), 50); }, 'sec', 'soma')))) : AG.erro ? hojeNaoCarregou('Não deu para carregar', 'As consultas de hoje não carregaram agora.') : el('div', { class: 'cartao' }, esqueleto())),
       el('p', { class: 'mudo peq pilha', id: 'hojeAmanha', text: nAmanha ? 'Amanhã: ' + nAmanha + (nAmanha === 1 ? ' consulta marcada.' : ' consultas marcadas.') : '' }))];
   const ind = HOJE.ind, a = ind && ind.atual;
-  const numeros = el('div', { class: 'bloco', id: 'hojeNumeros' }, el('h2', { text: 'Últimos 30 dias' }), !ind ? el('div', { class: 'cartao' }, esqueleto()) : ind.erro ? hojeNaoCarregou(null, 'Os números não carregaram agora.') :
+  const numeros = el('div', { class: 'bloco', id: 'hojeNumeros' }, el('h2', { text: 'Últimos 30 dias' }), !ind ? el('div', { class: 'cartao' }, esqueleto()) : ind.erro ? hojeNaoCarregou(null, 'Os números não carregaram agora.') : semNumeros(ind) ? aindaSemNumeros() :
     el('div', { class: 'numeros' }, indicador('Conversas', fmtNum(a.conversas), 'pessoas que falaram com a assistente'), indicador('Marcadas pela assistente', fmtNum(a.agendadas_ia), 'consultas sem trabalho da equipe'),
       a.com_lembrete ? indicador('Confirmaram presença', [a.presenca_confirmada, ' de ' + a.com_lembrete], 'responderam ao lembrete') : null),
     el('div', { class: 'pilha' }, btn('Ver resultados', () => ir('resultados'), 'sec', 'grafico')));
@@ -138,6 +138,14 @@ function chamadoLinha(ch) {
       el('span', { class: 't2', text: [ch.motivo, ha, ch.aviso_enviado === false ? 'o aviso no WhatsApp de avisos não chegou' : '', volta].filter(Boolean).join(' · ') }),
       el('div', { class: 'linha-botoes' }, d ? el('a', { class: 'btn sec', href: zap(d), target: '_blank', rel: 'noopener' }, icone('zap', 'p'), 'Abrir no WhatsApp') : null, resolver)));
 }
+// A clínica que nunca teve conversa nem consulta: uma frase no lugar de cartões e gráficos sem informação. Um período parado de
+// quem já tem história não entra aqui: o zero é informação, e o "Desde o início", o consumo e a variação continuam na tela.
+const semNumeros = r => {
+  const a = r.atual || r, t = r.totais || {}, u = r.uso || {}, p = r.anterior || {};
+  return a.conversas === 0 && ![a, p].some(x => x.conversas || x.agendadas_ia || x.agendadas_manual || x.com_lembrete || x.canceladas || x.chegaram || x.faltaram || x.fila_entradas || x.vagas_repostas)
+    && !t.ia && !t.manual && !t.presenca && !t.vagas && !u.total && !(r.pesquisa && r.pesquisa.enviadas);
+};
+const aindaSemNumeros = () => el('div', { class: 'cartao' }, vazio(null, 'Os números aparecem depois das primeiras conversas.'));
 function indicador(rot, val, fonte, varia) {
   return el('div', { class: 'indicador' }, el('div', { class: 'rot', text: rot }), el('div', { class: 'val num' }, Array.isArray(val) ? [val[0], el('small', { text: val[1] })] : val), varia ? el('div', { class: 'var ' + (varia.bom === true ? 'bom' : varia.bom === false ? 'ruim' : ''), text: varia.txt }) : null,
     fonte ? el('div', { class: 'fonte', text: fonte }) : null);
@@ -177,6 +185,7 @@ function resultadosCarregar() {
   const box = $('resCorpo'); trocar(box, el('div', { class: 'cartao' }, esqueleto()));
   d24('indicadores', { dias: RES.dias }).then(r => {
     const a = r.atual || r, p = r.anterior || null, ant = k => p ? p[k] : null;
+    if (semNumeros(r)) { trocar(box, aindaSemNumeros()); return; }
     const pct = (x, y) => y ? Math.round((x / y) * 100) : null;
     const nums = [indicador('Conversas', fmtNum(a.conversas), a.conversas == null ? 'indisponível no momento' : 'pessoas que falaram com a assistente', resDelta(a.conversas, ant('conversas'))),
       indicador('Marcadas pela assistente', fmtNum(a.agendadas_ia), 'consultas sem trabalho da equipe', resDelta(a.agendadas_ia, ant('agendadas_ia'))),

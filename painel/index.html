@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-06O7hDu1jQzbOoza7l4cO1QrK3Ji7YYNgnwRmcxxyoc=' 'self'; style-src 'sha256-NGCuX1P9BBphn/sOt9NrTQ50d6OBPD6BtHfXv+2fXMA=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://brasilapi.com.br; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Naand9ARxkGviqo1e2JfLGG4aC8UbZmraE8jSeThTFY=' 'self'; style-src 'sha256-NGCuX1P9BBphn/sOt9NrTQ50d6OBPD6BtHfXv+2fXMA=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://brasilapi.com.br; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -1000,7 +1000,7 @@ el('div',{class:'bloco'},el('h2',{class:'tit-bloco'},'Consultas de hoje',el('spa
 el('div',{id:'hojeLinha'},AG.carregou?(lista.length?el('div',{class:'lista'},lista.map(a=>consultaLinha(a,{hora:true}))):el('div',{class:'cartao'},vazio('Nenhuma consulta hoje','Quando a assistente ou a equipe marcar, a consulta aparece aqui.',btn('Nova consulta',()=>{ir('agenda');setTimeout(()=>consultaNova(),50);},'sec','soma')))):AG.erro?hojeNaoCarregou('Não deu para carregar','As consultas de hoje não carregaram agora.'):el('div',{class:'cartao'},esqueleto())),
 el('p',{class:'mudo peq pilha',id:'hojeAmanha',text:nAmanha?'Amanhã: '+nAmanha+(nAmanha===1?' consulta marcada.':' consultas marcadas.'):''}))];
 const ind=HOJE.ind,a=ind&&ind.atual;
-const numeros=el('div',{class:'bloco',id:'hojeNumeros'},el('h2',{text:'Últimos 30 dias'}),!ind?el('div',{class:'cartao'},esqueleto()):ind.erro?hojeNaoCarregou(null,'Os números não carregaram agora.'):
+const numeros=el('div',{class:'bloco',id:'hojeNumeros'},el('h2',{text:'Últimos 30 dias'}),!ind?el('div',{class:'cartao'},esqueleto()):ind.erro?hojeNaoCarregou(null,'Os números não carregaram agora.'):semNumeros(ind)?aindaSemNumeros():
 el('div',{class:'numeros'},indicador('Conversas',fmtNum(a.conversas),'pessoas que falaram com a assistente'),indicador('Marcadas pela assistente',fmtNum(a.agendadas_ia),'consultas sem trabalho da equipe'),
 a.com_lembrete?indicador('Confirmaram presença',[a.presenca_confirmada,' de '+a.com_lembrete],'responderam ao lembrete'):null),
 el('div',{class:'pilha'},btn('Ver resultados',()=>ir('resultados'),'sec','grafico')));
@@ -1048,6 +1048,12 @@ el('div',{class:'tx'},el('span',{class:'t1'},ch.urgente?etq('Urgência','perigo'
 el('span',{class:'t2',text:[ch.motivo,ha,ch.aviso_enviado===false?'o aviso no WhatsApp de avisos não chegou':'',volta].filter(Boolean).join(' · ')}),
 el('div',{class:'linha-botoes'},d?el('a',{class:'btn sec',href:zap(d),target:'_blank',rel:'noopener'},icone('zap','p'),'Abrir no WhatsApp'):null,resolver)));
 }
+const semNumeros=r=>{
+const a=r.atual||r,t=r.totais||{},u=r.uso||{},p=r.anterior||{};
+return a.conversas===0&&![a,p].some(x=>x.conversas||x.agendadas_ia||x.agendadas_manual||x.com_lembrete||x.canceladas||x.chegaram||x.faltaram||x.fila_entradas||x.vagas_repostas)
+&&!t.ia&&!t.manual&&!t.presenca&&!t.vagas&&!u.total&&!(r.pesquisa&&r.pesquisa.enviadas);
+};
+const aindaSemNumeros=()=>el('div',{class:'cartao'},vazio(null,'Os números aparecem depois das primeiras conversas.'));
 function indicador(rot,val,fonte,varia){
 return el('div',{class:'indicador'},el('div',{class:'rot',text:rot}),el('div',{class:'val num'},Array.isArray(val)?[val[0],el('small',{text:val[1]})]:val),varia?el('div',{class:'var '+(varia.bom===true?'bom':varia.bom===false?'ruim':''),text:varia.txt}):null,
 fonte?el('div',{class:'fonte',text:fonte}):null);
@@ -1084,6 +1090,7 @@ document.querySelectorAll('#resPeriodo button').forEach(b=>b.setAttribute('aria-
 const box=$('resCorpo');trocar(box,el('div',{class:'cartao'},esqueleto()));
 d24('indicadores',{dias:RES.dias}).then(r=>{
 const a=r.atual||r,p=r.anterior||null,ant=k=>p?p[k]:null;
+if(semNumeros(r)){trocar(box,aindaSemNumeros());return;}
 const pct=(x,y)=>y?Math.round((x/y)*100):null;
 const nums=[indicador('Conversas',fmtNum(a.conversas),a.conversas==null?'indisponível no momento':'pessoas que falaram com a assistente',resDelta(a.conversas,ant('conversas'))),
 indicador('Marcadas pela assistente',fmtNum(a.agendadas_ia),'consultas sem trabalho da equipe',resDelta(a.agendadas_ia,ant('agendadas_ia'))),
@@ -2228,7 +2235,7 @@ return fetch('/assets/municipios/'+uf+'.json').then(r=>r.json()).then(l=>{FER.mu
 }
 function ferCarregar(){return d24('agenda_feriados_ver').then(d=>{FER.cfg=(d&&d.config)||{};FER.prox=(d&&d.proximos)||[];}).catch(()=>{FER.erro=true;});}
 tela('agenda/horarios/feriados',{
-montar:()=>[cabTela('Feriados',{voltar:VOLTA_HOR,sub:'A assistente não oferece horários em feriados nacionais, do seu estado e da sua cidade.'}),el('div',{id:'ferBox'},el('div',{class:'cartao'},esqueleto()))],
+montar:()=>[cabTela('Feriados',{voltar:VOLTA_HOR,sub:'Com a chave ligada, a assistente não oferece horários em feriados nacionais, do seu estado e da sua cidade.'}),el('div',{id:'ferBox'},el('div',{class:'cartao'},esqueleto()))],
 entrar:()=>ferCarregar().then(ferRender)
 });
 function ferRender(){
@@ -3308,9 +3315,9 @@ const MUDOU=[['Agenda › Horários','Agenda › Ajustes da agenda','agenda/hora
 tela('conta/mudou',{montar:()=>[cabTela('O que mudou no painel',{voltar:VOLTA_CONTA,sub:'O painel ganhou um visual novo e cada assunto ganhou a sua página. Nada mudou no que a assistente faz, nos dados nem nas senhas.'}),
 el('div',{class:'bloco'},el('h2',{text:'Para andar no painel'}),el('div',{class:'cartao pad'},el('ul',{class:'lista-texto'},
 el('li',{text:'No celular, as abas de baixo são Hoje, Agenda, Pacientes e Assistente; a Conta fica no ícone de pessoa, no alto. No iPad e no computador, o menu fica na lateral.'}),
-el('li',{text:'O estado da assistente fica sempre no alto ("Atendendo"). Tocar nele mostra o que está acontecendo e o botão de testar.'}),
+el('li',{text:'O estado da assistente fica sempre no alto ("Conectado"). Tocar nele mostra o que está acontecendo e o botão de testar.'}),
 el('li',{text:'A lupa, no alto, acha qualquer tela pelo nome novo ou pelo antigo, e também pacientes e consultas.'}),
-el('li',{text:'O assistente de gestão abre pelo ícone de conversa, no alto.'})))),
+el('li',{text:'O assistente de gestão abre pelo balão, no canto de baixo.'})))),
 el('div',{class:'bloco'},el('h2',{text:'Onde ficou cada coisa'}),el('div',{class:'lista',id:'mudouLista'},MUDOU.map(([antes,agora,rota])=>linhaLink(agora,'Antes: '+antes,rota))))]});
 tela('conta/contrato',{montar:()=>[cabTela('Dados do contrato',{voltar:VOLTA_CONTA,sub:'Para mudar algum desses dados, fale com a RXSync.'}),
 el('div',{class:'cartao',id:'somenteLeitura'},el('dl',{class:'dados'},READONLY.map(([k,r])=>[el('dt',{text:r}),el('dd',{text:(k==='numero_whatsapp'?foneBonito(RO[k]):RO[k])||'—'})])))]});

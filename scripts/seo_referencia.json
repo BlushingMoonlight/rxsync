@@ -2874,7 +2874,7 @@
           "name": "O que acontece no fim dos 7 dias?",
           "acceptedAnswer": {
            "@type": "Answer",
-           "text": "Durante o teste, você usa tudo do Gestão. No fim, nada é cobrado sozinho: avisamos antes por e-mail, inclusive o que o plano que você escolheu não inclui. Para continuar, você paga a primeira mensalidade (e a Implantação completa, se você a contratou). Se não continuar, a assistente para e o atendimento volta a ser só da equipe; seus dados ficam guardados por 15 dias, para você voltar se quiser, e depois são apagados."
+           "text": "Durante o teste, você usa tudo do Gestão. No fim, nada é cobrado sozinho: avisamos antes por e-mail. Para continuar, você escolhe o plano no painel e paga a primeira mensalidade (e a Implantação completa, se você a contratou). Se não continuar, a assistente para e o atendimento volta a ser só da equipe; seus dados ficam guardados por 15 dias, para você voltar se quiser, e depois são apagados."
           }
          },
          {
@@ -2929,7 +2929,7 @@
      "h3: consumidores brasileiros preferem falar com empresas por mensagem",
      "h3: quando o paciente recebe lembrete por mensagem de texto",
      "h2: Pronta em 3 passos, sem precisar entender de tecnologia.",
-     "h3: Escolha o plano e comece o teste",
+     "h3: Crie a conta e comece o teste",
      "h3: Conte como a clínica funciona",
      "h3: Conecte o WhatsApp da clínica",
      "h2: O que a assistente faz no WhatsApp da clínica",
@@ -3198,7 +3198,7 @@
      "/assets/icones/rxsync-192.png 40x40 alt=\"\""
     ]
    },
-   "pesoKB": 383.3
+   "pesoKB": 383.8
   },
   "parar-de-receber.html": {
    "seo": {

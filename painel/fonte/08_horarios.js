@@ -309,7 +309,7 @@ function ferCidades(uf) {
 }
 function ferCarregar() { return d24('agenda_feriados_ver').then(d => { FER.cfg = (d && d.config) || {}; FER.prox = (d && d.proximos) || []; }).catch(() => { FER.erro = true; }); }
 tela('agenda/horarios/feriados', {
-  montar: () => [cabTela('Feriados', { voltar: VOLTA_HOR, sub: 'A assistente não oferece horários em feriados nacionais, do seu estado e da sua cidade.' }), el('div', { id: 'ferBox' }, el('div', { class: 'cartao' }, esqueleto()))],
+  montar: () => [cabTela('Feriados', { voltar: VOLTA_HOR, sub: 'Com a chave ligada, a assistente não oferece horários em feriados nacionais, do seu estado e da sua cidade.' }), el('div', { id: 'ferBox' }, el('div', { class: 'cartao' }, esqueleto()))],
   entrar: () => ferCarregar().then(ferRender)
 });
 function ferRender() {
