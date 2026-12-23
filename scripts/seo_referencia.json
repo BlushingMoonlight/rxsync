@@ -662,7 +662,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 89.6
+   "pesoKB": 90
   },
   "guias/cfm-whatsapp/index.html": {
    "seo": {
@@ -1597,7 +1597,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 93.7
+   "pesoKB": 94.1
   },
   "guias/lista-de-espera-e-encaixe/index.html": {
    "seo": {
@@ -1741,7 +1741,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 89.7
+   "pesoKB": 90.1
   },
   "guias/mensagens-prontas-recepcao/index.html": {
    "seo": {
@@ -2578,7 +2578,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 89.6
+   "pesoKB": 90
   },
   "index.html": {
    "seo": {
@@ -3010,8 +3010,8 @@
   },
   "material/clinica/index.html": {
    "seo": {
-    "titulo": "RXSync para clínicas",
-    "descricao": "A assistente virtual que responde e marca consultas no WhatsApp da clínica, com 7 dias grátis para testar.",
+    "titulo": "RXSync: apresentação institucional para clínicas",
+    "descricao": "O que é a RXSync, como a assistente virtual atende os pacientes da clínica pelo WhatsApp, a agenda, o painel, a proteção de dados, a implantação e os planos.",
     "canonical": null,
     "robots": "noindex, nofollow",
     "og": {
@@ -3019,36 +3019,85 @@
      "og:site_name": "RXSync",
      "og:locale": "pt_BR",
      "og:url": "https://rxsync.com.br/material/clinica/",
-     "og:title": "RXSync para clínicas",
-     "og:description": "A assistente virtual que responde e marca consultas no WhatsApp da clínica, com 7 dias grátis para testar.",
+     "og:title": "RXSync: apresentação institucional para clínicas",
+     "og:description": "O que é a RXSync, como a assistente virtual atende os pacientes da clínica pelo WhatsApp, a agenda, o painel, a proteção de dados, a implantação e os planos.",
      "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
      "og:image:width": "1200",
      "og:image:height": "630",
      "twitter:card": "summary_large_image",
-     "twitter:title": "RXSync para clínicas",
-     "twitter:description": "A assistente virtual que responde e marca consultas no WhatsApp da clínica, com 7 dias grátis para testar.",
+     "twitter:title": "RXSync: apresentação institucional para clínicas",
+     "twitter:description": "O que é a RXSync, como a assistente virtual atende os pacientes da clínica pelo WhatsApp, a agenda, o painel, a proteção de dados, a implantação e os planos.",
      "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
     },
     "dados": [],
     "titulos": [
-     "h1: Sua clínica responde e marca consultas no WhatsApp, a qualquer hora.",
-     "h2: Recepção ocupada, WhatsApp acumulado.",
-     "h2: Do primeiro contato ao retorno do paciente.",
-     "h2: Quem pede uma pessoa vem primeiro.",
-     "h2: Assistente e recepção na mesma agenda.",
-     "h2: Feita para as regras da saúde.",
-     "h2: Pronta em 3 passos, sem entender de tecnologia.",
-     "h2: Teste 7 dias grátis no WhatsApp da sua clínica."
+     "h1: Assistente virtual para o atendimento administrativo de clínicas pelo WhatsApp",
+     "h2: Sumário",
+     "h3: Sobre este documento",
+     "h2: 1A RXSync e para quem ela é",
+     "h3: O que a clínica recebe",
+     "h3: O que a RXSync não faz",
+     "h2: 2O atendimento pelo WhatsApp na recepção",
+     "h3: Mensagem sem resposta",
+     "h3: Falta sem aviso",
+     "h3: Para medir na sua clínica",
+     "h2: 3Como funciona",
+     "h3: Número da clínica",
+     "h3: Respostas da clínica",
+     "h3: Aviso ao paciente",
+     "h2: 4A assistente virtual em detalhe",
+     "h3: O que ela faz",
+     "h3: O que ela não faz",
+     "h3: Quando chama a equipe",
+     "h2: 5Agenda e integrações",
+     "h3: As regras que a clínica define",
+     "h3: Na importação da agenda",
+     "h3: Agenda por profissional (plano Gestão)",
+     "h3: Agenda de papel",
+     "h2: 6O painel: a tela Hoje",
+     "h3: Precisa de você",
+     "h3: Assistente de gestão",
+     "h3: Equipe",
+     "h2: 6O painel: a Agenda",
+     "h3: Respostas e regras",
+     "h3: Pacientes (plano Gestão)",
+     "h3: Levar os dados",
+     "h2: 7Lembretes, lista de espera e retorno",
+     "h3: Limites para não incomodar",
+     "h3: A saída do paciente",
+     "h2: 8O que o painel mede",
+     "h2: 9Proteção de dados e LGPD",
+     "h3: Medidas de segurança",
+     "h3: Acesso ao painel",
+     "h2: 10Regras do CFM e o ciclo dos dados",
+     "h2: 11Implantação e suporte",
+     "h3: Implantação completa (opcional)",
+     "h3: O que a clínica deixa à mão",
+     "h2: 12O que cada plano inclui",
+     "h3: Contratação mensal",
+     "h3: Contratação anual",
+     "h3: Desistência",
+     "h2: 13Perguntas frequentes e contato",
+     "h3: A secretária fica sem função?",
+     "h3: O paciente sabe que é uma assistente virtual?",
+     "h3: E se ela responder algo errado?",
+     "h3: É preciso trocar de sistema?",
+     "h3: Vocês usam a API oficial do WhatsApp?",
+     "h3: Serve para outras áreas além da medicina?",
+     "h3: O que acontece no fim dos 7 dias de teste?",
+     "h3: Quem emite a cobrança e a nota?",
+     "h2: Próximo passo"
     ],
     "marcas": [],
     "eventos": [],
     "ids": [],
     "imagens": [
-     "hoje.webp 1074x876 alt=\"Tela Hoje do painel, no bloco Precisa de você: uma paciente que pediu para falar com uma pessoa, com os botões Abrir no WhatsApp e Resolvido, e o aviso de 2 consultas novas\"",
-     "agenda.webp 1074x1074 alt=\"Agenda do painel com as consultas do dia: o horário, o paciente, o profissional, quem marcou e se está paga\""
+     "hoje.webp 1464x1446 alt=\"Tela Hoje do painel: o WhatsApp conectado, o bloco Precisa de você com uma paciente que pediu uma pessoa e duas consultas novas, e as consultas do dia\"",
+     "agenda.webp 1464x1486 alt=\"Agenda do painel na visão da semana, com as consultas de dois médicos, as abas Consultas, Lista de espera e Documentos e o filtro por médico\"",
+     "resultados.webp 1464x1012 alt=\"Tela Resultados do painel, com os indicadores de conversas, consultas marcadas, taxa de agendamento, tempo da primeira resposta, confirmações, cancelamentos, faltas e lista de espera\""
     ]
    },
-   "pesoKB": 138.1
+   "pesoKB": 323.7
   },
   "onboarding.html": {
    "seo": {
