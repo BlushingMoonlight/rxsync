@@ -35,10 +35,10 @@ for (const [pasta, arquivo] of MATERIAIS) {
       inter: [...document.fonts].some(f => f.family.replace(/"/g, '') === 'Inter' && f.status === 'loaded'),
       semImagem: [...document.images].filter(i => !i.complete || !i.naturalWidth).map(i => i.getAttribute('src')),
       folhas: folhas.length,
-      // cortado: a folha rola por dentro, ou um elemento passa da margem dela (fora o print recortado de propósito)
+      // cortado: a folha rola por dentro, ou um elemento passa da margem dela
       cortadas: folhas.flatMap((f, i) => {
         const r = f.getBoundingClientRect(), margem = parseFloat(getComputedStyle(f).paddingLeft) * (r.width / f.offsetWidth) - 2;
-        const fora = [...f.querySelectorAll('*')].find(e => { if (e.closest('.recorte img')) return false; const b = e.getBoundingClientRect(); return b.left < r.left + margem || b.right > r.right - margem || b.bottom > r.bottom - margem; });
+        const fora = [...f.querySelectorAll('*')].find(e => { const b = e.getBoundingClientRect(); return b.left < r.left + margem || b.right > r.right - margem || b.bottom > r.bottom - margem; });
         return f.scrollHeight > f.clientHeight + 1 || fora ? [`${i + 1}${fora ? ` (${fora.tagName.toLowerCase()} "${fora.textContent.trim().slice(0, 40)}")` : ''}`] : [];
       }),
     };

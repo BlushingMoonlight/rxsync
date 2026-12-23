@@ -48,15 +48,9 @@ h1, h2 { font-size: var(--t-titulo); line-height: var(--l-titulo); font-weight: 
 .assistente { align-self: flex-end; background: var(--primaria-suave); }
 .conversa figcaption { font-size: var(--t-peq); line-height: var(--l-peq); }
 
-/* As telas do painel: um trecho do print (390 px de largura), sem as margens dele nem os botões que flutuam sobre a
-   lista. O recorte vai em pontos do print: 16 de cada lado, onde começa e a altura. */
+/* As telas do painel: trechos inteiros, do título ao fim do cartão (scripts/material_prints.mjs) */
 .tela { display: flex; flex-direction: column; gap: var(--e-3); margin-top: auto; margin-bottom: auto; }
-.recorte { overflow: hidden; }
-.recorte img { display: block; width: calc(390 / 358 * 100%); max-width: none; height: auto; margin-left: calc(-16 / 358 * 100%); }
-.hoje .recorte { aspect-ratio: 358 / 340; }
-.hoje img { margin-top: calc(-299 / 358 * 100%); }
-.agenda .recorte { aspect-ratio: 358 / 330; }
-.agenda img { margin-top: calc(-246 / 358 * 100%); }
+.tela img { display: block; width: 100%; height: auto; }
 
 .certos { display: flex; flex-direction: column; gap: var(--e-3); }
 .certos li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--e-3); }

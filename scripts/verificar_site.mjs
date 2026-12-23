@@ -294,6 +294,8 @@ for (const arq of ['painel/index.html']) {
   const arq = 'material/clinica/index.html', s = fs.readFileSync(arq, 'utf8');
   if (/R\$/.test(s)) erro(`${arq}: o material não tem preço (ele fica só no site)`);
   if (!/<meta name="robots" content="noindex, nofollow">/.test(s)) erro(`${arq}: falta noindex`);
+  const fotos = JSON.parse(fs.readFileSync('material/clinica/prints.json', 'utf8')), painel = (await import('node:crypto')).createHash('sha256').update(fs.readFileSync('painel/index.html')).digest('hex');
+  if (fotos.painel_sha256 !== painel) console.log('::warning title=Material de vendas::o painel mudou depois das fotos do material; rode node scripts/material_prints.mjs e confira no PR.');
   if (fs.readFileSync('sitemap.xml', 'utf8').includes('/material/')) erro('sitemap.xml: o material de vendas fica fora do sitemap');
   for (const f of todos) if (/\.pdf$/i.test(f)) erro(`${f}: o PDF não entra no repositório (sai do scripts/material_pdf.mjs)`);
 }
