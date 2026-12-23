@@ -44,12 +44,14 @@
    pé, ao lado do texto. */
 .final-visual { margin: 28px 0 0; }
 .final-visual figcaption { margin-top: 8px; font-size: var(--t-peq); line-height: var(--l-peq); color: var(--texto-2); }
-.final-cena { --mw-escala: 300px; container-type: inline-size; height: 472px; padding: 28px 16px 0; overflow: hidden; border-radius: var(--r-cartao); background: var(--primaria-suave); }
+.final-cena { --mw-escala: 300px; container-type: inline-size; height: 524px; padding: 28px 16px 0; overflow: hidden; border-radius: var(--r-cartao); background: var(--primaria-suave); }
 .final-cena .moldura-tela { position: relative; }
+.final-cena .b { max-width: 92%; }
 .final-cena .wa-topo { padding-top: 42px; }
 .final-cena .moldura-tela::before { content: ""; position: absolute; top: 10px; left: 50%; width: 76px; height: 20px; margin-left: -38px; border-radius: var(--r-capsula); background: var(--texto); }   /* o recorte da câmera */
 @media (min-width: 700px) and (max-width: 1023px) {
-  .final-texto { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 40px; justify-items: start; align-items: start; }
+  .final-texto { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 1fr auto auto auto auto 1fr; column-gap: 40px; justify-items: start; align-items: start; }
   .final-texto > * { grid-column: 1; }
-  .final-visual { grid-column: 2; grid-row: 1 / span 4; justify-self: stretch; margin-top: 0; }
+  .final-texto > h2 { grid-row: 2; } .final-texto > .lead { grid-row: 3; } .final-texto > .lista-check { grid-row: 4; } .final-texto > .btn { grid-row: 5; }
+  .final-visual { grid-column: 2; grid-row: 1 / span 6; justify-self: stretch; margin-top: 0; }
 }

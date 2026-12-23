@@ -248,7 +248,7 @@ for (const arq of ['painel/index.html']) {
 // a 4: as páginas públicas, os Termos v1 a v7 e a 404, que também precisam da prévia de compartilhamento; a 5: a Central,
 // com manifest branco).
 {
-  const PUBLICAS = ['index.html', 'contratar.html', 'onboarding.html', 'conectar.html', 'teste.html', 'conta-excluir.html', 'parar-de-receber.html', 'privacidade.html', '404.html', 'assistente-whatsapp-clinica/index.html', 'painel-da-clinica/index.html', 'precos/index.html',
+  const PUBLICAS = ['index.html', 'contratar.html', 'onboarding.html', 'conectar.html', 'teste.html', 'conta-excluir.html', 'parar-de-receber.html', 'privacidade.html', '404.html', 'assistente-whatsapp-clinica/index.html', 'painel-da-clinica/index.html', 'precos/index.html', 'material/clinica/index.html',
     ...[1, 2, 3, 4, 5, 6, 7].map(v => `termos/2026-10-v${v}.html`)];
   // Os guias (guias/, scripts/guias_montar.mjs) também, inclusive os rascunhos.
   const { paginasExistentes } = await import('./guias_montar.mjs');
@@ -293,6 +293,16 @@ for (const arq of ['painel/index.html']) {
   }
   }
   if (iconesApp['/painel/'] && iconesApp['/central/'] && iconesApp['/central/'].some(i => iconesApp['/painel/'].includes(i))) erro('central/: a Central usa um ícone do painel; o dela é o assets/icones/central-* (para não confundir na Tela de Início)');
+}
+// O material de vendas (material/): sem preço (ele fica só no site), noindex, fora do sitemap, e o PDF nunca no repositório.
+{
+  const arq = 'material/clinica/index.html', s = fs.readFileSync(arq, 'utf8');
+  if (/R\$/.test(s)) erro(`${arq}: o material não tem preço (ele fica só no site)`);
+  if (!/<meta name="robots" content="noindex, nofollow">/.test(s)) erro(`${arq}: falta noindex`);
+  const fotos = JSON.parse(fs.readFileSync('material/clinica/prints.json', 'utf8')), painel = (await import('node:crypto')).createHash('sha256').update(fs.readFileSync('painel/index.html')).digest('hex');
+  if (fotos.painel_sha256 !== painel) console.log('::warning title=Material de vendas::o painel mudou depois das fotos do material; rode node scripts/material_prints.mjs e confira no PR.');
+  if (fs.readFileSync('sitemap.xml', 'utf8').includes('/material/')) erro('sitemap.xml: o material de vendas fica fora do sitemap');
+  for (const f of todos) if (/\.pdf$/i.test(f)) erro(`${f}: o PDF não entra no repositório (sai do scripts/material_pdf.mjs)`);
 }
 // Preços (BlushingMoonlight/rxsync-sistema#79): o index.html, o contratar.html e o painel mostram os preços da cópia
 // oficial (scripts/precos_oficiais.json, que espelha a tabela precos do banco).
@@ -482,6 +492,7 @@ let avisosTermos = 0;
       const s = fs.readFileSync(f, 'utf8').replace(/<li><strong>\d{4}-\d{2}-v\d+<\/strong>[\s\S]*?<\/li>/g, '');
       const citadas = new Set([...s.matchAll(/termos\/(\d{4}-\d{2}-v\d+)\.html/g)].map(m => m[1]));
       for (const m of s.matchAll(/\b(?:VERSAO|VERSAO_TERMOS|TERMOS_ASAAS)\s*=\s*["'](\d{4}-\d{2}-v\d+)["']/g)) citadas.add(m[1]);
+      for (const m of s.matchAll(/data-versao-termos>(\d{4}-\d{2}-v\d+)</g)) citadas.add(m[1]);   // a apresentação para clínicas (material/)
       for (const v of citadas) if (v !== vigente) { avisosTermos++; console.log(`::warning title=Termos::${f} cita os Termos ${v}, mas a versão mais nova é ${vigente} (rxsync-sistema#103).`); }
     }
   }
@@ -717,7 +728,7 @@ if (avisosTermos) console.log(`⚠️ ${avisosTermos} citação(ões) de Termos 
       + '\n' + [...h.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]).join('\n');
   };
   const fontes = [];
-  for (const f of ['index.html', 'contratar.html', 'onboarding.html', 'conectar.html', 'teste.html', 'conta-excluir.html', 'parar-de-receber.html', '404.html', 'painel-da-clinica/index.html', 'precos/index.html'])
+  for (const f of ['index.html', 'contratar.html', 'onboarding.html', 'conectar.html', 'teste.html', 'conta-excluir.html', 'parar-de-receber.html', '404.html', 'painel-da-clinica/index.html', 'precos/index.html', 'material/clinica/index.html'])
     if (fs.existsSync(f)) fontes.push([f, textoHtml(fs.readFileSync(f, 'utf8'))]);
   for (const d of ['painel/fonte'])
     if (fs.existsSync(d)) for (const f of fs.readdirSync(d).filter(x => x.endsWith('.js'))) fontes.push([d + '/' + f, strings(fs.readFileSync(path.join(d, f), 'utf8'))]);
@@ -896,7 +907,7 @@ for (const arq of ['painel/app.js', 'painel/sw.js', 'painel/tour.js', 'painel/fa
   for (const e of r.erros) erro('SEO: ' + e);
   const tokens = fs.readFileSync('assets/ancora/tokens.css', 'utf8');
   const semComent = t => t.replace(/\/\*[\s\S]*?\*\//g, '');
-  const ANCORA = ['assets/ancora/site.css', 'assets/ancora/entrada.css', 'assets/ancora/moldura.css', 'assets/ancora/guias.css', 'assets/css/consentimento.css',
+  const ANCORA = ['assets/ancora/site.css', 'assets/ancora/entrada.css', 'assets/ancora/moldura.css', 'assets/ancora/guias.css', 'assets/css/consentimento.css', 'material/material.css',
     ...['painel/fonte', 'central/fonte'].flatMap(d => fs.existsSync(d) ? fs.readdirSync(d).filter(x => x.endsWith('.css')).map(x => d + '/' + x) : [])];
   // 1) Só a Inter: a Figtree saiu com os arquivos dela (nem fonte, nem @font-face, nem font-family).
   for (const f of todos.filter(f => /\.(html|css|js)$/.test(f) && !f.split(path.sep).includes('_pranchetas'))) if (/figtree/i.test(fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g, ''))) erro(`${f}: a Figtree saiu; só a Inter (DEC-367)`);
