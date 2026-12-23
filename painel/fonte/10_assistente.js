@@ -50,13 +50,6 @@ AO_SALVAR.push(() => { if (TELAS.assistente && TELAS.assistente.sec) assistenteR
 function pausaCarregar() {
   c29('assistente_estado').then(r => { if (r && r.sair) { location.reload(); return; } PAUSA = r && r.ok ? r : null; estadoMostrar(); });
 }
-// rxsync-sistema DEC-331: ao reconectar, nada a perguntar (conectou, responde); só relê o estado para o alto e Hoje.
-async function pausaPerguntarAoConectar() {
-  const r = await c29('assistente_estado').catch(() => null);
-  if (r && r.ok) { PAUSA = r; estadoMostrar(); }
-  const msg = document.getElementById('zapQrMsg');
-  if (msg && /^WhatsApp conectado\./.test(msg.textContent)) msg.textContent = zapConectadoTexto();
-}
 // Testar a assistente (rxsync-sistema DEC-352): salva o que estiver pendente e abre a folha do teste. O teste roda em
 // paralelo, no link do teste, com a mesma configuração: nada sai do ar, então não há confirmação nem "Voltar".
 async function testar() {

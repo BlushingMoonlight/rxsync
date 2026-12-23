@@ -99,7 +99,7 @@ export const DADOS = {
     custo_ia_mes: { nome: 'Custo de IA do mês', dolar: 5.59, limite_aviso_reais: 300, total_reais: 187.42, preco_preenchido: true,
       por_origem: [{ origem: '10', nome: 'Atendimento das clínicas', reais: 171.3 }, { origem: '13', nome: 'Assistente de gestão', reais: 14.7 }, { origem: '06', nome: 'Assistente da Central', reais: 1.42 }],
       por_modelo: [{ modelo: 'claude-sonnet-5-5', provedor: 'claude', reais: 180.1, tem_preco: true }, { modelo: 'gpt-5.6-luna', provedor: 'openai', reais: 7.32, tem_preco: true }],
-      sem_preco: [], aviso: 'Ficam de fora, por enquanto: o áudio e o documento do atendimento, o mini teste do site e a volta da reserva (não passam pelo mesmo caminho da IA).', mensagens_atendimento_mes: 24830 },
+      sem_preco: [], aviso: 'Entra toda a IA: o atendimento das clínicas (com o áudio e o documento), os dois assistentes, o mini teste do site e a volta da reserva.', mensagens_atendimento_mes: 24830 },
     uso_ia_central_mes: { perguntas: 37, propostas: 9, confirmadas: 6 } } },
   inicio: { dados: { pendencias: { whatsapp_fora: [{ cliente_id: 'CLI-002', nome: 'Clínica Vida', desde: '2026-10-15T08:00:00Z' }], suspensos: [{ cliente_id: 'CLI-003', nome: 'Odonto Mais' }], aviso_atraso: [],
       cancelamentos_agendados: [{ cliente_id: 'CLI-004', nome: 'Derma Sul', em: '2026-11-01' }], onboarding_vencido: [], franquia_80: [{ cliente_id: 'CLI-001', nome: 'Clínica Sorriso', usadas: 4100, franquia: 5000 }],

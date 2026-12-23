@@ -227,7 +227,7 @@ TELAS.metricas = async c => {
         el('div', { class: 'cartao kpi ia-mensagens' }, el('div', { class: 'rot', text: 'Mensagens do atendimento no mês' }), el('div', { class: 'val num', text: fmtNum(ci.mensagens_atendimento_mes) }),
           el('div', { class: 'var', text: 'todas as clínicas' }))),
       semPreco.length ? el('div', { class: 'aviso atencao mt' }, icone('alerta'), el('div', { text: 'Sem preço, fora da soma: ' + semPreco.join(', ') + '. Preencha em "Mudar o preço".' })) : null,
-      el('div', { class: 'aviso info mt' }, icone('info'), el('div', { text: ci.aviso || 'Ficam de fora, por enquanto: o áudio e o documento do atendimento e o mini teste do site.' })),
+      el('div', { class: 'aviso info mt' }, icone('info'), el('div', { text: ci.aviso || 'Entra toda a IA: o atendimento das clínicas (com o áudio e o documento), os dois assistentes, o mini teste do site e a volta da reserva.' })),
       ligada('tela_metricas') ? el('div', { class: 'acoes mt' }, btn('Mudar o preço', () => mudarPrecoIa(ci), 'sec')) : null)),
     cartao('Uso do assistente no mês', null, corpo(dados([['Perguntas', fmtNum(uso.perguntas)], ['Propostas', fmtNum(uso.propostas)], ['Confirmadas', fmtNum(uso.confirmadas)]])))));
 };
