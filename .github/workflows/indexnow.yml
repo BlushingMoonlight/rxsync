@@ -1,0 +1,49 @@
+name: Avisar o IndexNow
+
+# Depois do Merge, avisa o Bing (e os outros buscadores do IndexNow) das páginas públicas novas ou mudadas
+# (scripts/indexnow.mjs). Econômico (ADR 0016 do saas-standards): só no push na main que mexe em página, um job curto, sem
+# cache nem instalação. Publicação não cancela: cada commit tem o seu grupo, e nenhum aviso é descartado. A falha não
+# quebra nada: o passo segue em verde e o motivo fica no registro. O botão "Run workflow" manda o sitemap inteiro.
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**.html'
+      - '!painel/**'
+      - '!central/**'
+      - '!_pranchetas/**'
+      - 'sitemap.xml'
+      - 'c908caec43a8fb4f4fd6707117b16e57.txt'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  avisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        continue-on-error: true
+        with:
+          node-version: 22
+      - name: Avisar as páginas mudadas (ou o sitemap inteiro, pelo botão)
+        continue-on-error: true
+        timeout-minutes: 8
+        env:
+          EVENTO: ${{ github.event_name }}
+          ANTES: ${{ github.event.before }}
+          DEPOIS: ${{ github.sha }}
+        run: |
+          if [ "$EVENTO" = "workflow_dispatch" ]; then node scripts/indexnow.mjs --tudo
+          else node scripts/indexnow.mjs --de="$ANTES" --ate="$DEPOIS"; fi
