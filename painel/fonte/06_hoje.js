@@ -112,7 +112,13 @@ function proximoAssunto() {
   const falta = feito => { const v = feito(); return v !== true && !String(v || '').trim(); };
   return ASSUNTOS.find(([, feito, rota]) => falta(feito) && (ehDono() || rota.indexOf('conta/') !== 0)) || null;
 }
-// Um chamado de "Precisa de você" (S3): urgência ou pediu uma pessoa, o motivo, há quanto tempo, quando a assistente volta, "Abrir no WhatsApp" e "Resolvido".
+// Os motivos que o servidor grava sozinho, inteiros, sem o paciente ter pedido ninguém (rxsync-sistema sql/128 e sql/245: o
+// arquivo que a assistente não lê; sql/283, DEC-493: ela não conseguiu responder). O "Também:" junta os motivos: se algum não
+// for daqui, houve pedido. Texto mudado no servidor volta ao título de pedido.
+const SEM_PEDIDO = ['Mandou foto, PDF, áudio ou arquivo (um exame, talvez) para a equipe ver', 'Mandou foto, PDF ou arquivo (um exame, talvez) para a equipe ver',
+  'A assistente não conseguiu responder. Responda por aqui.'];
+const semPedido = motivo => String(motivo || '').split(' Também: ').every(m => SEM_PEDIDO.includes(m));
+// Um chamado de "Precisa de você" (S3): urgência, pediu uma pessoa ou espera a equipe, o motivo, há quanto tempo, quando a assistente volta, "Abrir no WhatsApp" e "Resolvido".
 function chamadoLinha(ch) {
   let d = String(ch.telefone || '').replace(/\D/g, ''); if (d.length >= 12 && d.startsWith('55')) d = d.slice(2);
   const min = Math.max(0, Math.round((Date.now() - new Date(ch.criado_em).getTime()) / 60000));
@@ -134,7 +140,7 @@ function chamadoLinha(ch) {
     }).catch(() => rapida('Não consegui marcar agora. Tente de novo.'));
   }, 'sec', 'ok');
   return el('div', { class: 'linha chamado' + (ch.urgente ? ' urgente' : '') }, el('span', { class: 'ic' }, icone(ch.urgente ? 'alerta' : 'chat')),
-    el('div', { class: 'tx' }, el('span', { class: 't1' }, ch.urgente ? etq('Urgência', 'perigo', 'alerta') : null, (ch.urgente ? ' ' : 'Pediu para falar com alguém: ') + quem),
+    el('div', { class: 'tx' }, el('span', { class: 't1' }, ch.urgente ? etq('Urgência', 'perigo', 'alerta') : null, (ch.urgente ? ' ' : semPedido(ch.motivo) ? 'Esperando a equipe: ' : 'Pediu para falar com alguém: ') + quem),
       el('span', { class: 't2', text: [ch.motivo, ha, ch.aviso_enviado === false ? 'o aviso no WhatsApp de avisos não chegou' : '', volta].filter(Boolean).join(' · ') }),
       el('div', { class: 'linha-botoes' }, d ? el('a', { class: 'btn sec', href: zap(d), target: '_blank', rel: 'noopener' }, icone('zap', 'p'), 'Abrir no WhatsApp') : null, resolver)));
 }
