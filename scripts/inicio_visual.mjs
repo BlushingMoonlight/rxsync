@@ -62,7 +62,8 @@ for (const [w, h] of [[1440, 900], [1280, 800], [1024, 768], [820, 1180], [390, 
   }
   const H = await p.evaluate(() => document.body.scrollHeight);
   for (let y = 0; y < H; y += h * 0.7) { await p.evaluate(v => scrollTo({ top: v, behavior: 'instant' }), y); await p.waitForTimeout(90); }
-  await p.waitForTimeout(500);
+  // a foto que só carrega ao chegar: vai até ela e espera (numa máquina cheia, a rolagem passa antes de ela chegar)
+  for (const foto of await p.locator('img').all()) if (await foto.isVisible()) { await foto.scrollIntoViewIfNeeded(); await p.waitForFunction(i => i.complete && i.naturalWidth > 0, await foto.elementHandle(), { timeout: 8000 }).catch(() => {}); }
   const r = await p.evaluate(() => ({
     rola: document.documentElement.scrollWidth > innerWidth,
     quebradas: [...document.images].filter(i => i.offsetParent && !(i.complete && i.naturalWidth)).map(i => i.getAttribute('src')),
