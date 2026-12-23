@@ -33,6 +33,7 @@
 <link rel="stylesheet" href="/assets/ancora/tokens.css">
 <link rel="stylesheet" href="/assets/ancora/guias.css">
 <link rel="stylesheet" href="/assets/ancora/site.css">
+<link rel="stylesheet" href="/assets/ancora/institucional.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"CFM e WhatsApp: o que o médico pode fazer com o paciente pela mensagem","description":"CFM e WhatsApp: o que o Parecer CFM nº 14/2017 permite entre médico e paciente, o que a mensagem não substitui e o cuidado com a resposta automática.","datePublished":"2026-12-05","dateModified":"2026-12-05","inLanguage":"pt-BR","image":"https://rxsync.com.br/assets/og-rxsync.png","mainEntityOfPage":"https://rxsync.com.br/guias/cfm-whatsapp/","author":{"@type":"Organization","name":"RXSync","url":"https://rxsync.com.br/"},"publisher":{"@type":"Organization","name":"RXSync","url":"https://rxsync.com.br/","logo":{"@type":"ImageObject","url":"https://rxsync.com.br/assets/icones/rxsync-512.png"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Guias","item":"https://rxsync.com.br/guias/"},{"@type":"ListItem","position":2,"name":"CFM e WhatsApp: o que o médico pode fazer com o paciente pela mensagem","item":"https://rxsync.com.br/guias/cfm-whatsapp/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"O CFM proíbe o médico de usar o WhatsApp com o paciente?","acceptedAnswer":{"@type":"Answer","text":"Não. O parecer do CFM sobre o WhatsApp permite o WhatsApp entre médicos e pacientes, em caráter privativo e confidencial. Com quem já está em atendimento, serve para tirar dúvidas e passar orientações, e o que for relevante vai para o prontuário. A mensagem não substitui a consulta presencial."}},{"@type":"Question","name":"A conversa no WhatsApp vale como consulta?","acceptedAnswer":{"@type":"Answer","text":"O parecer do CFM sobre o WhatsApp fala em vedação explícita em substituir as consultas presenciais pelas plataformas de mensagem. A teleconsulta tem regras próprias na resolução do CFM sobre telemedicina, como registro em prontuário, consentimento do paciente e assinatura digital dos documentos. Essa resolução não cita o WhatsApp."}},{"@type":"Question","name":"A clínica pode usar resposta automática no WhatsApp?","acceptedAnswer":{"@type":"Answer","text":"Um parecer do CRM-SC, o conselho regional de Santa Catarina, diz que a resposta automática deve se limitar a suporte administrativo, agendamentos e orientações gerais, com orientação clara para a urgência. É um parecer regional, não do CFM. Para a inteligência artificial, vale a resolução do CFM sobre IA na medicina."}},{"@type":"Question","name":"O médico é obrigado a responder o WhatsApp?","acceptedAnswer":{"@type":"Answer","text":"Um parecer do CREMERS, o conselho regional do Rio Grande do Sul, diz que não é obrigatório responder, mesmo quando a mensagem aparece como lida, e que o médico não é obrigado a dar o número pessoal. É um parecer regional, não do CFM."}},{"@type":"Question","name":"O que fazer quando a urgência chega pela mensagem?","acceptedAnswer":{"@type":"Answer","text":"Deixar escrito no próprio canal o que fazer na urgência, como procurar o pronto-atendimento. O parecer do CRM-SC pede essa orientação de forma expressa e categórica. Na clínica, a recepção também passa a mensagem ao médico na hora."}}]}]}</script>
 </head>
 <body>
@@ -52,7 +53,7 @@
       <a href="/guias/">Guias</a>
     </nav>
     <div class="topo-acoes">
-      <a href="/painel/" class="link-entrar">Já sou cliente</a>
+      <a href="/painel/" class="link-entrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></svg>Já sou cliente</a>
       <a href="/contratar.html" class="btn btn-prim topo-cta" data-origem="topo">Começar grátis</a>
       <details class="menu-m">
         <summary aria-label="Abrir menu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg><span class="sr">Menu</span></summary>
@@ -146,31 +147,48 @@
 <!-- ===================== rodapé: o mesmo do site (o botão de cookies só nas páginas com Google Analytics, como a do painel; os guias não guardam nada) ===================== -->
 <footer class="rodape">
   <div class="rodape-faixa">
-    <div class="rodape-grade">
+    <div class="rodape-grid">
       <div>
         <a href="/" class="marca"><span class="marca-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>RXSync</a>
-        <p class="rodape-desc">Assistente virtual que atende e marca consultas pelo WhatsApp de clínicas e consultórios.</p>
+        <p class="desc">Assistente virtual que atende e marca consultas pelo WhatsApp de clínicas e consultórios.</p>
       </div>
       <div>
-        <h2 class="rodape-tit">Navegação</h2>
+        <h2 class="sr">Navegação</h2>
+        <p class="rodape-tit">Produto</p>
         <ul>
           <li><a href="/#teste-ao-vivo">Teste a assistente</a></li>
           <li><a href="/#como-funciona">Como funciona</a></li>
           <li><a href="/#recursos">O que faz</a></li>
           <li><a href="/painel-da-clinica/">O painel da clínica</a></li>
-          <li><a href="/#seguranca">Segurança</a></li>
           <li><a href="/precos/">Planos e preços</a></li>
-          <li><a href="/#duvidas">Dúvidas</a></li>
-          <li><a href="/guias/">Guias</a></li>
           <li><a href="/painel/">Já é cliente? Entrar no painel</a></li>
         </ul>
       </div>
       <div>
-        <h2 class="rodape-tit">Contato e legal</h2>
+        <p class="rodape-tit">Conteúdo</p>
         <ul>
-          <li><a href="mailto:contato@rxsync.com.br">contato@rxsync.com.br</a></li>
+          <li><a href="/guias/">Guias</a></li>
+          <li><a href="/guias/ia-whatsapp-clinica-cfm/">IA e a resolução do CFM</a></li>
+          <li><a href="/guias/lgpd-whatsapp-recepcao/">LGPD no WhatsApp da clínica</a></li>
+          <li><a href="/material/clinica/">Apresentação para clínicas</a></li>
+          <li><a href="/#duvidas">Dúvidas</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="sr">Contato e legal</h2>
+        <p class="rodape-tit">Segurança e legal</p>
+        <ul>
+          <li><a href="/#seguranca">Segurança</a></li>
           <li><a href="/termos/2026-12-v18.html">Termos de Uso</a></li>
           <li><a href="/privacidade.html">Política de Privacidade</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="rodape-tit">Contato</p>
+        <ul>
+          <li><a href="mailto:contato@rxsync.com.br">contato@rxsync.com.br</a></li>
+          <li><a href="/#contato">Pedir demonstração</a></li>
+          <li>Suporte de segunda a sexta, das 9h às 18h</li>
         </ul>
       </div>
     </div>
