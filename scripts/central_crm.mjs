@@ -107,7 +107,7 @@ for (const [w, h] of [[390, 844], [820, 1180], [1024, 768]]) for (const tema of 
   await page.locator('.visoes button').nth(1).click(); await page.waitForTimeout(300);
   await page.locator('.etapa', { hasText: 'a pessoa respondeu' }).click(); await page.waitForFunction(() => location.hash === '#leads/funil/conversa' && document.querySelectorAll('.item-lead').length === 4);
   ok(/4 pessoas de 3 clínicas/.test(await texto()) && /Da mesma clínica de Davi: conta uma vez só/.test(await texto()), 'a etapa: pessoas e clínicas, e a segunda pessoa da mesma clínica');
-  await page.locator('.item-lead', { hasText: RIO }).locator('.abre-lead').click(); await page.waitForFunction(() => location.hash === '#leads/LEAD-000007' && !document.querySelector('#conteudo .esq'));
+  await page.locator('.item-lead', { hasText: RIO }).locator('.abre-lead').click(); await page.waitForFunction(t => location.hash === '#leads/LEAD-000007' && document.querySelector('#conteudo h1')?.textContent === t, RIO);
   ok(/A Maria escreveu\s+[\s\S]*A pessoa respondeu/.test(await texto()) && /Número público no Google/.test(await texto()) && /\(48\) 9••••-0107/.test(await texto()), 'a pessoa: a linha do tempo, a origem e o telefone');
   await b('Eu cuido').click(); d = await ultima('crm_dono'); ok(d.dono === 'jean' && d.versao === 3 && await page.locator(J).count() === 0, '"Eu cuido" num toque'); await page.waitForTimeout(300);
   await b('Mudar a etapa').click(); await page.locator(J).getByText('Mandei a proposta: Fechando').click(); await b('Salvar', J).click(); d = await ultima('crm_mover'); ok(d.etapa === 'fechando', 'mover: a proposta enviada'); await page.waitForTimeout(300);
