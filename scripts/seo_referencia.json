@@ -127,7 +127,7 @@
      "/assets/icones/rxsync-192.png 40x40 alt=\"\""
     ]
    },
-   "pesoKB": 312.2
+   "pesoKB": 313
   },
   "conectar.html": {
    "seo": {
@@ -2930,8 +2930,7 @@
     ],
     "titulos": [
      "h1: Sua clínica responde e marca consultas no WhatsApp, mesmo quando a recepção está ocupada.",
-     "h2: Converse com a assistente como se fosse um paciente da sua clínica.",
-     "h3: Monte sua clínica de teste",
+     "h2: Faça o papel do paciente e teste a assistente.",
      "h2: Quanto custa deixar mensagem sem resposta?",
      "h3: consumidores brasileiros preferem falar com empresas por mensagem",
      "h3: quando o paciente recebe lembrete por mensagem de texto",
@@ -2984,6 +2983,7 @@
      "cta=hero_testar_assistente",
      "teste=gestao",
      "origem=mini_teste",
+     "cta=mini_teste_ver_painel",
      "teste=essencial",
      "origem=calculadora",
      "teste=gestao",
@@ -3012,7 +3012,7 @@
      "/assets/fotos/celular-balcao-1x.webp 560x315 alt=\"Celular sobre a mesa de madeira de um consultório, com um estetoscópio apoiado na tela\""
     ]
    },
-   "pesoKB": 741
+   "pesoKB": 743.7
   },
   "onboarding.html": {
    "seo": {
@@ -3207,7 +3207,7 @@
      "/assets/icones/rxsync-192.png 40x40 alt=\"\""
     ]
    },
-   "pesoKB": 378.5
+   "pesoKB": 378.7
   },
   "parar-de-receber.html": {
    "seo": {
@@ -3498,7 +3498,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 155.1
+   "pesoKB": 156.3
   },
   "termos/2026-10-v1.html": {
    "seo": {

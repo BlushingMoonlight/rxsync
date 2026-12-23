@@ -53,7 +53,7 @@
   <header class="bg-primary-900 text-white">
     <div class="max-w-4xl mx-auto px-5 py-5 flex items-center justify-between gap-4">
       <a href="/" class="font-extrabold tracking-tight text-lg">RXSync</a>
-      <span class="text-xs font-bold bg-white/10 border border-white/20 rounded-full px-3 py-1.5">Versão 2026-12-v41</span>
+      <span class="text-xs font-bold bg-white/10 border border-white/20 rounded-full px-3 py-1.5">Versão 2026-12-v42</span>
     </div>
   </header>
 
@@ -63,7 +63,7 @@
       <p class="text-slate-500 mt-2 mb-8">Plataforma RXSync de Atendimento Automatizado para clínicas, consultórios e profissionais de saúde</p>
 
       <div class="doc">
-        <p><strong>Versão 2026-12-v41</strong> · Vigente a partir de 16 de dezembro de 2026</p>
+        <p><strong>Versão 2026-12-v42</strong> · Vigente a partir de 23 de dezembro de 2026</p>
 
         <blockquote>
           <p><strong>Em resumo.</strong> A RXSync faz o atendimento de clínicas pelo WhatsApp com uma assistente virtual. Para as <strong>clínicas e quem visita nosso site</strong>, a RXSync é a responsável pelos dados e explica aqui o que faz com eles. Para os <strong>pacientes das clínicas</strong>, quem decide sobre os dados é a clínica; a RXSync só os trata, como operadora, para prestar o serviço contratado, sem uso próprio, sem venda e sem usá-los para treinar modelos de inteligência artificial de terceiros.</p>
@@ -122,7 +122,7 @@
               </tr>
               <tr>
                 <td><strong>Teste ao vivo da assistente</strong> (seção do site)</td>
-                <td>Especialidade, nome da clínica, nomes de quem atende, WhatsApp, mensagens trocadas no teste e consulta de exemplo marcada; página de origem (com a campanha e o domínio do site de onde você veio, quando houver) e um código derivado do endereço IP, usado só para limitar abusos</td>
+                <td>Nome, WhatsApp, a sua escolha na caixa do WhatsApp, mensagens trocadas no teste, a especialidade que você pediu e a consulta de exemplo marcada, na clínica de exemplo da RXSync; o que você escreve antes de informar o nome e o WhatsApp não sai do seu navegador; página de origem (com a campanha e o domínio do site de onde você veio, quando houver) e um código derivado do endereço IP, usado só para limitar abusos</td>
                 <td>Permitir o teste, entrar em contato com você sobre ele e apresentar a Plataforma</td>
                 <td>Procedimentos preliminares a pedido do titular (art. 7º, V) e legítimo interesse, para prevenir abuso (art. 7º, IX)</td>
               </tr>
@@ -195,7 +195,7 @@
             </tbody>
           </table></div>
           <p>Não vendemos dados pessoais e não os usamos para publicidade de terceiros. Usamos o e-mail e o WhatsApp informados por você para falar sobre o seu pedido, a sua contratação e o serviço (avisos de implantação, de fim de teste, de cobrança e de alterações importantes). Só enviamos e-mails de novidades e promoções a quem marcou, na contratação pelo caminho anterior, a caixa “Aceito receber e-mails com novidades e promoções” (consentimento separado e opcional, guardado com a data e o texto que a pessoa viu); para deixar de receber, basta pedir pelo contato@rxsync.com.br ou usar o link de saída de cada e-mail.</p>
-          <p>A caixa “Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pela assistente virtual dela.” vem desmarcada e é opcional, no cadastro, no teste ao vivo e no pedido de demonstração. Guardamos a sua escolha com a data, a hora e o texto que você viu, como prova da autorização. Para retirá-la, basta responder “pare” no WhatsApp. O chat do site não tem essa caixa: nele, você pede a resposta, e ela chega no seu WhatsApp.</p>
+          <p>A caixa “Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pela assistente virtual dela.” vem desmarcada. No cadastro e no pedido de demonstração, ela é opcional. No teste ao vivo, o nome, o WhatsApp e essa caixa são a condição para o teste continuar (art. 9º, § 3º, da LGPD): a página avisa isso antes de você informar, e, se você preferir não informar, o teste para ali e nada do que você escreveu é enviado nem guardado. Guardamos a sua escolha com a data, a hora e o texto que você viu, como prova da autorização. Para retirá-la, basta responder “pare” no WhatsApp. O chat do site não tem essa caixa: nele, você pede a resposta, e ela chega no seu WhatsApp.</p>
           <p>Não coletamos de propósito dados pessoais sensíveis dos contratantes. O número de registro do responsável técnico em conselho profissional é coletado como prova da aprovação do conteúdo, e não para tratar informação de saúde.</p>
         </section>
 
@@ -348,6 +348,7 @@
             <li><strong>Site de onde você veio</strong>: na primeira página da visita, se você chegou por um link de outro site, o site guarda só na aba aberta o domínio dele (como google.com ou instagram.com), nunca o endereço completo, para mandar junto do teste da assistente, do pedido de demonstração ou do pedido no chat que você enviar; ele some quando a aba é fechada e não vai ao Google (necessário para saber a origem do contato);</li>
             <li><strong>Chat de teste da assistente (Chatwoot)</strong>: só na página de teste que a RXSync envia à clínica, para ela conversar com a própria assistente como se fosse um paciente. Guarda no navegador um identificador para manter a conversa de teste aberta; é necessário para o teste funcionar. O chat do site (o botão do canto e o link de suporte que a RXSync enviou) é código do próprio site e não guarda nada no seu navegador;</li>
             <li><strong>Sua escolha no aviso de cookies</strong>: o navegador guarda se você aceitou ou recusou a medição de audiência, para não perguntar de novo (necessário, sem dado pessoal);</li>
+            <li><strong>Conversa do teste ao vivo</strong>: depois que você informa o nome e o WhatsApp, o site guarda só na aba aberta a conversa do teste e o código dela, para você continuar de onde parou se recarregar a página; ela some quando a aba é fechada e não vai ao Google (necessário para o teste funcionar);</li>
             <li><strong>Armazenamento no aparelho do painel de configuração</strong> (necessário para o painel funcionar, sem medição nem publicidade): a sessão de quem entrou (também a que a página de criar a conta abre logo depois do código) fica guardada só na aba aberta e some quando ela é fechada; se você marcar “Lembrar este aparelho”, o navegador guarda uma lembrança (um código que muda a cada uso e vale até 90 dias), apagada quando você toca em “Sair”. Nada de e-mail, senha ou dado de paciente é guardado no aparelho;</li>
             <li><strong>Fontes e bibliotecas do site</strong> (inclusive a dos gráficos do painel): ficam guardadas no próprio site; nenhuma é carregada de servidores de terceiros.</li>
           </ul>
@@ -393,6 +394,7 @@
           <p>Podemos atualizar esta Política para refletir mudanças no serviço, nos fornecedores ou na lei. A versão vigente é sempre a publicada nesta página, com o número da versão e a data de início de vigência no topo. Mudanças relevantes que afetem clientes serão comunicadas ao e-mail cadastrado, com a antecedência prevista nos Termos de Uso. O uso do site e do serviço depois da vigência da nova versão não afeta os direitos que você tem pela lei.</p>
           <p><strong>Histórico de versões</strong></p>
           <ul>
+            <li><strong>2026-12-v42</strong>, vigente a partir de 23 de dezembro de 2026: o teste ao vivo do site passa a ser com uma clínica de exemplo da RXSync, a mesma para todos: deixamos de pedir o nome da clínica e de quem atende e passamos a pedir o nome de quem testa, junto do WhatsApp; o nome, o WhatsApp e a caixa do WhatsApp passam a ser a condição para esse teste continuar, com o aviso antes, e o que se escreve antes disso não sai do navegador; a conversa do teste fica guardada só na aba aberta (seções 3 e 9).</li>
             <li><strong>2026-12-v41</strong>, vigente a partir de 16 de dezembro de 2026: a assistente virtual da RXSync pode perguntar, uma vez, como a pessoa conheceu a RXSync, e guarda só a fonte, de uma lista fechada, e quando perguntou (ou que não houve resposta), sem o nome de quem indicou, para saber de onde vêm os contatos, com a base legal do legítimo interesse (art. 7º, IX); quando foi a RXSync que procurou a pessoa, ou quando ela conta que alguém indicou, a fonte é registrada sem perguntar; responder é opcional, e a fonte sai junto com o contato, no mesmo prazo das conversas, e também com o “pare” ou o pedido de exclusão (seções 3, 5 e 8).</li>
             <li><strong>2026-12-v40</strong>, vigente a partir de 15 de dezembro de 2026: o plano intermediário passa a se chamar “Gestão” (antes, “Gestão Inteligente”); o link dos Termos de Uso passa à versão 2026-12-v17. A troca é só do nome: nada muda no que é coletado, nas finalidades, nos prazos nem nos seus direitos.</li>
             <li><strong>2026-12-v39</strong>, vigente a partir de 15 de dezembro de 2026: sai o Google Ads (a RXSync não faz mais anúncios no Google): o Google Analytics passa a ser só a medição de audiência, com as permissões de anúncio sempre negadas, e o endereço de chegada guardado na aba passa a levar só a campanha, sem o código de clique de anúncio (seções 6, 8 e 9). O Google Analytics, só com o aceite no aviso de cookies, continua como antes.</li>
