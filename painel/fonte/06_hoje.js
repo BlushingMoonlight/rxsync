@@ -70,6 +70,10 @@ function hojeRender() {
   const semTel = (AG.semTel || []).length;
   if (semTel) precisa.push(el('button', { class: 'linha', type: 'button', id: 'hojeSemTel', onclick: () => { AG.filtro = 'semtel'; AG.visao = 'lista'; ir('agenda'); } }, el('span', { class: 'ic' }, icone('alerta')),
     el('span', { class: 'tx' }, el('span', { class: 't1', text: semTel === 1 ? '1 consulta sem telefone' : semTel >= 2000 ? '2.000 ou mais consultas sem telefone' : semTel + ' consultas sem telefone' }), el('span', { class: 't2', text: 'Sem lembrete enquanto estiver sem telefone' })), el('span', { class: 'seta' }, icone('seta'))));
+  // rxsync-sistema DEC-470: o lembrete não sai a quem nunca conversou no WhatsApp; a equipe é quem lembra.
+  const semLemb = (AG.semLemb || []).length;
+  if (semLemb) precisa.push(el('button', { class: 'linha', type: 'button', id: 'hojeSemLemb', onclick: () => { AG.filtro = 'semlembrete'; AG.visao = 'lista'; ir('agenda'); } }, el('span', { class: 'ic' }, icone('alerta')),
+    el('span', { class: 'tx' }, el('span', { class: 't1', text: pl(semLemb, 'consulta sem lembrete', 'consultas sem lembrete') }), el('span', { class: 't2', text: 'A equipe precisa lembrar' })), el('span', { class: 'seta' }, icone('seta'))));
   if (HOJE.docs7) precisa.push(linhaLink(HOJE.docs7 === 1 ? '1 documento recebido' : HOJE.docs7 + ' documentos recebidos', 'De pacientes, nos últimos 7 dias', 'agenda/documentos', 'documento'));
   const faltou = Object.values(HOJE.falha).some(Boolean) || (AG.erro && !AG.carregou);
   const colPrincipal = [el('div', { class: 'bloco', id: 'hojeAtencao' }, el('h2', { text: 'Precisa de você' }), precisa.length ? el('div', { class: 'lista' }, precisa) : null,
@@ -80,9 +84,9 @@ function hojeRender() {
       el('div', { id: 'hojeLinha' }, AG.carregou ? (lista.length ? el('div', { class: 'lista' }, lista.map(a => consultaLinha(a, { hora: true }))) : el('div', { class: 'cartao' }, vazio('Nenhuma consulta hoje', 'Quando a assistente ou a equipe marcar, a consulta aparece aqui.', btn('Nova consulta', () => { ir('agenda'); setTimeout(() => consultaNova(), 50); }, 'sec', 'soma')))) : AG.erro ? hojeNaoCarregou('Não deu para carregar', 'As consultas de hoje não carregaram agora.') : el('div', { class: 'cartao' }, esqueleto())),
       el('p', { class: 'mudo peq pilha', id: 'hojeAmanha', text: nAmanha ? 'Amanhã: ' + nAmanha + (nAmanha === 1 ? ' consulta marcada.' : ' consultas marcadas.') : '' }))];
   const ind = HOJE.ind, a = ind && ind.atual;
-  const numeros = el('div', { class: 'bloco', id: 'hojeNumeros' }, el('h2', { text: 'Últimos 30 dias' }), !ind ? el('div', { class: 'cartao' }, esqueleto()) : ind.erro ? hojeNaoCarregou(null, 'Os números não carregaram agora.') : semNumeros(a) ? aindaSemNumeros() :
+  const numeros = el('div', { class: 'bloco', id: 'hojeNumeros' }, el('h2', { text: 'Últimos 30 dias' }), !ind ? el('div', { class: 'cartao' }, esqueleto()) : ind.erro ? hojeNaoCarregou(null, 'Os números não carregaram agora.') : semNumeros(ind) ? aindaSemNumeros() :
     el('div', { class: 'numeros' }, indicador('Conversas', fmtNum(a.conversas), 'pessoas que falaram com a assistente'), indicador('Marcadas pela assistente', fmtNum(a.agendadas_ia), 'consultas sem trabalho da equipe'),
-      indicador('Confirmaram presença', a.com_lembrete ? [a.presenca_confirmada, ' de ' + a.com_lembrete] : '—', 'responderam ao lembrete')),
+      a.com_lembrete ? indicador('Confirmaram presença', [a.presenca_confirmada, ' de ' + a.com_lembrete], 'responderam ao lembrete') : null),
     el('div', { class: 'pilha' }, btn('Ver resultados', () => ir('resultados'), 'sec', 'grafico')));
   const colLado = [numeros, sem('assistente_dono') && !HOJE.semGestaoFechado && ehDono() ? el('div', { class: 'cartao pad bloco' }, el('p', { class: 'tit-bloco' }, el('span', { class: 'selo-plano', text: 'Gestão' }), 'Assistente de gestão no WhatsApp'),
     el('p', { class: 'mudo', text: 'Pergunte sobre a agenda e peça mudanças pelo seu WhatsApp, sem abrir o painel, e receba o resumo do dia. Faz parte do plano Gestão. Pelo painel, o assistente já está no seu plano, no balão do canto.' }),
@@ -134,8 +138,13 @@ function chamadoLinha(ch) {
       el('span', { class: 't2', text: [ch.motivo, ha, ch.aviso_enviado === false ? 'o aviso no WhatsApp de avisos não chegou' : '', volta].filter(Boolean).join(' · ') }),
       el('div', { class: 'linha-botoes' }, d ? el('a', { class: 'btn sec', href: zap(d), target: '_blank', rel: 'noopener' }, icone('zap', 'p'), 'Abrir no WhatsApp') : null, resolver)));
 }
-// A clínica que ainda não tem conversa nem consulta marcada: uma frase no lugar de cartões e gráficos sem informação.
-const semNumeros = a => a.conversas === 0 && !a.agendadas_ia && !a.agendadas_manual && !a.com_lembrete && !a.canceladas;
+// A clínica que nunca teve conversa nem consulta: uma frase no lugar de cartões e gráficos sem informação. Um período parado de
+// quem já tem história não entra aqui: o zero é informação, e o "Desde o início", o consumo e a variação continuam na tela.
+const semNumeros = r => {
+  const a = r.atual || r, t = r.totais || {}, u = r.uso || {}, p = r.anterior || {};
+  return a.conversas === 0 && ![a, p].some(x => x.conversas || x.agendadas_ia || x.agendadas_manual || x.com_lembrete || x.canceladas || x.chegaram || x.faltaram || x.fila_entradas || x.vagas_repostas)
+    && !t.ia && !t.manual && !t.presenca && !t.vagas && !u.total && !(r.pesquisa && r.pesquisa.enviadas);
+};
 const aindaSemNumeros = () => el('div', { class: 'cartao' }, vazio(null, 'Os números aparecem depois das primeiras conversas.'));
 function indicador(rot, val, fonte, varia) {
   return el('div', { class: 'indicador' }, el('div', { class: 'rot', text: rot }), el('div', { class: 'val num' }, Array.isArray(val) ? [val[0], el('small', { text: val[1] })] : val), varia ? el('div', { class: 'var ' + (varia.bom === true ? 'bom' : varia.bom === false ? 'ruim' : ''), text: varia.txt }) : null,
@@ -176,14 +185,14 @@ function resultadosCarregar() {
   const box = $('resCorpo'); trocar(box, el('div', { class: 'cartao' }, esqueleto()));
   d24('indicadores', { dias: RES.dias }).then(r => {
     const a = r.atual || r, p = r.anterior || null, ant = k => p ? p[k] : null;
-    if (semNumeros(a)) { trocar(box, aindaSemNumeros()); return; }
+    if (semNumeros(r)) { trocar(box, aindaSemNumeros()); return; }
     const pct = (x, y) => y ? Math.round((x / y) * 100) : null;
     const nums = [indicador('Conversas', fmtNum(a.conversas), a.conversas == null ? 'indisponível no momento' : 'pessoas que falaram com a assistente', resDelta(a.conversas, ant('conversas'))),
       indicador('Marcadas pela assistente', fmtNum(a.agendadas_ia), 'consultas sem trabalho da equipe', resDelta(a.agendadas_ia, ant('agendadas_ia'))),
       indicador('Marcadas pela equipe', fmtNum(a.agendadas_manual), 'lançadas no painel', resNeutro(resDelta(a.agendadas_manual, ant('agendadas_manual')))),
       indicador('Taxa de agendamento', a.taxa_agendamento == null ? '—' : String(a.taxa_agendamento).replace('.', ',') + '%', 'consultas da assistente ÷ conversas', resDelta(a.taxa_agendamento, ant('taxa_agendamento'))),
       indicador('Tempo da 1ª resposta', resTempo(a.tempo_resposta_seg), 'média no período', resDelta(a.tempo_resposta_seg, ant('tempo_resposta_seg'), true)),
-      indicador('Confirmaram presença', a.com_lembrete ? [a.presenca_confirmada, ' de ' + a.com_lembrete] : '—', 'consultas que receberam lembrete', resDelta(pct(a.presenca_confirmada, a.com_lembrete), p ? pct(p.presenca_confirmada, p.com_lembrete) : null)),
+      a.com_lembrete ? indicador('Confirmaram presença', [a.presenca_confirmada, ' de ' + a.com_lembrete], 'consultas que receberam lembrete', resDelta(pct(a.presenca_confirmada, a.com_lembrete), p ? pct(p.presenca_confirmada, p.com_lembrete) : null)) : null,
       indicador('Cancelamentos', fmtNum(a.canceladas), 'consultas canceladas no período', resDelta(a.canceladas, ant('canceladas'), true))];
     // S4 (rxsync-sistema sql/075): a taxa de faltas, só entre as consultas com "Chegou" ou "Faltou" marcado pela equipe.
     if (a.faltaram != null) nums.push(indicador('Taxa de faltas', a.taxa_faltas == null ? '—' : String(a.taxa_faltas).replace('.', ',') + '%',
@@ -196,7 +205,7 @@ function resultadosCarregar() {
     if (r.totais) blocos.push(resTotais(r.totais));
     if (r.uso) blocos.push(resUso(r.uso));
     if (r.serie) blocos.push(el('div', { class: 'bloco' }, el('h2', { text: 'Consultas marcadas por dia' }), el('div', { class: 'cartao pad' }, el('div', { class: 'grafico-caixa' }, el('canvas', { id: 'grDias', role: 'img', 'aria-label': resDescreverSerie(r.serie) })), el('p', { class: 'legenda pilha', text: resDescreverSerie(r.serie) }))),
-      el('div', { class: 'duas-ipad' }, resCartaoGrafico('Quem marcou', 'grOrigem'), resCartaoGrafico('Presença nas consultas com lembrete', 'grPresenca')),
+      el('div', { class: 'duas-ipad' }, resCartaoGrafico('Quem marcou', 'grOrigem'), (r.atual || r).com_lembrete ? resCartaoGrafico('Presença nas consultas com lembrete', 'grPresenca') : null),
       el('div', { class: 'duas-ipad' }, resCartaoGrafico('Dias mais procurados', 'grSemana'), resCartaoGrafico('Horários mais procurados', 'grHora')));
     if (r.totais) blocos.push(resConquistas(r));
     blocos.push(el('div', { id: 'resAvaliacoes' }));
@@ -256,7 +265,7 @@ function resGraficos(r) {
       options: { ...base, plugins: { legend: { display: true, position: 'bottom' } }, scales: { x: { ...eixos.x, stacked: true }, y: { ...eixos.y, stacked: true } } } }));
     const a = r.atual || r, barras = (id, rotulos, dados, cores) => RES.graficos.push(new window.Chart($(id), { type: 'bar', data: { labels: rotulos, datasets: [{ data: dados, backgroundColor: cores }] }, options: { ...base, indexAxis: 'y', scales: { x: eixos.y, y: eixos.x } } }));
     barras('grOrigem', ['Pela assistente', 'Pela equipe'], [a.agendadas_ia || 0, a.agendadas_manual || 0], [MARCA, CINZA]);
-    barras('grPresenca', ['Confirmaram', 'Não confirmaram'], [a.presenca_confirmada || 0, Math.max(0, (a.com_lembrete || 0) - (a.presenca_confirmada || 0))], [MARCA, CINZA]);
+    if (a.com_lembrete) barras('grPresenca', ['Confirmaram', 'Não confirmaram'], [a.presenca_confirmada || 0, Math.max(0, (a.com_lembrete || 0) - (a.presenca_confirmada || 0))], [MARCA, CINZA]);
     const ordem = [1, 2, 3, 4, 5, 6, 0], NOMES = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
     const semana = ordem.map(i => (r.semana || [])[i] || 0), maxS = Math.max(...semana);
     RES.graficos.push(new window.Chart($('grSemana'), { type: 'bar', data: { labels: ordem.map(i => NOMES[i]), datasets: [{ data: semana, backgroundColor: semana.map(v => v && v === maxS ? MARCA : CINZA) }] }, options: { ...base, scales: eixos } }));
