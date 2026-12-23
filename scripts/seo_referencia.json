@@ -3044,11 +3044,11 @@
     "eventos": [],
     "ids": [],
     "imagens": [
-     "/assets/painel-da-clinica/hoje-celular-2x.webp 780x1688 alt=\"Tela Hoje do painel, no bloco Precisa de você: uma paciente que pediu para falar com uma pessoa, com os botões Abrir no WhatsApp e Resolvido, e o aviso de 2 consultas novas\"",
-     "/assets/painel-da-clinica/agenda-celular-2x.webp 780x1688 alt=\"Agenda do painel com as consultas do dia: o horário, o paciente, o profissional, quem marcou e se está paga\""
+     "hoje.webp 1074x876 alt=\"Tela Hoje do painel, no bloco Precisa de você: uma paciente que pediu para falar com uma pessoa, com os botões Abrir no WhatsApp e Resolvido, e o aviso de 2 consultas novas\"",
+     "agenda.webp 1074x1074 alt=\"Agenda do painel com as consultas do dia: o horário, o paciente, o profissional, quem marcou e se está paga\""
     ]
    },
-   "pesoKB": 153.7
+   "pesoKB": 138.1
   },
   "onboarding.html": {
    "seo": {
