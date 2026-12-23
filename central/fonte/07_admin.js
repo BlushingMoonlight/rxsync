@@ -39,6 +39,11 @@ TELAS.seguranca = async (c, [aba]) => {
     cartao('Aparelhos conectados', null, el('ul', { class: 'lista' }, d.sessoes.map(s => el('li', {}, el('div', { class: 'linha' }, el('div', { class: 'cresce' },
       el('div', { class: 't1', text: s.navegador + (s.esta ? ' (este aparelho)' : '') }), el('div', { class: 't2', text: `entrou ${fmtHora(s.criada_em)} · IP ${s.ip || '?'} · usada ${fmtHora(s.ultimo_uso_em)}` })),
       s.esta ? el('div', { class: 'direita' }, etq('este', 'ok')) : el('div', { class: 'direita' }, btn('Encerrar', async () => { const x = await chamar('encerrar_sessao', { id: s.id }); rapida(x.ok ? 'Sessão encerrada.' : (x.mensagem || 'Não consegui.')); rotear(); }, 'perigo-sec')))))),
+      corpo(el('p', { class: 'mudo peq', text: `A sessão vale 8 horas, ou 30 minutos sem uso.${d.senha_trocada_em ? ' Senha criada ou trocada em ' + fmtHora(d.senha_trocada_em) + '.' : ''} Para trocar a senha, saia e toque em "Esqueci a senha".` }),
+        btn('Sair de todos os aparelhos', async () => {
+          const v = await pedirAcao('sair_todos', {}, { titulo: 'Sair de todos os aparelhos', texto: 'Todas as sessões, inclusive esta, terminam agora, e nenhum aparelho fica lembrado. Chega um aviso em Avisos.', botao: 'Sair de todos', perigo: true });
+          if (!v) return; await chamar('sair_todos', v); lembrancaGuardar(''); guardarSessao(''); entrada('Você saiu de todos os aparelhos.');
+        }, 'perigo-sec'))),
       // Aparelhos lembrados (DEC-109): entram direto, sem a senha e o código. "Esquecer" vale para o próximo uso; "Sair de
       // todos", senha nova e "Sair" (neste aparelho) também esquecem.
       cartao('Aparelhos lembrados', el('span', { class: 'mudo peq', text: '30 dias sem uso, 90 no máximo' }), (d.aparelhos || []).length ? el('ul', { class: 'lista' }, d.aparelhos.map(a => el('li', {}, el('div', { class: 'linha' },
@@ -48,12 +53,7 @@ TELAS.seguranca = async (c, [aba]) => {
           const v = await pedirAcao('aparelho_esquecer', { id: a.id }, { titulo: 'Esquecer ' + a.nome, texto: 'Este aparelho volta a entrar com a senha e o código. Chega um aviso em Avisos.', botao: 'Esquecer', perigo: true });
           if (!v) return; const x = await chamar('aparelho_esquecer', v); if (x.ok && d.aparelho_esta === a.id) lembrancaGuardar('');
           rapida(x.ok ? 'Aparelho esquecido.' : (x.mensagem || 'Não consegui.')); rotear();
-        }, 'perigo-sec')))))) : corpo(el('p', { class: 'mudo', text: 'Nenhum aparelho lembrado.' }))),
-      corpo(el('p', { class: 'mudo peq', text: `A sessão vale 8 horas, ou 30 minutos sem uso.${d.senha_trocada_em ? ' Senha criada ou trocada em ' + fmtHora(d.senha_trocada_em) + '.' : ''} Para trocar a senha, saia e toque em "Esqueci a senha".` }),
-        btn('Sair de todos os aparelhos', async () => {
-          const v = await pedirAcao('sair_todos', {}, { titulo: 'Sair de todos os aparelhos', texto: 'Todas as sessões, inclusive esta, terminam agora, e nenhum aparelho fica lembrado. Chega um aviso em Avisos.', botao: 'Sair de todos', perigo: true });
-          if (!v) return; await chamar('sair_todos', v); lembrancaGuardar(''); guardarSessao(''); entrada('Você saiu de todos os aparelhos.');
-        }, 'perigo-sec')))));
+        }, 'perigo-sec')))))) : corpo(el('p', { class: 'mudo', text: 'Nenhum aparelho lembrado.' })))));
 };
 
 TELAS.api = async c => {

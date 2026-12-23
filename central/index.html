@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4mfWynx3LD20cgkkIMKLwGyLSHFxH7aUkA0UCs7yzYQ='; style-src 'sha256-CiObPOkA90KgOc8+ejHphZNvhSUXiW9874hZHOI2koQ='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Vbcfr9YzzhAZEhRlP753Fh/DZlkpFelgRTjZ3C3f9qM='; style-src 'sha256-6F/koxDO/+QrouehgPegAZZM3rt0VTQGtlwaO1dgpeY='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -344,7 +344,7 @@ textarea.entrada { min-height: 88px; resize: vertical; }
 .vazio { text-align: center; padding: var(--e-8) var(--e-4); color: var(--texto-2); }
 .vazio .icone-caixa { margin: 0 auto var(--e-3); width: 48px; height: 48px; border-radius: var(--r-cartao); }
 /* ficha */
-.ficha-cab { display: flex; gap: var(--e-3) var(--e-4); align-items: center; flex-wrap: wrap; }
+.ficha-cab { padding-top: var(--e-4); display: flex; gap: var(--e-3) var(--e-4); align-items: center; flex-wrap: wrap; }
 .ficha-cab .avatar { width: 52px; height: 52px; border-radius: var(--r-janela); font-size: var(--t-bloco); }
 .ficha-cab .texto { flex: 1 1 220px; min-width: 0; }
 .ficha-cab .nome-ficha { font-size: var(--t-sub); line-height: var(--l-sub); font-weight: 600; margin: 0 0 var(--e-2); overflow-wrap: anywhere; }
@@ -418,6 +418,8 @@ table.ad td.depois { font-weight: 600; color: var(--texto); }
 
 /* #225: a central de avisos, as notificações e o "Instalar" (DEC-179 e DEC-181; o app autenticador saiu, DEC-186) */
 .aviso-linha { align-items: flex-start; }
+/* no celular, os botões do aviso vão para baixo do texto, que fica com a largura toda */
+@media (max-width: 767px) { .aviso-linha > .cresce, .aviso-linha > .direita { flex: 1 1 100%; } .aviso-linha > .direita { flex-direction: row; justify-content: flex-start; } }
 .aviso-texto { margin: var(--e-2) 0 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--texto); }
 .nao-lido .t1 { font-weight: 600; }
 .ponto-novo { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--primaria); margin-right: var(--e-2); vertical-align: middle; }
@@ -2240,6 +2242,11 @@ TELAS.seguranca = async (c, [aba]) => {
     cartao('Aparelhos conectados', null, el('ul', { class: 'lista' }, d.sessoes.map(s => el('li', {}, el('div', { class: 'linha' }, el('div', { class: 'cresce' },
       el('div', { class: 't1', text: s.navegador + (s.esta ? ' (este aparelho)' : '') }), el('div', { class: 't2', text: `entrou ${fmtHora(s.criada_em)} · IP ${s.ip || '?'} · usada ${fmtHora(s.ultimo_uso_em)}` })),
       s.esta ? el('div', { class: 'direita' }, etq('este', 'ok')) : el('div', { class: 'direita' }, btn('Encerrar', async () => { const x = await chamar('encerrar_sessao', { id: s.id }); rapida(x.ok ? 'Sessão encerrada.' : (x.mensagem || 'Não consegui.')); rotear(); }, 'perigo-sec')))))),
+      corpo(el('p', { class: 'mudo peq', text: `A sessão vale 8 horas, ou 30 minutos sem uso.${d.senha_trocada_em ? ' Senha criada ou trocada em ' + fmtHora(d.senha_trocada_em) + '.' : ''} Para trocar a senha, saia e toque em "Esqueci a senha".` }),
+        btn('Sair de todos os aparelhos', async () => {
+          const v = await pedirAcao('sair_todos', {}, { titulo: 'Sair de todos os aparelhos', texto: 'Todas as sessões, inclusive esta, terminam agora, e nenhum aparelho fica lembrado. Chega um aviso em Avisos.', botao: 'Sair de todos', perigo: true });
+          if (!v) return; await chamar('sair_todos', v); lembrancaGuardar(''); guardarSessao(''); entrada('Você saiu de todos os aparelhos.');
+        }, 'perigo-sec'))),
       // Aparelhos lembrados (DEC-109): entram direto, sem a senha e o código. "Esquecer" vale para o próximo uso; "Sair de
       // todos", senha nova e "Sair" (neste aparelho) também esquecem.
       cartao('Aparelhos lembrados', el('span', { class: 'mudo peq', text: '30 dias sem uso, 90 no máximo' }), (d.aparelhos || []).length ? el('ul', { class: 'lista' }, d.aparelhos.map(a => el('li', {}, el('div', { class: 'linha' },
@@ -2249,12 +2256,7 @@ TELAS.seguranca = async (c, [aba]) => {
           const v = await pedirAcao('aparelho_esquecer', { id: a.id }, { titulo: 'Esquecer ' + a.nome, texto: 'Este aparelho volta a entrar com a senha e o código. Chega um aviso em Avisos.', botao: 'Esquecer', perigo: true });
           if (!v) return; const x = await chamar('aparelho_esquecer', v); if (x.ok && d.aparelho_esta === a.id) lembrancaGuardar('');
           rapida(x.ok ? 'Aparelho esquecido.' : (x.mensagem || 'Não consegui.')); rotear();
-        }, 'perigo-sec')))))) : corpo(el('p', { class: 'mudo', text: 'Nenhum aparelho lembrado.' }))),
-      corpo(el('p', { class: 'mudo peq', text: `A sessão vale 8 horas, ou 30 minutos sem uso.${d.senha_trocada_em ? ' Senha criada ou trocada em ' + fmtHora(d.senha_trocada_em) + '.' : ''} Para trocar a senha, saia e toque em "Esqueci a senha".` }),
-        btn('Sair de todos os aparelhos', async () => {
-          const v = await pedirAcao('sair_todos', {}, { titulo: 'Sair de todos os aparelhos', texto: 'Todas as sessões, inclusive esta, terminam agora, e nenhum aparelho fica lembrado. Chega um aviso em Avisos.', botao: 'Sair de todos', perigo: true });
-          if (!v) return; await chamar('sair_todos', v); lembrancaGuardar(''); guardarSessao(''); entrada('Você saiu de todos os aparelhos.');
-        }, 'perigo-sec')))));
+        }, 'perigo-sec')))))) : corpo(el('p', { class: 'mudo', text: 'Nenhum aparelho lembrado.' })))));
 };
 
 TELAS.api = async c => {
@@ -2602,7 +2604,7 @@ TELAS.metricas = async c => {
         el('div', { class: 'cartao kpi ia-mensagens' }, el('div', { class: 'rot', text: 'Mensagens do atendimento no mês' }), el('div', { class: 'val num', text: fmtNum(ci.mensagens_atendimento_mes) }),
           el('div', { class: 'var', text: 'todas as clínicas' }))),
       semPreco.length ? el('div', { class: 'aviso atencao mt' }, icone('alerta'), el('div', { text: 'Sem preço, fora da soma: ' + semPreco.join(', ') + '. Preencha em "Mudar o preço".' })) : null,
-      el('div', { class: 'aviso info mt' }, icone('info'), el('div', { text: ci.aviso || 'Ficam de fora, por enquanto: o áudio e o documento do atendimento e o mini teste do site.' })),
+      el('div', { class: 'aviso info mt' }, icone('info'), el('div', { text: ci.aviso || 'Entra toda a IA: o atendimento das clínicas (com o áudio e o documento), os dois assistentes, o mini teste do site e a volta da reserva.' })),
       ligada('tela_metricas') ? el('div', { class: 'acoes mt' }, btn('Mudar o preço', () => mudarPrecoIa(ci), 'sec')) : null)),
     cartao('Uso do assistente no mês', null, corpo(dados([['Perguntas', fmtNum(uso.perguntas)], ['Propostas', fmtNum(uso.propostas)], ['Confirmadas', fmtNum(uso.confirmadas)]])))));
 };
