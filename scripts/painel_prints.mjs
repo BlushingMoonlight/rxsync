@@ -59,7 +59,7 @@ export function responder(caminho, b) {
   if (caminho !== 'autoedicao') return { ok: true, data: [] };
   switch (b.acao) {
     case 'abrir': return { ok: true, papel: 'dono', editaveis: EDITAVEIS, somenteLeitura: { plano: 'Gestão' }, recursos: RECURSOS, limite_catalogo: 2000, conta: { situacao: '', no_ar: true } };
-    case 'agenda_listar': return { ok: true, data: d.nao_pagas ? [] : AGENDA };
+    case 'agenda_listar': return { ok: true, data: d.nao_pagas || d.sem_lembrete ? [] : AGENDA };
     case 'agenda_chamados': return { ok: true, data: CHAMADOS };
     case 'indicadores': return { ok: true, data: IND };
     case 'agenda_medicos_listar': return { ok: true, data: { modo_medicos: true, funcoes_padrao: { paga_consultorio: false }, medicos: MEDICOS.map(m => ({ ...m, ativo: true, funcoes: {}, tipos: TIPOS[m.id], grade: [{ dia: 1, inicio: '08:00', fim: '17:00' }], consultas_futuras: 12 })) } };

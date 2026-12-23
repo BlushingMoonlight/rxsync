@@ -92,7 +92,10 @@ for (const w of [390, 1024]) {
   const { ctx, page, erros } = await abrir(w, '#hoje');
   await page.locator('#hojeAtencao').getByText('Não deu para carregar').waitFor();
   ok(!/Nada pendente agora/.test(await page.locator('#hojeAtencao').textContent()), `${w} px: sem a lista, Hoje diz que não carregou, e não "Nada pendente agora"`);
-  await page.evaluate(() => { AG.filtro = 'semlembrete'; AG.visao = 'lista'; location.hash = 'agenda'; });
+  await page.evaluate(() => { location.hash = 'agenda'; });
+  if (w < 768) { await page.locator('#calVisao').selectOption('lista'); await page.locator('#agFiltroBtn').click(); }
+  else await page.getByRole('button', { name: 'Lista', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Sem lembrete', exact: true }).click();
   await page.locator('#agLista').getByText('As consultas sem lembrete não carregaram agora.').waitFor();
   ok(!/Nenhuma consulta dos próximos 3 dias/.test(await page.locator('#agLista').textContent()) && !/Sem lembrete \(0\)/.test(await page.locator('body').textContent()), `${w} px: o filtro diz que falhou, sem "nenhuma" nem "(0)"`);
   await foto(page, `agenda-sem-lembrete-falha-${w}.png`);
