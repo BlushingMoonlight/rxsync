@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DiTzWRazdr6dA1vt8FHrcSMtxmtwCVN6v5/4WvXsYnI=' 'self' https://*.googletagmanager.com; style-src 'sha256-07RKemIr6vidk/I/UMQ+o7JtgGd999SO/HciJtwWgyA=' 'sha256-rkEGPq5HkTxsgnoLirISlTknticN3ODUfBPbcIKD6u4=' 'self'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iftfJhPukYwL9EqAIjXeOGaTNT1yIErn1wfzFnsjfaw=' 'self' https://*.googletagmanager.com; style-src 'sha256-dsPv11Q0YLi0Q8IYq9QsIoYytKJqmbqTLaozNCjmXoY=' 'sha256-rkEGPq5HkTxsgnoLirISlTknticN3ODUfBPbcIKD6u4=' 'self'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="only light">
     <meta name="theme-color" content="#FFFFFF">
@@ -387,44 +387,69 @@ input[type=range] { width: 100%; margin-top: 12px; accent-color: var(--primaria)
 
 /* Teste ao vivo */
 .mt-sec { background: var(--superficie-2); }
-.mt-card { background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--r-cartao); overflow: hidden; }
-.mt-card.conversa { max-width: 760px; margin-inline: auto; }
-.mt-form { display: grid; gap: 28px; padding: 24px; }
-@media (min-width: 900px) { .mt-form { grid-template-columns: .8fr 1.2fr; gap: 48px; padding: 40px; } }
-.mt-teste[hidden], .mt-form[hidden] { display: none; }
-.mt-form-txt h3 { font-size: var(--t-destaque); line-height: var(--l-destaque); }
-.mt-passos { display: grid; gap: 14px; margin-top: 18px; }
+.mt-grade { display: grid; gap: 20px; }
+.mt-grade .sec-head { width: 100%; max-width: 620px; margin: 0 auto; }
+.mt-grade .lead { font-size: var(--t-corpo); line-height: var(--l-corpo); margin-top: 10px; }
+.mt-card { background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--r-cartao); overflow: hidden; width: 100%; max-width: 620px; margin-inline: auto; }
+.mt-passos { display: grid; gap: 14px; width: 100%; max-width: 620px; margin: 0 auto; padding: 0; list-style: none; }
 .mt-passos li { display: flex; gap: 12px; color: var(--texto-2); }
 .mt-passos li span { width: 26px; height: 26px; border-radius: 50%; background: var(--primaria-suave); color: var(--primaria); font-weight: 600; font-size: var(--t-peq); display: grid; place-items: center; flex-shrink: 0; }
-.mt-campos { display: grid; gap: 16px; align-content: start; }
-@media (min-width: 640px) { .mt-campos { grid-template-columns: 1fr 1fr; } .mt-largo { grid-column: 1 / -1; } }
-.mt-campos .privac, .mt-campos .erro-form { margin-top: 0; }
+#teste-ao-vivo { scroll-margin-top: 0; padding-top: 24px; }
+/* o botão flutuante do chat é para falar com a RXSync: some enquanto o teste está na tela, para não confundir nem cobrir o "Enviar" */
+.mt-avista .rxc-chat, .mt-avista .rxc-dica { visibility: hidden; }
+@media (min-width: 1024px) {
+  #teste-ao-vivo { padding-top: 64px; }
+  .mt-grade { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); grid-template-rows: auto 1fr; gap: 28px 64px; }
+  .mt-grade .sec-head { grid-area: 1 / 1; } .mt-passos { grid-area: 2 / 1; margin: 0; align-content: start; } .mt-card { grid-area: 1 / 2 / 3 / 3; }
+}
 .caixa-wa { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; font-size: var(--t-2); color: var(--texto-2); cursor: pointer; }
 .caixa-wa input { width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; accent-color: var(--primaria); }
 .caixa-wa .opc { color: var(--texto-2); }
+/* o pedido do contato, dentro da conversa */
+.mt-msgs .mt-contato { align-self: stretch; max-width: none; display: grid; gap: 12px; padding: 14px; white-space: normal; }
+.mt-contato[hidden] { display: none; }
+.mt-contato .privac, .mt-contato .erro-form { margin-top: 0; }
+.mt-contato .mt-para { font-size: var(--t-2); line-height: var(--l-2); color: var(--texto); }
+.mt-contato .mt-link { justify-self: center; }
+@media (min-width: 640px) { .mt-contato .mt-dois { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } }
+@media (max-width: 639px) { .mt-contato .mt-dois { display: grid; gap: 12px; } }
+.mt-aviso { background: var(--atencao-fundo); color: var(--atencao-texto); font-size: var(--t-peq); line-height: var(--l-peq); padding: 7px 14px; display: flex; justify-content: space-between; gap: 12px; }
+.mt-selo { margin-left: auto; padding: 4px 10px; border-radius: var(--r-marcar); background: var(--atencao-fundo); color: var(--atencao-texto); font-size: var(--t-2); line-height: var(--l-2); font-weight: 600; white-space: nowrap; }
+.mt-chat .wa-av { flex-shrink: 0; }
 .mt-chat { display: flex; flex-direction: column; background: var(--superficie-2); position: relative; min-width: 0; }
 .mt-chat .wa-topo { padding: 12px 14px; }
-.mt-cont { margin-left: auto; font-size: var(--t-peq); font-weight: 600; color: var(--primaria); background: var(--primaria-suave); padding: 4px 10px; border-radius: var(--r-capsula); white-space: nowrap; }
-.mt-cont.pouco { background: var(--atencao-fundo); color: var(--atencao-texto); }
-.mt-msgs { height: min(64vh, 560px); min-height: 320px; overflow-y: auto; flex: none; }
+.mt-cont { font-weight: 600; white-space: nowrap; }
+.mt-msgs { height: clamp(230px, 100svh - 540px, 460px); overflow-y: auto; flex: none; }
+/* no pedido do contato, a conversa cresce: nada de rolar por dentro para achar o botão */
+.mt-msgs.pedindo { height: auto; }
+@media (min-width: 1024px) { .mt-msgs { height: clamp(300px, 100svh - 420px, 480px); } }
 .mt-msgs .b { white-space: pre-wrap; word-wrap: break-word; }
 .mt-msgs .b-sis { align-self: center; background: var(--atencao-fundo); border-color: var(--atencao-fundo); color: var(--atencao-texto); font-size: var(--t-peq); max-width: 92%; text-align: center; padding: 6px 10px; }
-.mt-sug { display: flex; gap: 8px; padding: 0 10px 8px; overflow-x: auto; scrollbar-width: none; background: var(--superficie-2); }
+.mt-sug { display: flex; gap: 8px; padding: 8px 10px; overflow-x: auto; scrollbar-width: none; background: var(--superficie-2); }
 .mt-sug::-webkit-scrollbar { display: none; }
-.mt-sug button { flex-shrink: 0; border: 1px solid var(--borda); background: var(--superficie); color: var(--primaria); font-weight: 600; font-size: var(--t-2); padding: 7px 12px; border-radius: var(--r-botao); min-height: 36px; }
+.mt-sug button { flex-shrink: 0; border: 1px solid var(--borda); background: var(--superficie); color: var(--primaria); font-weight: 600; font-size: var(--t-2); padding: 7px 12px; border-radius: var(--r-botao); min-height: 44px; }
 .mt-sug button:hover { background: var(--primaria-suave); }
-.mt-input { border: 0; font: inherit; font-size: var(--t-corpo); color: var(--texto); min-height: 40px; outline: none; }
+.mt-input { border: 0; font: inherit; font-size: var(--t-corpo); color: var(--texto); min-height: 44px; min-width: 0; outline: none; }
 .mt-input:focus-visible { box-shadow: 0 0 0 3px var(--foco); }
+.mt-chat .wa-env { width: 44px; height: 44px; flex-shrink: 0; }
 .wa-env:disabled, .mt-input:disabled { opacity: .55; cursor: not-allowed; }
 .mt-fim { background: var(--superficie); border-top: 1px solid var(--borda); padding: 18px; display: grid; gap: 8px; text-align: center; }
-.mt-fim[hidden], .mt-chat .wa-barra[hidden], .mt-sug[hidden] { display: none; }
+.mt-fim .btn-sec { margin-top: 0; }
+.mt-fim[hidden], .mt-fim [hidden], .mt-chat .wa-barra[hidden], .mt-sug[hidden] { display: none; }
 .mt-fim strong { font-size: var(--t-bloco); }
 .mt-fim p { color: var(--texto-2); font-size: var(--t-2); }
 .mt-fim .btn { margin-top: 6px; }
-.mt-link { background: none; border: 0; color: var(--primaria); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; padding: 6px; font-size: var(--t-2); }
+.mt-link { background: none; border: 0; color: var(--primaria); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 6px; font-size: var(--t-2); cursor: pointer; }
 
 /* o aviso de cookies a partir do iPad: no canto direito, sem cobrir o botão principal do topo (à esquerda) */
 @media (min-width: 768px) { body .rxc-aviso { margin-right: 0; } }
+/* com o teste ao vivo na tela, o aviso não cobre a conversa nem o campo de escrever: no celular ele sobe para cima do cabeçalho;
+   no computador, fica embaixo, na coluna do título. */
+@media (max-width: 1023px) {
+  .mt-avista body .rxc-aviso { top: calc(8px + env(safe-area-inset-top)); bottom: auto; }
+  .mt-avista:has(.rxc-aviso) .mt-card, .mt-avista:has(.rxc-aviso) .mt-msgs .b { scroll-margin-top: 76px; }
+}
+@media (min-width: 1024px) { .mt-avista body .rxc-aviso { left: 12px; right: auto; margin: 0; max-width: min(560px, 40vw); } }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
     </style>
@@ -761,7 +786,7 @@ input[type=range] { width: 100%; margin-top: 12px; accent-color: var(--primaria)
   <div class="wrap">
     <a href="/" class="marca" aria-label="RXSync, página inicial"><span class="marca-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>RXSync</a>
     <nav class="nav" aria-label="Navegação principal">
-      <a href="#teste-ao-vivo">Converse agora</a>
+      <a href="#teste-ao-vivo">Teste a assistente</a>
       <a href="#como-funciona">Como funciona</a>
       <a href="#recursos">O que faz</a>
       <a href="#seguranca">Segurança</a>
@@ -776,7 +801,7 @@ input[type=range] { width: 100%; margin-top: 12px; accent-color: var(--primaria)
     </div>
   </div>
   <div class="menu-m" id="mobile-menu">
-    <a class="item" href="#teste-ao-vivo">Converse agora</a>
+    <a class="item" href="#teste-ao-vivo">Teste a assistente</a>
     <a class="item" href="#como-funciona">Como funciona</a>
     <a class="item" href="#recursos">O que faz</a>
     <a class="item" href="/painel-da-clinica/">O painel da clínica</a>
@@ -803,7 +828,7 @@ input[type=range] { width: 100%; margin-top: 12px; accent-color: var(--primaria)
       <p class="lead">A assistente da RXSync responde valores, convênios e horários e marca a consulta a qualquer hora, também à noite e no fim de semana. Ela manda os lembretes e passa para a sua equipe quem pede uma pessoa.</p>
       <div class="hero-ctas">
         <a href="/contratar.html" class="btn btn-prim btn-lg" data-teste="gestao" data-origem="hero">Testar 7 dias grátis, sem cartão <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
-        <a href="#teste-ao-vivo" class="link-demo" data-cta="hero_testar_assistente">Ou converse com a assistente agora <svg class="ic-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></a>
+        <a href="#teste-ao-vivo" class="link-demo" data-cta="hero_testar_assistente">Ou teste aqui, no papel do paciente <svg class="ic-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></a>
       </div>
       <div class="hero-micro">
         <span><svg class="ic-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Os 7 dias contam a partir do dia em que ela entra no ar</span>
@@ -848,88 +873,74 @@ input[type=range] { width: 100%; margin-top: 12px; accent-color: var(--primaria)
   </ul>
 </div>
 
-<!-- ===================== TESTE AO VIVO (mini teste) =====================
-     Conversa de verdade com a IA, com dados de exemplo da especialidade escolhida.
+<!-- ===================== TESTE AO VIVO =====================
+     A pessoa faz o papel do paciente numa clínica de exemplo só, fixa e inventada (rxsync-sistema DEC-475). A conversa já
+     está aberta; depois da primeira mensagem, entra o pedido do nome e do WhatsApp, e só então a IA responde.
      Backend: workflow 40 do n8n (/webhook/mini-teste-iniciar e /webhook/mini-teste-mensagem). -->
 <section class="sec mt-sec" id="teste-ao-vivo" aria-labelledby="titulo-mt">
-  <div class="wrap">
-    <div class="sec-head centro">
-      <span class="eyebrow"><svg class="ic-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.13-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.13a.5.5 0 0 1 .96 0L14.06 8.5A2 2 0 0 0 15.5 9.94l6.13 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.13a.5.5 0 0 1-.96 0z"/></svg>Teste agora, aqui na página</span>
-      <h2 class="h2" id="titulo-mt">Converse com a assistente como se fosse um paciente da sua clínica.</h2>
-      <p class="lead">Escolha a especialidade e diga o nome da clínica e de quem atende. Em segundos, ela responde, oferece horários e marca a consulta na conversa. Você tem 5 mensagens.</p>
+  <div class="wrap mt-grade">
+    <div class="sec-head">
+      <span class="eyebrow">Teste do produto, aqui na página</span>
+      <h2 class="h2" id="titulo-mt">Faça o papel do paciente e teste a assistente.</h2>
+      <p class="lead">Quem responde é a IA que a RXSync põe no WhatsApp das clínicas, não a nossa equipe.</p>
     </div>
 
     <div class="mt-card">
-      <!-- Etapa 1: dados da clínica -->
-      <form id="mtForm" class="mt-form" novalidate>
-        <input type="text" id="mt_empresa_site" tabindex="-1" autocomplete="off" aria-hidden="true" class="isca">
-        <div class="mt-form-txt">
-          <h3>Monte sua clínica de teste</h3>
-          <ul class="mt-passos">
-            <li><span>1</span>Preencha os dados.</li>
-            <li><span>2</span>Escreva como um paciente: pergunte o valor, o convênio ou peça para marcar.</li>
-            <li><span>3</span>Veja a assistente marcar a consulta.</li>
-          </ul>
+      <div class="mt-chat">
+        <div class="wa-topo">
+          <span class="wa-av" aria-hidden="true">VM</span>
+          <div><div class="wa-nome">Clínica Vila Modelo</div><div class="wa-sub">clínica de exemplo</div></div>
+          <span class="mt-selo">Teste</span>
         </div>
-        <div class="mt-campos">
-          <div class="campo"><label for="mt_especialidade">Especialidade</label>
-            <select id="mt_especialidade" required>
-              <option value="" selected>Selecione</option>
-              <option value="clinica_geral">Clínica geral</option>
-              <option value="cardiologia">Cardiologia</option>
-              <option value="dermatologia">Dermatologia</option>
-              <option value="endocrinologia">Endocrinologia</option>
-              <option value="estetica">Estética</option>
-              <option value="fisioterapia">Fisioterapia</option>
-              <option value="ginecologia">Ginecologia e obstetrícia</option>
-              <option value="nutricao">Nutrição</option>
-              <option value="odontologia">Odontologia</option>
-              <option value="oftalmologia">Oftalmologia</option>
-              <option value="ortopedia">Ortopedia</option>
-              <option value="pediatria">Pediatria</option>
-              <option value="psicologia">Psicologia</option>
-              <option value="psiquiatria">Psiquiatria</option>
-            </select></div>
-          <div class="campo"><label for="mt_clinica">Nome da clínica</label><input type="text" id="mt_clinica" maxlength="80" autocomplete="organization" placeholder="Ex.: Clínica Bem Estar"></div>
-          <div class="campo mt-largo"><label for="mt_profissionais">Quem atende</label><input type="text" id="mt_profissionais" maxlength="140" placeholder="Ex.: Dra. Ana Souza, Dr. Paulo Lima"><small>Até 3 nomes, separados por vírgula. Se for só você, coloque o seu.</small></div>
-          <div class="campo mt-largo"><label for="mt_telefone">Seu WhatsApp</label><input type="tel" id="mt_telefone" autocomplete="tel" inputmode="tel" placeholder="(48) 99999-9999"></div>
-          <label class="caixa-wa mt-largo"><input type="checkbox" id="mt_aceite_whatsapp"><span>Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pela assistente virtual dela. <span class="opc">(opcional)</span></span></label>
-          <p id="mtErro" class="erro-form hidden mt-largo" role="alert"></p>
-          <button type="submit" id="mtBtn" class="btn btn-prim btn-lg btn-full mt-largo">Começar a conversa <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
-          <p class="privac mt-largo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Usamos seu WhatsApp só para falar com você sobre o teste. Valores, convênios e agenda são de exemplo. Veja a <a href="/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</span></p>
-        </div>
-      </form>
-
-      <!-- Etapa 2: a conversa -->
-      <div id="mtTeste" class="mt-teste" hidden>
-        <div class="mt-chat">
-          <div class="wa-topo">
-            <span class="wa-av" id="mtAv">CL</span>
-            <div><div class="wa-nome" id="mtNome">Clínica</div><div class="wa-sub" id="mtSub">assistente virtual</div></div>
-            <span class="mt-cont" id="mtCont" aria-live="polite">5 mensagens</span>
-          </div>
-          <div class="wa-corpo mt-msgs" id="mtMsgs" aria-live="polite">
-            <span class="wa-dia">Teste</span>
-          </div>
-          <div class="mt-sug" id="mtSug">
-            <button type="button" data-sug="Quero marcar uma consulta">Quero marcar uma consulta</button>
-            <button type="button" data-sug="Quanto custa a consulta?">Quanto custa a consulta?</button>
-            <button type="button" data-sug="Vocês atendem convênio?">Vocês atendem convênio?</button>
-          </div>
-          <form class="wa-barra" id="mtEnvio">
-            <label for="mtTexto" class="sr">Sua mensagem</label>
-            <input type="text" id="mtTexto" class="wa-campo mt-input" maxlength="500" autocomplete="off" placeholder="Escreva como se fosse um paciente">
-            <button type="submit" class="wa-env" id="mtEnv" aria-label="Enviar"><svg class="ic-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button>
+        <p class="mt-aviso"><span>Você é o paciente. Consulta de exemplo.</span> <span class="mt-cont" id="mtCont" aria-live="polite">5 mensagens</span></p>
+        <div class="wa-corpo mt-msgs" id="mtMsgs" role="log" aria-label="Conversa de teste" tabindex="0">
+          <div class="b b-in">Oi! Sou a assistente virtual da Clínica Vila Modelo. O que você quer marcar? Pode ser odontologia, pediatria, fisioterapia ou outra especialidade.</div>
+          <form class="b b-in mt-contato" id="mtContato" aria-label="Seu nome e WhatsApp" novalidate hidden>
+            <input type="text" id="mt_empresa_site" tabindex="-1" autocomplete="off" aria-hidden="true" class="isca">
+            <p class="mt-para"><strong>Para que serve:</strong> a RXSync fala com você sobre este teste e a RXSync. O teste só continua com o nome, o WhatsApp e o aceite. Para parar depois, responda “pare”.</p>
+            <div class="mt-dois">
+              <div class="campo"><label for="mt_nome">Seu nome</label><input type="text" id="mt_nome" maxlength="60" autocomplete="name"></div>
+              <div class="campo"><label for="mt_telefone">Seu WhatsApp, com DDD</label><input type="tel" id="mt_telefone" maxlength="20" autocomplete="tel-national" inputmode="tel" placeholder="(48) 99999-9999"></div>
+            </div>
+            <label class="caixa-wa"><input type="checkbox" id="mt_aceite_whatsapp"><span>Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pela assistente virtual dela.</span></label>
+            <p id="mtErro" class="erro-form hidden" role="alert"></p>
+            <button type="submit" id="mtBtn" class="btn btn-prim btn-full">Continuar o teste</button>
+            <button type="button" id="mtRecusar" class="mt-link">Prefiro não informar</button>
+            <p class="privac"><span>Não escreva dados de saúde de verdade. O teste é apagado em até 90 dias. Veja a <a href="/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</span></p>
           </form>
-          <div class="mt-fim" id="mtFim" hidden>
+        </div>
+        <div class="mt-sug" id="mtSug" role="group" aria-label="Sugestões para começar">
+          <button type="button">Quero marcar um dentista</button>
+          <button type="button">Preciso de pediatra</button>
+          <button type="button">Quero fazer fisioterapia</button>
+          <button type="button">Vocês atendem convênio?</button>
+        </div>
+        <form class="wa-barra" id="mtEnvio">
+          <label for="mtTexto" class="sr">Sua mensagem, como paciente</label>
+          <input type="text" id="mtTexto" class="wa-campo mt-input" maxlength="500" autocomplete="off" enterkeyhint="send" placeholder="Escreva como paciente">
+          <button type="submit" class="wa-env" id="mtEnv" aria-label="Enviar"><svg class="ic-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button>
+        </form>
+        <div class="mt-fim" id="mtFim" hidden>
+          <div id="mtFimTeste">
             <strong>Gostou? Coloque a assistente no WhatsApp da sua clínica.</strong>
             <p>Com os seus horários, valores e convênios, por 7 dias grátis, sem cartão.</p>
             <a href="/contratar.html" class="btn btn-prim btn-full" data-teste="gestao" data-origem="mini_teste">Começar 7 dias grátis</a>
             <button type="button" class="mt-link" data-form-plano="">Prefiro falar com uma pessoa</button>
+            <button type="button" class="mt-link" id="mtOutro">Fazer outro teste</button>
+          </div>
+          <div id="mtFimRecusa" hidden>
+            <button type="button" class="btn btn-sec btn-full" id="mtVoltar">Informar e continuar o teste</button>
+            <a href="/painel-da-clinica/" class="btn btn-sec btn-full" data-cta="mini_teste_ver_painel">Ver o painel por dentro</a>
           </div>
         </div>
       </div>
     </div>
+
+    <ol class="mt-passos" aria-label="Como fazer o teste">
+      <li><span>1</span>Diga o que quer marcar ou toque numa sugestão.</li>
+      <li><span>2</span>Informe o seu nome e o seu WhatsApp, ali na conversa.</li>
+      <li><span>3</span>Escolha um horário e veja a assistente marcar. São 5 mensagens, com valores e agenda de exemplo.</li>
+    </ol>
   </div>
 </section>
 
@@ -1435,7 +1446,7 @@ input[type=range] { width: 100%; margin-top: 12px; accent-color: var(--primaria)
       <div>
         <h4>Navegação</h4>
         <ul>
-          <li><a href="#teste-ao-vivo">Converse agora</a></li>
+          <li><a href="#teste-ao-vivo">Teste a assistente</a></li>
           <li><a href="#como-funciona">Como funciona</a></li>
           <li><a href="#recursos">O que faz</a></li>
           <li><a href="/painel-da-clinica/">O painel da clínica</a></li>
@@ -1592,8 +1603,6 @@ input[type=range] { width: 100%; margin-top: 12px; accent-color: var(--primaria)
     document.querySelectorAll('button[data-ciclo]').forEach(function (b) {
         b.addEventListener('click', function () { setCiclo(b.dataset.ciclo); });
     });
-    document.getElementById('mtForm').addEventListener('submit', mtIniciar);
-    document.getElementById('mtEnvio').addEventListener('submit', mtEnviar);
     document.getElementById('formDemo').addEventListener('submit', enviarFormDemo);
 
     // ===================== MENU NO CELULAR =====================
@@ -1825,142 +1834,221 @@ input[type=range] { width: 100%; margin-top: 12px; accent-color: var(--primaria)
     })();
 
     // ===================== TESTE AO VIVO (mini teste) =====================
-    // Conversa de verdade com a IA, limitada a 5 mensagens. Backend: workflow 40 do n8n.
+    // Conversa de verdade com a IA, no papel do paciente, limitada a 5 mensagens. Backend: workflow 40 do n8n.
+    // A primeira mensagem só sai do navegador depois do nome, do WhatsApp e do aceite (rxsync-sistema DEC-475). A conversa
+    // fica na aba (sessionStorage), para quem recarrega a página continuar de onde parou; o servidor a aceita por 6 horas.
     // O cabeçalho x-rxsync-origem só filtra robôs simples (ele está neste código público); a proteção são os limites no servidor.
-    var MT_API = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/';
-    var mt = { sessao: null, restantes: 5, agendamento: null, enviando: false };
+    (function () {
+        var API = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/', GUARDADO = 'rx_teste';
+        var el = function (id) { return document.getElementById(id); };
+        var caixa = el('mtMsgs'), campo = el('mtTexto'), contato = el('mtContato');
+        var mt = { sessao: null, restantes: 5, falas: [] }, primeira = '', enviando = false, contou = false, jaTestou = false;
+        // Antes do contato, a resposta tem de vir daqui, na hora e sem pedir nada; depois dele também: nem a internet precisa funcionar.
+        // URGÊNCIA: início. O mesmo trecho mora na página inicial do rxsync e no workflow 40: mudou aqui, mude lá e rode os casos
+        // (scripts/urgencia_casos.json, nos dois). Na dúvida, avisa: o texto fixo a mais incomoda pouco; a menos, pode custar uma vida.
+        const URG_NORMAL = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/([a-z])\1{2,}/g, '$1')
+          .replace(/[^a-z0-9,.;:!?\n]+/g, ' ').replace(/\bqro\b/g, 'quero').replace(/\bq\b/g, 'que').replace(/\bn\b/g, 'nao').replace(/\b(to|tou)\b/g, 'estou').replace(/\bta\b/g, 'esta');
+        // O que parece urgência e não é: a negação, o que já passou e o jeito de falar. Sai antes da conferência.
+        const URG_COMUM = [
+          /\b(nao|nunca|sem|nem)( (tenho|tive|teve|tem|sinto|senti|sentiu|estou|esta|com|sentindo|nenhum|nenhuma|mais|ter|houve)){0,3} (dor (forte )?no peito|falta de ar|desmai\w*|convuls\w*|sangramento)\b(?!( \w+){0,2} (assim|igual|como|tao|dess[ea]|agora))/g,
+          /\b(medo|receio|pavor|panico) de (desmaiar|morrer|infartar|engasgar|ter (um |uma )?\w+)/g,
+          /\b(depois|apos|pos|recuperacao|reabilitacao|sequelas?|historico|prevencao|prevenir|evitar|remedio (para|pra|contra))( (de|do|da|um|uma|o|a|que|tive|teve|sofri|sofreu|ter)){0,4} (avc|infart\w*|enfart\w*|derrame|convuls\w*|desmai\w*)/g,
+          /\b(teve|tive|sofreu|sofri)( (um|uma|o))? (avc|infarto|enfarto|derrame|convulsao)( \w+)?,?( \w+){0,3} (anos?|mes|meses|semanas|semana passada|(19|20)\d\d|quando era)\b/g,
+          /\bderrame (articular|ocular|pleural|no (joelho|olho|tornozelo|ombro|cotovelo|quadril))/g,
+          /\b(peito do pe|bico do peito|ar (condicionado|livre))\b/g,
+          /\brespir\w+ (bem |direito )?(pelo|pela|por (um|uma)) \w+/g,
+          /\bmorr(er|endo|i) de (rir|vergonha|medo|saudades?|fome|sono|calor|frio|cansaco|raiva|curiosidade|inveja|amores|tedio|vontade|velh\w+)/g, /\bmorrendo de (?=dor)/g, /\bremedios? que (o|a) \w+ (passou|receitou|mandou|indicou)/g,
+          /\b(se|me) matar de (trabalhar|estudar|treinar|rir|correr|tanto)/g,
+          /\bviver (com|de|sem|usando) (oculos|lentes?|aparelho|dentadura|protese|espinhas?|acne|manchas?|cravos|caspa)/g,
+        ];
+        const URG_SINAIS = [
+          // o coração e o ar
+          /\b(dor|dores|doendo|doi|pressao|aperto|pontadas?|queimacao|peso)( \w+){0,4} (no|do|meu|seu) (meu |lado esquerdo do )?peito\b/,
+          /\bpeito( \w+){0,3} (doendo|doi|apertad\w|apertando|dolorido)/,
+          /\bfalta(ndo)?( (de|o|me|muito))* ar\b/, /\bsem (ar|folego)\b/,
+          /\b(nao|num|mal|sem|para(r|ram|ndo|do)? de|parou de|dificuldade( (para|pra|de|em))?|dificil)( \w+){0,3} respir(ar|a|o|ando|ei|ou)\b/, /\brespirando (mal|com dificuldade)/,
+          /\b(sufoc(ad[oa]|ando)|asfixi\w+|engasg(ad[oa]|ou|ando|uei|aram))\b/, /\bafog(ad[oa]|ando|ou)\b(?! (em|no|na|de) )/,
+          /\b(infart|enfart)(o|ad[oa]|ando|ou|ei|e)\b/, /\bataque( do)? (cardiaco|coracao)/, /\bparada (cardiaca|respiratoria)/, /\bcoracao (parou|parando|esta parando)/,
+          // a cabeça e a consciência
+          /\bdesmai(o|ou|ei|a|ar|ando|ad[oa])\b/, /\bdesacordad[oa]|desfalec\w+/, /\b(esta|ficou|ficando|caiu|continua) inconsciente/, /\bperd(eu|i|endo|a)( (a|da|de|os))* (consciencia|sentidos)/,
+          /\bnao (esta )?(acorda|acordando|reage|reagindo|volta a si)\b(?! (cedo|tarde|a noite|de noite|de madrugada))/,
+          /\bconvuls(ao|oes|ionando|ionou|iva)\b/, /\bavc\b/, /\bderrame\b/, /\b(boca|rosto|cara)( \w+){0,2} (esta|ficou|ficando) tort[oa]|\b(boca|rosto) tort[oa]/, /\bfala(ndo)? (esta |ficou )?enrolad[oa]/, /\bpior dor de cabeca/,
+          // o sangue, o veneno e o acidente
+          /\bsangra(ndo|mento)?( \w+){0,3} (muito|forte|intenso|demais|sem parar|nao para|abundante|grave)\b/, /\b(muito|bastante|perdendo|perdeu|vomit\w+|tossindo|cuspindo)( \w+)? (sangue|sangramento)\b/,
+          /\bnao para de sangrar/, /\bhemorragia/, /\boverdose/, /\benvenen\w+/, /\bremedios? demais/,
+          /\b(tomei|tomou|engoli|engoliu|ingeri|ingeriu)( \w+){0,2} (muit\w+|vari\w+|monte|punhado|dezenas|todos|\d{2,})( \w+){0,2} (remedios?|comprimidos?|pilulas?|calmantes?)/,
+          /\b(tomei|tomou|engoli|engoliu)( \w+){0,2} (cartela|caixa|frasco|vidro)( \w+){0,3} (inteir[oa]|tod[oa]|remedios?|comprimidos?)/,
+          /\b(tomei|tomou|bebi|bebeu|engoli|engoliu)( \w+){0,2} (veneno|chumbinho|agua sanitaria|soda caustica|desinfetante|detergente|produto de limpeza|pilha|bateria)/,
+          /\bana(filat|filax)\w+/, /\b(garganta|lingua|rosto|boca|labios?)( \w+)? (inchando|fechando|fechou|inchou)/, /\b(boca|labios?|rosto)( \w+){0,2} rox/, /\b(escorpiao|cobra)( me| o| a)? (picou|mordeu)|picad[oa] (de|por)( \w+)? (escorpiao|cobra)/,
+          /\b(levei|levou|tomei|tomou) (um |uma )?(tiro|facada|choque eletrico)/, /\bpassando (muito )?mal\b/, /\bbolsa (estourou|rompeu)|\b(estourou|rompeu) a bolsa|\bentr(ei|ou|ando) em trabalho de parto/, /\b(chama|chamar|chamem|preciso de|manda|mandem)( \w+){0,2} (ambulancia|samu)/,
+          // a vida
+          /\bsuicid/, /\b(me|se) matar\b|\bme mato\b|\bmatar me\b/, /\b(quero|queria|quer|querendo|querer|vontade de|desejo de|pens\w+ em|pensamentos? de|prefiro|preferia|melhor|deveria|vou|vai) (so |mesmo |ate )?morrer\b/, /\b(estou|esta) morrendo\b/,
+          /\bnao (quero|queria|aguento|consigo|suporto|posso|sei)( mais)? (viver|existir)\b(?! (bem|melhor)\b| com (essa |esta |tanta )?dor (de|no|na|nos|nas) )/, /\b(nao|sem|perdi)( \w+){0,3} vontade de viver/, /\bnao vale( mais)?( a pena)? viver/, /\b(cansei|cansad[oa]|desist\w+) (de|da) (viver|vida|minha vida)\b/, /\bnao (quero|queria)( mais)? (acordar( mais| nunca)|estar (viv[oa]|aqui)|ter nascido|continuar viv[oa])/,
+          /\b(tirar|tirando|acabar com|dar fim)( a| na)? (minha|propria|sua) (propria )?vida/, /\bacabar com tudo\b/, /\bvontade de sumir\b(?! com)|\bsumir (do mundo|de vez|para sempre|pra sempre)/, /\b(quero|queria) sumir\b(?=\s*($|[,.;!?\n]))/,
+          /\b(quero|queria|vontade de|pens\w+ em|pensamentos? de) me (machucar|cortar|ferir)/, /\b(estou|ando|fico|voltei a) me (machucando|cortar|cortando|ferindo|mutil\w+)/, /\bcort\w+( \w+)? pulsos?/, /\b(automutil|autoles)\w+/, /\b(me|se) (enforcar|jogar (da|do|de|na frente))\b|\bpular d[aoe]( \w+)? (ponte|janela|predio|viaduto)/,
+        ];
+        const ehUrgente = t => { let s = URG_NORMAL(t); for (const r of URG_COMUM) s = s.replace(r, ' ; '); return URG_SINAIS.some(r => r.test(s)); };
+        const SOCORRO = 'Se isso está acontecendo agora, ligue 192 (SAMU) ou vá ao pronto-socorro mais próximo. Se você pensa em se machucar, ligue 188 (CVV), a qualquer hora. Este é um teste: ninguém da saúde acompanha esta conversa.';
+        // URGÊNCIA: fim.
 
-    function mtPost(rota, dados) {
-        return fetch(MT_API + rota, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'x-rxsync-origem': 'rxsync-site-2026' },
-            body: JSON.stringify(dados)
-        }).then(function (r) { return r.json().catch(function () { return {}; }); });
-    }
-    function mtEl(id) { return document.getElementById(id); }
-    function mtErro(msg) { var e = mtEl('mtErro'); e.textContent = msg; e.classList.remove('hidden'); }
-
-    async function mtIniciar(ev) {
-        ev.preventDefault();
-        var v = function (id) { return (mtEl(id) || {}).value || ''; };
-        mtEl('mtErro').classList.add('hidden');
-        if (v('mt_empresa_site').trim()) return false;
-        var falta = [['mt_especialidade', 'especialidade'], ['mt_clinica', 'nome da clínica'], ['mt_profissionais', 'quem atende'], ['mt_telefone', 'seu WhatsApp']]
-            .filter(function (c) { return !v(c[0]).trim(); });
-        if (falta.length) { var nomes = falta.map(function (c) { return c[1]; }); mtErro('Falta preencher: ' + (nomes.length > 1 ? nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1] : nomes[0]) + '.'); mtEl(falta[0][0]).focus(); return false; }
-        if (v('mt_telefone').replace(/\D/g, '').length < 10) { mtErro('Confira o WhatsApp: informe o DDD e o número.'); mtEl('mt_telefone').focus(); return false; }
-
-        var btn = mtEl('mtBtn'), txt = btn.innerHTML;
-        btn.disabled = true; btn.innerHTML = 'Preparando a sua assistente…';
-        try {
-            var d = await mtPost('mini-teste-iniciar', {
-                especialidade: v('mt_especialidade'), clinica: v('mt_clinica').trim(), profissionais: v('mt_profissionais').trim(),
-                telefone: v('mt_telefone'), empresa_site: v('mt_empresa_site'), pagina: (window.rxPagina ? window.rxPagina() : location.origin + location.pathname),
-                aceite_whatsapp: mtEl('mt_aceite_whatsapp').checked
-            });
-            if (!d.ok) throw new Error(d.mensagem || 'Não conseguimos começar o teste agora. Tente de novo em instantes.');
-            mt.sessao = d.sessao; mt.restantes = d.restantes;
-            evento('mini_teste_inicio', { 'especialidade': v('mt_especialidade') });
-            // O mini teste é só mini_teste_inicio; o generate_lead fica para o formulário (rxsync-sistema DEC-191).
-            mtAbrir(d);
-        } catch (e) {
-            mtErro(e.message || 'Não conseguimos começar o teste agora. Tente de novo em instantes.');
-            btn.disabled = false; btn.innerHTML = txt;
+        function postar(rota, dados) {
+            return fetch(API + rota, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'x-rxsync-origem': 'rxsync-site-2026' },
+                body: JSON.stringify(dados)
+            }).then(function (r) { return r.json().catch(function () { return {}; }); });
         }
-        return false;
-    }
-
-    function mtAbrir(d) {
-        var nome = d.clinica || 'Clínica';
-        mtEl('mtNome').textContent = nome;
-        mtEl('mtSub').textContent = 'assistente virtual · ' + (d.especialidade || '');
-        mtEl('mtAv').textContent = nome.replace(/^(cl[ií]nica|consult[óo]rio|centro)\s+(de\s+|do\s+|da\s+)?/i, '').split(/\s+/).slice(0, 2).map(function (p) { return p.charAt(0); }).join('').toUpperCase() || 'CL';
-        mtEl('mtForm').hidden = true;
-        mtEl('mtTeste').hidden = false;
-        mtEl('mtTeste').closest('.mt-card').classList.add('conversa');
-        mtContador();
-        mtSistema('Escreva como se fosse um paciente da ' + nome + '. Você tem 5 mensagens.');
-        document.querySelectorAll('#mtSug [data-sug]').forEach(function (b) {
-            b.addEventListener('click', function () { mtEl('mtTexto').value = b.dataset.sug; mtEnviar(); });
-        });
-        mtEl('teste-ao-vivo').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        setTimeout(function () { mtEl('mtTexto').focus({ preventScroll: true }); }, 500);
-    }
-
-    function mtContador() {
-        var c = mtEl('mtCont');
-        c.textContent = mt.restantes === 1 ? '1 mensagem' : mt.restantes + ' mensagens';
-        c.classList.toggle('pouco', mt.restantes <= 2);
-    }
-
-    function mtBalao(texto, tipo) {
-        var box = mtEl('mtMsgs');
-        var b = document.createElement('div');
-        b.className = 'b ' + (tipo === 'eu' ? 'b-out' : tipo === 'sis' ? 'b-sis' : 'b-in');
-        b.textContent = texto;
-        if (tipo !== 'sis') {
-            var h = document.createElement('small');
-            h.textContent = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-            b.appendChild(h);
+        function guardar() { try { if (mt.sessao) sessionStorage.setItem(GUARDADO, JSON.stringify(mt)); else sessionStorage.removeItem(GUARDADO); } catch (e) { /* sem espaço na aba: segue sem guardar */ } }
+        function descer() { caixa.scrollTop = caixa.scrollHeight; }
+        function desenhar(f) {
+            var b = document.createElement('div');
+            b.className = 'b ' + (f.q === 'eu' ? 'b-out' : f.q === 'sis' ? 'b-sis' : 'b-in');
+            b.textContent = f.t;
+            if (f.h) { var h = document.createElement('small'); h.textContent = f.h; b.appendChild(h); }
+            caixa.insertBefore(b, contato);
+            descer();
         }
-        box.appendChild(b);
-        box.scrollTop = box.scrollHeight;
-        return b;
-    }
-    function mtSistema(t) { return mtBalao(t, 'sis'); }
+        function falar(quem, texto) {
+            var f = { q: quem, t: texto, h: quem === 'sis' ? '' : new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) };
+            mt.falas.push(f); desenhar(f); guardar();
+        }
+        function digitando(on) {
+            var d = el('mtDigit');
+            if (on && !d) { d = document.createElement('div'); d.id = 'mtDigit'; d.className = 'digitando'; d.style.display = 'flex'; d.innerHTML = '<i></i><i></i><i></i>'; caixa.insertBefore(d, contato); descer(); }
+            if (!on && d) d.remove();
+        }
+        function contador() {
+            var c = el('mtCont');
+            c.textContent = mt.restantes === 1 ? '1 mensagem' : mt.restantes + ' mensagens';
+        }
+        // Uma parte de cada vez embaixo da conversa: 'escrever', 'contato' (o pedido está na conversa), 'fim' ou 'recusa'.
+        function etapa(e) {
+            el('mtEnvio').hidden = e !== 'escrever';
+            el('mtSug').hidden = e !== 'escrever' || !!mt.sessao;
+            contato.hidden = e !== 'contato';
+            el('mtFim').hidden = e !== 'fim' && e !== 'recusa';
+            el('mtFimTeste').hidden = e !== 'fim';
+            el('mtFimRecusa').hidden = e !== 'recusa';
+            caixa.classList.toggle('pedindo', e === 'contato');
+            contador();
+            descer();
+        }
+        function erro(msg, foco) { var e = el('mtErro'); e.textContent = msg; e.classList.remove('hidden'); if (foco) el(foco).focus(); }
 
-    function mtDigitando(on) {
-        var box = mtEl('mtMsgs'), d = mtEl('mtDigit');
-        if (on && !d) { d = document.createElement('div'); d.id = 'mtDigit'; d.className = 'digitando'; d.style.display = 'flex'; d.innerHTML = '<i></i><i></i><i></i>'; box.appendChild(d); box.scrollTop = box.scrollHeight; }
-        if (!on && d) d.remove();
-    }
-
-    async function mtEnviar(ev) {
-        if (ev) ev.preventDefault();
-        var campo = mtEl('mtTexto');
-        var texto = campo.value.trim();
-        if (!texto || mt.enviando || !mt.sessao || mt.restantes <= 0) return false;
-        mt.enviando = true; campo.value = ''; mtEl('mtEnv').disabled = true;
-        mtEl('mtSug').hidden = true;
-        mtBalao(texto, 'eu');
-        mtDigitando(true);
-        try {
-            var d = await mtPost('mini-teste-mensagem', { sessao: mt.sessao, mensagem: texto });
-            mtDigitando(false);
-            if (!d.ok) {
-                if (d.limite) { mt.restantes = 0; mtFim(); }
-                else { mtSistema(d.mensagem || 'Não deu para enviar agora. Tente de novo.'); campo.value = texto; }
-                if (d.expirou) { mt.restantes = 0; mtEl('mtTexto').disabled = true; }
-            } else {
-                mtBalao(d.resposta, 'ia');
-                mt.restantes = typeof d.restantes === 'number' ? d.restantes : mt.restantes - 1;
-                evento('mini_teste_mensagem', { 'restantes': mt.restantes });
-                if (d.agendamento && d.novo_agendamento) mtMarcar(d.agendamento);
-                if (mt.restantes <= 0) { evento('mini_teste_limite', { 'agendou': !!mt.agendamento }); mtFim(); }
+        // ---- a mensagem da pessoa
+        function enviar(texto) {
+            texto = texto.trim();
+            if (!texto || enviando || mt.restantes <= 0) return;
+            campo.value = '';
+            falar('eu', texto);
+            if (!mt.sessao && !contou) { contou = true; evento('mini_teste_primeira_mensagem'); }
+            if (ehUrgente(texto)) {
+                falar('ia', SOCORRO);
+                falar('sis', 'Se era só para testar, escreva o que você quer marcar.');
+                return;
             }
-        } catch (e) {
-            mtDigitando(false);
-            mtSistema('Sem conexão agora. Confira a internet e tente de novo.');
-            campo.value = texto;
+            if (mt.sessao) { responder(texto); return; }
+            primeira = texto;
+            falar('ia', 'Certo, já vejo isso para você. Antes, me diz o seu nome e o seu WhatsApp?');
+            etapa('contato');
+            contato.previousElementSibling.scrollIntoView({ block: 'start' });
         }
-        mtContador();
-        mt.enviando = false;
-        if (mt.restantes > 0) { mtEl('mtEnv').disabled = false; campo.focus({ preventScroll: true }); }
-        return false;
-    }
 
-    function mtFim() {
-        mtEl('mtEnvio').hidden = true;
-        mtEl('mtSug').hidden = true;
-        mtEl('mtFim').hidden = false;
-        mtContador();
-    }
+        async function responder(texto) {
+            enviando = true; el('mtEnv').disabled = true;
+            digitando(true);
+            var d;
+            try { d = await postar('mini-teste-mensagem', { sessao: mt.sessao, mensagem: texto }); }
+            catch (e) { d = { mensagem: 'Sem conexão agora. Confira a internet e mande de novo.' }; }
+            digitando(false);
+            enviando = false; el('mtEnv').disabled = false;
+            if (d.ok) {
+                mt.restantes = typeof d.restantes === 'number' ? d.restantes : mt.restantes - 1;
+                falar('ia', d.resposta);
+                evento('mini_teste_mensagem', { 'restantes': mt.restantes });
+                if (d.agendamento && d.novo_agendamento) { mt.marcou = true; evento('mini_teste_agendou', { 'especialidade': d.especialidade || '' }); }
+                if (mt.restantes <= 0) evento('mini_teste_limite', { 'agendou': !!mt.marcou });
+            } else if (d.limite) {
+                mt.restantes = 0;
+                falar('sis', d.mensagem || 'As mensagens deste teste acabaram.');
+            } else if (d.expirou) {
+                // Passou das 6 horas: começa outro, com o contato pedido de novo.
+                mt.sessao = null; mt.restantes = 5; mt.marcou = false; jaTestou = true; primeira = texto;
+                falar('sis', 'O teste anterior passou de 6 horas e venceu. Para começar outro, confirme o seu nome e o seu WhatsApp.');
+                etapa('contato');
+                contato.previousElementSibling.scrollIntoView({ block: 'start' });
+                return;
+            } else {
+                falar('sis', d.mensagem || 'Não deu para enviar agora. Mande de novo.');
+                campo.value = texto;
+            }
+            guardar();
+            etapa(mt.restantes > 0 ? 'escrever' : 'fim');
+            if (mt.restantes > 0) campo.focus({ preventScroll: true });
+        }
 
-    // A consulta marcada fica só na conversa (a resposta da assistente confirma); aqui só conta para a medição.
-    function mtMarcar(a) {
-        mt.agendamento = a;
-        evento('mini_teste_agendou', { 'especialidade': (mtEl('mt_especialidade') || {}).value || '' });
-    }
+        // ---- o nome e o WhatsApp, na conversa
+        async function iniciar(ev) {
+            ev.preventDefault();
+            el('mtErro').classList.add('hidden');
+            if (enviando || el('mt_empresa_site').value.trim()) return;
+            var nome = el('mt_nome').value.trim(), fone = el('mt_telefone').value.replace(/\D/g, '');
+            if (fone.length >= 12 && fone.slice(0, 2) === '55') fone = fone.slice(2);
+            if (!/[a-zà-ÿ].*[a-zà-ÿ]/i.test(nome)) return erro('Escreva o seu nome.', 'mt_nome');
+            if (!/^[1-9][1-9](9\d{8}|[2-5]\d{7})$/.test(fone) || /(\d)\1{7}$/.test(fone)) return erro('Esse número não parece um WhatsApp com DDD. Confira, como em (48) 99999-9999.', 'mt_telefone');
+            if (!el('mt_aceite_whatsapp').checked) return erro('Para continuar, marque a caixa do WhatsApp. Se não quiser, toque em “Prefiro não informar”.', 'mt_aceite_whatsapp');
+            var btn = el('mtBtn'), d;
+            enviando = true; btn.disabled = true; btn.textContent = 'Só um instante…';
+            try {
+                d = await postar('mini-teste-iniciar', { nome: nome, telefone: fone, aceite_whatsapp: true, versao_politica: '2026-12-v42', empresa_site: '',
+                    pagina: (window.rxPagina ? window.rxPagina() : location.origin + location.pathname) });
+            } catch (e) { d = { mensagem: 'Sem conexão agora. Confira a internet e tente de novo.' }; }
+            enviando = false; btn.disabled = false; btn.textContent = 'Continuar o teste';
+            if (d.ok) {
+                mt.sessao = d.sessao; mt.restantes = d.restantes;
+                evento('mini_teste_inicio');   // o generate_lead fica para o formulário (rxsync-sistema DEC-191)
+                falar('eu', nome + ', ' + '(' + fone.slice(0, 2) + ') ' + fone.slice(2, -4) + '-' + fone.slice(-4));
+                etapa('escrever');
+                caixa.parentNode.scrollIntoView({ block: 'nearest' });
+                responder(primeira);
+            } else if (d.limite) {
+                falar('sis', d.mensagem);
+                etapa('fim');
+            } else erro(d.mensagem || 'Não conseguimos continuar agora. Tente de novo em instantes.');
+        }
+        function recusar() {
+            evento('mini_teste_recusou');
+            falar('ia', jaTestou ? 'Tudo bem. Sem o contato, não começa outro teste. A conversa do anterior fica guardada por até 90 dias; para apagar antes, escreva para contato@rxsync.com.br.'
+                : 'Tudo bem. Sem o contato, o teste para aqui, e nada do que você escreveu foi enviado nem guardado.');
+            etapa('recusa');
+            caixa.parentNode.scrollIntoView({ block: 'nearest' });
+        }
+
+        // Outro teste na mesma aba: a conversa recomeça, e a caixa do WhatsApp é marcada de novo.
+        function outro() {
+            evento('mini_teste_outro');
+            caixa.querySelectorAll('.b:not(.mt-contato)').forEach(function (b, i) { if (i) b.remove(); });
+            mt = { sessao: null, restantes: 5, falas: [] }; primeira = ''; contou = false; jaTestou = true;
+            el('mt_aceite_whatsapp').checked = false; el('mtErro').classList.add('hidden');
+            guardar(); etapa('escrever'); campo.focus({ preventScroll: true });
+            caixa.parentNode.scrollIntoView({ block: 'nearest' });
+        }
+
+        el('mtEnvio').addEventListener('submit', function (ev) { ev.preventDefault(); enviar(campo.value); });
+        el('mtSug').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (b) enviar(b.textContent); });
+        contato.addEventListener('submit', iniciar);
+        el('mtOutro').addEventListener('click', outro);
+        el('mtRecusar').addEventListener('click', recusar);
+        el('mtVoltar').addEventListener('click', function () { etapa('contato'); el('mt_nome').focus({ preventScroll: true }); contato.previousElementSibling.scrollIntoView({ block: 'start' }); });
+
+        if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { document.documentElement.classList.toggle('mt-avista', e[0].isIntersecting); }, { rootMargin: '-30% 0px -30% 0px' }).observe(caixa.parentNode);
+
+        // Quem recarregou ou voltou na mesma aba continua de onde parou.
+        try {
+            var g = JSON.parse(sessionStorage.getItem(GUARDADO) || 'null');
+            if (g && g.sessao && Array.isArray(g.falas)) { mt = g; g.falas.forEach(desenhar); etapa(mt.restantes > 0 ? 'escrever' : 'fim'); }
+        } catch (e) { /* nada guardado que sirva: começa do zero */ }
+    })();
     </script>
 
 </body>
