@@ -106,6 +106,7 @@ p { margin: 0 0 var(--e-3); }
 .cartao > .cab { display: flex; align-items: center; gap: var(--e-3); flex-wrap: wrap; padding: var(--e-4) var(--e-4) var(--e-3); }
 .cartao > .cab h2 { flex: 1 1 auto; min-width: 0; }
 .cartao > .corpo { padding: 0 var(--e-4) var(--e-4); }
+.cartao > .corpo:first-child { padding-top: var(--e-4); }   /* sem título, o conteúdo não encosta na borda de cima (o nome na ficha) */
 .cartao > .lista:last-child > li:last-child .linha { border-radius: 0 0 var(--r-cartao) var(--r-cartao); }
 .pilha { display: grid; gap: var(--e-4); grid-template-columns: minmax(0, 1fr); }
 .grade-2 { display: grid; gap: var(--e-4); grid-template-columns: minmax(0, 1fr); }
@@ -128,7 +129,7 @@ p { margin: 0 0 var(--e-3); }
 .etq.perigo { background: var(--perigo-fundo); color: var(--perigo-texto); } .etq.info { background: var(--superficie-2); color: var(--texto); }
 .etqs { display: flex; gap: var(--e-2); flex-wrap: wrap; }
 /* botões */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--e-2); min-height: var(--alvo); padding: 0 var(--e-4); border-radius: var(--r-botao); border: 1px solid transparent; font-weight: 600; font-size: var(--t-2); cursor: pointer; text-align: center; transition: background-color var(--mov-rapido); transition-timing-function: var(--ease); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--e-2); min-height: var(--alvo); padding: 0 var(--e-4); border-radius: var(--r-botao); border: 1px solid transparent; font-weight: 600; font-size: var(--t-2); cursor: pointer; text-align: center; text-decoration: none; transition: background-color var(--mov-rapido); transition-timing-function: var(--ease); }
 .btn.pri { background: var(--primaria); color: var(--botao-texto); } .btn.pri:hover { background: var(--primaria-forte); }
 .btn.sec { background: var(--superficie); color: var(--texto); border-color: var(--borda-campo); } .btn.sec:hover { background: var(--superficie-2); }
 .btn.fant { background: none; color: var(--primaria); padding: 0 var(--e-2); } .btn.fant:hover { background: var(--borda-suave); }
@@ -215,7 +216,7 @@ textarea.entrada { min-height: 88px; resize: vertical; }
 .vazio { text-align: center; padding: var(--e-8) var(--e-4); color: var(--texto-2); }
 .vazio .icone-caixa { margin: 0 auto var(--e-3); width: 48px; height: 48px; border-radius: var(--r-cartao); }
 /* ficha */
-.ficha-cab { display: flex; gap: var(--e-3) var(--e-4); align-items: center; flex-wrap: wrap; }
+.ficha-cab { padding-top: var(--e-4); display: flex; gap: var(--e-3) var(--e-4); align-items: center; flex-wrap: wrap; }
 .ficha-cab .avatar { width: 52px; height: 52px; border-radius: var(--r-janela); font-size: var(--t-bloco); }
 .ficha-cab .texto { flex: 1 1 220px; min-width: 0; }
 .ficha-cab .nome-ficha { font-size: var(--t-sub); line-height: var(--l-sub); font-weight: 600; margin: 0 0 var(--e-2); overflow-wrap: anywhere; }
@@ -289,6 +290,8 @@ table.ad td.depois { font-weight: 600; color: var(--texto); }
 
 /* #225: a central de avisos, as notificações e o "Instalar" (DEC-179 e DEC-181; o app autenticador saiu, DEC-186) */
 .aviso-linha { align-items: flex-start; }
+/* no celular, os botões do aviso vão para baixo do texto, que fica com a largura toda */
+@media (max-width: 767px) { .aviso-linha > .cresce, .aviso-linha > .direita { flex: 1 1 100%; } .aviso-linha > .direita { flex-direction: row; justify-content: flex-start; } }
 .aviso-texto { margin: var(--e-2) 0 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--texto); }
 .nao-lido .t1 { font-weight: 600; }
 .ponto-novo { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--primaria); margin-right: var(--e-2); vertical-align: middle; }
@@ -310,3 +313,49 @@ table.ad td.depois { font-weight: 600; color: var(--texto); }
 .menu-acoes .separador { border-top: 1px solid var(--borda); margin: var(--e-2) 0; }
 .linha.cli.sel { cursor: pointer; }
 .linha.cli.sel input { width: 22px; height: 22px; flex: none; accent-color: var(--primaria); }
+
+/* No celular, o fim da tela rola até passar do balão do assistente, para ele não cobrir o último botão (pente fino de
+   23/12/2026, item 16b: "Encerrar o lead"). Do iPad em diante, a folga está no estilo_assistente.css. */
+@media (max-width: 767px) { .casca.com-balao .conteudo { padding-bottom: calc(var(--barra-h) + var(--alvo-principal) + var(--e-10) + env(safe-area-inset-bottom, 0px)); } }
+
+/* Leads como CRM (08_leads_crm.js; rxsync-sistema DEC-458 a DEC-460): as três visões, a próxima ação, as etapas e a conta */
+.visoes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-1); padding: var(--e-1); background: var(--superficie-2); border: 1px solid var(--borda); border-radius: var(--r-cartao); width: 100%; max-width: 480px; }
+.visoes button { min-height: var(--alvo); padding: 0 var(--e-1); border: 1px solid transparent; border-radius: var(--r-botao); background: none; color: var(--texto-2); font-size: var(--t-2); font-weight: 600; cursor: pointer; white-space: nowrap; }
+.visoes button[aria-pressed="true"] { background: var(--superficie); border-color: var(--borda-campo); color: var(--texto); }
+.visoes .n { font-weight: 500; }
+/* Os blocos da pessoa em duas colunas: o último, quando sobra sozinho na linha, ocupa a linha toda (sem vão ao lado) */
+@media (min-width: 900px) { .crm-blocos > .cartao:last-child:nth-child(odd) { grid-column: 1 / -1; } .crm-blocos > .cartao { align-self: stretch; } }
+.crm-filtros { display: grid; gap: var(--e-2); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.crm-filtros > input { grid-column: 1 / -1; }
+.crm-filtros select { font-size: var(--t-2); text-overflow: ellipsis; }
+@media (min-width: 768px) { .crm-filtros { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); } .crm-filtros > input { grid-column: auto; } .crm-filtros.so-busca { grid-template-columns: minmax(0, 480px); } }
+.item-lead { display: grid; gap: var(--e-2); padding: var(--e-3) var(--e-4); }
+.item-lead > .abre-lead { background: none; border: 0; padding: 0; text-align: left; color: inherit; cursor: pointer; min-height: var(--alvo); }
+.item-lead .t1, .item-lead .t2 { display: block; overflow-wrap: anywhere; } .item-lead .t1 { font-weight: 600; } .item-lead .t2 { font-size: var(--t-2); color: var(--texto-2); }
+.prox { display: flex; gap: var(--e-2); align-items: flex-start; font-size: var(--t-2); line-height: var(--l-2); overflow-wrap: anywhere; }
+.prox .icone { margin-top: 2px; color: var(--texto-2); } .prox.vencida { color: var(--atencao-texto); font-weight: 600; } .prox.vencida .icone { color: inherit; }
+.item-lead.perdido { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+@media (min-width: 768px) { .item-lead.com-acao { grid-template-columns: minmax(0, 1fr) auto; } .item-lead.com-acao > * { grid-column: 1; } .item-lead.com-acao > .acoes { grid-column: 2; grid-row: 1 / span 3; align-self: center; } }
+.etapa { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 0 var(--e-3); align-items: center; width: 100%; min-height: 60px; padding: var(--e-3) var(--e-4); border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.etapa:hover { background: var(--superficie-2); }
+.etapa .t1 { font-weight: 600; display: block; } .etapa .s { display: block; } .etapa .v { font-size: var(--t-2); white-space: nowrap; } .etapa .q { font-size: var(--t-destaque); font-weight: 600; min-width: 1.5em; text-align: right; }
+.etapa[aria-current="true"] { background: var(--primaria-suave); }
+.linha-t { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--e-3); padding: var(--e-3) var(--e-4); }
+.linha-t .t1 { font-weight: 600; } .linha-t .q { font-size: var(--t-2); color: var(--texto-2); white-space: nowrap; } .linha-t .texto-t { grid-column: 1 / -1; white-space: pre-wrap; overflow-wrap: anywhere; }
+.opcoes { display: grid; gap: var(--e-2); } .opcoes:focus { outline: none; }
+.opcoes label { display: flex; align-items: center; gap: var(--e-3); min-height: var(--alvo); padding: var(--e-2) var(--e-3); border: 1px solid var(--borda-campo); border-radius: var(--r-botao); cursor: pointer; }
+.opcoes input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--primaria); }
+.opcoes label:has(input:checked) { border-color: var(--primaria); background: var(--primaria-suave); }
+.conta { width: 100%; border-collapse: collapse; font-size: var(--t-2); }
+.conta th, .conta td { padding: var(--e-3) 0 var(--e-3) var(--e-3); border-bottom: 1px solid var(--borda-suave); text-align: right; font-weight: 400; vertical-align: top; }
+.conta td.num { white-space: nowrap; } .conta td a { display: flex; align-items: center; min-height: var(--alvo); margin: calc(-1 * var(--e-3)) 0 calc(-1 * var(--e-2)); font-weight: 600; } .conta td:first-child { overflow-wrap: anywhere; }
+.conta th:first-child, .conta td:first-child { text-align: left; padding-left: 0; } .conta thead th { font-size: var(--t-peq); color: var(--texto-2); }
+.conta tr.total td { font-weight: 600; border-bottom: 0; } .conta small { display: block; font-size: var(--t-peq); color: var(--texto-2); }
+.soma { font-size: var(--t-numero); line-height: var(--l-numero); letter-spacing: var(--ls-titulo); font-weight: 600; margin: 0; }
+.abre { display: flex; justify-content: space-between; align-items: center; gap: var(--e-3); width: 100%; min-height: var(--alvo); padding: var(--e-3) var(--e-4); background: none; border: 0; border-top: 1px solid var(--borda-suave); border-radius: 0 0 var(--r-cartao) var(--r-cartao); color: var(--primaria); font-weight: 600; font-size: var(--t-2); cursor: pointer; text-align: left; }
+.abre:hover { background: var(--superficie-2); }
+/* a linha das somas: os dois cartões da mesma altura, com o "Ver" embaixo */
+.grade-2.somas > .cartao { align-self: stretch; display: flex; flex-direction: column; } .grade-2.somas > .cartao > .abre { margin-top: auto; }
+/* com o Acompanhamento são 6 abas: elas quebram em duas linhas, em vez de sair pela borda */
+.abas.quebra { flex-wrap: wrap; overflow: visible; gap: 0; } .abas.quebra button { padding: 0 var(--e-2); }
+.filtros.quebra { flex-wrap: wrap; overflow: visible; }

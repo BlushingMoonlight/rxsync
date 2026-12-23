@@ -54,11 +54,9 @@
     "marcas": [],
     "eventos": [],
     "ids": [],
-    "imagens": [
-     "/assets/icones/rxsync-192.png 32x32 alt=\"\""
-    ]
+    "imagens": []
    },
-   "pesoKB": 71
+   "pesoKB": 57.5
   },
   "assistente-whatsapp-clinica/index.html": {
    "seo": {
@@ -91,7 +89,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 58.5
+   "pesoKB": 55.7
   },
   "central/fonte/pagina.html": {
    "seo": {
@@ -127,7 +125,7 @@
      "/assets/icones/rxsync-192.png 40x40 alt=\"\""
     ]
    },
-   "pesoKB": 313
+   "pesoKB": 360.8
   },
   "conectar.html": {
    "seo": {
@@ -158,11 +156,9 @@
     "marcas": [],
     "eventos": [],
     "ids": [],
-    "imagens": [
-     "/assets/icones/rxsync-32.png 28x28 alt=\"\""
-    ]
+    "imagens": []
    },
-   "pesoKB": 60.2
+   "pesoKB": 57.6
   },
   "conta-excluir.html": {
    "seo": {
@@ -195,7 +191,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 55.5
+   "pesoKB": 55.9
   },
   "contratar.html": {
    "seo": {
@@ -235,11 +231,9 @@
     "ids": [
      "G-G5ZS8DRHNM"
     ],
-    "imagens": [
-     "/assets/icones/rxsync-32.png 28x28 alt=\"\""
-    ]
+    "imagens": []
    },
-   "pesoKB": 93.1
+   "pesoKB": 90.5
   },
   "guias/agenda-de-pacientes/index.html": {
    "seo": {
@@ -389,7 +383,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 99.5
+   "pesoKB": 97.2
   },
   "guias/agendamento-pelo-whatsapp/index.html": {
    "seo": {
@@ -524,7 +518,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 92.3
+   "pesoKB": 90
   },
   "guias/calculadora-faltas/index.html": {
    "seo": {
@@ -668,7 +662,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 91.9
+   "pesoKB": 89.6
   },
   "guias/cfm-whatsapp/index.html": {
    "seo": {
@@ -816,7 +810,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 104.1
+   "pesoKB": 101.7
   },
   "guias/confirmacao-de-consulta/index.html": {
    "seo": {
@@ -956,7 +950,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 97.1
+   "pesoKB": 94.8
   },
   "guias/escolher-sistema-whatsapp/index.html": {
    "seo": {
@@ -1101,7 +1095,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 93.3
+   "pesoKB": 91
   },
   "guias/ia-whatsapp-clinica-cfm/index.html": {
    "seo": {
@@ -1245,7 +1239,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 94.6
+   "pesoKB": 92.3
   },
   "guias/index.html": {
    "seo": {
@@ -1310,7 +1304,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 86
+   "pesoKB": 83.6
   },
   "guias/lembrete-de-consulta/index.html": {
    "seo": {
@@ -1457,7 +1451,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 98.2
+   "pesoKB": 95.9
   },
   "guias/lgpd-whatsapp-recepcao/index.html": {
    "seo": {
@@ -1602,7 +1596,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 96
+   "pesoKB": 93.7
   },
   "guias/lista-de-espera-e-encaixe/index.html": {
    "seo": {
@@ -1746,7 +1740,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 92.2
+   "pesoKB": 89.9
   },
   "guias/mensagens-prontas-recepcao/index.html": {
    "seo": {
@@ -1881,7 +1875,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 93.5
+   "pesoKB": 91.2
   },
   "guias/paciente-manda-audio/index.html": {
    "seo": {
@@ -2024,7 +2018,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 92.2
+   "pesoKB": 89.8
   },
   "guias/paciente-sem-resposta-whatsapp/index.html": {
    "seo": {
@@ -2159,7 +2153,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 94.3
+   "pesoKB": 92
   },
   "guias/reduzir-faltas-consultorio/index.html": {
    "seo": {
@@ -2304,7 +2298,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 94.7
+   "pesoKB": 92.4
   },
   "guias/secretaria-virtual/index.html": {
    "seo": {
@@ -2449,7 +2443,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 93.8
+   "pesoKB": 91.4
   },
   "guias/whatsapp-pessoal-e-da-clinica/index.html": {
    "seo": {
@@ -2583,7 +2577,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 91.9
+   "pesoKB": 89.6
   },
   "index.html": {
    "seo": {
@@ -2967,7 +2961,6 @@
      "h3: Gestão",
      "h3: Enterprise",
      "h3: Implantação completa (opcional): R$ 999, uma vez só",
-     "h2: O que dizem as clínicas que já usam.",
      "h2: Perguntas frequentes",
      "h2: Teste no WhatsApp da sua clínica por 7 dias, de graça.",
      "h3: Prefere ver uma demonstração antes?",
@@ -3012,7 +3005,7 @@
      "/assets/fotos/celular-balcao-1x.webp 560x315 alt=\"Celular sobre a mesa de madeira de um consultório, com um estetoscópio apoiado na tela\""
     ]
    },
-   "pesoKB": 743.7
+   "pesoKB": 751.1
   },
   "onboarding.html": {
    "seo": {
@@ -3043,11 +3036,9 @@
     "marcas": [],
     "eventos": [],
     "ids": [],
-    "imagens": [
-     "/assets/icones/rxsync-32.png 28x28 alt=\"\""
-    ]
+    "imagens": []
    },
-   "pesoKB": 60.2
+   "pesoKB": 57.6
   },
   "painel-da-clinica/index.html": {
    "seo": {
@@ -3165,7 +3156,7 @@
      "/assets/painel-da-clinica/receber-1x.webp 390x844 alt=\"Tela Receber dos pacientes: a escolha entre Meus links de pagamento e Asaas da clínica, o link da clínica e o link de cada tipo de consulta\""
     ]
    },
-   "pesoKB": 1014.1
+   "pesoKB": 999.4
   },
   "painel/fonte/pagina.html": {
    "seo": {
@@ -3207,7 +3198,7 @@
      "/assets/icones/rxsync-192.png 40x40 alt=\"\""
     ]
    },
-   "pesoKB": 378.7
+   "pesoKB": 383.3
   },
   "parar-de-receber.html": {
    "seo": {
@@ -3240,7 +3231,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 54.4
+   "pesoKB": 54.8
   },
   "precos/index.html": {
    "seo": {
@@ -3448,7 +3439,7 @@
     ],
     "imagens": []
    },
-   "pesoKB": 112.5
+   "pesoKB": 110.1
   },
   "privacidade.html": {
    "seo": {
@@ -3498,7 +3489,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 156.3
+   "pesoKB": 157.7
   },
   "termos/2026-10-v1.html": {
    "seo": {
@@ -3904,7 +3895,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 496.5
+   "pesoKB": 493.8
   },
   "termos/2026-11-v8.html": {
    "seo": {
@@ -3962,7 +3953,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 495.9
+   "pesoKB": 493.2
   },
   "termos/2026-11-v9.html": {
    "seo": {
@@ -4020,7 +4011,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 496.6
+   "pesoKB": 493.9
   },
   "termos/2026-12-v10.html": {
    "seo": {
@@ -4078,7 +4069,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 496.7
+   "pesoKB": 494
   },
   "termos/2026-12-v11.html": {
    "seo": {
@@ -4136,7 +4127,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 499.1
+   "pesoKB": 496.4
   },
   "termos/2026-12-v12.html": {
    "seo": {
@@ -4194,7 +4185,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 500.9
+   "pesoKB": 498.1
   },
   "termos/2026-12-v13.html": {
    "seo": {
@@ -4253,7 +4244,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 504.5
+   "pesoKB": 501.7
   },
   "termos/2026-12-v14.html": {
    "seo": {
@@ -4312,7 +4303,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 504.4
+   "pesoKB": 501.6
   },
   "termos/2026-12-v15.html": {
    "seo": {
@@ -4371,7 +4362,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 506
+   "pesoKB": 503.3
   },
   "termos/2026-12-v16.html": {
    "seo": {
@@ -4430,7 +4421,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 505.7
+   "pesoKB": 502.9
   },
   "termos/2026-12-v17.html": {
    "seo": {
@@ -4489,7 +4480,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 506
+   "pesoKB": 503.3
   },
   "termos/2026-12-v18.html": {
    "seo": {
@@ -4548,7 +4539,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 507.4
+   "pesoKB": 504.6
   },
   "termos/index.html": {
    "seo": {
@@ -4607,7 +4598,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 507.7
+   "pesoKB": 505
   },
   "teste.html": {
    "seo": {

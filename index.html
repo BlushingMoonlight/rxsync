@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-c+Dr2hV+dy0yy+hK6xq75f80IpEkeb4FdKuEJVpT6is=' 'self' https://*.googletagmanager.com; style-src 'sha256-WMiiS8FrvGyeBCQv7jSaTvO12+3VaaMeFAgWFIzjO1o=' 'sha256-rkEGPq5HkTxsgnoLirISlTknticN3ODUfBPbcIKD6u4=' 'self'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pGMUfZpXb900uopALf5OohvxsAWdDgnpDoEMRiosWW4=' 'self' https://*.googletagmanager.com; style-src 'sha256-dsPv11Q0YLi0Q8IYq9QsIoYytKJqmbqTLaozNCjmXoY=' 'sha256-rkEGPq5HkTxsgnoLirISlTknticN3ODUfBPbcIKD6u4=' 'self'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="only light">
     <meta name="theme-color" content="#FFFFFF">
@@ -325,14 +325,6 @@ input[type=range] { width: 100%; margin-top: 12px; accent-color: var(--primaria)
 .implant ul { list-style: disc; margin: 10px 0 0; padding-left: 20px; color: var(--texto-2); }
 .implant li + li { margin-top: 4px; }
 
-/* Depoimentos (escondido até ter depoimentos reais) */
-.depo { display: grid; gap: 20px; }
-@media (min-width: 900px) { .depo { grid-template-columns: repeat(3, 1fr); } }
-.depo figure { margin: 0; background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--r-cartao); padding: 28px; }
-.depo blockquote { margin: 0; color: var(--texto); }
-.depo figcaption { margin-top: 18px; font-size: var(--t-2); color: var(--texto-2); }
-.depo figcaption b { display: block; color: var(--texto); }
-
 /* Dúvidas */
 .faq-wrap { max-width: 860px; margin: 0 auto; }
 .faq-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 20px; scrollbar-width: none; }
@@ -451,6 +443,13 @@ input[type=range] { width: 100%; margin-top: 12px; accent-color: var(--primaria)
 
 /* o aviso de cookies a partir do iPad: no canto direito, sem cobrir o botão principal do topo (à esquerda) */
 @media (min-width: 768px) { body .rxc-aviso { margin-right: 0; } }
+/* com o teste ao vivo na tela, o aviso não cobre a conversa nem o campo de escrever: no celular ele sobe para cima do cabeçalho;
+   no computador, fica embaixo, na coluna do título. */
+@media (max-width: 1023px) {
+  .mt-avista body .rxc-aviso { top: calc(8px + env(safe-area-inset-top)); bottom: auto; }
+  .mt-avista:has(.rxc-aviso) .mt-card, .mt-avista:has(.rxc-aviso) .mt-msgs .b { scroll-margin-top: 76px; }
+}
+@media (min-width: 1024px) { .mt-avista body .rxc-aviso { left: 12px; right: auto; margin: 0; max-width: min(560px, 40vw); } }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
     </style>
@@ -1251,24 +1250,6 @@ input[type=range] { width: 100%; margin-top: 12px; accent-color: var(--primaria)
   </div>
 </section>
 
-<!-- ===================== DEPOIMENTOS =====================
-     Escondido até ter depoimentos reais, com autorização por escrito de quem fala.
-     Para ativar: apague o atributo "hidden" da <section> abaixo e troque os textos.
-     Não publique depoimento inventado: além de enganar, isso é proibido pelo CDC. -->
-<section class="sec" id="depoimentos" aria-labelledby="titulo-depo" hidden>
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow">Quem usa</span>
-      <h2 class="h2" id="titulo-depo">O que dizem as clínicas que já usam.</h2>
-    </div>
-    <div class="depo">
-      <figure><blockquote>“TEXTO DO DEPOIMENTO, COM AS PALAVRAS DA PESSOA.”</blockquote><figcaption><b>Nome e sobrenome</b>Especialidade · Cidade/UF</figcaption></figure>
-      <figure><blockquote>“TEXTO DO DEPOIMENTO.”</blockquote><figcaption><b>Nome e sobrenome</b>Especialidade · Cidade/UF</figcaption></figure>
-      <figure><blockquote>“TEXTO DO DEPOIMENTO.”</blockquote><figcaption><b>Nome e sobrenome</b>Especialidade · Cidade/UF</figcaption></figure>
-    </div>
-  </div>
-</section>
-
 <!-- ===================== DÚVIDAS ===================== -->
 <section class="sec" id="duvidas" aria-labelledby="titulo-faq">
   <span id="faq" class="ancora"></span>
@@ -1903,7 +1884,7 @@ input[type=range] { width: 100%; margin-top: 12px; accent-color: var(--primaria)
           // a vida
           /\bsuicid/, /\b(me|se) matar\b|\bme mato\b|\bmatar me\b/, /\b(quero|queria|quer|querendo|querer|vontade de|desejo de|pens\w+ em|pensamentos? de|prefiro|preferia|melhor|deveria|vou|vai) (so |mesmo |ate )?morrer\b/, /\b(estou|esta) morrendo\b/,
           /\bnao (quero|queria|aguento|consigo|suporto|posso|sei)( mais)? (viver|existir)\b(?! (bem|melhor)\b| com (essa |esta |tanta )?dor (de|no|na|nos|nas) )/, /\b(nao|sem|perdi)( \w+){0,3} vontade de viver/, /\bnao vale( mais)?( a pena)? viver/, /\b(cansei|cansad[oa]|desist\w+) (de|da) (viver|vida|minha vida)\b/, /\bnao (quero|queria)( mais)? (acordar( mais| nunca)|estar (viv[oa]|aqui)|ter nascido|continuar viv[oa])/,
-          /\b(tirar|tirando|acabar com|dar fim)( a| na)? (minha|propria|sua) (propria )?vida/, /\bacabar com tudo\b/, /\bvontade de sumir\b(?! com)|\bsumir (do mundo|de vez|para sempre|pra sempre)/,
+          /\b(tirar|tirando|acabar com|dar fim)( a| na)? (minha|propria|sua) (propria )?vida/, /\bacabar com tudo\b/, /\bvontade de sumir\b(?! com)|\bsumir (do mundo|de vez|para sempre|pra sempre)/, /\b(quero|queria) sumir\b(?=\s*($|[,.;!?\n]))/,
           /\b(quero|queria|vontade de|pens\w+ em|pensamentos? de) me (machucar|cortar|ferir)/, /\b(estou|ando|fico|voltei a) me (machucando|cortar|cortando|ferindo|mutil\w+)/, /\bcort\w+( \w+)? pulsos?/, /\b(automutil|autoles)\w+/, /\b(me|se) (enforcar|jogar (da|do|de|na frente))\b|\bpular d[aoe]( \w+)? (ponte|janela|predio|viaduto)/,
         ];
         const ehUrgente = t => { let s = URG_NORMAL(t); for (const r of URG_COMUM) s = s.replace(r, ' ; '); return URG_SINAIS.some(r => r.test(s)); };

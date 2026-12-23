@@ -99,7 +99,7 @@ export const DADOS = {
     custo_ia_mes: { nome: 'Custo de IA do mês', dolar: 5.59, limite_aviso_reais: 300, total_reais: 187.42, preco_preenchido: true,
       por_origem: [{ origem: '10', nome: 'Atendimento das clínicas', reais: 171.3 }, { origem: '13', nome: 'Assistente de gestão', reais: 14.7 }, { origem: '06', nome: 'Assistente da Central', reais: 1.42 }],
       por_modelo: [{ modelo: 'claude-sonnet-5-5', provedor: 'claude', reais: 180.1, tem_preco: true }, { modelo: 'gpt-5.6-luna', provedor: 'openai', reais: 7.32, tem_preco: true }],
-      sem_preco: [], aviso: 'Ficam de fora, por enquanto: o áudio e o documento do atendimento, o mini teste do site e a volta da reserva (não passam pelo mesmo caminho da IA).', mensagens_atendimento_mes: 24830 },
+      sem_preco: [], aviso: 'Entra toda a IA: o atendimento das clínicas (com o áudio e o documento), os dois assistentes, o mini teste do site e a volta da reserva.', mensagens_atendimento_mes: 24830 },
     uso_ia_central_mes: { perguntas: 37, propostas: 9, confirmadas: 6 } } },
   inicio: { dados: { pendencias: { whatsapp_fora: [{ cliente_id: 'CLI-002', nome: 'Clínica Vida', desde: '2026-10-15T08:00:00Z' }], suspensos: [{ cliente_id: 'CLI-003', nome: 'Odonto Mais' }], aviso_atraso: [],
       cancelamentos_agendados: [{ cliente_id: 'CLI-004', nome: 'Derma Sul', em: '2026-11-01' }], onboarding_vencido: [], franquia_80: [{ cliente_id: 'CLI-001', nome: 'Clínica Sorriso', usadas: 4100, franquia: 5000 }],
@@ -197,10 +197,63 @@ export const NIVEIS = { cliente_editar_assistente: 1, cliente_editar_configuraco
 // Os preços da IA (sql/239, DEC-429), que a folha "Mudar o preço" traz preenchidos.
 export const PRECOS_IA = { ia_dolar: '5.59', 'ia_preco_claude-sonnet-5-5_entrada': '2', 'ia_preco_claude-sonnet-5-5_saida': '10', 'ia_preco_claude-sonnet-5-5_cache_leitura': '0.1', 'ia_preco_claude-sonnet-5-5_cache_escrita': '2.5',
   'ia_preco_gpt-5.6-luna_entrada': '0.2', 'ia_preco_gpt-5.6-luna_saida': '1.2', 'ia_preco_gpt-5.6-luna_cache_leitura': '0.02', 'ia_preco_gpt-5.6-luna_cache_escrita': '0.25' };
-export const CHAVES_LIGADAS = () => ({ ...PRECOS_IA, ...Object.fromEntries(CHAVES.map(k => [k, 'SIM'])), asaas_ambiente: 'sandbox', cobranca_teste_cliente: '', assistente_politica: 'SIM' });
+// tela_leads_crm (rxsync-sistema DEC-458) nasce desligada, como no banco: os testes de antes conferem as telas de hoje, e o
+// central_crm.mjs e o painel_alcance.mjs ligam a chave.
+export const CHAVES_LIGADAS = () => ({ ...PRECOS_IA, ...Object.fromEntries(CHAVES.map(k => [k, 'SIM'])), tela_leads_crm: 'NAO', asaas_ambiente: 'sandbox', cobranca_teste_cliente: '', assistente_politica: 'SIM' });
 const SO_POR_SQL = ['cobranca_teste_cliente', 'asaas_ambiente', 'assistente_politica', ...Object.keys(PRECOS_IA)];
 export const SENSIVEL = { ok: true, dados: { cliente_id: 'CLI-001', nome: 'Clínica Sorriso Odontologia Integrada', empresa: { razao_social: 'Sorriso Ltda', cnpj: '11222333000181', representante_nome: 'Ana Souza', representante_cpf: '11122233344', email: 'ana@exemplo.com', telefone: '48999990001' },
   aceite: { data_aceite: '01/10/2026, 10:00:00', versao_termos: '2026-10-v3', ip_aceite: '10.0.0.9', aceite_dpa: 'SIM' }, copia_do_aceite: null } };
+// ---------------------------------------------------------------- Leads como CRM (tela_leads_crm; rxsync-sistema DEC-458 a DEC-460)
+// Pessoas, clínicas, telefones e valores inventados; as somas batem entre a lista, as etapas e a receita.
+const daqui = n => dia(-n), PESOS = { procurado: 0.01, chegou: 0.05, conversa: 0.1, teste: 0.18, fechando: 0.6 };
+const lead = (i, clinica, nome, etapa_codigo, temperatura, dono, acao, em, extra) => ({ lead: 'LEAD-' + String(i).padStart(6, '0'), versao: 3, cliente_id: null, nome, clinica, telefone: '489999901' + String(i).padStart(2, '0'), email: null,
+  origem: 'chat', etapa_codigo, temperatura, dono, acao_id: acao ? 4800 + i : null, acao, acao_nota: null, acao_em: em, acao_vencida: !!em && em < dia(0), acao_parada_por: null, valor: 299, ...extra });
+export const LEADS_CRM = () => [
+  lead(1, 'Clínica Boa Vereda', 'Otto', 'conversa', 'quente', 'jean', 'responder', dia(1), { acao_nota: 'quer falar com uma pessoa', valor: 599, email: 'otto@exemplo.com.br' }),
+  lead(2, 'Odonto Serra Azul', 'Caio', 'teste', 'quente', 'jean', 'ligar', dia(0), { acao_nota: 'pediu desconto', origem: 'teste_ao_vivo', valor: 599, cliente_id: 'CLI-001', teste_fim: daqui(1) }),
+  lead(3, 'Clínica Vale do Sol', null, 'chegou', 'quente', 'jean', 'outra', dia(0), { acao_nota: 'Telefone inválido: escrever por e-mail', origem: 'cadastro', telefone: null, email: 'contato@exemplo.com.br' }),
+  lead(4, 'Dermato Pedra Clara', 'Nina', 'chegou', 'quente', 'jean', null, null, {}),
+  lead(5, 'Clínica Ipê Amarelo', 'Marta', 'fechando', 'quente', 'maria', 'conferir_pagamento', dia(0), { origem: 'cadastro', valor: 599, cliente_id: 'CLI-004' }),
+  lead(6, 'Fisio Pé de Vento', 'Lúcia', 'teste', 'quente', 'maria', 'ajudar_a_configurar', daqui(1), { origem: 'indicacao', cliente_id: 'CLI-008', teste_fim: daqui(5) }),
+  lead(7, 'Psicologia Rio Manso', 'Irene', 'conversa', 'morno', 'maria', 'retorno', daqui(5), { origem: 'procurada', origem_detalhe: 'google' }),
+  lead(8, 'Pediatria Lua Cheia', 'Davi', 'conversa', 'quente', 'maria', 'mandar_link', dia(0), { origem: 'demonstracao' }),
+  lead(9, 'Pediatria Lua Cheia', 'Secretária', 'conversa', 'morno', 'maria', 'outra', daqui(2), { acao_nota: 'A conversa segue com Davi', junto_de: 'LEAD-000008', junto_de_nome: 'Davi', valor: 0 }),
+  ...['Odonto Três Pinheiros', 'Clínica Nova Aurora', 'Psicologia Maré Alta', 'Odonto Bem-te-vi', 'Instituto de Fisioterapia e Reabilitação Trilha Verde'].map((c, i) =>
+    lead(10 + i, c, null, 'procurado', 'frio', 'maria', 'retorno', daqui(3), { origem: 'procurada', origem_detalhe: 'google', acao_parada_por: 'prospeccao_pausada', tentativa: 1, tentativas_max: 2 }))];
+const PERDIDOS_CRM = () => [['Odonto Lago Sereno', 'sem_resposta', 3], ['Clínica Porto Alto', 'preco', 5], ['Fisio Vento Norte', 'nao_quis', 8], ['Odonto Pedra Alta', 'sem_resposta', 11], ['Clínica Bom Retiro', 'cancelou', 12]]
+  .map(([c, m, n], i) => lead(30 + i, c, null, 'perdido', 'frio', 'maria', null, null, { motivo_codigo: m, perdido_em: dia(n), valor: 0 }));
+const etapasCrm = l => Object.keys(PESOS).map(codigo => { const g = l.filter(x => x.etapa_codigo === codigo), c = g.filter(x => !x.junto_de), valor = g.reduce((s, x) => s + x.valor, 0); return { codigo, pessoas: g.length, clinicas: c.length, valor, sem_preco: 0, peso: PESOS[codigo], provavel: valor * PESOS[codigo] }; });
+const hora = (n, h) => dia(n) + 'T' + h + ':00-03:00';
+const detalheCrm = l => ({ ...l, relacao: 'lead', cidade: 'Vila Exemplo', especialidade: l.nome === 'Irene' ? 'psicologia' : null, primeiro: hora(6, '10:40'), apagar_em: l.origem === 'procurada' ? daqui(180) : null,
+  plano: { plano: l.valor === 599 ? 'gestao' : 'essencial', nome: l.valor === 599 ? 'Gestão' : 'Essencial', ciclo: 'mensal', valor: l.valor || 299, por_que: l.cliente_id ? 'Foi o que ela escolheu' : 'Ainda não escolheu', combinado: null },
+  fontes_detalhe: l.origem === 'teste_ao_vivo' ? [{ fonte: 'teste', detalhe: { especialidade: 'odontologia', mensagens: 8, marcou_consulta: true, conversa: [{ r: 'u', t: 'Quero marcar uma limpeza' }, { r: 'a', t: 'Tenho amanhã às 9h.' }] } }] : [],
+  atividades: l.cliente_id ? [{ em: hora(0, '08:20'), quem: 'maria', o_que: 'passou_ao_jean', texto: 'Pediu desconto' }, { em: hora(1, '09:00'), quem: 'maria', o_que: 'escreveu', assunto: 'fim_do_teste' }, { em: hora(6, '16:31'), quem: 'sistema', o_que: 'no_ar' },
+    { em: hora(6, '15:10'), quem: 'sistema', o_que: 'conta', texto: 'Teste grátis de 7 dias' }, { em: hora(6, '14:52'), quem: 'pessoa', o_que: 'teste_ao_vivo', texto: 'Pela página inicial' }]
+    : [{ em: hora(2, '09:12'), quem: 'maria', o_que: 'escreveu', assunto: 'retorno' }, { em: hora(3, '11:00'), quem: 'jean', o_que: 'nota', texto: 'Atende só à tarde. Prefere falar depois das férias.' }, { em: hora(6, '14:03'), quem: 'pessoa', o_que: 'respondeu' }, { em: hora(6, '10:40'), quem: 'maria', o_que: 'escreveu', assunto: 'abertura' }] });
+const clientesCrm = () => [cli('CLI-002', 'Clínica Monte Claro', 'Gestao', 'Ativo', { relacao: 'cliente' }), cli('CLI-003', 'Odonto Vila Rosa', 'Essencial', 'Ativo', { relacao: 'cliente', situacao_nome: 'Em atraso', em_atraso: true }),
+  cli('CLI-005', 'Instituto Pele', 'Essencial', 'Ativo', { relacao: 'cliente', ativo: false }), cli('CLI-006', 'Clínica Alto da Serra', 'Essencial', 'Suspenso', { relacao: 'cliente' }),
+  cli('CLI-001', 'Odonto Serra Azul', 'Essencial', 'Ativo', { relacao: 'lead', modalidade: 'teste', situacao_nome: 'Em teste até amanhã' }), cli('CLI-004', 'Clínica Ipê Amarelo', 'Gestao', 'Aguardando dados', { relacao: 'lead' }),
+  cli('CLI-008', 'Fisio Pé de Vento', 'Essencial', 'Ativo', { relacao: 'lead', modalidade: 'teste' }), cli('RX-TESTE-INTERNA', 'Clínica interna', 'Gestao', 'Ativo', { interna: true, relacao: null })];
+export const CRM = {
+  crm_leads: d => {
+    const abertos = LEADS_CRM(), perd = PERDIDOS_CRM(), fazer = abertos.filter(l => l.dono === 'jean'), acha = l => !d.busca || (l.clinica + ' ' + l.nome + ' ' + l.telefone).toLowerCase().includes(d.busca.toLowerCase());
+    const contagem = { fazer: fazer.length, funil: abertos.filter(l => !l.junto_de).length, perdidos: perd.length + 1 };
+    if (d.visao === 'fazer') return { ok: true, dados: { contagem, leads: fazer, total: fazer.length, maria: { hoje: 2, depois: 3, paradas: 5, parada_por: 'prospeccao_pausada' }, mais: false } };
+    if (d.visao === 'perdidos') { const l = perd.filter(acha); return { ok: true, dados: { contagem, leads: l, total: l.length, motivos: [{ codigo: 'sem_resposta', n: 2 }, { codigo: 'preco', n: 1 }, { codigo: 'nao_quis', n: 1 }, { codigo: 'cancelou', n: 1 }, { codigo: 'parou', n: 1 }], mais: false } }; }
+    const l = abertos.filter(x => (!d.etapa || x.etapa_codigo === d.etapa) && (!d.temperatura || x.temperatura === d.temperatura) && (!d.dono || x.dono === d.dono) && acha(x));
+    return { ok: true, dados: { contagem, etapas: etapasCrm(abertos), leads: l, total: l.length, clinicas: l.filter(x => !x.junto_de).length, mais: false } };
+  },
+  crm_lead: d => { const l = [...LEADS_CRM(), ...PERDIDOS_CRM()].find(x => d.lead ? x.lead === d.lead : x.cliente_id === d.cliente_id);
+    return l ? { ok: true, dados: detalheCrm(l) } : d.cliente_id ? { ok: true, dados: { relacao: 'cliente', cliente_id: d.cliente_id, atividades: [{ em: hora(9, '10:00'), quem: 'maria', o_que: 'escreveu', assunto: 'configuracao' }] } } : { ok: false, mensagem: 'Não achei este lead.' }; },
+  receita: () => { const e = etapasCrm(LEADS_CRM()), s = k => e.reduce((t, x) => t + x[k], 0), v = 599 + 299 + 299;
+    return { ok: true, dados: { hoje: { valor: v, pagando: 3, clientes: [{ cliente_id: 'CLI-002', nome: 'Clínica Monte Claro', plano_nome: 'Gestão', ciclo: 'mensal', situacao_nome: 'No ar', valor: 599, entra: true }, { cliente_id: 'CLI-003', nome: 'Odonto Vila Rosa', plano_nome: 'Essencial', ciclo: 'mensal', situacao_nome: 'Em atraso', valor: 299, entra: true },
+      { cliente_id: 'CLI-005', nome: 'Instituto Pele', plano_nome: 'Essencial', ciclo: 'mensal', situacao_nome: 'Pausada', valor: 299, entra: true }, { cliente_id: 'CLI-006', nome: 'Clínica Alto da Serra', plano_nome: 'Essencial', ciclo: 'mensal', situacao_nome: 'Suspensa', valor: 299, entra: false }] },
+      leads: { clinicas: s('clinicas'), valor: s('valor'), provavel: s('provavel'), sem_preco: 1, etapas: e }, mes: [{ tipo: 'novo', n: 1, valor: 599 }, { tipo: 'saiu', n: 1, valor: 299 }], fora: [{ situacao: 'Suspensa', n: 1, valor: 299 }] } }; },
+  clientes: () => ({ ok: true, dados: { clientes: clientesCrm() } }),
+  cliente: d => { const x = clientesCrm().find(y => y.cliente_id === d.cliente_id); return { ok: true, cliente: { ...ficha(), ...(x && x.cliente_id !== 'CLI-001' ? { modalidade: x.modalidade, plano: x.plano, plano_nome: x.plano_nome, status: x.status, situacao_nome: x.situacao_nome, ativo: x.ativo } : {}), ...(x ? { cliente_id: x.cliente_id, nome: x.nome, relacao: x.relacao, interna: x.interna } : { relacao: 'lead' }) } }; },
+  inicio: () => ({ ok: true, ...DADOS.inicio, dados: { ...DADOS.inicio.dados, pendencias: { ...DADOS.inicio.dados.pendencias, leads_esperam: LEADS_CRM().filter(l => l.dono === 'jean').length } } }),
+  ...Object.fromEntries(['crm_acao', 'crm_dono', 'crm_mover', 'crm_plano', 'crm_nota', 'crm_reabrir', 'crm_perdido'].map(a => [a, d => ({ ok: true, registro_id: 77, pode_desfazer: !(a === 'crm_perdido' && d.motivo === 'parou') })]))
+};
 // Responde o n8n simulado. Guarda cada chamada em "chamadas" ({acao, dados}) para os testes conferirem.
 export function servidor(chaves, chamadas = [], respostas = {}) {
   return async route => {
@@ -208,6 +261,7 @@ export function servidor(chaves, chamadas = [], respostas = {}) {
     chamadas.push({ acao: b.acao, dados: b.dados || {} });
     const r = o => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(o) });
     if (respostas[b.acao]) return r(typeof respostas[b.acao] === 'function' ? respostas[b.acao](b.dados || {}) : respostas[b.acao]);
+    if (chaves.tela_leads_crm === 'SIM' && CRM[b.acao]) return r(CRM[b.acao](b.dados || {}));
     if (b.acao === 'estado') return r({ ok: true, tem_senha: true });
     if (b.acao === 'entrar') return r({ ok: true, desafio: 'd', mensagem: 'Mandei o código para o seu e-mail.' });
     if (b.acao === 'entrar_codigo') return r({ ok: true, sessao: 'a'.repeat(64) });
@@ -231,6 +285,45 @@ export async function entrar(page, base, chaves, chamadas, respostas) {
   await page.goto(base + '/central/');
   await page.fill('input[type=email]', 'jean@exemplo.com'); await page.fill('input[type=password]', 'senha-de-teste-123'); await page.click('button[type=submit]');
   await page.fill('input.codigo', '123456'); await page.click('button[type=submit]'); await page.waitForSelector('#conteudo h1');
+}
+
+// ---------------------------------------------------------------- as medidas feitas dentro da página (central_telas.mjs e central_crm.mjs)
+export function medir() {
+  const vis = e => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && !e.closest('[hidden]'); };
+  const raiz = document.querySelector('#camada .janela') || document;
+  const grandes = [...document.querySelectorAll('svg')].filter(vis).map(s => { const r = s.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), c: s.getAttribute('class') }; })
+    .filter(x => !/grafico/.test(x.c || '') && (x.w > 48 || x.h > 48));
+  // Texto espremido: um bloco de texto estreito (menos de 120 px) que ficou com mais de 3 linhas.
+  const espremidos = [...raiz.querySelectorAll('li > *, .cresce, dd, dt, .btn, .etq, h1, h2, h3')].filter(vis).filter(e => {
+    const r = e.getBoundingClientRect(), lh = parseFloat(getComputedStyle(e).lineHeight) || 20; return e.textContent.trim().length > 3 && r.width < 120 && r.height > lh * 3.2 && !e.querySelector('svg, table, input'); })
+    .map(e => e.textContent.trim().slice(0, 30) + ' (' + Math.round(e.getBoundingClientRect().width) + ' px)');
+  // Alvos de toque: 44 px (botões, campos, interruptores); 32 px nos links do caminho; links dentro do texto ficam de fora.
+  const pequenos = [...raiz.querySelectorAll('button, input:not([type=hidden]), select, textarea, a[href], [role=switch]')].filter(vis).filter(e => {
+    if (e.closest('#camada') === null && document.querySelector('#camada .janela')) return false;
+    const b = (e.matches('[type=radio]') && e.closest('label') || e).getBoundingClientRect(), extra = e.matches('.toggle') && getComputedStyle(e, '::before').content !== 'none' ? 12 : 0; // o interruptor tem área de toque em volta (::before)
+    const r = { width: b.width + extra, height: b.height + extra };
+    if (e.matches('a') && e.closest('p, .aviso, .ajuda, .t2')) return false;
+    const min = e.closest('.migalhas') ? 32 : 44;
+    return r.height < min - 0.5 || (e.matches('button, [role=switch]') && r.width < min - 0.5);
+  }).map(e => (e.getAttribute('aria-label') || e.textContent.trim() || e.tagName).slice(0, 24) + ` (${Math.round(e.getBoundingClientRect().width)}×${Math.round(e.getBoundingClientRect().height)})`);
+  // Contraste: cada texto visível contra o fundo de verdade (sobe até achar uma cor de fundo sólida).
+  // A cor vem como rgb(0-255) ou, quando a CSS usa color-mix, como color(srgb 0-1).
+  const cor = s => { const m = (s.replace(/^color\(srgb/, '').match(/[\d.]+/g) || [0, 0, 0, 0]).map(Number), k = s.startsWith('color(') ? 255 : 1; return { r: m[0] * k, g: m[1] * k, b: m[2] * k, a: m[3] == null ? 1 : m[3] }; };
+  const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
+  const fundo = e => { const camadas = []; for (let x = e; x; x = x.parentElement) { const c = cor(getComputedStyle(x).backgroundColor); if (c.a > 0) { camadas.push(c); if (c.a >= 1) break; } }
+    let b = { r: 255, g: 255, b: 255 }; for (const c of camadas.reverse()) b = { r: c.r * c.a + b.r * (1 - c.a), g: c.g * c.a + b.g * (1 - c.a), b: c.b * c.a + b.b * (1 - c.a) }; return b; };
+  const baixos = [];
+  for (const e of raiz.querySelectorAll('#app *, #camada *, #entrada *')) {
+    if (!vis(e) || e.closest('svg') || e.closest('.esq')) continue;
+    if (![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
+    const cs = getComputedStyle(e); if (e.disabled || e.closest('[disabled]')) continue;
+    const t = cor(cs.color), f = fundo(e); const tt = { r: t.r * t.a + f.r * (1 - t.a), g: t.g * t.a + f.g * (1 - t.a), b: t.b * t.a + f.b * (1 - t.a) };
+    const L1 = lum(tt), L2 = lum(f), razao = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
+    const px = parseFloat(cs.fontSize), grande = px >= 24 || (px >= 18.66 && +cs.fontWeight >= 700);
+    if (razao < (grande ? 3 : 4.5)) baixos.push(`${e.textContent.trim().slice(0, 24)} ${razao.toFixed(2)}`);
+  }
+  const lixo = (document.body.innerText.match(/\b(null|undefined|NaN|\[object Object\])\b/g) || []);
+  return { lixo, grandes, espremidos, pequenos: [...new Set(pequenos)].slice(0, 8), baixos: [...new Set(baixos)].slice(0, 8), rolagem: document.documentElement.scrollWidth > window.innerWidth + 1 };
 }
 
 // ---------------------------------------------------------------- QR de mentira (painel: conectar o WhatsApp)

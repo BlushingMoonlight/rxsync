@@ -112,7 +112,8 @@ function conferirP12(nome, css, pagina) {
     // Sem nível na rx_central_niveis, mas conferida no servidor pela rx_central_extra (sql/082): avisos_apagar_lidos é nível 2.
     // Os leads (sql/124, DEC-264): lead_marcar e lead_encerrar são nível 1, conferidos pela rx_central_leads (fora da rx_central_niveis, como a IA não os usa).
     // As indicações (rxsync-sistema sql/147, DEC-297): indicacao_marcar é nível 1, com o motivo, conferido pela rx_central_indicacoes (como os leads).
-    const NIVEIS = { 1: ['indicacao_marcar', 'lead_marcar', 'lead_encerrar', 'cliente_editar_assistente', 'cliente_editar_configuracoes', 'cliente_editar_recursos', 'editar_limites', 'franquia_aviso_registrar', 'chave_api_limites', 'asaas_foto_atualizar', 'ligar_chave',
+    // O CRM dos leads (rxsync-sistema DEC-458): as crm_* são nível 1, conferidas pela função delas no servidor; o crm_perdido com "Pediu para não chamar" sobe para 2.
+    const NIVEIS = { 1: ['crm_acao', 'crm_dono', 'crm_mover', 'crm_plano', 'crm_nota', 'crm_reabrir', 'crm_perdido', 'indicacao_marcar', 'lead_marcar', 'lead_encerrar', 'cliente_editar_assistente', 'cliente_editar_configuracoes', 'cliente_editar_recursos', 'editar_limites', 'franquia_aviso_registrar', 'chave_api_limites', 'asaas_foto_atualizar', 'ligar_chave',
         'custo_ia_preco_salvar'],
       2: ['avisos_apagar_lidos', 'falha_feita_mao', 'situacao_pausar', 'situacao_retomar', 'situacao_reativar', 'cancelamento_desfazer', 'link_painel_reenviar', 'link_conectar_reenviar', 'reenviar_onboarding', 'recurso_liberar', 'recurso_revogar',
         'chave_api_criar', 'aviso_destino_definir', 'aviso_destino_desligar', 'desfazer', 'sair_todos', 'aparelho_esquecer',
@@ -843,15 +844,15 @@ for (const arq of ['painel/app.js', 'painel/sw.js', 'painel/tour.js', 'painel/fa
 // O /conectar no visual das outras páginas do molde F (rxsync-sistema #225, item 20): cabeçalho branco com a marca, sem
 // degradê nem sombra de cartão nas classes da página.
 // O cabeçalho das páginas da contratação é exatamente o mesmo (revisão do rxsync-sistema #225, item 20): branco (estilo só no
-// assets/ancora/site.css), com o ícone rxsync-32 e "RXSync".
-{ const MARCA = '<header class="topo-f">\n  <div class="topo-f-in">\n    <a href="/" class="topo-f-marca"><img src="/assets/icones/rxsync-32.png" width="28" height="28" alt="">RXSync</a>';
+// assets/ancora/site.css), com o símbolo da marca e "RXSync".
+{ const MARCA = '<header class="topo-f">\n  <div class="topo-f-in">\n    <a href="/" class="topo-f-marca"><span class="topo-f-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>RXSync</a>';
   const norm = s => s.replace(/\r/g, '').replace(/^[ \t]+/gm, m => ' '.repeat(m.length));
   const PAGINAS_CONTRATACAO = ['contratar.html', 'onboarding.html', 'conectar.html'];
   for (const f of PAGINAS_CONTRATACAO) {
     const c = norm(fs.readFileSync(f, 'utf8'));
     const tira = c.replace(/^ +/gm, '');
     if ((c.match(/<header\b/g) || []).length !== 1 || !tira.includes(MARCA.replace(/\n +/g, '\n')))
-      erro(`${f}: o cabeçalho é o mesmo das páginas da contratação (${PAGINAS_CONTRATACAO.join(', ')}): <header class="topo-f">, o ícone rxsync-32 e "RXSync" (#225, item 20)`);
+      erro(`${f}: o cabeçalho é o mesmo das páginas da contratação (${PAGINAS_CONTRATACAO.join(', ')}): <header class="topo-f">, o símbolo da marca e "RXSync" (#225, item 20)`);
     if (/\.topo-f/.test(c.split('<body')[0])) erro(`${f}: o estilo do cabeçalho fica só no assets/ancora/site.css, igual nas páginas da contratação`);
   }
   const css = fs.readFileSync('assets/ancora/site.css', 'utf8');
