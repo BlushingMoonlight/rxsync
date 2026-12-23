@@ -6,7 +6,7 @@ endereco: lembrete-de-consulta
 tema: agenda
 pesquisa-alvo: lembrete de consulta
 publicado-em: 2026-12-05
-revisado-em: 2026-12-05
+revisado-em: 2026-12-23
 rascunho: não
 relacionados: confirmacao-de-consulta, reduzir-faltas-consultorio, mensagens-prontas-recepcao, calculadora-faltas
 perguntas:
@@ -25,6 +25,20 @@ chamada-texto: No teste grátis, você escolhe quando os lembretes saem e vê o 
 ---
 :::resposta-curta
 Mande o lembrete da consulta por mensagem na véspera e mais um perto da hora, com dia, hora, profissional, endereço e um jeito simples de responder. As pesquisas mostram que lembrar reduz as faltas e que mais de um lembrete funciona mais que um só. Nenhuma pesquisa fecha um horário exato: o importante é mandar com tempo para o paciente avisar se não puder vir.
+:::
+
+## Modelos para copiar
+
+:::modelo-de-mensagem Lembrete na véspera
+Olá, [nome]! Lembrando da sua consulta amanhã, [dia], às [hora], com [profissional], na [endereço]. Responda esta mensagem para confirmar, remarcar ou avisar se não puder vir. Avisar antes libera o horário para outro paciente.
+:::
+
+:::modelo-de-mensagem Lembrete perto da hora
+Olá, [nome]! Sua consulta com [profissional] é hoje, às [hora], na [endereço]. Se não puder vir, responda esta mensagem para a gente liberar o horário.
+:::
+
+:::modelo-de-mensagem Lembrete de consulta online
+Olá, [nome]! Lembrando da sua consulta online amanhã, [dia], às [hora], com [profissional]. O link para entrar é [link]. Responda esta mensagem para confirmar, remarcar ou avisar se não puder.
 :::
 
 ## Lembrete de consulta funciona?
@@ -66,20 +80,6 @@ Dizer a consequência da falta ajuda. Num teste com cerca de 20 mil pacientes em
 
 :::aviso
 O lembrete não diz o motivo da consulta, o exame, o procedimento nem o nome da especialidade quando isso revela a doença. O celular pode estar na mão de outra pessoa, e dado de saúde é dado sensível. A Lei Geral de Proteção de Dados pede usar só o mínimo necessário para a finalidade ([fonte: Lei nº 13.709/2018, art. 6º, III](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm)). Este guia não é um parecer jurídico.
-:::
-
-## Modelos para copiar
-
-:::modelo-de-mensagem Lembrete na véspera
-Olá, [nome]! Lembrando da sua consulta amanhã, [dia], às [hora], com [profissional], na [endereço]. Responda esta mensagem para confirmar, remarcar ou avisar se não puder vir. Avisar antes libera o horário para outro paciente.
-:::
-
-:::modelo-de-mensagem Lembrete perto da hora
-Olá, [nome]! Sua consulta com [profissional] é hoje, às [hora], na [endereço]. Se não puder vir, responda esta mensagem para a gente liberar o horário.
-:::
-
-:::modelo-de-mensagem Lembrete de consulta online
-Olá, [nome]! Lembrando da sua consulta online amanhã, [dia], às [hora], com [profissional]. O link para entrar é [link]. Responda esta mensagem para confirmar, remarcar ou avisar se não puder.
 :::
 
 ## Pelo WhatsApp, por ligação ou por SMS?

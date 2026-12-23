@@ -1,7 +1,7 @@
 ---
 titulo: Calculadora de faltas: quanto a agenda deixa de receber
-titulo-busca: Calculadora de faltas: quanto a agenda perde
-descricao: Calcule a taxa de faltas da sua agenda e quanto a clínica deixa de receber, passo a passo, com os seus números. Veja como fazer a conta.
+titulo-busca: Calculadora de faltas no consultório: taxa e valor
+descricao: Calculadora de faltas no consultório: divida as faltas sem aviso pelas consultas marcadas, multiplique por 100 e veja quanto a agenda deixa de receber.
 endereco: calculadora-faltas
 tema: agenda
 pesquisa-alvo: calcular prejuízo de faltas no consultório
