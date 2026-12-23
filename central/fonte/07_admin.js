@@ -82,7 +82,7 @@ const NOME_CHAVE = { tela_inicio: 'Hoje', tela_clientes: 'Clientes', tela_dinhei
   editar_limites: 'Limites e franquia', editar_onboarding: 'Reenviar o onboarding', editar_chaves_api: 'Chaves da API', editar_avisos_eventos: 'Avisos de eventos', editar_empresa: 'Dados da empresa',
   editar_assistente: 'Assistente', editar_configuracoes: 'Configurações', editar_recursos: 'O que ela faz', liberar_recursos: 'Liberar recursos', editar_plano: 'Plano', editar_preco: 'Preço especial',
   editar_cobranca: 'Cobrança', editar_teste: 'Estender o teste', editar_situacao: 'Situação (suspender, pausar, cancelar)', editar_links: 'Links da clínica', cobranca_teste_cliente: 'Clínica de teste da cobrança', asaas_ambiente: 'Ambiente do Asaas',
-  tela_assistente: 'Assistente (IA da Central)', tela_metricas: 'Métricas', assistente_politica: 'Política v18 publicada (IA da Central)' };
+  tela_assistente: 'Assistente (IA da Central)', tela_metricas: 'Métricas', tela_leads_crm: 'Leads como CRM (cliente é só quem paga)', assistente_politica: 'Política v18 publicada (IA da Central)' };
 // O nome da chave como em Ajustes, para as notas e a tela desligada (AF-16: nunca o nome técnico na tela).
 const nomeChave = k => NOME_CHAVE[k] || 'a chave desta tela';
 const GRUPOS_CHAVE = [
