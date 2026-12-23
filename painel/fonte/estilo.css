@@ -417,6 +417,7 @@ select.entrada { background-image: linear-gradient(45deg, transparent 50%, curre
 .balao-ia .selo-cont { top: -4px; right: -4px; border: 2px solid var(--superficie); }
 body.teclado .balao-ia, .painel-chat:not([hidden]) ~ .balao-ia { display: none; }
 .acao-fixa { right: calc(var(--e-4) + var(--alvo-principal) + var(--e-2) + var(--e-3)); }
+@media (max-width: 767px) { .acao-fixa.plena { width: auto; } }   /* a largura toda vencia o recuo do balão e saía da tela */
 @media (min-width: 768px) {
   .balao-ia { bottom: calc(var(--e-6) + env(safe-area-inset-bottom, 0px)); right: calc(var(--e-6) + env(safe-area-inset-right, 0px)); width: auto; padding: 0 var(--e-5) 0 var(--e-4); }
   .balao-ia .balao-rotulo { display: inline; }

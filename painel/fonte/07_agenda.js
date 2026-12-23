@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------- Agenda (molde B; o calendário é uma variante da Lista)
 // Uma fileira de controles antes da lista; "+ Nova consulta" fixo embaixo no celular; "Ajustes da agenda" ao lado do
 // ⋯ (#219; antes "Horários", DEC-197); o raro no ⋯ (Bloquear horário, Exportar, Canceladas). A consulta abre numa folha (celular) ou ao lado da lista (iPad deitado e computador).
-const AG = { dados: [], carregou: false, filtro: 'novos', naoPagas: null, semTel: null, visao: window.innerWidth < 768 ? 'dia' : 'semana', cal: [], calReq: 0, aberta: null };
+const AG = { dados: [], carregou: false, erro: false, filtro: 'novos', naoPagas: null, semTel: null, visao: window.innerWidth < 768 ? 'dia' : 'semana', cal: [], calReq: 0, aberta: null };
 const MED = { dados: [], modo: false, reservio: false, padrao: { agendamento: true }, filtro: '' };   // agenda por médico (modo_medicos vem do servidor)
 const GRADE = { dados: [] };
 let calRef = hojeLocal();
@@ -21,12 +21,13 @@ function agGrupos(lista) {
 }
 function agCarregar() {
   return d24('agenda_listar').then(rows => {
-    AG.dados = comoLista(rows); AG.carregou = true;
+    AG.dados = comoLista(rows); AG.carregou = true; AG.erro = false;
     if (!agGrupos().novos.length && AG.filtro === 'novos') AG.filtro = 'proximos';
     agSelo(); agRender(); hojeRender(); agSemTelCarregar();
     if (AG.visao !== 'lista' && !(AG.visao === 'dia' && estreito())) calCarregar();
-  }).catch(() => { AG.carregou = true; const l = $('agLista'); if (l) trocar(l, el('div', { class: 'cartao' }, vazio('Não deu para carregar', 'A agenda não carregou agora.', btn('Tentar de novo', agCarregar, 'sec')))); });
+  }).catch(() => { AG.erro = true; if (AG.carregou) rapida('A agenda não atualizou agora.'); agRender(); hojeRender(); });
 }
+const agFalhou = (texto, deNovo) => el('div', { class: 'cartao' }, vazio('Não deu para carregar', texto, btn('Tentar de novo', deNovo, 'sec')));
 function agSelo() { const n = agGrupos().novos.length; document.querySelectorAll('[data-selo-agenda]').forEach(x => { x.textContent = n > 99 ? '99+' : String(n); x.hidden = !n; }); }
 const estreito = () => window.innerWidth < 768;
 function agNaoPagasCarregar() {
@@ -36,7 +37,7 @@ function agNaoPagasCarregar() {
 // As consultas futuras sem telefone (rxsync-sistema DEC-329): vieram da importação e não recebem lembrete até alguém
 // completar. Hoje mostra quantas ("Precisa de você"); a Agenda lista no filtro "Sem telefone", que só aparece com alguma.
 function agSemTelCarregar() {
-  return d24('agenda_listar', { sem_telefone: true }).then(rows => { AG.semTel = comoLista(rows).filter(a => !/\d/.test(a.telefone_paciente || '')); agRender(); hojeRender(); }).catch(() => {});
+  return d24('agenda_listar', { sem_telefone: true }).then(rows => { AG.semTel = comoLista(rows).filter(a => !/\d/.test(a.telefone_paciente || '')); HOJE.falha.semTel = false; agRender(); hojeRender(); }).catch(() => { HOJE.falha.semTel = true; hojeRender(); });
 }
 const agPagoTxt = a => a.pago_origem === 'remarcada' ? 'Paga (remarcada)' : a.pago_origem === 'asaas' ? 'Paga (Asaas)' : 'Paga';
 const podePagar = a => !ehBloqueio(a) && (agAtiva(a) || a.pago_em);
@@ -107,7 +108,9 @@ function agFiltroFolha() {
   const f = folha('Filtrar consultas', el('div', {}, el('div', { class: 'lista' }, opc), med ? el('div', { class: 'campo pilha' }, el('label', { for: 'agFiltroMed', text: 'Médico' }), med) : null));
 }
 function agRender() {
-  const lista = $('agLista'); if (!lista || !AG.carregou) return;
+  const lista = $('agLista'); if (!lista) return;
+  // rxsync-sistema DEC-480: sem a primeira carga, a Lista diz que falhou (as outras visões têm a própria carga, o calCarregar)
+  if (!AG.carregou) { if (AG.erro && AG.visao === 'lista') trocar(lista, agFalhou('A agenda não carregou agora.', agCarregar)); return; }
   if (AG.visao === 'dia' && estreito()) return calCarregar();
   if (AG.visao !== 'lista') return;
   const g = agGrupos(AG.dados.filter(medFiltra)); g.naopagas = (AG.naoPagas || []).filter(medFiltra); g.reservio = rsvTarefas(); g.semtel = (AG.semTel || []).filter(medFiltra);
@@ -518,7 +521,8 @@ function calCarregar() {
   d24('agenda_listar', { de: isoLocal(chave(r.ini) + 'T00:00'), ate: isoLocal(chave(somaDias(r.ini, r.n)) + 'T00:00') }).then(rows => {
     if (n !== AG.calReq) return;
     AG.cal = comoLista(rows).filter(agAtiva).filter(medFiltra); calRender();
-  }).catch(() => { if (n !== AG.calReq) return; trocar($('calBox'), el('div', { class: 'cartao' }, vazio('Não deu para carregar', 'O calendário não carregou agora.', btn('Tentar de novo', calCarregar, 'sec')))); });
+    // no celular, o "Dia" é a lista do dia (#agLista): o erro vai para a caixa que está à vista (rxsync-sistema DEC-480)
+  }).catch(() => { if (n !== AG.calReq) return; const dia = AG.visao === 'dia' && estreito(); trocar($(dia ? 'agLista' : 'calBox'), agFalhou(dia ? 'As consultas do dia não carregaram agora.' : 'O calendário não carregou agora.', calCarregar)); });
 }
 // Horários que sombreiam o calendário: os da clínica, ou (modo médicos) os do médico filtrado ou de todos os ativos.
 function gradeVisivel() {
@@ -527,7 +531,7 @@ function gradeVisivel() {
   return out;
 }
 function calRender() {
-  if (AG.visao === 'lista') return;
+  if (AG.visao === 'lista' || !$('calBox')) return;   // a grade pode chegar antes de a Agenda ser aberta
   if (AG.visao === 'dia' && estreito()) {   // celular: a lista do dia
     const l = AG.cal.filter(a => chaveIso(a.inicio) === chave(calRef)).sort((x, y) => new Date(x.inicio) - new Date(y.inicio));
     trocar($('agLista'), l.length ? el('div', { class: 'lista' }, l.map(a => consultaLinha(a, { hora: true })))

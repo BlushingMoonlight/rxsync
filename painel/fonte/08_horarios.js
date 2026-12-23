@@ -17,7 +17,7 @@ function horIndice() {
   const dias = new Set(comoLista(GRADE.dados).map(g => g.dia)).size, med = MED.dados.filter(m => m.ativo).length;
   const st = INT.status || {};
   trocar(box, el('div', { class: 'lista bloco' },
-    linhaLink('Horários de atendimento', MED.modo ? 'Cada médico tem os próprios horários' : (st.conectado && st.importar_horarios !== false && (st.horarios || []).length ? 'Vêm do ' + (st.plataforma_nome || 'Reservio') : dias ? pl(dias, 'dia', 'dias') + ' com atendimento' : 'Nenhum dia com atendimento'), 'agenda/horarios/grade', 'relogio'),
+    linhaLink('Horários de atendimento', MED.modo ? 'Cada médico tem os próprios horários' : (st.conectado && st.importar_horarios !== false && (st.horarios || []).length ? 'Vêm do ' + (st.plataforma_nome || 'Reservio') : GRADE.erro ? 'Não deu para carregar agora' : dias ? pl(dias, 'dia', 'dias') + ' com atendimento' : 'Nenhum dia com atendimento'), 'agenda/horarios/grade', 'relogio'),
     linhaLink('Regras da agenda', 'Consulta de ' + duracaoPadrao() + ' min' + (VAL.buffer_min && VAL.buffer_min !== '0' ? ', intervalo de ' + VAL.buffer_min + ' min' : ''), 'agenda/horarios/regras', 'ajustes'),
     linhaLink('Médicos e tipos', sem('medicos') ? 'Plano Gestão' : (ligado('func_medicos') ? 'Agenda por médico ligada' : 'Agenda por médico desligada') + (med ? ' · ' + pl(med, 'médico', 'médicos') : ''), 'agenda/horarios/medicos', 'medico'),
     linhaLink('Perguntas antes de agendar', sem('preconsulta') ? 'Plano Gestão' : preEstado(), 'agenda/horarios/perguntas', 'pergunta'),
@@ -40,15 +40,26 @@ function pedirAjuda(b) {
 const DIAS_SEM = [[1, 'Segunda'], [2, 'Terça'], [3, 'Quarta'], [4, 'Quinta'], [5, 'Sexta'], [6, 'Sábado'], [0, 'Domingo']];
 let gradeEdit = null;
 function gradeCarregar() {
-  return d24('agenda_grade_listar').then(rows => { GRADE.dados = comoLista(rows); if (AG.visao !== 'lista') calRender(); })
+  return d24('agenda_grade_listar').then(rows => { GRADE.dados = comoLista(rows); GRADE.erro = false; if (AG.visao !== 'lista') calRender(); })
     .catch(() => { GRADE.erro = true; });
 }
 tela('agenda/horarios/grade', {
   montar: () => [cabTela('Horários de atendimento', { voltar: VOLTA_HOR, sub: 'A assistente só oferece horários dentro destas faixas. Dia sem faixa é dia sem atendimento. Para folgas e imprevistos, use "Bloquear horário" na Agenda.' }),
     el('div', { id: 'gradeAvisos' }), el('div', { id: 'gradeBox' }), el('button', { class: 'btn pri acao-fixa plena', type: 'button', id: 'gradeSalvar', text: 'Salvar horários', onclick: gradeSalvar })],
-  entrar: () => { gradeEdit = null; trocar($('gradeBox'), el('div', { class: 'cartao' }, esqueleto())); Promise.all([gradeCarregar(), intStatus(), medCarregar()]).then(gradeDesenharTela); }
+  entrar: gradeAbrir
 });
+function gradeAbrir() {
+  gradeEdit = null; $('gradeSalvar').hidden = true; trocar($('gradeAvisos'));
+  trocar($('gradeBox'), el('div', { class: 'cartao' }, esqueleto()));
+  return Promise.all([gradeCarregar(), intStatus(), medCarregar()]).then(gradeDesenharTela);
+}
 function gradeDesenharTela() {
+  // rxsync-sistema DEC-480: a tela não salva o que não leu. Sem a grade, nada de semana vazia nem de "Salvar horários".
+  if (GRADE.erro && !gradeEdit) {
+    $('gradeSalvar').hidden = true; trocar($('gradeAvisos'));
+    trocar($('gradeBox'), el('div', { class: 'cartao' }, vazio('Não deu para carregar', 'Os horários não carregaram agora. O que estava salvo continua valendo.', btn('Tentar de novo', gradeAbrir, 'sec'))));
+    return;
+  }
   const st = INT.status || {}, vem = st.conectado && st.importar_horarios !== false && (st.horarios || []).length;
   const av = [];
   if (MED.modo) av.push(aviso('', 'Sua clínica usa agenda por médico: cada médico tem os próprios horários, em ', el('button', { class: 'link', type: 'button', 'data-ir': 'agenda/horarios/medicos', text: 'Médicos e tipos' }), '. Os horários gerais da clínica ficam guardados aqui.'));
@@ -71,12 +82,17 @@ function gradeEditor(lista, redesenhar, travar) {
         : el('p', { class: 'mudo peq', text: 'Sem atendimento' }));
   });
 }
-function gradeSalvar() {
+async function gradeSalvar() {
+  if (!gradeEdit) return;
+  // A semana inteira sem horário só com a confirmação (o servidor recusa sem ela, rxsync-sistema DEC-480).
+  const vazia = !gradeEdit.length;
+  if (vazia && !(await confirmar({ titulo: 'Salvar sem nenhum horário?', texto: MED.modo ? 'Os horários gerais da clínica ficam vazios. Os de cada médico não mudam.'
+    : 'Nenhum dia tem horário de atendimento: a assistente para de oferecer horários aos pacientes.', botao: 'Salvar assim', perigo: true }))) return;
   const b = $('gradeSalvar'); b.disabled = true; b.textContent = 'Salvando…';
-  d24('agenda_grade_salvar', { grade: gradeEdit }).then(res => {
+  d24('agenda_grade_salvar', vazia ? { grade: [], confirmar_vazia: true } : { grade: gradeEdit }).then(res => {
     b.disabled = false; b.textContent = 'Salvar horários';
     if (res && res.ok) { rapida('Horários salvos.'); gradeEdit = null; gradeCarregar().then(gradeDesenharTela); }
-    else rapida('Confira os horários: o fim precisa ser depois do começo, e as faixas de um mesmo dia não podem se sobrepor.', { ms: 8000 });
+    else rapida((res && res.mensagem) || 'Confira os horários: o fim precisa ser depois do começo, e as faixas de um mesmo dia não podem se sobrepor.', { ms: 8000 });
   }).catch(() => { b.disabled = false; b.textContent = 'Salvar horários'; rapida('Não foi salvo: sem conexão. Tente de novo.'); });
 }
 
@@ -95,7 +111,7 @@ function medCarregar() {
     const antes = MED.modo; MED.modo = !!(r && r.modo_medicos); MED.reservio = !!(r && r.reservio_ativo);
     medAvisos(); medLista(); pagResumo(); if (MED.redesenhar) MED.redesenhar();   // a folha aberta mostra o que o servidor guardou
     if (AG.carregou) { agMostrar(); if (antes !== MED.modo) calCarregar(); }
-  }).catch(() => { const l = $('medLista'); if (l) trocar(l, el('div', { class: 'cartao' }, vazio('Não deu para carregar', 'Os médicos não carregaram agora.'))); });
+  }).catch(() => { const l = $('medLista'); if (l) trocar(l, el('div', { class: 'cartao' }, vazio('Não deu para carregar', 'Os médicos não carregaram agora.', btn('Tentar de novo', medCarregar, 'sec')))); });
 }
 tela('agenda/horarios/medicos', {
   montar: () => sem('medicos') ? [cabTela('Médicos e tipos', { voltar: VOLTA_HOR }), blocoCampos(['func_medicos'], { beneficio: 'Cada médico com os próprios horários e tipos de consulta, e a assistente pergunta com qual médico o paciente quer consultar.' })]
@@ -228,7 +244,7 @@ function preRsv() {
 }
 function preCarregar() {
   return d24('agenda_preconsulta_listar').then(r => { if (!r || !r.ok) throw new Error(); Object.assign(PRE, r); preDesenhar(); })
-    .catch(() => { const l = $('preLista'); if (l) trocar(l, el('div', { class: 'cartao' }, vazio('Não deu para carregar', 'As perguntas não carregaram agora.'))); });
+    .catch(() => { const l = $('preLista'); if (l) trocar(l, el('div', { class: 'cartao' }, vazio('Não deu para carregar', 'As perguntas não carregaram agora.', btn('Tentar de novo', preCarregar, 'sec')))); });
 }
 const preTipos = () => { const l = []; MED.dados.forEach(m => { if (m.ativo) (m.tipos || []).forEach(t => { if (t.ativo) l.push({ id: t.id, nome: m.nome + ' · ' + t.nome }); }); }); return l; };
 const preGrupoNome = p => p.tipo_consulta_id ? (p.medico_nome ? p.medico_nome + ' · ' : '') + (p.tipo_nome || 'Tipo de consulta') : p.reservio_servico_id ? rsvNome(p.reservio_servico_id) : 'Gerais (todas as consultas)';
@@ -298,7 +314,7 @@ tela('agenda/horarios/feriados', {
 });
 function ferRender() {
   const box = $('ferBox'); if (!box) return;
-  if (FER.erro && !FER.cfg) { trocar(box, el('div', { class: 'cartao' }, vazio('Não deu para carregar', 'Os feriados não carregaram agora.'))); return; }
+  if (FER.erro && !FER.cfg) { trocar(box, el('div', { class: 'cartao' }, vazio('Não deu para carregar', 'Os feriados não carregaram agora.', btn('Tentar de novo', () => ferCarregar().then(ferRender), 'sec')))); return; }
   const cfg = FER.cfg || {};
   const { sw } = chaveEl('feriados', 'Não atender em feriados', { semId: true, valor: feriadosLigados, aoMudar: async lig => {
     if (!(await salvarCampo('func_feriados', lig ? 'SIM' : ''))) return false;
