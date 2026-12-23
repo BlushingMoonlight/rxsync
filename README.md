@@ -1,7 +1,7 @@
 # RXSync — site
 
 O site público da RXSync (rxsync.com.br), publicado pelo GitHub Pages a partir da `main`.
-Os workflows do n8n e o banco ficam no repositório privado `rxsync-sistema`.
+Os workflows do n8n e o banco ficam no repositório `rxsync-sistema`.
 
 ## Páginas
 
