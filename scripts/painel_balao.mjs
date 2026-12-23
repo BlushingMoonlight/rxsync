@@ -10,7 +10,9 @@
 //      exemplo começa a conversa com ele; a Conta sem o recado aos pacientes nem o resumo do dia;
 //   6. ao abrir a conversa (depois de recarregar, ou outra pessoa da equipe), o "O que mudou" volta com o "Desfazer" do que
 //      ainda dá para desfazer (a lista do workflow 13); a recusa de vez deixa o botão desligado, a passageira não; o toque
-//      entra no histórico da conversa.
+//      entra no histórico da conversa;
+//   7. Conta › Assistente de gestão explica como chamar no WhatsApp (rxsync-sistema DEC-498), com o nome da "Primeira
+//      mensagem" da clínica; sem um nome claro, só "assistente"; no Essencial e desligado, não aparece. PASTA_FOTOS grava as fotos.
 // Uso (precisa do Playwright): node scripts/painel_balao.mjs
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
 let falhas = 0; const ok = (c, m) => { if (!c) { console.log('✗ ' + m); falhas++; } else console.log('✓ ' + m); return c; };
@@ -25,7 +27,7 @@ async function abrir(plano, largura, op = {}) {
   const responder = (caminho, b) => {
     chamadas.push({ caminho, ...b });
     if (caminho === 'autoedicao' && b.acao === 'abrir') return { ok: true, papel: 'dono', somenteLeitura: { plano },
-      editaveis: { nome_exibicao: 'Clínica Balão', fuso_horario: 'America/Sao_Paulo', assistente_dono_ativa: 'SIM', dono_pode_editar: 'SIM' },
+      editaveis: { nome_exibicao: 'Clínica Balão', fuso_horario: 'America/Sao_Paulo', assistente_dono_ativa: op.desligado ? '' : 'SIM', dono_pode_editar: 'SIM', dono_whatsapp: gestao ? '48999990000' : '', saudacao: op.saudacao || '' },
       recursos: { pacientes: gestao, assistente_dono: gestao, assistente_painel: true, assistente_limite_dia: gestao ? 60 : 20 } };
     if (caminho === 'painel-entrada' && b.acao === 'tour_ler') return { ok: true, tour: op.visto ? { assistente_gestao: 'visto', '*': 'pulado' } : { '*': 'pulado' } };
     if (caminho === 'assistente-dono') {
@@ -55,6 +57,32 @@ async function abrir(plano, largura, op = {}) {
   return { page, ctx, chamadas };
 }
 const chat = page => page.locator('#painelChat');
+
+// 7. como chamar no WhatsApp
+for (const [saudacao, nome] of [['Oi! Aqui é a Rúbia, assistente virtual da Clínica Balão.', 'Rúbia'], ['Olá! Aqui é a assistente virtual da Clínica Balão.', ''], ['Aqui é a Balão, tudo bem?', ''], ['Sou a Clínica Balão.', '']]) {
+  const { page, ctx } = await abrir('Gestão', 390, { visto: true, rota: 'conta/gestao', saudacao });
+  const c = page.locator('#comoChamar'); await c.waitFor();
+  const t = await c.textContent(), ex = nome || 'Assistente';
+  ok(t.includes('“' + ex + ', como está a agenda de amanhã?”') && t.includes(nome ? 'começa com “Rúbia” ou “assistente”' : 'começa com “assistente”') && t.includes('O resto ele ignora') && (!!nome || t.includes('Para chamar por um nome')), 'Como chamar: ' + (nome || 'sem nome claro, só "assistente"') + ' (' + saudacao + ')');
+  if (nome) { await page.click('#btnBalao'); await page.locator('#chatTexto').waitFor(); ok((await chat(page).textContent()).includes('comece a mensagem com “Rúbia”.'), 'o balão ensina com o nome da clínica');
+    await chat(page).getByRole('button', { name: 'Fechar' }).click();
+    await c.getByRole('button', { name: 'Assistente › Jeito de conversar' }).click(); await page.locator('#campo_saudacao').waitFor();
+    await page.fill('#campo_saudacao', 'Aqui é a Lia, tudo bem?'); await page.locator('#campo_saudacao').blur(); await page.waitForTimeout(300);
+    await page.evaluate(() => { location.hash = 'conta/gestao'; }); await c.waitFor();
+    ok((await c.textContent()).includes('“Lia, como está') && await c.count() === 1, 'mudou a "Primeira mensagem": o nome muda junto'); }
+  await ctx.close();
+}
+for (const [plano, op] of [['Essencial', {}], ['Gestão', { desligado: true }]]) {
+  const { page, ctx } = await abrir(plano, 390, { visto: true, rota: 'conta/gestao', ...op }); await page.locator('#fld_dono_whatsapp').waitFor({ state: 'attached' }); await page.waitForTimeout(200);
+  ok(!(await page.locator('#comoChamar').isVisible()), plano + (op.desligado ? ', assistente desligado' : '') + ': sem o "Como chamar"'); await ctx.close();
+}
+for (const largura of [390, 820, 1024]) {
+  const { page, ctx } = await abrir('Gestão', largura, { visto: true, rota: 'conta/gestao', saudacao: 'Oi! Aqui é a Rúbia, assistente virtual da Clínica Balão.' });
+  await page.locator('#comoChamar').waitFor();
+  ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), largura + ' px: sem rolar para o lado');
+  if (process.env.PASTA_FOTOS) { await page.locator('#comoChamar').scrollIntoViewIfNeeded(); await page.waitForTimeout(300); await page.screenshot({ path: process.env.PASTA_FOTOS + '/como-chamar-' + largura + '.png', fullPage: largura > 390 }); }
+  await ctx.close();
+}
 
 // 1. o lugar do balão
 {
@@ -87,7 +115,7 @@ const chat = page => page.locator('#painelChat');
   await page.locator('#chatTexto').waitFor();
   ok(chamadas.some(c => c.acao === 'tour_marcar' && c.dados && c.dados.tela === 'assistente_gestao' && c.dados.estado === 'visto'), '"Começar" marca a apresentação como vista no servidor (assistente_gestao)');
   const corpo = await chat(page).textContent();
-  ok(corpo.includes('Também no seu WhatsApp') && corpo.includes('documentos dos pacientes') && corpo.includes('Convida para voltar'), 'Gestão: a linha do WhatsApp, os documentos e as sugestões do plano');
+  ok(corpo.includes('Também no WhatsApp da clínica, pelos números autorizados: comece a mensagem com “Assistente”.') && corpo.includes('documentos dos pacientes') && corpo.includes('Convida para voltar'), 'Gestão: a linha do WhatsApp, os documentos e as sugestões do plano');
   await chat(page).getByRole('button', { name: 'Fechar' }).click();
   await page.waitForTimeout(150);
   ok(await page.locator('#btnBalao').isVisible() && await page.evaluate(() => document.activeElement.id === 'btnBalao'), 'fechar: o balão volta, com o foco nele');
