@@ -1,0 +1,86 @@
+name: Material de vendas
+
+# O PDF do material de vendas (material/), gerado pelo scripts/material_pdf.mjs. Ele não entra no repositório, e o GitHub
+# Pages continua publicando a main como antes:
+# - no PR: o PDF e a foto de cada folha ficam no artefato "material-pdf", para olhar antes do Merge;
+# - no Merge (e pelo botão "Run workflow"): o PDF vai para o Release "material-de-vendas", sempre no mesmo endereço:
+#   https://github.com/BlushingMoonlight/rxsync/releases/download/material-de-vendas/rxsync-para-clinicas.pdf
+# Economia (ADR 0016 do saas-standards): só quando muda algo que aparece no material; um push novo no PR cancela o velho.
+on:
+  pull_request:
+    paths:
+      - 'material/**'
+      - 'assets/ancora/tokens.css'
+      - 'assets/painel-da-clinica/**'
+      - 'scripts/material_pdf.mjs'
+      - '.github/workflows/material.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'material/**'
+      - 'assets/ancora/tokens.css'
+      - 'assets/painel-da-clinica/**'
+      - 'scripts/material_pdf.mjs'
+      - '.github/workflows/material.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: material-${{ github.event.pull_request.number || 'publicar' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  gerar:
+    name: Gerar e conferir o PDF
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+      - name: Guardar o npm e o Chrome de teste
+        id: cache
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: |
+            ~/.npm
+            ~/.cache/ms-playwright
+          key: playwright-1.63.0-chromium-${{ runner.os }}
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.63.0 pdf-lib@1.17.1
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: npx --no-install playwright install --with-deps chromium
+      - if: steps.cache.outputs.cache-hit == 'true'
+        run: npx --no-install playwright install-deps chromium
+      - run: node scripts/material_pdf.mjs --saida=_material --capturas=_material/folhas
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: material-pdf
+          path: _material/
+          retention-days: 14
+
+  publicar:
+    name: Publicar o PDF no endereço fixo
+    needs: gerar
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
+        with:
+          name: material-pdf
+          path: _material
+      - name: Trocar o PDF do Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view material-de-vendas > /dev/null 2>&1 || gh release create material-de-vendas --target main --title "Material de vendas" --notes "O PDF da RXSync para clínicas, gerado da página rxsync.com.br/material/clinica/."
+          gh release upload material-de-vendas _material/*.pdf --clobber

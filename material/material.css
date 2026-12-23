@@ -1,0 +1,72 @@
+/* O material de vendas da RXSync, em páginas de celular em pé (9:16). Cada página tem 360 × 640 px, com os tamanhos do
+   assets/ancora/tokens.css; no PDF ela sai ampliada 3 vezes (1080 × 1920), pelo scripts/material_pdf.mjs. Na tela, as
+   páginas ficam em pilha e crescem se o texto pedir; no PDF, a altura é fixa e o script acusa o que não couber. */
+@page { size: 1080px 1920px; margin: 0; }
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--superficie-2); color: var(--texto); font-family: var(--fonte); font-size: var(--t-corpo); line-height: var(--l-corpo); font-variant-numeric: tabular-nums; }
+h1, h2, p, ul, ol, figure { margin: 0; padding: 0; }
+p, li, figcaption { text-wrap: pretty; }
+ul, ol { list-style: none; }
+
+.barra { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); max-width: 400px; margin: 0 auto; padding: var(--e-3) var(--e-4) 0; }
+.barra p { color: var(--texto-2); font-size: var(--t-2); line-height: var(--l-2); }
+.barra a { display: inline-flex; align-items: center; min-height: var(--alvo); padding: 0 var(--e-4); border: 1px solid var(--borda-campo); border-radius: var(--r-botao); background: var(--superficie); color: var(--primaria); font-size: var(--t-2); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.barra a:focus-visible, .chamada:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+
+.pilha { display: flex; flex-direction: column; gap: var(--e-4); max-width: 400px; margin: 0 auto; padding: var(--e-4); }
+.pagina { display: flex; flex-direction: column; min-height: 640px; padding: var(--e-6); background: var(--fundo); border: 1px solid var(--borda); border-radius: var(--r-cartao); }
+
+.topo { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); margin-bottom: var(--e-5); }
+.marca { display: flex; align-items: center; gap: var(--e-2); font-size: var(--t-bloco); line-height: var(--l-bloco); font-weight: 600; letter-spacing: var(--ls-bloco); }
+.marca-ic { display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--r-botao); background: var(--primaria); color: var(--botao-texto); }
+.marca-ic .ic { width: 18px; height: 18px; }
+.assunto { color: var(--texto-2); font-size: var(--t-2); line-height: var(--l-2); text-align: right; }
+.rodape { display: flex; justify-content: space-between; margin-top: auto; padding-top: var(--e-3); color: var(--texto-2); font-size: var(--t-peq); line-height: var(--l-peq); }
+
+.miolo { display: flex; flex: 1; flex-direction: column; gap: var(--e-4); }
+h1, h2 { font-size: var(--t-titulo); line-height: var(--l-titulo); font-weight: 600; letter-spacing: var(--ls-titulo); text-wrap: balance; }
+.grande { font-size: var(--t-numero); line-height: var(--l-numero); }
+.texto { color: var(--texto-2); }
+.texto b { color: var(--texto); font-weight: 600; }
+.nota, figcaption { color: var(--texto-2); font-size: var(--t-2); line-height: var(--l-2); }
+.destaque { margin-top: auto; padding: var(--e-4); border-radius: var(--r-cartao); background: var(--primaria-suave); font-weight: 500; }
+
+.itens, .passos { display: flex; flex-direction: column; gap: var(--e-3); }
+.itens li { padding-top: var(--e-3); border-top: 1px solid var(--borda); }
+.itens b, .passos b { display: block; font-size: var(--t-bloco); line-height: var(--l-bloco); font-weight: 600; letter-spacing: var(--ls-bloco); }
+.itens li > span, .passos div > span { display: block; color: var(--texto-2); }
+.passos { gap: var(--e-5); }
+.passos li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: var(--e-3); }
+.numero { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--primaria-suave); color: var(--primaria); font-weight: 600; }
+.selo { display: inline-block; margin-left: var(--e-1); padding: 0 var(--e-2); border-radius: var(--r-marcar); background: var(--primaria-suave); color: var(--primaria); font-size: var(--t-2); line-height: var(--l-sub); font-weight: 500; letter-spacing: 0; vertical-align: middle; white-space: nowrap; }
+
+/* A conversa de exemplo, na capa */
+.conversa { display: flex; flex-direction: column; gap: var(--e-2); margin-top: auto; padding: var(--e-3); border: 1px solid var(--borda); border-radius: var(--r-cartao); background: var(--superficie-2); }
+.conversa p { max-width: 88%; padding: var(--e-2) var(--e-3); border-radius: var(--r-cartao); font-size: var(--t-2); line-height: var(--l-2); }
+.conversa small { margin-left: var(--e-2); color: var(--texto-2); font-size: var(--t-peq); }
+.paciente { align-self: flex-start; background: var(--superficie); border: 1px solid var(--borda); }
+.assistente { align-self: flex-end; background: var(--primaria-suave); }
+.conversa figcaption { font-size: var(--t-peq); line-height: var(--l-peq); }
+
+/* As telas do painel: um trecho do print (390 px de largura), sem as margens dele nem os botões que flutuam sobre a
+   lista. O recorte vai em pontos do print: 16 de cada lado, onde começa e a altura. */
+.tela { display: flex; flex-direction: column; gap: var(--e-3); margin-top: auto; margin-bottom: auto; }
+.recorte { overflow: hidden; }
+.recorte img { display: block; width: calc(390 / 358 * 100%); max-width: none; height: auto; margin-left: calc(-16 / 358 * 100%); }
+.hoje .recorte { aspect-ratio: 358 / 340; }
+.hoje img { margin-top: calc(-299 / 358 * 100%); }
+.agenda .recorte { aspect-ratio: 358 / 330; }
+.agenda img { margin-top: calc(-246 / 358 * 100%); }
+
+.certos { display: flex; flex-direction: column; gap: var(--e-3); }
+.certos li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--e-3); }
+.certos li::before { content: ''; width: 7px; height: 13px; margin: 3px 0 0 6px; border: solid var(--primaria); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.chamada { display: flex; align-items: center; justify-content: center; min-height: 56px; margin-top: auto; padding: var(--e-3) var(--e-4); border-radius: var(--r-botao); background: var(--primaria); color: var(--botao-texto); font-size: var(--t-destaque); line-height: var(--l-destaque); font-weight: 600; text-decoration: none; }
+
+@media print {
+  body { background: var(--fundo); }
+  .barra { display: none; }
+  .pilha { display: block; max-width: none; padding: 0; }
+  .pagina { width: 360px; height: 640px; min-height: 0; overflow: hidden; border: 0; border-radius: 0; zoom: 3; break-after: page; break-inside: avoid; }
+  .pagina:last-child { break-after: auto; }
+}

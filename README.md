@@ -18,6 +18,7 @@ Os workflows do n8n e o banco ficam no repositório `rxsync-sistema`.
 | `teste.html` | conversa de teste com a assistente |
 | `central/` | área administrativa da RXSync (com login; montada de `central/fonte/`) |
 | `guias/` | guias do site (montados de `guias/_fonte/`, que não é publicada; ver `guias/_fonte/LEIA-ME.md`) |
+| `material/` | o material de vendas para clínicas (fora da busca); o PDF sai dele pela Action "Material de vendas" e não fica no repositório |
 | `404.html` | página "não encontrada" |
 | `privacidade.html`, `termos/` | documentos legais |
 | `assets/` | o visual (`ancora/`: cores e tamanhos), ícones (`icones/`), logo dos e-mails (`email/`), imagens, fontes e a lista de municípios (feriados) |

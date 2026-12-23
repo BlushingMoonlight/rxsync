@@ -3007,6 +3007,48 @@
    },
    "pesoKB": 751.1
   },
+  "material/clinica/index.html": {
+   "seo": {
+    "titulo": "RXSync para clínicas",
+    "descricao": "A assistente virtual que responde e marca consultas no WhatsApp da clínica, com 7 dias grátis para testar.",
+    "canonical": null,
+    "robots": "noindex, nofollow",
+    "og": {
+     "og:type": "website",
+     "og:site_name": "RXSync",
+     "og:locale": "pt_BR",
+     "og:url": "https://rxsync.com.br/material/clinica/",
+     "og:title": "RXSync para clínicas",
+     "og:description": "A assistente virtual que responde e marca consultas no WhatsApp da clínica, com 7 dias grátis para testar.",
+     "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
+     "og:image:width": "1200",
+     "og:image:height": "630",
+     "twitter:card": "summary_large_image",
+     "twitter:title": "RXSync para clínicas",
+     "twitter:description": "A assistente virtual que responde e marca consultas no WhatsApp da clínica, com 7 dias grátis para testar.",
+     "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
+    },
+    "dados": [],
+    "titulos": [
+     "h1: Sua clínica responde e marca consultas no WhatsApp, a qualquer hora.",
+     "h2: Recepção ocupada, WhatsApp acumulado.",
+     "h2: Do primeiro contato ao retorno do paciente.",
+     "h2: Quem pede uma pessoa vem primeiro.",
+     "h2: Assistente e recepção na mesma agenda.",
+     "h2: Feita para as regras da saúde.",
+     "h2: Pronta em 3 passos, sem entender de tecnologia.",
+     "h2: Teste 7 dias grátis no WhatsApp da sua clínica."
+    ],
+    "marcas": [],
+    "eventos": [],
+    "ids": [],
+    "imagens": [
+     "/assets/painel-da-clinica/hoje-celular-2x.webp 780x1688 alt=\"Tela Hoje do painel, no bloco Precisa de você: uma paciente que pediu para falar com uma pessoa, com os botões Abrir no WhatsApp e Resolvido, e o aviso de 2 consultas novas\"",
+     "/assets/painel-da-clinica/agenda-celular-2x.webp 780x1688 alt=\"Agenda do painel com as consultas do dia: o horário, o paciente, o profissional, quem marcou e se está paga\""
+    ]
+   },
+   "pesoKB": 153.7
+  },
   "onboarding.html": {
    "seo": {
     "titulo": "O cadastro continua no painel | RXSync",

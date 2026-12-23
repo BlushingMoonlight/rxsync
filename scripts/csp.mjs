@@ -63,6 +63,8 @@ export const PAGINAS = {
   // - os endereços antigos do onboarding e do conectar (rxsync-sistema DEC-301, o CP-5): levam ao painel; nada roda.
   'onboarding.html': { estilo: "'self'", img: "'self'", connect: "'none'" },
   'conectar.html': { estilo: "'self'", img: "'self'", connect: "'none'" },
+  // - o material de vendas (material/clinica/, noindex): só o estilo, as fontes e as imagens do site; nada roda.
+  'material/clinica/index.html': { estilo: "'self'", img: "'self'", connect: "'none'" },
   // - página 404 (DEC-156, entrega 4): só o estilo, as fontes e o ícone do site; nada roda.
   '404.html': { estilo: "'self'", img: "'self'", connect: "'none'" },
   // - Política de Privacidade: só o estilo e as fontes do site; nada roda.
