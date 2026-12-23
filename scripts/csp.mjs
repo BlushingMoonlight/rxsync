@@ -63,6 +63,8 @@ export const PAGINAS = {
   // - os endereços antigos do onboarding e do conectar (rxsync-sistema DEC-301, o CP-5): levam ao painel; nada roda.
   'onboarding.html': { estilo: "'self'", img: "'self'", connect: "'none'" },
   'conectar.html': { estilo: "'self'", img: "'self'", connect: "'none'" },
+  // - o material de vendas (material/clinica/, noindex): só o estilo, as fontes e as imagens do site; nada roda.
+  'material/clinica/index.html': { estilo: "'self'", img: "'self'", connect: "'none'" },
   // - página 404 (DEC-156, entrega 4): só o estilo, as fontes e o ícone do site; nada roda.
   '404.html': { estilo: "'self'", img: "'self'", connect: "'none'" },
   // - Política de Privacidade: só o estilo e as fontes do site; nada roda.
@@ -88,7 +90,7 @@ export const PAGINAS = {
   'termos/2026-12-v16.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
   'termos/2026-12-v17.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
   'termos/2026-12-v18.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
-  'termos/2026-12-v19.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
+  'termos/2027-01-v19.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
   // O endereço fixo (/termos/, DEC-281): a cópia da versão mais nova, com a mesma regra dela.
   'termos/index.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
 };
