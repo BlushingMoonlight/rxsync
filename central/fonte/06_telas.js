@@ -262,7 +262,7 @@ TELAS.leads = async (c, [visao, etapa]) => {
   // A clínica que chegou sem lead tem o id "c-" e o código (rxsync-sistema sql/224): o endereço aberto à mão leva à ficha,
   // no lugar do endereço (o "Voltar" não cai de novo aqui).
   if (visao && /^c-CLI-/.test(visao)) { location.replace('#clientes/' + encodeURIComponent(visao.slice(2))); return; }
-  if (crmLigado()) return telaCrm(c, [visao, etapa]);   // 08_leads_crm.js (rxsync-sistema DEC-458 a DEC-460)
+  if (crmLigado()) return abrirLeads(c, [visao, etapa]);   // o quadro (09_quadro.js)
   if (visao && !LEAD_VISOES.some(v => v[0] === visao)) return telaLead(c, visao);
   const v = LEAD_VISOES.find(x => x[0] === (visao || '')) || LEAD_VISOES[0];
   topo('Leads', [['Leads']]);

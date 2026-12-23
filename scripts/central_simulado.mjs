@@ -262,6 +262,7 @@ export function servidor(chaves, chamadas = [], respostas = {}) {
     const r = o => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(o) });
     if (respostas[b.acao]) return r(typeof respostas[b.acao] === 'function' ? respostas[b.acao](b.dados || {}) : respostas[b.acao]);
     if (chaves.tela_leads_crm === 'SIM' && CRM[b.acao]) return r(CRM[b.acao](b.dados || {}));
+    if (['crm_quadro', 'crm_marca', 'crm_resolvi'].includes(b.acao)) return r({ ok: false, mensagem: 'Ação inválida.' });   // o servidor de antes do quadro (o de agora: central_quadro_simulado.mjs)
     if (b.acao === 'estado') return r({ ok: true, tem_senha: true });
     if (b.acao === 'entrar') return r({ ok: true, desafio: 'd', mensagem: 'Mandei o código para o seu e-mail.' });
     if (b.acao === 'entrar_codigo') return r({ ok: true, sessao: 'a'.repeat(64) });

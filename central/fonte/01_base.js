@@ -250,7 +250,7 @@ async function fazer(acao, d, op) {
   // O servidor pediu um nível maior (ex.: a camada ficou ativa noutro aparelho): pergunta de novo, uma vez.
   if (!r.ok && r.nivel > (op && op.nivel || nivelDe(acao, d)) && !(op && op.repetido)) return fazer(acao, d, { ...op, nivel: r.nivel, repetido: true });
   if (!r.ok) { if (op && op.erro) op.erro(r); else rapida(r.mensagem || 'Não consegui.'); return null; }
-  if (op && op.depois) op.depois(r); else await rotear();
+  if (op && op.depois) op.depois(r); else await redesenhar();
   const texto = r.aviso_email || r.mensagem || (op && op.ok) || 'Pronto.';
   if (op && op.silencioso) return r; // a própria tela já mostra o resultado (ex.: o QR)
   rapida(texto, r.pode_desfazer && r.registro_id ? () => desfazer(r.registro_id) : null);

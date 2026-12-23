@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LtztZ0h3NiP0JoKS4k8mnX1CgA6ECUC4RolLClsCTxw='; style-src 'sha256-blw+4RWzw5M6rh/RDWWU29xxJsXp35mZ5OK0unTXMOc='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7skEwMj0DiH1TQ8nyHb67n+aFK63tN/87q4gOs3EGbA='; style-src 'sha256-vMqr9dP5Lll1bcWYu1oekX7O3sF+6t+6pV1ltfciWoQ='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -552,7 +552,113 @@ table.ad td.depois { font-weight: 600; color: var(--texto); }
 .ia-form .campo { margin-bottom: var(--e-2); }
 .ia-form textarea { resize: vertical; min-height: 72px; }
 .ia-form .acoes { justify-content: flex-end; }
-.ia-mensagens { box-shadow: none; border: 1px solid var(--borda); }</style>
+.ia-mensagens { box-shadow: none; border: 1px solid var(--borda); }
+/* Quadro (Kanban) de Leads e Clientes (09_quadro.js; o desenho aprovado em 23/12/2026). Só tokens do Âncora. */
+.casca .conteudo.tela-quadro { max-width: none; height: calc(100dvh - var(--topo-h) - var(--barra-h) - env(safe-area-inset-bottom, 0px)); min-height: 420px; padding: var(--e-3) 0 0; display: flex; flex-direction: column; gap: var(--e-3); overflow: hidden; }
+.q-cab { display: grid; gap: var(--e-2); padding: 0 var(--e-4); flex: none; }
+.q-cab .titulo-q { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.q-ferr { display: flex; gap: var(--e-2); align-items: center; min-width: 0; }
+.q-busca { position: relative; flex: 1 1 auto; min-width: 0; } .q-busca .icone { position: absolute; left: 12px; top: 14px; color: var(--texto-2); pointer-events: none; }
+.q-busca input { padding-left: 36px; padding-right: 8px; }
+.q-modo { display: flex; flex: none; border: 1px solid var(--borda-campo); border-radius: var(--r-botao); overflow: hidden; }
+.q-modo button { min-width: var(--alvo); height: var(--alvo); padding: 0 var(--e-3); border: 0; background: var(--superficie); color: var(--texto-2); display: flex; align-items: center; justify-content: center; gap: var(--e-2); font-size: var(--t-2); font-weight: 600; cursor: pointer; }
+.q-modo button + button { border-left: 1px solid var(--borda-campo); } .q-modo button[aria-pressed="true"] { background: var(--primaria-suave); color: var(--texto); }
+.q-modo .rot { display: none; }
+.q-chips { display: flex; gap: var(--e-2); min-width: 0; }
+.q-chips button { flex: 1 1 auto; min-height: var(--alvo); padding: 0 var(--e-2); border-radius: var(--r-botao); border: 1px solid var(--borda-campo); background: var(--superficie); color: var(--texto-2); font-size: var(--t-2); font-weight: 600; white-space: nowrap; cursor: pointer; }
+.q-chips button[aria-pressed="true"] { background: var(--primaria-suave); border-color: var(--primaria); color: var(--texto); }
+.q-chips .n { color: var(--texto); font-weight: 600; margin-left: 4px; }
+/* as etapas em abas, só no celular */
+.q-abas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); flex: none; padding: 0 var(--e-2); border-bottom: 1px solid var(--borda); }
+.q-abas.n5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.q-abas button { min-height: 52px; padding: 4px 0; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; color: var(--texto-2); font-size: var(--t-peq); font-weight: 600; white-space: nowrap; cursor: pointer; }
+.q-abas .n { display: block; font-size: var(--t-corpo); line-height: 22px; }
+.q-abas button[aria-selected="true"] { color: var(--texto); border-bottom-color: var(--primaria); }
+/* as colunas */
+.quadro { flex: 1 1 auto; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.quadro::-webkit-scrollbar { display: none; }
+.q-col { flex: 0 0 100%; min-width: 0; min-height: 0; scroll-snap-align: start; scroll-snap-stop: always; display: flex; flex-direction: column; position: relative; }
+.q-col > .cab-col { flex: none; padding: 0 var(--e-4) var(--e-2); display: flex; align-items: baseline; gap: var(--e-2); }
+.q-col .nome-col, .q-col .n-col { display: none; }
+.q-col .soma-col { font-size: var(--t-2); color: var(--texto-2); white-space: nowrap; }
+.q-lista { list-style: none; margin: 0; padding: 0 var(--e-4) calc(var(--alvo-principal) + var(--e-8)); flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; display: flex; flex-direction: column; gap: var(--e-2); scrollbar-width: thin; scrollbar-color: var(--borda) transparent; }
+.q-lista > li { flex: none; }
+.q-vazia { color: var(--texto-2); font-size: var(--t-2); text-align: center; padding: var(--e-8) var(--e-3); }
+/* o cartão (na coluna estreita, o texto encolhe em vez de cortar) */
+.q-cartao { container-type: inline-size; position: relative; background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--r-cartao); transition: border-color var(--mov-rapido) ease-out; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.q-cartao:hover { border-color: var(--borda-campo); }
+.q-cartao.aberto { border-color: var(--primaria); outline: 1px solid var(--primaria); outline-offset: -2px; }
+.q-abre { display: grid; gap: 6px; width: 100%; padding: var(--e-3); border: 0; background: none; color: inherit; text-align: left; cursor: pointer; border-radius: var(--r-cartao); }
+.q-cartao .c1 { display: block; font-size: var(--t-2); line-height: var(--l-2); font-weight: 600; padding-right: 28px; overflow-wrap: anywhere; }
+.q-cartao .c2 { display: block; font-size: var(--t-2); line-height: var(--l-2); color: var(--texto-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.q-cartao .c3 { display: flex; align-items: center; gap: 6px; font-size: var(--t-2); line-height: var(--l-2); white-space: nowrap; min-width: 0; } .q-cartao .c3 .icone { color: var(--texto-2); } .q-cartao .c3 span { overflow: hidden; text-overflow: ellipsis; }
+.q-cartao .c4 { display: flex; justify-content: space-between; gap: var(--e-2); font-size: var(--t-peq); line-height: var(--l-peq); color: var(--texto-2); white-space: nowrap; }
+.q-cartao .c4 .v { color: var(--texto); font-weight: 600; } .q-cartao .frio { color: var(--atencao-texto); font-weight: 600; }
+.q-cartao .etqs { gap: 6px; } .q-cartao .etq { padding: 0 8px; }
+.q-menu { position: absolute; top: 0; right: 0; width: var(--alvo); height: var(--alvo); display: grid; place-items: center; border: 0; background: none; color: var(--texto-2); cursor: pointer; border-radius: var(--r-cartao); }
+.q-menu .icone { stroke-width: 3; } .q-menu:hover { color: var(--texto); }
+@container (max-width: 229px) { .q-abre { padding: 10px; } .q-cartao .largo, .q-cartao .c3 .icone { display: none; } .q-cartao .c3 { font-size: var(--t-peq); line-height: var(--l-peq); white-space: normal; margin-right: -6px; } }
+/* a mudança que chegou agora: um contorno curto, sem piscar */
+.q-cartao.mudou { border-color: var(--primaria); background: var(--primaria-suave); }
+.q-cartao.saindo { visibility: hidden; }
+.q-voa { position: fixed; z-index: 60; margin: 0; pointer-events: none; transition: transform var(--mov-entra) ease-out, opacity var(--mov-entra) ease-out; box-shadow: var(--sombra-flutua); border-color: var(--primaria); }
+/* arrastando */
+.q-voa.dedo { transition: none; border-color: var(--primaria); } .q-voa.nao { border-color: var(--perigo-forte); opacity: .7; }
+.q-cartao.origem { opacity: .35; }
+body.arrastando, body.arrastando * { cursor: grabbing !important; } body.arrastando .quadro { scroll-snap-type: none; }
+.q-col.alvo .q-lista { background: var(--primaria-suave); border-radius: var(--r-cartao); }
+.q-abas button.alvo { background: var(--primaria-suave); color: var(--texto); }
+.q-solta { position: fixed; z-index: 55; left: 50%; bottom: calc(var(--e-4) + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: min(420px, calc(100vw - 32px)); min-height: 64px; display: flex; align-items: center; justify-content: center; gap: var(--e-2); border-radius: var(--r-cartao); border: 1px dashed var(--perigo-forte); background: var(--superficie); color: var(--perigo-texto); font-weight: 600; font-size: var(--t-2); box-shadow: var(--sombra-flutua); }
+.q-solta.alvo { background: var(--perigo-fundo); border-style: solid; }
+@media (min-width: 768px) {
+  .casca .conteudo.tela-quadro { height: calc(100dvh - var(--topo-h)); padding: var(--e-4) 0 0; }
+  .q-cab { padding: 0 var(--e-6); } .q-tit { flex: 1 1 auto; min-width: 0; white-space: nowrap; } .q-tit .mudo { display: block; font-size: var(--t-2); line-height: var(--l-2); }
+  .q-cab .titulo-q { position: static; width: auto; height: auto; clip: auto; overflow: visible; font-size: var(--t-sub); line-height: var(--l-sub); }
+  .q-chips button { flex: none; padding: 0 var(--e-3); } .q-abas { display: none; } .q-modo .rot { display: inline; }
+  .quadro { gap: var(--e-3); padding: 0 var(--e-6) var(--e-4); scroll-padding: 0 var(--e-6); scroll-snap-type: x proximity; }
+  .q-col { flex: 0 0 272px; background: var(--superficie-2); border: 1px solid var(--borda); border-radius: var(--r-cartao); scroll-snap-stop: normal; }
+  .q-col > .cab-col { padding: var(--e-3) var(--e-3) var(--e-2); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--e-2); }
+  .q-col .nome-col { display: block; font-size: var(--t-2); line-height: var(--l-2); font-weight: 600; margin: 0; white-space: nowrap; } .q-col .n-col { display: block; font-size: var(--t-2); font-weight: 600; }
+  .q-col .soma-col { grid-column: 1 / -1; font-size: var(--t-peq); line-height: var(--l-peq); }
+  .q-lista { padding: 2px var(--e-2) var(--e-2); }
+  .q-col:last-child .q-lista { padding-bottom: calc(var(--alvo-principal) + var(--e-8)); }   /* o balão do assistente não cobre o último cartão */
+  .q-lista .q-cartao .c1 { padding-right: 24px; }
+}
+/* iPad em pé: a coluna cortada na borda mostra que há mais; a sombra some no fim */
+@media (min-width: 768px) and (max-width: 1023px) { .q-ferr { flex-wrap: wrap; } .q-busca { order: 2; flex: 1 1 200px; } .q-chips { order: 3; } .q-tit { flex: 1 1 60%; } }
+@media (min-width: 1024px) {
+  .quadro { gap: var(--e-2); } .q-col { flex: 1 0 200px; }
+  .q-busca { flex: 0 1 220px; } .q-tit { flex: 1 0 auto; } .q-chips { flex: none; } .q-busca input { min-width: 0; }
+}
+@media (max-width: 767px) { .q-tit { position: absolute; } .q-tit .mudo { display: none; } }
+@media (min-width: 1024px) and (max-width: 1279px) { .casca:not(.recolhida) .q-ferr { flex-wrap: wrap; } .casca:not(.recolhida) .q-tit { flex: 1 1 60%; } .casca:not(.recolhida) .q-busca { order: 2; flex: 1 1 200px; } .casca:not(.recolhida) .q-chips { order: 3; } }   /* com o menu aberto no iPad deitado, a barra vira duas linhas */
+@media (max-width: 767px) { .q-chips button:only-child, .q-chips button[hidden] + button:last-child { flex: none; padding: 0 var(--e-3); } }
+/* a ficha ao lado (por cima, no celular) */
+.q-ficha { position: fixed; z-index: 50; top: 0; right: 0; bottom: 0; width: min(420px, 100vw); background: var(--superficie); border-left: 1px solid var(--borda); box-shadow: var(--sombra-janela); display: flex; flex-direction: column; }
+.q-ficha.entra { animation: q-entra var(--mov-entra) ease-out; } @keyframes q-entra { from { transform: translateX(24px); opacity: 0; } }
+.q-ficha > .cab { flex: none; display: flex; align-items: flex-start; gap: var(--e-2); padding: calc(var(--e-4) + env(safe-area-inset-top, 0px)) var(--e-2) var(--e-3) var(--e-5); }
+.q-ficha > .cab .texto { flex: 1; min-width: 0; padding-top: 6px; } .q-ficha > .cab h2 { font-size: var(--t-destaque); line-height: var(--l-destaque); overflow-wrap: anywhere; } .q-ficha > .cab p { margin: 2px 0 0; font-size: var(--t-2); color: var(--texto-2); }
+.q-ficha > .acoes { flex: none; padding: 0 var(--e-5) var(--e-4); border-bottom: 1px solid var(--borda); }
+.q-ficha > .rolo { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--e-5) calc(var(--e-8) + env(safe-area-inset-bottom, 0px)); overscroll-behavior: contain; }
+.q-bloco { padding: var(--e-4) 0; border-bottom: 1px solid var(--borda-suave); } .q-bloco:last-child { border-bottom: 0; }
+.q-bloco > .cab-b { display: flex; align-items: center; justify-content: space-between; min-height: 28px; margin-bottom: var(--e-2); } .q-bloco > .cab-b h3 { margin: 0; color: var(--texto-2); } .q-bloco > .cab-b .btn { min-height: var(--alvo); margin: -10px calc(-1 * var(--e-2)) -10px 0; }
+.q-bloco p { margin: 0; } .q-bloco .aviso { align-items: center; }
+.q-tempo { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e-3); font-size: var(--t-2); } .q-tempo li { display: flex; justify-content: space-between; gap: var(--e-3); } .q-tempo .q { color: var(--texto-2); white-space: nowrap; }
+/* a lista */
+.q-tab { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--e-4) calc(var(--alvo-principal) + var(--e-10)); }
+.q-lin { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--e-3); width: 100%; min-height: 60px; align-items: center; padding: var(--e-3) 0; border: 0; border-bottom: 1px solid var(--borda-suave); background: none; color: inherit; text-align: left; font-size: var(--t-2); cursor: pointer; }
+.q-lin .c1 { font-weight: 600; } .q-lin > span { min-width: 0; } .q-lin .dir { text-align: right; white-space: nowrap; color: var(--texto-2); } .q-lin .so-l { display: none; } .q-lin.topo-l { display: none; }
+@media (min-width: 768px) {
+  .q-tab { padding: 0 var(--e-6) calc(var(--alvo-principal) + var(--e-10)); }
+  .q-lin { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, 1.5fr) 90px 90px; } .q-lin .so-l { display: block; } .q-lin .so-c { display: none; } .q-lin:hover { background: var(--superficie-2); }
+  .q-lin.topo-l { display: grid; min-height: 36px; padding: var(--e-2) 0; font-size: var(--t-peq); color: var(--texto-2); cursor: default; position: sticky; top: 0; background: var(--fundo); border-bottom-color: var(--borda); } .q-lin.topo-l:hover { background: var(--fundo); }
+}
+.q-fora { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--e-4) calc(var(--alvo-principal) + var(--e-10)); } @media (min-width: 768px) { .q-fora { padding: 0 var(--e-6) calc(var(--alvo-principal) + var(--e-10)); } .q-fora > div { max-width: 760px; } }
+.q-fora .filtros { margin-bottom: var(--e-2); flex-wrap: wrap; }
+.q-lin-f { display: flex; align-items: center; gap: var(--e-3); min-height: 60px; padding: var(--e-2) 0; border-bottom: 1px solid var(--borda-suave); font-size: var(--t-2); } .q-lin-f > div { flex: 1; min-width: 0; } .q-lin-f b { display: block; font-weight: 600; }
+.q-lin-f .q-pessoa { display: block; width: 100%; min-height: var(--alvo); padding: 0; border: 0; background: none; color: inherit; text-align: left; font-size: var(--t-2); cursor: pointer; }
+.q-bloco > .acoes { margin-top: var(--e-3); } .q-tempo li > span:first-child { min-width: 0; overflow-wrap: anywhere; } .q-tempo small { display: block; font-size: var(--t-peq); line-height: var(--l-peq); color: var(--texto-2); }
+.q-pe { padding: var(--e-3) 0; }</style>
 </head>
 <body>
 <!-- Página montada por scripts/central_montar.mjs a partir de central/fonte/. Não edite este arquivo à mão. -->
@@ -832,7 +938,7 @@ async function fazer(acao, d, op) {
   // O servidor pediu um nível maior (ex.: a camada ficou ativa noutro aparelho): pergunta de novo, uma vez.
   if (!r.ok && r.nivel > (op && op.nivel || nivelDe(acao, d)) && !(op && op.repetido)) return fazer(acao, d, { ...op, nivel: r.nivel, repetido: true });
   if (!r.ok) { if (op && op.erro) op.erro(r); else rapida(r.mensagem || 'Não consegui.'); return null; }
-  if (op && op.depois) op.depois(r); else await rotear();
+  if (op && op.depois) op.depois(r); else await redesenhar();
   const texto = r.aviso_email || r.mensagem || (op && op.ok) || 'Pronto.';
   if (op && op.silencioso) return r; // a própria tela já mostra o resultado (ex.: o QR)
   rapida(texto, r.pode_desfazer && r.registro_id ? () => desfazer(r.registro_id) : null);
@@ -1015,8 +1121,9 @@ function secaoAtiva() { const [a, id] = (location.hash || '#hoje').slice(1).spli
   // A ficha é uma só; a de quem ainda não paga pertence a Leads (rxsync-sistema DEC-458).
   if (a === 'clientes' && id && ehLead(decodeURIComponent(id))) return 'leads';
   return a === 'mais' ? 'mais' : (SECOES.find(s => s.id === a) || { id: 'hoje' }).id; }
+est.quadros = {};   // cliente_id → 'leads' ou 'clientes': o quadro em que a clínica está; sem ele (o servidor de antes), vale a relação
 est.relacao = {};   // cliente_id → 'lead' ou 'cliente', dito pelo servidor na lista e na ficha
-const ehLead = id => crmLigado() && est.relacao[id] === 'lead';
+const ehLead = id => crmLigado() && (est.quadros[id] ? est.quadros[id] === 'leads' : est.relacao[id] === 'lead');
 function montarNav() {
   // IA da Central (DEC-145): o balão do canto de baixo (rxsync-sistema DEC-326, no lugar do ícone do alto), só com a chave
   // tela_assistente ligada; some com a conversa aberta.
@@ -1033,7 +1140,7 @@ function montarNav() {
   const cont = id => est.contadores[id] ? el('span', { class: id === 'hoje' ? 'contador alarme' : 'contador', text: est.contadores[id], 'aria-label': est.contadores[id] + (id === 'avisos' ? (est.contadores[id] === 1 ? ' aviso pede ação' : ' avisos pedem ação') : ' pendências') }) : null;
   const lat = $('lateral');
   trocar(lat, el('div', { class: 'cab' }, el('img', { class: 'marca', src: '/assets/icones/rxsync-192.png', alt: '', width: '32', height: '32' }), el('div', { class: 'nome' }, 'Central RXSync', el('small', { text: 'Administração' })),
-    el('button', { class: 'btn-ic', type: 'button', 'aria-label': est.recolhida ? 'Abrir o menu' : 'Recolher o menu', 'aria-expanded': String(!est.recolhida), onclick: () => { est.recolhida = !est.recolhida; $('app').classList.toggle('recolhida', est.recolhida); montarNav(); } }, icone(est.recolhida ? 'expandir' : 'recolher'))));
+    el('button', { class: 'btn-ic', type: 'button', 'aria-label': est.recolhida ? 'Abrir o menu' : 'Recolher o menu', 'aria-expanded': String(!est.recolhida), onclick: () => { est.recolhida = !est.recolhida; q.abriu = !est.recolhida; q.recolhi = false; $('app').classList.toggle('recolhida', est.recolhida); montarNav(); } }, icone(est.recolhida ? 'expandir' : 'recolher'))));
   let grupo = '';
   for (const s of SECOES.filter(visivel)) {
     if (s.grupo !== grupo) { grupo = s.grupo; lat.append(el('div', { class: 'grupo-nav', text: grupo })); }
@@ -1070,7 +1177,7 @@ async function rotear() {
   const [nome, ...resto] = (location.hash || '#hoje').slice(1).split('/').map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
   const t = TELAS[nome] ? nome : 'hoje';
   montarNav();
-  trocar($('camada'));
+  trocar($('camada')); sairDoQuadro(t === 'leads' || (t === 'clientes' && (!resto[0] || ['sairam', 'precisa'].includes(resto[0]))));
   const c = $('conteudo'); trocar(c, esqueleto());
   try { await TELAS[t](c, resto); } catch (e) { trocar(c, el('div', { class: 'aviso perigo', role: 'alert' }, icone('alerta'), el('div', {}, el('b', { text: 'Algo deu errado nesta tela. ' }), 'Toque em Atualizar para tentar de novo.'))); }
   c.focus({ preventScroll: true });
@@ -1094,7 +1201,7 @@ async function listaClientes() {
   if (!ligada('tela_clientes')) return [];
   const r = await chamar('clientes');
   est.clientes = r.ok ? r.dados.clientes : [];
-  for (const x of est.clientes) if (x.relacao) est.relacao[x.cliente_id] = x.relacao;
+  for (const x of est.clientes) { if (x.relacao) est.relacao[x.cliente_id] = x.relacao; if (x.quadro) est.quadros[x.cliente_id] = x.quadro; }
   return est.clientes;
 }
 function abrirBusca() {
@@ -1110,7 +1217,7 @@ function abrirBusca() {
     // Com o CRM (rxsync-sistema DEC-458), quem ainda não tem conta também é achado aqui, pelo nome ou pelo telefone.
     const ld = q ? leads.filter(l => !l.cliente_id).slice(0, 8) : [];
     itens = [...ld.map(l => ({ rota: 'leads/' + encodeURIComponent(l.lead), no: el('button', { class: 'linha', type: 'button', role: 'option', tabindex: '-1' }, el('span', { class: 'icone-caixa' }, icone('leads')),
-        el('div', { class: 'cresce' }, el('div', { class: 't1', text: crmPessoa(l) }), el('div', { class: 't2', text: crmEtapa(l.etapa_codigo) }))) })),
+        el('div', { class: 'cresce' }, el('div', { class: 't1', text: crmPessoa(l) }), el('div', { class: 't2', text: l.coluna ? qNomeCol(l.quadro || 'leads', l.coluna) : crmEtapa(l.etapa_codigo) }))) })),
       ...cl.map(x => ({ rota: 'clientes/' + encodeURIComponent(x.cliente_id), no: el('button', { class: 'linha cli', type: 'button', role: 'option', tabindex: '-1' },
       el('span', { class: 'avatar ' + tomDe(x), text: iniciais(x.nome), 'aria-hidden': 'true' }), el('div', { class: 'cresce' }, el('div', { class: 't1', text: x.nome }), el('div', { class: 't2', text: x.cliente_id + ' · ' + planoMostrado(x) })), etq(rotuloStatus(x), tomDe(x))) })),
       ...tl.map(t => ({ rota: t.rota, no: el('button', { class: 'linha', type: 'button', role: 'option', tabindex: '-1' }, el('span', { class: 'icone-caixa' }, icone(t.ic)), el('div', { class: 'cresce' }, el('div', { class: 't1', text: t.nome }), el('div', { class: 't2', text: t.desc }))) }))];
@@ -1207,10 +1314,17 @@ TELAS.hoje = async c => {
   for (const x of (rd && rd.ok ? rd.dados.testes : []) || []) if (x.fim_teste && x.fim_teste <= limite) add('atencao', 'Teste termina em ' + fmtData(x.fim_teste), nomeCli(x), 'clientes/' + encodeURIComponent(x.cliente_id) + (crmLigado() ? '/acompanhamento' : '/cobranca'));
   // Os leads (sql/124, DEC-264): o de mais de 24 horas é atenção (conta no número); o mais novo, informação.
   const crm = crmLigado(), esperam = Number(p.leads_esperam) || 0;   // rxsync-sistema DEC-458: o que espera o Jean, na primeira visão de Leads
-  if (crm) { if (esperam) add('atencao', pl(esperam, 'lead espera você', 'leads esperam você'), 'Responder, ligar ou marcar a próxima ação', 'leads'); }
+  // O quadro: "Precisa de você", a mesma conta do filtro (o servidor de antes não manda, e vale a linha de sempre).
+  const novo = crm && p.leads_precisam != null, precisam = Number(p.leads_precisam) || 0, cliPrecisam = Number(p.clientes_precisam) || 0, semConversa = novo ? esperam - precisam - cliPrecisam : 0;
+  if (novo) {
+    if (precisam) add('atencao', pl(precisam, 'lead precisa de você', 'leads precisam de você'), 'O motivo está em cada cartão', 'leads/precisa');
+    if (cliPrecisam) add('atencao', pl(cliPrecisam, 'cliente precisa de você', 'clientes precisam de você'), 'O motivo está em cada cartão', 'clientes/precisa');
+    if (semConversa > 0) add('info', pl(semConversa, 'lead novo sem conversa', 'leads novos sem conversa'), 'Chegou há mais de 10 minutos, e a Maria ainda não escreveu', 'leads/funil/chegou');
+  } else if (crm) { if (esperam) add('atencao', pl(esperam, 'lead espera você', 'leads esperam você'), 'Responder, ligar ou marcar a próxima ação', 'leads'); }
   else if (p.leads_24h) add('atencao', pl(p.leads_24h, 'lead sem resposta há mais de 24 horas', 'leads sem resposta há mais de 24 horas'), 'Toque para responder', 'leads');
   if (!crm && (p.leads_sem_resposta || 0) > (p.leads_24h || 0)) add('info', pl(p.leads_sem_resposta - (p.leads_24h || 0), 'lead novo sem resposta', 'leads novos sem resposta'), 'Os novos chegam também por e-mail', 'leads');
-  est.contadores.leads = crm ? esperam : p.leads_sem_resposta || 0;
+  if (novo) est.contadores.clientes = cliPrecisam;
+  est.contadores.leads = novo ? precisam : crm ? esperam : p.leads_sem_resposta || 0;
   est.contadores.hoje = pend.filter(x => x.prior !== 'info').length || 0;
   // AF-24 (DEC-275): os avisos não lidos no botão Avisos (barra, trilho e menu), como o Hoje (sql/131).
   est.contadores.avisos = Number(p.avisos_nao_lidos) || 0;
@@ -1227,7 +1341,7 @@ TELAS.hoje = async c => {
             el('span', { class: 'prior ' + x.prior, 'aria-hidden': 'true' }), el('div', { class: 'cresce' }, el('div', { class: 't1' }, el('span', { class: 'sr', text: nomePrior[x.prior] + ': ' }), x.t), el('div', { class: 't2', text: x.s })), icone('seta')))))
             : vazio('Nada pendente agora.', 'ok')),
         cartao('Agora', null, corpo(dados([['Mensagens hoje', fmtNum(n.mensagens_hoje)], ['Falhas hoje', fmtNum(n.falhas_hoje)], ['Avisos hoje', fmtNum(n.avisos_hoje)],
-          crm ? ['Leads esperando você', fmtNum(esperam)] : ['Leads sem resposta', fmtNum(p.leads_sem_resposta)]])))),
+          novo ? ['Leads que precisam de você', fmtNum(precisam)] : crm ? ['Leads esperando você', fmtNum(esperam)] : ['Leads sem resposta', fmtNum(p.leads_sem_resposta)]])))),
       el('div', { class: 'kpis' }, kpi(crm ? 'Entra por mês hoje' : 'Receita do mês', fmtReal(n.receita_mensal), 'anual à vista conta 1/12'), kpi(crm ? 'Clientes pagando' : 'Pagantes no ar', fmtNum(n.pagantes_no_ar)),
         kpi('Em teste', fmtNum(n.em_teste)), kpi('Em implantação', fmtNum(n.em_implantacao))),
       el('div', { class: 'grade-2' },
@@ -1326,9 +1440,10 @@ const FILTROS_CLI = [['todos', 'Todas', x => !x.saiu], ['ar', 'No ar', x => !x.s
   ['congeladas', 'Congeladas', x => x.status === 'Congelado'],
   ['fora', 'Canceladas e excluídas', x => !!x.saiu],
   ['interna', 'Clínicas de teste', x => !!x.interna && !['Excluir agora', 'Dados apagados'].includes(x.status)]];
-// Com o CRM dos leads ligado (rxsync-sistema DEC-458), Clientes tem só quem já paga: o teste e o cadastro parado ficam em Leads.
-const ehCliente = x => !x.interna && x.relacao !== 'lead' && !['Excluir agora', 'Dados apagados'].includes(x.status);
-const FILTROS_PAGA = [['todos', 'Todos', ehCliente], ['atraso', 'Em atraso', x => ehCliente(x) && (x.em_atraso === true || /atraso/i.test(x.situacao_nome || ''))], ['pausadas', 'Pausadas', x => ehCliente(x) && rotuloStatus(x) === 'Pausada'],
+// Com o CRM dos leads ligado, Clientes tem quem está no quadro de Clientes: dos 7 dias de teste em diante. Com o servidor de antes
+// (sem o campo quadro), só quem já paga.
+const ehCliente = x => !x.interna && (x.quadro ? x.quadro === 'clientes' : x.relacao !== 'lead') && !['Excluir agora', 'Dados apagados'].includes(x.status);
+const FILTROS_PAGA = [['todos', 'Todos', ehCliente], ['teste', 'Em teste', x => ehCliente(x) && x.coluna === 'teste'], ['atraso', 'Em atraso', x => ehCliente(x) && (x.em_atraso === true || /atraso/i.test(x.situacao_nome || ''))], ['pausadas', 'Pausadas', x => ehCliente(x) && rotuloStatus(x) === 'Pausada'],
   ['suspensas', 'Suspensas', x => ehCliente(x) && x.status === 'Suspenso'], ['congeladas', 'Congeladas', x => ehCliente(x) && x.status === 'Congelado'],
   ['interna', 'Clínicas de teste', x => !!x.interna && !['Excluir agora', 'Dados apagados'].includes(x.status)], ['apagados', 'Dados apagados', x => ['Excluir agora', 'Dados apagados'].includes(x.status)]];
 const filtrosCli = () => crmLigado() ? FILTROS_PAGA : FILTROS_CLI;
@@ -1359,7 +1474,7 @@ function listaDeClientes(todos, selecionado) {
       el('span', { class: 'avatar ' + tomDe(x), text: iniciais(x.nome), 'aria-hidden': 'true' }),
       el('div', { class: 'cresce' }, el('div', { class: 't1', text: x.nome }), el('div', { class: 't2', text: `${x.cliente_id} · ${planoMostrado(x)} · ${fmtNum(x.mensagens_mes)} de ${fmtNum(x.franquia)}` + (x.whatsapp && x.whatsapp !== 'open' ? ' · WhatsApp fora' : '') }), barraUso(x.mensagens_mes, x.franquia)),
       el('div', { class: 'direita' }, x.interna ? etq('clínica de teste', '', true) : null, etq(rotuloStatus(x), tomDe(x)))))));
-    if (!vis.length) trocar(lista, el('li', {}, vazio(!crmLigado() ? 'Nenhuma clínica com esse filtro.' : q || est.filtroCli !== 'todos' ? 'Nenhum cliente com esse nome ou filtro. Quem ainda não paga fica em Leads.' : 'Nenhum cliente pagando ainda. Quem está no teste fica em Leads.', 'clientes')));
+    if (!vis.length) trocar(lista, el('li', {}, vazio(!crmLigado() ? 'Nenhuma clínica com esse filtro.' : todos.some(x => x.quadro) ? 'Nenhum cliente com esse nome ou filtro. Quem ainda não começou os 7 dias fica em Leads.' : q || est.filtroCli !== 'todos' ? 'Nenhum cliente com esse nome ou filtro. Quem ainda não paga fica em Leads.' : 'Nenhum cliente pagando ainda. Quem está no teste fica em Leads.', 'clientes')));
   };
   busca.oninput = () => { est.buscaCli = busca.value; desenhar(); };
   desenhar();
@@ -1373,15 +1488,18 @@ function excluirLote(ids) {
     depois: () => { est.selCli = null; est.clientes = null; rotear(); } });
 }
 TELAS.clientes = async (c, [id, aba]) => {
+  // #clientes abre o quadro e #clientes/sairam, quem saiu (09_quadro.js); com o servidor de antes, a lista. #clientes/lista é a lista.
+  if (crmLigado() && ligada('tela_clientes') && (!id || ['sairam', 'precisa'].includes(id)) && await (id === 'sairam' ? telaFora(c, 'clientes') : telaQuadro(c, 'clientes', id ? { filtro: { precisa: true } } : {}))) return;
+  if (['lista', 'sairam', 'precisa'].includes(id)) id = '';
   // A ficha de um lead abre na largura toda: ele não está na lista de Clientes ao lado.
   const largo = matchMedia('(min-width: 1024px)').matches;
-  if (id && largo && crmLigado() && !est.relacao[id]) await listaClientes();
+  if (id && largo && crmLigado() && !est.relacao[id] && !est.quadros[id]) await listaClientes();
   if (!id || (largo && !ehLead(id))) {
     topo('Clientes', id ? [['Clientes', 'clientes'], ['…']] : [['Clientes']]);
     if (!ligada('tela_clientes')) { if (falhou(c, { desligada: true, chave: 'tela_clientes' }, 'Clientes')) return; }
     const todos = await listaClientes();
     const ativas = todos.filter(x => !x.saiu);
-    const cab = crmLigado() ? cabecalho('Clientes', 'quem já pagou uma mensalidade') : cabecalho('Clientes', `${fmtNum(ativas.length)} ${ativas.length === 1 ? 'clínica' : 'clínicas'} · ${fmtNum(ativas.filter(x => x.ativo && x.modalidade === 'contratado').length)} no ar`);
+    const novo = todos.some(x => x.quadro), cab = crmLigado() ? cabecalho('Clientes', novo ? 'dos 7 dias de teste em diante' : 'quem já pagou uma mensalidade', ...(novo && !id ? [qModo('lista', 'clientes')] : [])) : cabecalho('Clientes', `${fmtNum(ativas.length)} ${ativas.length === 1 ? 'clínica' : 'clínicas'} · ${fmtNum(ativas.filter(x => x.ativo && x.modalidade === 'contratado').length)} no ar`);
     if (!id) { trocar(c, cab, largo ? el('div', { class: 'mestre-detalhe' }, listaDeClientes(todos), cartao(null, null, vazio('Escolha uma clínica na lista para ver a ficha.', 'clientes'))) : listaDeClientes(todos)); return; }
     const detalhe = el('div', { class: 'pilha' }, esqueleto());
     trocar(c, cab, el('div', { class: 'mestre-detalhe' }, listaDeClientes(todos, id), detalhe));
@@ -1405,7 +1523,8 @@ async function ficha(alvo, id, aba, embutida) {
   if (r.desligada || !r.ok) { topo('Clínica', [['Clientes', 'clientes'], ['Clínica']], 'clientes'); falhou(alvo, r, 'Clínica'); return; }
   const x = r.cliente;
   if (x.relacao && est.relacao[x.cliente_id] !== x.relacao) est.relacao[x.cliente_id] = x.relacao;
-  const lead = ehLead(x.cliente_id); if (crmLigado()) montarNav();   // o menu marca Leads ou Clientes, conforme quem é
+  if (x.quadro) est.quadros[x.cliente_id] = x.quadro;
+  const lead = ehLead(x.cliente_id), noFunil = lead || (crmLigado() && x.relacao === 'lead'); if (crmLigado()) montarNav();   // o menu marca Leads ou Clientes, conforme quem é
   const volta = lead ? est.rotaLeads || 'leads' : 'clientes';
   topo(x.nome, [[lead ? 'Leads' : 'Clientes', volta], ...(aba === 'acompanhamento' ? [[x.nome]] : [[x.nome, 'clientes/' + encodeURIComponent(x.cliente_id)], [nomeAba]])], embutida ? null : volta);
   const pode = podeEm(x);
@@ -1413,8 +1532,8 @@ async function ficha(alvo, id, aba, embutida) {
     el('div', { class: 'ficha-cab' }, el('span', { class: 'avatar ' + tomDe(x), text: iniciais(x.nome), 'aria-hidden': 'true' }),
       el('div', { class: 'texto' }, el(embutida ? 'h2' : 'h1', { class: 'nome-ficha', text: x.nome }),
         el('div', { class: 'etqs' }, etq(rotuloStatus(x), tomDe(x)), etq(planoMostrado(x), 'info', true), etq(x.cliente_id, '', true), x.interna ? etq('clínica de teste', '', true) : null, ehTesteCobranca(x) ? etq('teste da cobrança', 'atencao') : null)),
-      el('div', { class: 'acoes' }, lead ? [crmFalar(x, 'pri'), btn('Ações', () => menuAcoes(x), 'sec', 'mais')] : null, ligada('tela_assistente') ? btn('Perguntar ao assistente', () => abrirAssistente('Sobre a ' + x.cliente_id + ' (' + x.nome + '): '), 'sec', 'assistente') : null,
-        lead ? null : btn('Ações', () => menuAcoes(x), 'sec', 'mais'))),
+      el('div', { class: 'acoes' }, noFunil ? [crmFalar(x, 'pri'), btn('Ações', () => menuAcoes(x), 'sec', 'mais')] : null, ligada('tela_assistente') ? btn('Perguntar ao assistente', () => abrirAssistente('Sobre a ' + x.cliente_id + ' (' + x.nome + '): '), 'sec', 'assistente') : null,
+        noFunil ? null : btn('Ações', () => menuAcoes(x), 'sec', 'mais'))),
     el('div', { class: 'abas' + (abas.length > ABAS.length ? ' quebra' : ''), role: 'tablist', 'aria-label': 'Partes da ficha' }, abas.map(([k, n]) => el('button', { role: 'tab', type: 'button', 'aria-selected': String(aba === k), onclick: () => irCliente(x.cliente_id, k) }, n)))));
   const conteudo = el('div', { class: 'pilha', role: 'tabpanel', 'aria-label': nomeAba });
   trocar(alvo, el('div', { class: 'pilha ficha' }, cab, conteudo));
@@ -1790,7 +1909,7 @@ function menuAcoes(x) {
   }
   // 3) Os perigosos, depois de uma linha.
   const antesPerigosos = itens.length;
-  if (ehLead(x.cliente_id)) item('Marcar como perdido', 'Sai do funil, com o motivo. Se a pessoa voltar, ela volta ao funil.', doLead(crmPerder), true);
+  if (ehLead(x.cliente_id)) item('Marcar como perdido', 'Sai dos leads, com o motivo. Se a pessoa voltar a escrever, ela volta sozinha.', doLead(crmPerder), true);
   if (pode('editar_situacao')) {
     if (!parada) item('Suspender', 'Nível 3. Equipe: só volta pela Central. Inadimplência: volta ao pagar.', () => fazer('situacao_suspender', { cliente_id: x.cliente_id }, { titulo: 'Suspender ' + x.nome, nome: x.nome, botao: 'Suspender a clínica', ok: 'Suspensa.',
       texto: 'A assistente para de atender os pacientes desta clínica na hora. O aviso vai para Avisos (sem dados pessoais).', linhas: [['Situação', st, 'Suspenso'], ['Assistente', x.ativo ? 'atendendo' : 'parada', 'parada']],
@@ -2115,7 +2234,7 @@ TELAS.leads = async (c, [visao, etapa]) => {
   // A clínica que chegou sem lead tem o id "c-" e o código (rxsync-sistema sql/224): o endereço aberto à mão leva à ficha,
   // no lugar do endereço (o "Voltar" não cai de novo aqui).
   if (visao && /^c-CLI-/.test(visao)) { location.replace('#clientes/' + encodeURIComponent(visao.slice(2))); return; }
-  if (crmLigado()) return telaCrm(c, [visao, etapa]);   // 08_leads_crm.js (rxsync-sistema DEC-458 a DEC-460)
+  if (crmLigado()) return abrirLeads(c, [visao, etapa]);   // o quadro (09_quadro.js)
   if (visao && !LEAD_VISOES.some(v => v[0] === visao)) return telaLead(c, visao);
   const v = LEAD_VISOES.find(x => x[0] === (visao || '')) || LEAD_VISOES[0];
   topo('Leads', [['Leads']]);
@@ -2381,7 +2500,7 @@ const NOME_CHAVE = { tela_inicio: 'Hoje', tela_clientes: 'Clientes', tela_dinhei
   editar_limites: 'Limites e franquia', editar_onboarding: 'Reenviar o onboarding', editar_chaves_api: 'Chaves da API', editar_avisos_eventos: 'Avisos de eventos', editar_empresa: 'Dados da empresa',
   editar_assistente: 'Assistente', editar_configuracoes: 'Configurações', editar_recursos: 'O que ela faz', liberar_recursos: 'Liberar recursos', editar_plano: 'Plano', editar_preco: 'Preço especial',
   editar_cobranca: 'Cobrança', editar_teste: 'Estender o teste', editar_situacao: 'Situação (suspender, pausar, cancelar)', editar_links: 'Links da clínica', cobranca_teste_cliente: 'Clínica de teste da cobrança', asaas_ambiente: 'Ambiente do Asaas',
-  tela_assistente: 'Assistente (IA da Central)', tela_metricas: 'Métricas', tela_leads_crm: 'Leads como CRM (cliente é só quem paga)', assistente_politica: 'Política v18 publicada (IA da Central)' };
+  tela_assistente: 'Assistente (IA da Central)', tela_metricas: 'Métricas', tela_leads_crm: 'Leads e Clientes em quadro (CRM)', assistente_politica: 'Política v18 publicada (IA da Central)' };
 // O nome da chave como em Ajustes, para as notas e a tela desligada (AF-16: nunca o nome técnico na tela).
 const nomeChave = k => NOME_CHAVE[k] || 'a chave desta tela';
 const GRUPOS_CHAVE = [
@@ -2487,7 +2606,7 @@ const CRM_PARADA = { prospeccao_pausada: 'a prospecção está pausada', fora_do
   parar_tudo: 'a Maria está parada', numero_da_assistente: 'o número é de uma assistente' };
 const CRM_TEMP = { quente: ['Quente', 'ok'], morno: ['Morno', 'atencao'], frio: ['Frio', ''] };
 const CRM_FEITO = { escreveu: 'A Maria escreveu', respondeu: 'A pessoa respondeu', so_robo: 'Só um robô respondeu', passou_ao_jean: 'A Maria passou para você', fim_das_tentativas: 'Acabaram as tentativas', sem_interesse: 'Disse que não quer',
-  agora_nao: 'Pediu para falar depois', acao_mudou: 'Você mudou a próxima ação', acao_feita: 'Você marcou como feito', dono_mudou: 'Mudou quem cuida', nota: 'Sua nota', proposta: 'Você mandou a proposta', conversou: 'Você conversou com a pessoa',
+  agora_nao: 'Pediu para falar depois', acao_mudou: 'Você mudou a próxima ação', acao_feita: 'Você marcou como feito', dono_mudou: 'Mudou quem cuida', resolveu: 'Você resolveu', moveu: 'Você moveu', resolvido: 'A Maria viu que já está resolvido', retorno_marcado: 'A Maria marcou o retorno', reuniao: 'Reunião marcada', interesse: 'Mostrou interesse', nota: 'Sua nota', proposta: 'Você mandou a proposta', conversou: 'Você conversou com a pessoa',
   plano_mudou: 'Você mudou o plano provável', perdido: 'Marcado como perdido', reabriu: 'Reaberto', chegou: 'Chegou pelo site', pedido: 'Pediu uma demonstração', teste_ao_vivo: 'Fez o teste ao vivo', chat: 'Escreveu no chat do site',
   cadastro: 'Começou o cadastro', conta: 'Criou a conta', no_ar: 'Foi ao ar', plano: 'Escolheu o plano', cobranca: 'Recebeu a cobrança', pagou: 'Pagou', cancelou: 'Cancelou', teste_encerrado: 'O teste terminou' };
 const CRM_ASSUNTO = { abertura: 'Abertura', retorno: 'Retorno', duvida: 'Dúvida', preco: 'Preço', link: 'Link do teste', teste: 'Teste', configuracao: 'Configuração', fim_do_teste: 'Fim do teste', outro: '' };
@@ -2521,7 +2640,7 @@ const crmFalar = (l, tom) => leadWa(l.telefone) ? el('a', { class: 'btn ' + tom,
 
 // ---------- o que o Jean muda (nível 1, com "Desfazer"; "Pediu para não chamar" é nível 2, porque apaga)
 // Se a Maria ou outro aparelho mudou o lead no meio, o servidor recusa pela versão, e a tela mostra o estado novo.
-const crmOp = op => ({ nivel: 1, silencioso: true, erro: r => { rapida(r.mensagem || 'Não consegui. Tente de novo.'); if (r.versao_velha) rotear(); }, ...op });
+const crmOp = op => ({ nivel: 1, silencioso: true, erro: r => { rapida(r.mensagem || 'Não consegui. Tente de novo.'); if (r.versao_velha) redesenhar(); }, ...op });
 const crmChave = l => ({ lead: l.lead, versao: l.versao });
 async function crmFim(pedido, texto) { const r = await pedido; if (r) rapida(r.mensagem || texto, r.pode_desfazer && r.registro_id ? leadDesfazer(r) : null); return r; }
 // "Mudar" e "Feito" abrem a mesma folha: o "Feito" fecha a ação de agora e já marca a próxima, numa gravação só (todo lead aberto tem uma).
@@ -2540,16 +2659,16 @@ const crmPlano = l => { const p = l.plano || {}; return crmFim(fazer('crm_plano'
   campos: [{ k: 'plano', rot: 'Plano', opcoes: [['essencial', 'Essencial'], ['gestao', 'Gestão'], ['enterprise', 'Enterprise']], valor: p.plano || 'essencial' }, { k: 'ciclo', rot: 'Pagamento', opcoes: [['mensal', 'Mensal'], ['anual', 'Anual']], valor: p.ciclo || 'mensal' }] })), 'Plano provável mudado.'); };
 const crmNota = l => crmFim(fazer('crm_nota', { lead: l.lead }, crmOp({ titulo: 'Escrever uma nota', texto: 'Só você vê. Não escreva dado de paciente.', botao: 'Salvar',
   campos: [{ k: 'nota', rot: 'Nota', longo: true, obrig: true, max: 500, erro: 'Escreva a nota.' }] })), 'Nota guardada.');
-const crmReabrir = l => crmFim(fazer('crm_reabrir', crmChave(l), crmOp({})), 'De volta ao funil.');
+const crmReabrir = l => crmFim(fazer('crm_reabrir', crmChave(l), crmOp({})), 'De volta aos leads.');
 async function crmPerder(l) {
   const v = await pedirAcao('crm_perdido', crmChave(l), { nivel: 1, titulo: 'Marcar como perdido', botao: 'Marcar como perdido', perigo: true,
-    texto: crmPessoa(l) + '. Se a pessoa voltar a escrever, ela volta ao funil sozinha.',
+    texto: crmPessoa(l) + '. Se a pessoa voltar a escrever, o cartão volta sozinho.',
     campos: [{ k: 'motivo', rot: 'Por quê', radio: ['nao_quis', 'sem_resposta', 'preco', 'ja_tem_outro', 'falta_funcao', 'nao_e_o_publico', 'parou'].map(k => [k, CRM_MOTIVO[k]]), obrig: true, erro: 'Escolha o motivo.' }] });
   if (!v) return null;
   const parou = v.motivo === 'parou';
   return crmFim(fazer('crm_perdido', v, crmOp({ nivel: parou ? 2 : 1, rotuloNivel: 'apaga o contato', titulo: 'Apagar e não chamar mais', botao: 'Apagar o contato', perigo: true,
     texto: 'Os dados de ' + crmPessoa(l) + ' saem daqui e da Maria agora, e ninguém escreve de novo. Fica só um código que não permite ler o número. Não tem volta.' + (l.cliente_id ? ' O cadastro da clínica segue as regras dele, em Ações.' : ''),
-    depois: () => ir(parou || !l.cliente_id ? 'leads/perdidos' : 'clientes/' + encodeURIComponent(l.cliente_id) + '/acompanhamento') })), parou ? 'Contato apagado.' : 'Marcado como perdido.');
+    depois: () => noQuadro() ? (qFechar(), qAtualizar({ forca: true })) : ir(parou || !l.cliente_id ? 'leads/perdidos' : 'clientes/' + encodeURIComponent(l.cliente_id) + '/acompanhamento') })), parou ? 'Contato apagado.' : 'Marcado como perdido.');
 }
 
 // ---------- as listas
@@ -2649,8 +2768,10 @@ async function telaCrm(c, [visao, etapa]) {
 }
 
 // ---------- a pessoa e o Acompanhamento da ficha (os mesmos blocos)
-const crmLinhaTempo = a => { const nome = a.quem === 'maria' && a.o_que === 'escreveu' ? 'A Maria escreveu' : a.quem === 'jean' && a.o_que === 'escreveu' ? 'Você escreveu' : crmNome(CRM_FEITO, a.o_que);
-  const sub = a.texto || (a.assunto ? crmNome(CRM_ASSUNTO, a.assunto) : '') || (a.motivo ? crmNome(CRM_MOTIVO, a.motivo) : '');
+// O nome do que aconteceu e o detalhe, para a linha do tempo daqui e a da ficha ao lado (09_quadro.js).
+const crmFeito = a => [a.quem === 'maria' && a.o_que === 'escreveu' ? 'A Maria escreveu' : a.quem === 'jean' && a.o_que === 'escreveu' ? 'Você escreveu' : crmNome(CRM_FEITO, a.o_que),
+  a.o_que === 'moveu' ? 'Para ' + qNomeCol('leads', a.assunto) : a.texto || (a.assunto ? crmNome(CRM_ASSUNTO, a.assunto) : '') || (a.motivo ? crmNome(CRM_MOTIVO, a.motivo) : '')];
+const crmLinhaTempo = a => { const [nome, sub] = crmFeito(a);
   return el('li', {}, el('div', { class: 'linha-t' }, el('span', { class: 't1', text: nome }), el('span', { class: 'q num', text: crmQuando(a.em) }), sub ? el('span', { class: 'mudo peq texto-t', text: sub }) : null)); };
 const crmAconteceu = l => cartao('O que aconteceu', l.lead ? btn('Escrever uma nota', () => crmNota(l), 'fant') : null, (l.atividades || []).length ? el('ul', { class: 'lista' }, l.atividades.map(crmLinhaTempo)) : vazio('Nada registrado ainda.', 'relogio'));
 const crmProxima = l => cartao('Próxima ação', null, corpo(el('p', { class: 'forte', text: l.acao ? crmAcaoTxt(l) : 'Nenhuma marcada' }),
@@ -2659,19 +2780,20 @@ const crmProxima = l => cartao('Próxima ação', null, corpo(el('p', { class: '
     btn(l.dono === 'jean' ? 'A Maria cuida' : 'Eu cuido', () => crmMudarDono(l), 'fant'))));
 const crmSeFechar = l => { const p = l.plano || {}; return cartao('Se fechar', null, corpo(dados([['Plano provável', [p.nome || 'Essencial', p.ciclo].filter(Boolean).join(', ')], ['Por mês', Number(p.valor) ? fmtReal(p.valor) : 'sem preço combinado'],
   p.por_que ? ['Por que este plano', p.por_que] : null]), el('div', { class: 'acoes mt' }, btn('Mudar o plano', () => crmPlano(l), 'sec')))); };
-const crmFimDaTela = l => el('div', { class: 'acoes-fim' }, btn('Mudar a etapa', () => crmMover(l), 'sec'), btn('Marcar como perdido', () => crmPerder(l), 'perigo-sec'));
+const crmFimDaTela = l => l.quadro === 'clientes' ? null : el('div', { class: 'acoes-fim' }, btn('Mudar a etapa', () => crmMover(l), 'sec'), btn('Marcar como perdido', () => crmPerder(l), 'perigo-sec'));
 const crmEtiquetas = l => el('div', { class: 'etqs' }, etq(l.etapa_codigo === 'perdido' ? 'Perdido' + (l.motivo_codigo ? ': ' + crmNome(CRM_MOTIVO, l.motivo_codigo).replace(/^./, s => s.toLowerCase()) : '') : crmEtapa(l.etapa_codigo), l.etapa_codigo === 'perdido' ? '' : 'info'),
   l.etapa_codigo === 'perdido' ? null : [crmTemp(l), crmSinais(l), etq(crmCuida(l.dono).replace(/^./, s => s.toUpperCase()) + (l.dono ? ' cuida' : ''), '', true)]);
 // O que a pessoa pediu no site: o pedido, o teste ao vivo, o cadastro e a dúvida do chat (o que já saiu pelos prazos não aparece).
-function crmPediu(l) {
+function crmPediuCorpo(l) {
   const f = l.fontes_detalhe || [], de = t => { const x = f.find(y => y.fonte === t); return x ? x.detalhe || {} : null; }, ped = de('pedido'), tst = de('teste'), cad = de('cadastro'), cht = de('chat');
   const linhas = [ped && ped.plano_interesse ? ['Plano de interesse', ped.plano_interesse] : null, ped && ped.sistema_atual ? ['Sistema de agenda', ped.sistema_atual] : null,
     tst ? ['Teste ao vivo', [tst.especialidade, pl(tst.mensagens, 'mensagem', 'mensagens'), tst.marcou_consulta ? 'marcou uma consulta de exemplo' : 'não marcou'].filter(Boolean).join(' · ')] : null,
     cad ? ['Cadastro', [cad.plano, cad.ciclo].filter(Boolean).join(', ') || 'parado antes do plano'] : null, cht && cht.duvida ? ['Dúvida no chat', cht.duvida] : null].filter(Boolean);
   const conversa = tst && Array.isArray(tst.conversa) ? tst.conversa : [];
-  return linhas.length ? cartao('O que pediu', null, corpo(dados(linhas), conversa.length ? el('details', { class: 'mt' }, el('summary', { text: 'Ver a conversa do teste' }),
-    el('ul', { class: 'lista' }, conversa.map(t => el('li', {}, el('div', { class: 't2', text: (t.r === 'a' ? 'Assistente: ' : 'Pessoa: ') + String(t.t || '') }))))) : null)) : null;
+  return linhas.length ? el('div', {}, dados(linhas), conversa.length ? el('details', { class: 'mt' }, el('summary', { text: 'Ver a conversa do teste' }),
+    el('ul', { class: 'lista' }, conversa.map(t => el('li', {}, el('div', { class: 't2', text: (t.r === 'a' ? 'Assistente: ' : 'Pessoa: ') + String(t.t || '') }))))) : null) : null;
 }
+const crmPediu = l => { const x = crmPediuCorpo(l); return x ? cartao('O que pediu', null, corpo(x)) : null; };
 async function telaPessoa(c, id) {
   const volta = est.rotaLeads || 'leads';
   topo('Lead', [['Leads', volta], ['Lead']], volta);
@@ -2694,7 +2816,7 @@ async function abaAcompanhamento(c, x) {
   trocar(c, cartao(null, null, corpo(el('div', { class: 'mt' }, esqueleto()))));
   const r = await chamar('crm_lead', { cliente_id: x.cliente_id });
   if (!r.ok) { trocar(c, el('div', { class: 'aviso perigo', role: 'alert' }, icone('alerta'), el('div', { text: r.mensagem || 'Não consegui carregar o acompanhamento.' })), el('div', { class: 'acoes' }, btn('Tentar de novo', () => abaAcompanhamento(c, x), 'sec'))); return; }
-  const l = r.dados || {};
+  const l = { quadro: x.quadro, ...(r.dados || {}) };
   // O cliente que paga: só o histórico dele com a Maria (a próxima ação e o funil são dos leads).
   if (x.relacao !== 'lead' || !l.lead) { trocar(c, crmAconteceu(l)); return; }
   const perdido = l.etapa_codigo === 'perdido';
@@ -2748,6 +2870,340 @@ async function telaReceita(c, sub) {
     g.indicacoes ? cartaoIndicacoes(g.indicacoes) : null,
     (g.receita_12_meses || []).some(x => Number(x.receita_mensal)) ? cartao('Receita no fim de cada mês', null, corpo(grafBarras(g.receita_12_meses.map(x => ({ r: fmtData(x.dia).slice(3), v: Number(x.receita_mensal) || 0 })), 'Receita mensal'))) : null,
     rd && !rd.ok ? el('div', { class: 'aviso atencao', role: 'status' }, icone('alerta'), el('div', { text: 'Não consegui carregar os atrasos, os cancelamentos e as indicações. Toque em Atualizar.' })) : null));
+}
+
+// ==== 09_quadro.js
+// ---------------------------------------------------------------- O quadro (Kanban) de Leads e de Clientes, com a chave tela_leads_crm
+// O contrato: crm_quadro (as colunas), crm_marca (só a marca de versão), crm_mover, crm_resolvi. Os códigos são do servidor; os nomes, daqui.
+// Ordem segura: se o servidor ainda não conhece o crm_quadro, telaQuadro e telaFora devolvem false, e valem as telas de antes (08 e 05).
+// Em Clientes nada se arrasta: as colunas são fatos (conectou, contratou, pagou, venceu).
+const COLS = {
+  leads: [['chegou', 'Novo'], ['contatado', 'Contatado'], ['conversa', 'Em conversa', 'Conversa'], ['proposta', 'Proposta enviada', 'Proposta'], ['conta', 'Criou a conta', 'Conta']],
+  clientes: [['teste', 'Em teste'], ['implantacao', 'Implantação'], ['ativo', 'Ativos'], ['atraso', 'Em atraso']]
+};
+const QUADROS = { leads: { titulo: 'Leads', fora: 'Perdidos', rota: 'perdidos', codigo: 'perdido' }, clientes: { titulo: 'Clientes', fora: 'Saíram', rota: 'sairam', codigo: 'saiu' } };
+const Q_VAZIA = { conta: 'Quem criar a conta e ainda não conectou o WhatsApp aparece aqui.', teste: 'Quando a clínica conecta o WhatsApp, os 7 dias começam e ela aparece aqui.', implantacao: 'Quem contratar aparece aqui até entrar no ar.', ativo: 'Quem paga e está no ar aparece aqui.', atraso: 'Nenhuma mensalidade atrasada.' };
+// O motivo do "Precisa de você": o curto, no cartão, e a frase, na ficha.
+const Q_PRECISA = { desconto_ou_pagamento: ['Pediu desconto', 'Pediu desconto ou outra forma de pagar.'], preco: ['Pergunta de preço', 'Perguntou um preço que a Maria não pode dar.'], quer_fechar: ['Quer fechar', 'Quer fechar.'], interessado_quente: ['Muito interesse', 'Está com muito interesse.'],
+  pergunta: ['Fez uma pergunta', 'Fez uma pergunta que a Maria não sabe responder.'], pediu_pessoa: ['Pediu uma pessoa', 'Pediu para falar com uma pessoa.'], retornos_acabaram: ['Acabaram os retornos', 'A Maria já escreveu todas as vezes e a conversa parou.'],
+  so_jean: ['Só você escreve', 'Pediu para a Maria não escrever e voltou pelo site. Só você pode falar.'], eu_quis: ['Você responde', 'Você pediu para responder esta.'], lgpd: ['Pedido sobre dados', 'Fez um pedido sobre os dados pessoais.'],
+  risco_de_bloqueio: ['Risco de bloqueio', 'A conversa pode bloquear o número da Maria.'], hostil: ['Conversa difícil', 'A conversa ficou difícil.'], excecao: ['Pediu uma exceção', 'Pediu uma exceção.'], retida: ['Mensagem retida', 'Uma mensagem da Maria espera você.'], outro: ['Espera você', 'A Maria pediu para você ver esta conversa.'] };
+const qPrecisa = (k, i) => (Q_PRECISA[k] || Q_PRECISA.outro)[i];   // o motivo que a página não conhece
+const Q_ACAO = { mandar_link: 'Mandar o link', ajudar_a_configurar: 'Ajudar a conectar', voltar_a_falar: 'Voltar a falar' };
+const qMotivo = k => k === 'nao_e_o_publico' ? 'Não é o público' : crmNome(CRM_MOTIVO, k);   // curto: cabe numa linha no celular
+const Q_SELO = { teste_acabou: ['Teste acabou', 'atencao'], falta_pagar: ['Falta pagar', 'atencao'], falta_conectar: ['Falta conectar', 'atencao'], pausada: ['Pausada', 'atencao'], congelada: ['Congelada', 'info'], suspensa: ['Suspensa', 'perigo'], voltou: ['Voltou a escrever', 'atencao'] };
+function qSelo(s) {
+  const c = typeof s === 'string' ? s : s.codigo, em = crmDia(s.em);
+  if (c === 'teste_fim' && em) { const n = Math.round((new Date(em + 'T12:00:00') - new Date(hojeISO() + 'T12:00:00')) / 86400000); return n < 0 ? Q_SELO.teste_acabou : n < 2 ? ['Acaba ' + (n ? 'amanhã' : 'hoje'), 'atencao'] : ['Faltam ' + n + ' dias', 'info']; }
+  if (/^sai/.test(c)) return ['Sai' + (em ? ' em ' + diaCurto(em) : 'ndo'), 'atencao'];
+  return Q_SELO[c] || [crmNome({}, c), ''];
+}
+Object.assign(ICONES, { quadro: 'M4 5h4.5v14H4zM9.75 5h4.5v9h-4.5zM15.5 5H20v11.5h-4.5z', lista: 'M8.5 6.5H20M8.5 12H20M8.5 17.5H20M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01' });
+
+const q = { quadro: '', modo: 'quadro', dados: null, filtro: {}, ate: {}, col: { leads: 'chegou', clientes: 'teste' }, aberta: null, det: null, arrasta: null, gravando: 0, pendente: false, vez: 0, espera: 15000, toque: Date.now() };
+const qSemMov = () => matchMedia('(prefers-reduced-motion: reduce)').matches, qCelular = () => matchMedia('(max-width: 767px)').matches;
+const qReal = v => v == null ? 'sem preço' : crmReal(v), qPorMes = v => v == null ? 'Sem preço' : Number(v) ? '' : 'Sem cobrança', qNomeCol = (quadro, c) => (COLS[quadro].find(x => x[0] === c) || [])[1] || (c === QUADROS[quadro].codigo ? (quadro === 'leads' ? 'Perdido' : 'Saiu') : crmNome({}, c));
+const qQuem = l => l.pessoa || l.especialidade || '';
+const qPassoNome = l => l.precisa_jean ? qPrecisa(l.precisa_jean, 0) : l.acao === 'outra' ? l.acao_nota || (l.coluna === 'contatado' ? 'Esperar a resposta' : 'Outra coisa') : crmNome(Q_ACAO[l.acao] ? Q_ACAO : CRM_ACAO, l.acao);
+const qPasso = l => !l.acao && !l.precisa_jean ? (l.acao_parada_por ? 'Em pausa' : 'Sem próximo passo') : [qPassoNome(l), l.acao_parada_por && !l.precisa_jean ? 'em pausa' : crmDiaTxt(l.acao_em)].filter(Boolean).join(' · ');
+// Quem já paga e quem só foi contatado podem não ter próximo passo: a linha só aparece quando há o que dizer.
+const qTemPasso = l => !!(l.acao || l.precisa_jean || l.acao_parada_por || (l.quadro === 'leads' && l.coluna !== 'contatado') || l.coluna === 'teste');
+const qFiltrando = () => !!(q.filtro.busca || q.filtro.precisa || q.filtro.esfriando);
+const qId = l => l.lead || l.cliente_id;
+const qCartoes = () => q.dados ? q.dados.colunas.flatMap(c => c.cartoes) : [];
+const qNo = id => document.querySelector(`.quadro [data-id="${CSS.escape(id)}"] .q-cartao`);
+const noQuadro = () => !!document.querySelector('#conteudo .quadro, #conteudo .q-tab');
+const qPedir = mais => chamar('crm_quadro', { quadro: q.quadro, busca: q.filtro.busca || '', precisa: !!q.filtro.precisa, esfriando: !!q.filtro.esfriando, ...(Object.keys(q.ate).length ? { ate: q.ate } : {}), ...mais });
+// A resposta sem as colunas é a do servidor de antes. Sem internet, sessão vencida, chave desligada e erro interno não são: esses aparecem como erro.
+const qServidorAntigo = r => r.ok ? !(r.dados && r.dados.colunas) : !r.sair && !r.desligada && /inválida|não existe mais/i.test(r.mensagem || '');
+const qLer = d => ({ ...d, contagem: d.contagem || {}, colunas: COLS[q.quadro].map(([codigo]) => { const c = d.colunas.find(x => x.codigo === codigo) || {}; return { total: 0, valor: 0, mais: false, ...c, codigo, cartoes: (c.cartoes || []).map(l => ({ quadro: q.quadro, coluna: codigo, selos: [], ...l })) }; }) });
+// Redesenha depois de uma ação: no quadro, só o que mudou, sem perder o lugar; nas outras telas, a tela.
+const redesenhar = () => noQuadro() ? qAtualizar({ forca: true }) : rotear();
+
+// ---------- o cartão e as colunas
+const qParado = l => { const n = l.parado_dias; return n == null ? '' : n ? [el('span', { class: 'largo', text: 'parado ' }), 'há ' + pl(n, 'dia', 'dias')] : l.coluna === 'chegou' ? 'chegou hoje' : l.quadro === 'leads' ? 'falou hoje' : ''; };
+function qCartao(l) {
+  const id = qId(l), selos = l.selos.map(qSelo).slice(0, l.precisa_jean ? 1 : 2);
+  const li = el('li', { 'data-id': id }, el('article', { class: 'q-cartao' + (q.aberta === id ? ' aberto' : '') },
+    el('button', { type: 'button', class: 'q-abre', onclick: () => { if (!q.soltou) qAbrir(id); } },
+      el('span', { class: 'c1', text: l.clinica || crmPessoa({ ...l, nome: l.pessoa }) }), qQuem(l) ? el('span', { class: 'c2', text: qQuem(l) }) : null,
+      qTemPasso(l) ? el('span', { class: 'c3' }, icone('relogio', 'p'), el('span', { text: qPasso(l) })) : null,
+      l.precisa_jean || selos.length ? el('span', { class: 'etqs' }, l.precisa_jean ? etq('Precisa de você', 'atencao') : null, selos.map(([t, tom]) => etq(t, tom))) : null,
+      el('span', { class: 'c4' }, el('span', { class: 'v num' }, qPorMes(l.valor) || [qReal(l.valor), el('span', { class: 'largo', text: ' por mês' })]), el('span', { class: l.esfriando ? 'frio' : '' }, qParado(l)))),
+    el('button', { type: 'button', class: 'q-menu', 'aria-label': (l.quadro === 'leads' ? 'Mover ' : 'Ações de ') + (l.clinica || qQuem(l)), onclick: () => qMenu(l) }, icone('mais'))));
+  if (l.quadro === 'leads') qLigarArrasto(li.firstChild, l);
+  return li;
+}
+const qLista = c => el('ul', { class: 'q-lista', 'aria-label': qNomeCol(q.quadro, c.codigo) }, c.cartoes.map(qCartao),
+  c.mais ? el('li', {}, btn('Ver mais ' + Math.max(1, Math.min(20, c.total - c.cartoes.length)), e => { e.currentTarget.disabled = true; q.ate[c.codigo] = c.cartoes.length + 20; qAtualizar({ forca: true }); }, 'sec plena')) : null,
+  c.total ? null : el('li', { class: 'q-vazia', text: qFiltrando() ? 'Ninguém com esse filtro.' : Q_VAZIA[c.codigo] || 'Ninguém aqui agora.' }));
+const qCabCol = c => [el('h2', { class: 'nome-col', text: qNomeCol(q.quadro, c.codigo) }), el('span', { class: 'n-col num', text: fmtNum(c.total) }),
+  el('span', { class: 'soma-col num', text: !c.total ? 'ninguém agora' : Number(c.valor) ? qReal(c.valor) + ' por mês' + (c.codigo === 'teste' ? ', se ficarem' : '') : 'sem valor por mês' })];
+
+// ---------- a tela
+const qModo = (modo, quadro) => el('div', { class: 'q-modo', role: 'group', 'aria-label': 'Jeito de ver' }, [['quadro', 'Quadro', quadro], ['lista', 'Lista', quadro + '/lista']].map(([k, nome, rota]) =>
+  el('button', { type: 'button', 'aria-pressed': String(modo === k), 'aria-label': nome, onclick: () => ir(rota) }, icone(k, 'p'), el('span', { class: 'rot', text: nome }))));
+function qCab() {
+  const N = QUADROS[q.quadro], n = q.dados.contagem;
+  const busca = el('input', { class: 'entrada', type: 'search', placeholder: 'Buscar', 'aria-label': 'Buscar clínica, pessoa ou telefone', autocomplete: 'off', enterkeyhint: 'search', value: q.filtro.busca || null });
+  let t; const mudou = () => { clearTimeout(t); const v = busca.value.trim(); if (v !== (q.filtro.busca || '')) { q.filtro.busca = v; qAtualizar({ forca: true }); } };
+  busca.addEventListener('input', () => { clearTimeout(t); t = setTimeout(mudou, 300); }); busca.addEventListener('change', mudou);
+  const chip = (k, nome) => el('button', { type: 'button', 'data-chip': k, 'aria-pressed': String(!!q.filtro[k]), hidden: !n[k] && !q.filtro[k], onclick: e => { q.filtro[k] = !q.filtro[k]; e.currentTarget.setAttribute('aria-pressed', String(q.filtro[k])); qAtualizar({ forca: true }); } }, nome, el('span', { class: 'n num', text: fmtNum(n[k]) }));
+  const chips = el('div', { class: 'q-chips' }, chip('precisa', 'Precisa de você'), q.quadro === 'leads' ? chip('esfriando', 'Esfriando') : null,
+    el('button', { type: 'button', 'data-chip': 'fora', onclick: () => ir(q.quadro + '/' + N.rota) }, N.fora, el('span', { class: 'n num', text: fmtNum(n.fora) })));
+  return el('div', { class: 'q-cab' }, el('div', { class: 'q-ferr' }, el('div', { class: 'q-tit' }, el('h1', { class: 'titulo-q', text: N.titulo }), el('span', { class: 'mudo num', id: 'q-resumo' })),
+    el('div', { class: 'q-busca' }, icone('busca', 'p'), busca), qCelular() ? null : chips, qModo(q.modo, q.quadro)), qCelular() ? chips : null, el('p', { class: 'sr', id: 'q-dizer', role: 'status' }));
+}
+function qResumo() {
+  const d = q.dados, n = d.contagem, r = $('q-resumo'), v = q.quadro === 'leads' ? d.valor : d.valor_hoje;
+  if (r) r.textContent = pl(n.abertos, 'clínica', 'clínicas') + ' · ' + crmReal(v) + ' por mês' + (q.quadro === 'leads' ? '' : ' hoje');
+  document.querySelectorAll('#conteudo [data-chip]').forEach(b => { const k = b.dataset.chip; b.querySelector('.n').textContent = fmtNum(n[k]); if (k !== 'fora') b.hidden = !n[k] && !q.filtro[k]; });
+  if (est.contadores[q.quadro] !== (Number(n.precisa) || 0)) { est.contadores[q.quadro] = Number(n.precisa) || 0; montarNav(); }
+}
+const qAbas = () => el('div', { class: 'q-abas n' + q.dados.colunas.length, role: 'tablist', 'aria-label': 'Etapas' }, q.dados.colunas.map(c => el('button', { type: 'button', role: 'tab', 'data-col': c.codigo, 'aria-selected': String(q.col[q.quadro] === c.codigo), onclick: () => qIrCol(c.codigo) },
+  el('span', { class: 'n num', text: fmtNum(c.total) }), COLS[q.quadro].find(x => x[0] === c.codigo)[2] || qNomeCol(q.quadro, c.codigo))));
+function qIrCol(codigo, seco) { const s = document.querySelector(`.q-col[data-col="${codigo}"]`), quad = document.querySelector('.quadro'); if (s) quad.scrollTo({ left: s.offsetLeft - quad.offsetLeft, behavior: seco || qSemMov() ? 'auto' : 'smooth' }); qMarcarAba(codigo); }
+function qMarcarAba(codigo) { q.col[q.quadro] = codigo; document.querySelectorAll('.q-abas button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.col === codigo))); }
+// Lista de Leads: até 200 por etapa de uma vez (a de Clientes é a de sempre, no 05_clientes.js).
+const qTudo = n => Object.fromEntries(COLS[q.quadro].map(([k]) => [k, n]));
+// Uma resposta por vez: devolve false só quando o servidor ainda é o de antes.
+async function telaQuadro(c, quadro, op = {}) {
+  if (q.quadro !== quadro || op.filtro) { q.filtro = op.filtro || {}; q.ate = {}; }
+  const modo = op.modo || 'quadro'; if (modo !== q.modo) q.ate = {};
+  q.quadro = quadro; q.modo = modo; if (op.col) q.col[quadro] = op.col;
+  if (modo === 'lista' && !Object.keys(q.ate).length) q.ate = qTudo(200);
+  const N = QUADROS[quadro], minha = ++q.vez; topo(N.titulo, [['Operação'], [N.titulo]]);
+  const r = await qPedir(); if (minha !== q.vez) return true;
+  if (qServidorAntigo(r)) return false;
+  if (falhou(c, r, N.titulo)) return true;
+  if (!est.recolhida && !q.abriu && matchMedia('(min-width: 1024px) and (max-width: 1279px)').matches) { q.recolhi = true; est.recolhida = true; $('app').classList.add('recolhida'); montarNav(); }   // no iPad deitado, as colunas ganham a largura do menu
+  q.dados = qLer(r.dados); q.espera = 15000; q.pendente = false; est.rotaLeads = 'leads'; qDesenhar(c);
+  if (op.col && !qCelular()) qIrCol(op.col, true);
+  if (op.ficha) qAbrir(op.ficha);
+  qVigiar(); return true;
+}
+function qDesenhar(c) {
+  c.classList.add('tela-quadro');
+  if (q.modo === 'lista') { trocar(c, qCab(), qTabela()); qResumo(); return; }
+  const quad = el('div', { class: 'quadro', role: 'region', 'aria-label': 'Quadro de ' + QUADROS[q.quadro].titulo }, q.dados.colunas.map(x => el('section', { class: 'q-col', 'data-col': x.codigo, 'aria-label': qNomeCol(q.quadro, x.codigo) }, el('div', { class: 'cab-col' }, qCabCol(x)), qLista(x))));
+  trocar(c, qCab(), qAbas(), quad); qResumo();
+  if (!qCelular()) return;
+  qIrCol(q.col[q.quadro], true); let t;
+  quad.addEventListener('scroll', () => { if (q.arrasta) return; clearTimeout(t); t = setTimeout(() => { const x = q.dados.colunas[Math.round(quad.scrollLeft / quad.clientWidth)]; if (x && quad.isConnected) qMarcarAba(x.codigo); }, 60); }, { passive: true });
+}
+function qTabela() {
+  const ls = qCartoes(), mais = q.dados.colunas.some(c => c.mais);
+  return el('div', { class: 'q-tab' }, el('div', { class: 'q-lin topo-l', 'aria-hidden': 'true' }, ['Clínica', 'Etapa', 'Próximo passo', 'Parado', 'Por mês'].map((t, i) => el('span', { class: i > 2 ? 'dir' : '', text: t }))),
+    ls.map(l => el('button', { type: 'button', class: 'q-lin', 'data-id': qId(l), onclick: () => qAbrir(qId(l)) },
+      el('span', {}, el('span', { class: 'c1', text: l.clinica || qQuem(l) }), l.clinica && qQuem(l) ? el('span', { class: 'mudo', text: ' · ' + qQuem(l) }) : null), el('span', { class: 'so-l', text: qNomeCol(q.quadro, l.coluna) }), el('span', { class: 'so-c dir', text: qPorMes(l.valor) || qReal(l.valor) }),
+      el('span', { text: qTemPasso(l) ? qPasso(l) : '' }), el('span', { class: 'so-c dir', text: qNomeCol(q.quadro, l.coluna) }), el('span', { class: 'so-l dir', text: l.parado_dias == null ? '' : l.parado_dias ? pl(l.parado_dias, 'dia', 'dias') : 'hoje' }), el('span', { class: 'so-l dir num', text: qPorMes(l.valor) || qReal(l.valor) }))),
+    mais ? el('div', { class: 'q-pe' }, btn('Ver mais', () => { q.ate = qTudo(Math.max(...Object.values(q.ate)) + 200); qAtualizar({ forca: true }); }, 'sec')) : null, ls.length ? null : el('p', { class: 'q-vazia', text: qFiltrando() ? 'Ninguém com esse filtro.' : 'Ninguém aqui agora.' }));
+}
+// Perdidos e Saíram: fora do quadro, com o motivo. "Ver mais" de 20 em 20, como as colunas.
+async function telaFora(c, quadro) {
+  const N = QUADROS[quadro], pedir = (motivo, desde) => chamar('crm_quadro', { quadro, coluna: N.codigo, ...(motivo ? { motivo } : {}), ...(desde ? { desde } : {}) });
+  topo(N.fora, [[N.titulo, quadro], [N.fora]], quadro);
+  const minha = ++q.vez, r = await pedir(); if (minha !== q.vez) return true; if (qServidorAntigo(r)) return false; if (falhou(c, r, N.fora)) return true;
+  c.classList.add('tela-quadro'); est.rotaLeads = 'leads/perdidos'; q.dados = null; q.quadro = quadro;
+  const motivos = (r.dados.motivos || []).filter(x => Number(x.n)), total = Number((r.dados.contagem || {}).fora) || 0, cx = el('div'); let mot = '', vez = 0;
+  const linha = l => { const abre = () => l.lead && quadro === 'leads' ? qAbrir(l.lead) : irCliente(l.cliente_id);
+    return el('div', { class: 'q-lin-f' }, el('div', {}, el('button', { type: 'button', class: 'q-pessoa', onclick: abre }, el('b', { text: l.clinica || qQuem(l) || crmPessoa(l) }), el('span', { class: 'mudo', text: [qMotivo(l.motivo_codigo), crmDiaTxt(l.fora_em), ...(l.selos || []).map(s => qSelo(s)[0])].filter(Boolean).join(' · ') }))),
+      quadro === 'leads' ? btn('Reabrir', () => crmReabrir(l), 'sec') : null); };
+  const pinta = d => {
+    const col = (d.colunas || [])[0] || { cartoes: [] }, itens = el('div', {}, col.cartoes.map(linha)); let n = col.cartoes.length;
+    const mais = btn('Ver mais', async () => { mais.disabled = true; const x = await pedir(mot, n); mais.disabled = false; const k = x.ok && x.dados.colunas[0]; if (!k) return rapida(x.mensagem || 'Não consegui carregar mais.'); itens.append(...k.cartoes.map(linha)); n += k.cartoes.length; mais.hidden = !k.mais || !k.cartoes.length; }, 'sec');
+    mais.hidden = !col.mais;
+    trocar(cx, el('div', { class: 'filtros', role: 'toolbar', 'aria-label': 'Filtrar pelo motivo' }, [['', 'Todos', total], ...motivos.map(m => [m.codigo, qMotivo(m.codigo), m.n])].map(([k, nome, x]) => el('button', { type: 'button', 'aria-pressed': String(mot === k), onclick: () => filtrar(k) }, nome, el('span', { class: 'n', text: fmtNum(x) })))),
+      n ? itens : el('p', { class: 'q-vazia', text: mot === 'parou' ? 'Não guardamos nenhum dado de quem pediu para não chamar.' : 'Ninguém aqui.' }), el('div', { class: 'q-pe' }, mais));
+  };
+  const filtrar = async k => { mot = k; const minha = ++vez, x = await pedir(k); if (minha !== vez) return; if (x.ok) pinta(x.dados); else rapida(x.mensagem || 'Não consegui filtrar.'); };
+  pinta(r.dados); trocar(c, el('div', { class: 'q-cab' }, el('h1', { class: 'titulo-q', text: N.fora })), el('div', { class: 'q-fora' }, cx)); return true;
+}
+// Ao sair da tela (o rotear chama): a ficha fecha, a consulta para e o menu volta ao que era.
+function sairDoQuadro(outro) {   // outro: vai para o outro quadro, e o menu continua recolhido
+  clearTimeout(q.relogio); q.vez++; $('conteudo').classList.remove('tela-quadro'); qFechar();
+  if (q.recolhi && !outro) { q.recolhi = false; est.recolhida = false; $('app').classList.remove('recolhida'); montarNav(); }
+}
+
+// Os endereços de Leads: os de hoje e os de antes (e-mails, avisos e o que ficou salvo) abrem o lugar certo. #leads/LEAD-… abre o
+// quadro com a ficha dela. Com o servidor de antes, vale a telaCrm (08_leads_crm.js), com os endereços dela.
+async function abrirLeads(c, [visao, etapa]) {
+  if (visao === 'encerrados' || visao === 'contratou') { location.replace(visao === 'contratou' ? '#clientes' : '#leads/perdidos'); return; }
+  if (visao === 'teste' || (visao === 'funil' && etapa === 'teste')) { const r = await chamar('crm_marca'); if (r.ok) { q.col.clientes = 'teste'; location.replace('#clientes'); return; } return telaCrm(c, [visao, etapa]); }
+  const col = { procurado: 'contatado', chegou: 'chegou', conversa: 'conversa', fechando: 'proposta' }[visao === 'conversa' ? visao : etapa];
+  const novo = visao === 'perdidos' ? await telaFora(c, 'leads')
+    : await telaQuadro(c, 'leads', visao === 'lista' ? { modo: 'lista' } : visao === 'precisa' ? { filtro: { precisa: true } } : !visao || visao === 'funil' || visao === 'conversa' ? { col } : { ficha: visao });
+  if (!novo) return telaCrm(c, ['lista', 'precisa'].includes(visao) ? [] : [visao, etapa]);
+}
+
+// ---------- atualizar sem perder o lugar (a mudança da Maria, a do Jean e o filtro passam por aqui)
+const qOcupado = () => !!q.arrasta || q.gravando > 0 || $('camada').childElementCount > 0;
+async function qAtualizar({ forca, ids } = {}) {
+  if (!noQuadro()) return true;
+  if (!forca && qOcupado()) { q.pendente = true; return true; }   // o dedo arrasta ou uma janela está aberta: espera
+  const minha = ++q.vez, r = await qPedir(forca ? {} : { sozinha: true }); if (minha !== q.vez || !noQuadro()) return true;
+  if (!r.ok || !r.dados || !r.dados.colunas) { if (forca && !r.sair) rapida(r.mensagem || 'Não consegui atualizar. Tente de novo.'); return false; }
+  if (qOcupado() && !(forca && !q.arrasta)) { q.pendente = true; return true; }
+  q.pendente = false; qAplicar(qLer(r.dados), ids, !forca); return true;
+}
+function qAplicar(novos, ids, sozinha) {
+  const antes = new Map(qCartoes().map(l => [qId(l), l])), mudou = ids || (sozinha ? novos.colunas.flatMap(c => c.cartoes).filter(l => JSON.stringify(antes.get(qId(l))) !== JSON.stringify(l)).map(qId) : []);
+  const foco = document.activeElement, dono = foco && foco.closest('#conteudo [data-id]'), focado = dono && dono.dataset.id, menu = foco && foco.classList.contains('q-menu');
+  q.dados = novos; qResumo();
+  if (q.modo === 'lista') { const v = document.querySelector('.q-tab'), y = v.scrollTop, n = qTabela(); v.replaceWith(n); n.scrollTop = y; }
+  else {
+    const de = new Map(mudou.map(id => { const n = qNo(id); return [id, n && { r: n.getBoundingClientRect(), col: n.closest('.q-col').dataset.col }]; }));
+    for (const x of novos.colunas) {
+      const s = document.querySelector(`.q-col[data-col="${x.codigo}"]`), ul = s.querySelector('.q-lista'), topoUl = ul.getBoundingClientRect().top, y = ul.scrollTop;
+      // a âncora: o primeiro cartão à vista continua no mesmo lugar da tela
+      const anc = y > 0 ? [...ul.children].find(li => li.dataset.id && !mudou.includes(li.dataset.id) && li.getBoundingClientRect().bottom > topoUl) : null, dy = anc ? anc.getBoundingClientRect().top - topoUl : 0;
+      const n = qLista(x); ul.replaceWith(n); n.scrollTop = y; trocar(s.querySelector('.cab-col'), qCabCol(x));
+      const mesmo = anc && n.querySelector(`[data-id="${CSS.escape(anc.dataset.id)}"]`); if (mesmo) n.scrollTop += mesmo.getBoundingClientRect().top - topoUl - dy;
+    }
+    document.querySelector('.q-abas').replaceWith(qAbas());
+    for (const id of mudou) qRealcar(id, de.get(id));
+  }
+  if (focado) { const n = document.querySelector(`#conteudo [data-id="${CSS.escape(focado)}"]`), alvo = n && (n.matches('.q-lin') ? n : n.querySelector(menu ? '.q-menu' : '.q-abre')); if (alvo) alvo.focus({ preventScroll: true }); }
+  if (sozinha) { const m = qCartoes().filter(l => mudou.includes(qId(l)) && (antes.has(qId(l)) ? antes.get(qId(l)).coluna !== l.coluna : l.coluna === 'chegou')), d = $('q-dizer'); if (m.length && d) d.textContent = m.length === 1 ? (m[0].clinica || qQuem(m[0])) + ' foi para ' + qNomeCol(q.quadro, m[0].coluna) + '.' : fmtNum(m.length) + ' cartões mudaram de etapa.'; }
+  if (!q.aberta) return;
+  const l = qCartoes().find(x => qId(x) === q.aberta);
+  if (!l) { if (!qFiltrando() && antes.has(q.aberta)) qFechar(); } else if (!sozinha) qAbrir(q.aberta, true);
+  else if (mudou.includes(q.aberta)) { if (Date.now() - q.toque < 300000) qAbrir(q.aberta, true); else qFicha(q.aberta, l, (q.det || {}).id === q.aberta ? q.det.dados : null, true); }   // buscar a ficha renova a sessão: só se houve um toque há pouco
+}
+function qRealcar(id, de) {
+  const n = qNo(id); if (!n) return; const col = n.closest('.q-col').dataset.col;
+  n.classList.add('mudou'); setTimeout(() => n.classList.remove('mudou'), 2000);
+  if (!de || qSemMov() || de.col === col || de.r.left >= innerWidth || de.r.right <= 0) return;
+  const ul = n.closest('.q-lista').getBoundingClientRect(), a = n.getBoundingClientRect(), aba = document.querySelector(`.q-abas [data-col="${col}"]`);
+  const visivel = a.bottom > ul.top && a.top < ul.bottom && a.left < innerWidth && a.right > 0;
+  const para = visivel ? a : qCelular() && aba ? aba.getBoundingClientRect() : { left: ul.left, top: Math.min(Math.max(a.top, ul.top), ul.bottom - 40) };
+  const v = n.cloneNode(true); v.className = 'q-cartao q-voa'; v.setAttribute('aria-hidden', 'true'); Object.assign(v.style, { left: de.r.left + 'px', top: de.r.top + 'px', width: de.r.width + 'px' });
+  document.body.append(v); if (visivel) n.classList.add('saindo');
+  requestAnimationFrame(() => requestAnimationFrame(() => { v.style.transform = `translate(${para.left - de.r.left}px, ${para.top - de.r.top}px)`; if (!visivel) v.style.opacity = '0'; }));
+  setTimeout(() => { v.remove(); n.classList.remove('saindo'); }, 260);
+}
+// A consulta leve: só com a aba à vista, a cada 15 segundos, e na hora ao voltar. Só a marca vai e volta quando nada mudou.
+// Falhou: espera o dobro, até 4 minutos, sem mensagem. Nem a marca nem o quadro pedido sozinho ("sozinha") renovam a sessão: a aba
+// esquecida aberta sai no prazo de sempre.
+function qVigiar() { clearTimeout(q.relogio); if (noQuadro() && !document.hidden && est.sessao) q.relogio = setTimeout(qPerguntar, q.espera); }
+async function qPerguntar() {
+  clearTimeout(q.relogio); if (!noQuadro() || document.hidden || !est.sessao || q.perguntando) return;
+  q.perguntando = true; let bem = false;
+  try {
+    const r = await chamar('crm_marca'), marca = r.ok ? (r.dados || r).marca : null; bem = marca != null;
+    if (bem && q.dados && String(marca) !== String(q.dados.marca)) bem = await qAtualizar();
+  } finally { q.perguntando = false; }
+  q.espera = bem ? 15000 : Math.min(q.espera * 2, 240000); qVigiar();
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(q.relogio); return; } q.toque = Date.now(); q.espera = 15000; qPerguntar(); });
+for (const t of ['pointerdown', 'keydown']) document.addEventListener(t, () => { q.toque = Date.now(); }, { passive: true });
+new MutationObserver(() => { if (q.pendente && !qOcupado()) qAtualizar(); }).observe($('camada'), { childList: true });
+// O iPad girou (ou a janela mudou de faixa): o mesmo quadro na forma nova, sem buscar de novo.
+matchMedia('(max-width: 767px)').addEventListener('change', () => { if (noQuadro() && q.dados) { const f = q.aberta; qFechar(); qDesenhar($('conteudo')); if (f) qAbrir(f, true); } });
+
+// ---------- mover: arrastar (o mouse na hora; o dedo depois de segurar) ou "Mover"
+const qOrdem = l => [l.precisa_jean ? 0 : l.esfriando ? 1 : 2, l.acao_em || '9999', qId(l)].join(' ');
+async function qMover(l, coluna) {
+  if (coluna === l.coluna) return;
+  const nome = l.clinica || qQuem(l);
+  if (coluna === 'conta') return rapida('Este passo é da clínica: ela mesma cria a conta.');   // a conta é um fato: ninguém entra nem sai dela à mão
+  if (l.coluna === 'conta') return rapida(nome + ' já criou a conta. Quando conectar o WhatsApp, vai para Clientes.');
+  // o cartão anda na hora; se o servidor recusar, o quadro volta ao que é
+  if (noQuadro()) qAplicar({ ...q.dados, colunas: q.dados.colunas.map(c => { const sai = c.codigo === l.coluna, entra = c.codigo === coluna, d = (entra ? 1 : 0) - (sai ? 1 : 0), cs = c.cartoes.filter(x => qId(x) !== qId(l));
+    return { ...c, total: c.total + d, valor: Number(c.valor || 0) + d * (Number(l.valor) || 0), cartoes: entra ? [...cs, { ...l, coluna, parado_dias: 0, esfriando: false }].sort((a, b) => qOrdem(a) < qOrdem(b) ? -1 : 1) : cs }; }) }, [qId(l)]);
+  let r; q.gravando++;
+  try { r = await fazer('crm_mover', { ...crmChave(l), coluna }, crmOp({ depois: () => {}, erro: x => rapida(x.mensagem || 'Não consegui mover. Tente de novo.') })); } finally { q.gravando--; }
+  if (r) rapida(r.mensagem || nome + ' foi para ' + qNomeCol('leads', coluna) + '.', r.pode_desfazer && r.registro_id ? leadDesfazer(r) : null);
+  await redesenhar();
+}
+async function qPedirMover(l) {
+  if (l.coluna === 'conta') return qMover(l, 'proposta');
+  const v = await pedirAcao('crm_mover', crmChave(l), { nivel: 1, titulo: 'Mover', texto: l.clinica || qQuem(l), botao: 'Mover',
+    campos: [{ k: 'coluna', rot: 'Etapa', radio: COLS.leads.filter(c => c[0] !== 'conta'), valor: l.coluna, ajuda: 'Criar a conta e pagar são passos da clínica: o cartão anda sozinho.' }] });
+  if (v) return qMover(l, v.coluna);
+}
+async function qMenu(l) {
+  if (l.quadro === 'leads') return qPedirMover(l);
+  const r = await chamar('cliente', { cliente_id: l.cliente_id }); if (r.ok && r.cliente) menuAcoes(r.cliente); else if (!r.sair) rapida(r.mensagem || 'Não consegui abrir. Tente de novo.');
+}
+function qLigarArrasto(no, l) {
+  no.addEventListener('contextmenu', e => { if (e.pointerType !== 'mouse') e.preventDefault(); });
+  no.addEventListener('dragstart', e => e.preventDefault());
+  no.addEventListener('touchmove', e => { if (q.arrasta) e.preventDefault(); }, { passive: false });   // depois de segurar, o dedo arrasta em vez de rolar (o Safari só aceita se já estava aqui antes do toque)
+  no.addEventListener('pointerdown', e => {
+    if (e.button || !e.isPrimary || e.target.closest('.q-menu')) return;
+    const x0 = e.clientX, y0 = e.clientY, mouse = e.pointerType === 'mouse'; let ativo = false, fantasma, alvo, solta, raf, px = x0, py = y0, segura;
+    const r0 = no.getBoundingClientRect(), r = qCelular() ? { left: Math.min(x0 - 24, innerWidth - 260), top: y0 + 14, width: 236 } : r0;   // no celular, o cartão vai abaixo do dedo, para as abas ficarem à vista
+    const comecar = () => {
+      if (!no.isConnected || q.gravando) return fim(); ativo = true; q.arrasta = qId(l); document.body.classList.add('arrastando'); no.classList.add('origem'); if (navigator.vibrate) navigator.vibrate(10);
+      fantasma = no.cloneNode(true); fantasma.className = 'q-cartao q-voa dedo'; fantasma.setAttribute('aria-hidden', 'true'); Object.assign(fantasma.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px' });
+      solta = el('div', { class: 'q-solta', 'data-col': 'perdido' }, icone('fechar', 'p'), 'Soltar aqui: perdido'); document.body.append(solta, fantasma); rolar(); seguir(); };
+    const seguir = () => { fantasma.style.transform = `translate(${px - x0}px, ${py - y0}px)`; const n = document.elementFromPoint(px, py), a = n && n.closest('[data-col]'); if (a === alvo) return;
+      if (alvo) alvo.classList.remove('alvo'); alvo = a; if (alvo) alvo.classList.add('alvo'); const c = alvo && alvo.dataset.col; fantasma.classList.toggle('nao', !!c && c !== l.coluna && c !== 'perdido' && (c === 'conta' || l.coluna === 'conta')); };
+    // perto da borda, o quadro anda para o lado e a coluna para cima e para baixo
+    const rolar = () => { const quad = document.querySelector('.quadro'); if (!quad) return fim(); const b = quad.getBoundingClientRect(); if (!qCelular()) { if (px > b.right - 48) quad.scrollLeft += 10; else if (px < b.left + 48) quad.scrollLeft -= 10; }
+      const ul = alvo && alvo.querySelector('.q-lista'); if (ul) { const u = ul.getBoundingClientRect(); if (py > u.bottom - 40) ul.scrollTop += 8; else if (py < u.top + 24) ul.scrollTop -= 8; } raf = requestAnimationFrame(rolar); };
+    const move = ev => { if (ev.pointerId !== e.pointerId) return; px = ev.clientX; py = ev.clientY; if (ativo) return seguir(); const d = Math.hypot(px - x0, py - y0); if (mouse && d > 6) comecar(); else if (!mouse && d > 10) fim(); };
+    const solto = ev => { if (ev.pointerId !== e.pointerId) return; const foi = ativo && alvo ? alvo.dataset.col : null; fim(); if (foi === 'perdido') crmPerder(l); else if (foi) qMover(l, foi); };
+    const esc = ev => { if (ev.key === 'Escape') fim(); };
+    const escutas = [['pointermove', move], ['pointerup', solto], ['pointercancel', fim], ['keydown', esc]];
+    function fim() {
+      clearTimeout(segura); cancelAnimationFrame(raf); for (const [t, f] of escutas) document.removeEventListener(t, f);
+      if (!ativo) return; ativo = false; q.soltou = true; setTimeout(() => { q.soltou = false; }, 50); q.arrasta = null; fantasma.remove(); solta.remove(); no.classList.remove('origem'); document.body.classList.remove('arrastando'); if (alvo) alvo.classList.remove('alvo'); if (q.pendente) qAtualizar();
+    }
+    if (!mouse) segura = setTimeout(comecar, 280);
+    for (const [t, f] of escutas) document.addEventListener(t, f);
+  });
+}
+
+// ---------- a ficha ao lado (por cima, no celular)
+const qBloco = (titulo, extra, ...f) => el('section', { class: 'q-bloco' }, el('div', { class: 'cab-b' }, el('h3', { text: titulo }), extra || null), ...f);
+const qMudarPasso = l => crmFim(fazer('crm_acao', { ...crmChave(l), dono: 'maria', nota: '' }, crmOp({ titulo: 'Próximo passo', texto: 'A Maria faz no dia marcado, no horário da clínica.', botao: 'Salvar',
+  campos: [{ k: 'acao', rot: 'O que fazer', opcoes: ['retorno', 'mandar_link', 'ajudar_a_configurar', 'voltar_a_falar'].map(k => [k, crmNome(Q_ACAO[k] ? Q_ACAO : CRM_ACAO, k)]), valor: Q_ACAO[l.acao] ? l.acao : 'retorno' },
+    { k: 'em', rot: 'Quando', tipo: 'date', min: hojeISO(), obrig: true, erro: 'Escolha o dia.', valor: crmDia(l.acao_em) >= hojeISO() ? crmDia(l.acao_em) : somaDias(hojeISO(), 1) }] })), 'Próximo passo salvo.');
+const qResolvi = l => crmFim(fazer('crm_resolvi', crmChave(l), crmOp({})), 'A Maria segue daqui.');
+function qFechar() {
+  const f = document.querySelector('.q-ficha'); if (f) f.remove(); document.querySelectorAll('.q-cartao.aberto').forEach(n => n.classList.remove('aberto')); q.aberta = null;
+  for (const n of $('app').children) n.inert = false;
+}
+// Primeiro o que o cartão já sabe; o resto entra quando o servidor responde. "mesma": a ficha já estava aberta e só muda por dentro.
+async function qAbrir(id, mesma) {
+  const l = qCartoes().find(x => qId(x) === id), guardado = q.det && q.det.id === id ? q.det.dados : null;
+  if (l) qFicha(id, l, guardado, mesma);
+  const r = await chamar('crm_lead', l && !l.lead ? { cliente_id: l.cliente_id } : { lead: l ? l.lead : id }); if (l && q.aberta !== id) return;
+  if (!r.ok || !r.dados) { if (r.sair) return; if (!l) return rapida(r.mensagem || 'Não consegui abrir este lead.'); const e = document.querySelector('.q-ficha .q-carrega'); if (e) trocar(e, el('p', { class: 'mudo', role: 'alert', text: r.mensagem || 'Não consegui carregar o resto.' }), btn('Tentar de novo', () => qAbrir(id, true), 'sec')); return; }
+  const d = r.dados;
+  if (!l && d.cliente_id && (d.quadro || (d.relacao === 'cliente' ? 'clientes' : 'leads')) === 'clientes') { location.replace('#clientes/' + encodeURIComponent(d.cliente_id) + '/acompanhamento'); return; }
+  if (!l && d.junto_de && qCartoes().some(x => qId(x) === d.junto_de)) return qAbrir(d.junto_de);   // a segunda pessoa está dentro da ficha da primeira
+  const chave = l ? id : d.lead || id; q.det = { id: chave, dados: d };
+  qFicha(chave, qCartoes().find(x => qId(x) === chave) || { pessoa: d.nome, coluna: d.etapa_codigo === 'perdido' ? 'perdido' : null, selos: [], quadro: 'leads', parado_dias: null, ...d }, d, mesma || !!l);
+}
+function qFicha(id, l, d, mesma) {
+  const lead = l.quadro === 'leads', fora = l.coluna === 'perdido', velha = document.querySelector('.q-ficha'), y = mesma && velha ? velha.querySelector('.rolo').scrollTop : 0, tinhaFoco = !velha || !mesma || velha.contains(document.activeElement); 
+  const x = { ...l, ...(d || {}), acao: l.acao, acao_em: l.acao_em, versao: Math.max(Number(l.versao) || 0, Number((d || {}).versao) || 0) || l.versao, nome: (d || {}).nome || l.pessoa };   // as ações usam a versão mais nova que a tela viu
+  const nome = x.clinica || x.nome || leadTel(x.telefone) || 'Sem nome', p = x.plano && typeof x.plano === 'object' ? x.plano : {}, aFazer = !fora && (lead || x.relacao === 'lead');
+  const fim = () => { qFechar(); if (/^#leads\/./.test(location.hash) && q.modo === 'quadro' && noQuadro()) history.replaceState(null, '', '#leads');   // o endereço de uma pessoa vira o do quadro
+    const v = document.querySelector(`#conteudo [data-id="${CSS.escape(id)}"] .q-abre, #conteudo .q-lin[data-id="${CSS.escape(id)}"]`); if (v) v.focus({ preventScroll: true }); };
+  if (!mesma || q.aberta !== id) qFechar(); else velha && velha.remove(); q.aberta = id;
+  const n = qNo(id); if (n) n.classList.add('aberto');
+  const pediu = d ? crmPediuCorpo(d) : null, valor = p.valor != null ? p.valor : l.valor, passo = lead ? !fora : l.acao || (l.coluna === 'ativo' && l.acao_em);
+  const f = el('aside', { class: 'q-ficha' + (velha ? '' : ' entra'), role: 'dialog', 'aria-modal': qCelular() ? 'true' : null, 'aria-label': nome, tabindex: '-1', onkeydown: e => { if (e.key === 'Escape' && !$('camada').childElementCount) { e.stopPropagation(); fim(); } } },
+    el('div', { class: 'cab' }, el('div', { class: 'texto' }, el('h2', { text: nome }), el('p', { text: [x.clinica ? x.nome : null, fora ? 'Perdido' + (x.motivo_codigo ? ': ' + crmNome(CRM_MOTIVO, x.motivo_codigo).replace(/^./, s => s.toLowerCase()) : '') : l.coluna ? qNomeCol(l.quadro, l.coluna) : null].filter(Boolean).join(' · ') })),
+      el('button', { class: 'btn-ic', type: 'button', 'aria-label': 'Fechar', onclick: fim }, icone('fechar'))),
+    el('div', { class: 'acoes' }, d ? crmFalar(x, 'pri') : el('button', { class: 'btn pri', type: 'button', disabled: true, text: 'WhatsApp' }), fora ? btn('Reabrir', () => crmReabrir(x), 'sec') : lead ? (l.coluna === 'conta' ? null : btn('Mover', () => qPedirMover({ ...l, versao: x.versao }), 'sec')) : btn('Ações', () => qMenu(l), 'sec'),
+      x.cliente_id ? btn('Ficha completa', () => irCliente(x.cliente_id, lead ? 'acompanhamento' : null), 'sec') : null),
+    el('div', { class: 'rolo' },
+      l.precisa_jean ? el('div', { class: 'q-bloco' }, el('div', { class: 'aviso atencao' }, icone('alerta'), el('div', { text: qPrecisa(l.precisa_jean, 1) }), btn('Resolvi', () => qResolvi(x), 'sec')))
+        : passo ? qBloco(l.coluna === 'ativo' ? 'Pagamento' : 'Próximo passo', d && aFazer ? btn(l.acao ? 'Mudar' : 'Marcar', () => qMudarPasso(x), 'fant') : null, el('p', { class: 'forte', text: qPasso(l) }), l.acao_parada_por ? el('p', { class: 'mudo peq', text: crmNome(CRM_PARADA, l.acao_parada_por).replace(/^./, s => s.toUpperCase()) + '.' }) : null) : null,
+      fora ? null : qBloco(lead ? 'Se fechar' : l.coluna === 'teste' ? 'Se ficar' : 'Plano', d && lead && !x.junto_de ? btn('Mudar', () => crmPlano(x), 'fant') : null, el('p', {}, el('span', { class: 'forte', text: valor == null ? 'Sem preço combinado' : qPorMes(valor) || qReal(valor) + ' por mês' }), p.nome ? el('span', { class: 'mudo', text: ' · ' + [p.nome, p.ciclo === 'anual' ? 'anual' : null].filter(Boolean).join(', ') }) : null)),
+      d ? [qBloco('Quem é', null, dados([['Pessoa', x.nome || 'ainda sem nome'], x.telefone ? ['WhatsApp', leadTel(x.telefone)] : null, x.email ? ['E-mail', x.email] : null, x.especialidade ? ['Área', crmNome({}, x.especialidade)] : null, x.cidade ? ['Cidade', x.cidade] : null, x.origem ? ['Origem', crmNome(CRM_ORIGEM, x.origem)] : null,
+          Number(x.tentativa) && l.coluna === 'contatado' ? ['Tentativas', Number(x.tentativas_max) ? x.tentativa + ' de ' + x.tentativas_max : String(x.tentativa)] : null, ...(x.junto || []).map(j => ['Também escreveu', j.nome || leadTel(j.telefone)]), x.apagar_em ? ['Dados saem em', fmtData(x.apagar_em)] : null])),
+        pediu ? qBloco('O que pediu', null, pediu) : null,
+        qBloco('O que aconteceu', x.lead ? btn('Escrever nota', () => crmNota(x), 'fant') : null, (d.atividades || []).length ? el('ul', { class: 'q-tempo' }, d.atividades.map(a => { const [t, sub] = crmFeito(a); return el('li', {}, el('span', {}, t, sub ? el('small', { text: sub }) : null), el('span', { class: 'q num', text: crmQuando(a.em) })); })) : el('p', { class: 'mudo', text: 'Nada registrado ainda.' })),
+        lead && !fora ? el('div', { class: 'q-bloco' }, btn('Marcar como perdido', () => crmPerder(x), 'perigo-sec')) : null] : el('div', { class: 'q-bloco q-carrega' }, esqueleto())));
+  $('app').append(f); f.querySelector('.rolo').scrollTop = y;
+  if (qCelular()) for (const n of $('app').children) if (n !== f) n.inert = true;   // no celular a ficha cobre a tela: o foco fica nela
+  if (tinhaFoco && !$('camada').childElementCount) f.focus({ preventScroll: true });
 }
 
 // ==== 10_assistente.js
