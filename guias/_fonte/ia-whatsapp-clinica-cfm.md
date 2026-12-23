@@ -8,7 +8,7 @@ pesquisa-alvo: inteligência artificial no WhatsApp da clínica CFM
 publicado-em: 2026-10-28
 revisado-em: 2026-12-21
 rascunho: não
-relacionados: lgpd-whatsapp-recepcao, escolher-sistema-whatsapp, whatsapp-pessoal-e-da-clinica, secretaria-virtual
+relacionados: lgpd-whatsapp-recepcao, escolher-sistema-whatsapp, cfm-whatsapp, secretaria-virtual
 perguntas:
   - pergunta: O CFM permite usar inteligência artificial no WhatsApp da clínica?
     resposta: Sim. A resolução do CFM sobre IA não proíbe o uso no atendimento; ela pede que o paciente seja informado, que a IA não comunique diagnóstico nem decisão de tratamento e que o médico continue responsável.

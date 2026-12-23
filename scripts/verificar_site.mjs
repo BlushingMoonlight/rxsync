@@ -15,6 +15,11 @@ for (const f of fs.readdirSync('.').filter(x => ARQ_GOOGLE.test(x))) {
   if (fs.readFileSync(f, 'utf8').replace(/\n$/, '') !== `google-site-verification: ${f}`) erro(`${f}: o arquivo do Search Console tem só a linha "google-site-verification: ${f}"`);
   if (fs.existsSync('sitemap.xml') && fs.readFileSync('sitemap.xml', 'utf8').includes(f)) erro(`sitemap.xml: o arquivo do Search Console (${f}) fica fora do sitemap`);
 }
+// A chave do IndexNow (pública pela regra do protocolo): o arquivo <chave>.txt na raiz, com a própria chave dentro.
+{
+  const { CHAVE } = await import('./indexnow.mjs');
+  if (!fs.existsSync(`${CHAVE}.txt`) || fs.readFileSync(`${CHAVE}.txt`, 'utf8') !== CHAVE) erro(`${CHAVE}.txt: o arquivo da chave do IndexNow precisa existir na raiz, só com a chave (scripts/indexnow.mjs)`);
+}
 for (const f of htmls) {
   const s = fs.readFileSync(f, 'utf8');
   if (!/<title>[^<]+<\/title>/i.test(s)) erro(`${f}: página sem <title>`);

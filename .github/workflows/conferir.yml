@@ -74,6 +74,8 @@ jobs:
           # ele leva ou na montagem.
           if grep -qE '^(tudo$|painel/|assets/ancora/(tokens|entrada)\.css$|scripts/(painel_montar|painel_esbuild)\.mjs$|\.github/workflows/conferir\.yml$)' /tmp/mudou.txt; then echo "painel=true" >> "$GITHUB_OUTPUT"; else echo "painel=false" >> "$GITHUB_OUTPUT"; fi
       - run: node scripts/verificar_site.mjs
+      # o aviso IndexNow, com um servidor falso (menos de um segundo)
+      - run: node scripts/indexnow_teste.mjs
       # O esbuild entra só nesta conferência, na versão fixa, sem package.json e sem rodar script de instalação; nada dele vai
       # para o site. Leva poucos segundos.
       - name: O enxugar do painel não muda nada além dos espaços (esbuild)

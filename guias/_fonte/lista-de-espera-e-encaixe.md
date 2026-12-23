@@ -8,7 +8,7 @@ pesquisa-alvo: encaixe de consulta e lista de espera no consultório
 publicado-em: 2026-12-05
 revisado-em: 2026-12-23
 rascunho: não
-relacionados: reduzir-faltas-consultorio, agendamento-pelo-whatsapp, mensagens-prontas-recepcao
+relacionados: reduzir-faltas-consultorio, agendamento-pelo-whatsapp, agenda-de-pacientes, confirmacao-de-consulta
 perguntas:
   - pergunta: Qual a diferença entre lista de espera e encaixe?
     resposta: Na lista de espera, o paciente aguarda uma vaga que abrir na agenda, por desmarcação ou falta avisada. No encaixe, a clínica põe uma consulta a mais num horário que já está ocupado ou entre dois horários, por decisão do médico.
