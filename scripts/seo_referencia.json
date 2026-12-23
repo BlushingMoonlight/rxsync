@@ -522,8 +522,8 @@
   },
   "guias/calculadora-faltas/index.html": {
    "seo": {
-    "titulo": "Calculadora de faltas: quanto a agenda perde | RXSync",
-    "descricao": "Calcule a taxa de faltas da sua agenda e quanto a clínica deixa de receber, passo a passo, com os seus números. Veja como fazer a conta.",
+    "titulo": "Calculadora de faltas no consultório: taxa e valor | RXSync",
+    "descricao": "Calculadora de faltas no consultório: divida as faltas sem aviso pelas consultas marcadas, multiplique por 100 e veja quanto a agenda deixa de receber.",
     "canonical": "https://rxsync.com.br/guias/calculadora-faltas/",
     "robots": "index, follow",
     "og": {
@@ -531,7 +531,7 @@
      "og:site_name": "RXSync",
      "og:url": "https://rxsync.com.br/guias/calculadora-faltas/",
      "og:title": "Calculadora de faltas: quanto a agenda deixa de receber",
-     "og:description": "Calcule a taxa de faltas da sua agenda e quanto a clínica deixa de receber, passo a passo, com os seus números. Veja como fazer a conta.",
+     "og:description": "Calculadora de faltas no consultório: divida as faltas sem aviso pelas consultas marcadas, multiplique por 100 e veja quanto a agenda deixa de receber.",
      "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
      "og:image:width": "1200",
      "og:image:height": "630",
@@ -539,7 +539,7 @@
      "og:locale": "pt_BR",
      "twitter:card": "summary_large_image",
      "twitter:title": "Calculadora de faltas: quanto a agenda deixa de receber",
-     "twitter:description": "Calcule a taxa de faltas da sua agenda e quanto a clínica deixa de receber, passo a passo, com os seus números. Veja como fazer a conta.",
+     "twitter:description": "Calculadora de faltas no consultório: divida as faltas sem aviso pelas consultas marcadas, multiplique por 100 e veja quanto a agenda deixa de receber.",
      "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
     },
     "dados": [
@@ -549,7 +549,7 @@
        {
         "@type": "Article",
         "headline": "Calculadora de faltas: quanto a agenda deixa de receber",
-        "description": "Calcule a taxa de faltas da sua agenda e quanto a clínica deixa de receber, passo a passo, com os seus números. Veja como fazer a conta.",
+        "description": "Calculadora de faltas no consultório: divida as faltas sem aviso pelas consultas marcadas, multiplique por 100 e veja quanto a agenda deixa de receber.",
         "datePublished": "2026-12-05",
         "dateModified": "2026-12-11",
         "inLanguage": "pt-BR",
@@ -843,7 +843,7 @@
         "headline": "Mensagem de confirmação de consulta: modelos e o que fazer com a resposta",
         "description": "Mensagem de confirmação de consulta: 5 modelos para copiar no WhatsApp, após marcar e na véspera, e o que fazer se o paciente diz não ou não responde.",
         "datePublished": "2026-12-05",
-        "dateModified": "2026-12-11",
+        "dateModified": "2026-12-23",
         "inLanguage": "pt-BR",
         "image": "https://rxsync.com.br/assets/og-rxsync.png",
         "mainEntityOfPage": "https://rxsync.com.br/guias/confirmacao-de-consulta/",
@@ -921,15 +921,16 @@
     ],
     "titulos": [
      "h1: Mensagem de confirmação de consulta: modelos e o que fazer com a resposta",
-     "h2: Para que serve a confirmação",
      "h2: As duas confirmações",
      "h3: Logo depois de marcar",
      "h3: Na véspera",
-     "h2: O que a mensagem tem e o que não tem",
      "h2: O que fazer com cada resposta",
      "h3: O paciente respondeu &quot;sim&quot;",
      "h3: O paciente respondeu &quot;não&quot;",
      "h3: O paciente não respondeu",
+     "h2: O que a mensagem tem e o que não tem",
+     "h2: Para que serve a confirmação",
+     "h3: O que as pesquisas dizem da mensagem da véspera",
      "h2: Como a RXSync faz",
      "h2: Perguntas frequentes",
      "h3: Paciente que não respondeu a confirmação vai à consulta?",
@@ -950,7 +951,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 94.8
+   "pesoKB": 94.9
   },
   "guias/escolher-sistema-whatsapp/index.html": {
    "seo": {
@@ -1337,7 +1338,7 @@
         "headline": "Lembrete de consulta: quando enviar, quantos mandar e modelos para copiar",
         "description": "Lembrete de consulta: quando enviar, quantos mandar e 3 modelos para copiar no WhatsApp da clínica, e o que fazer com quem não responde ou desmarca.",
         "datePublished": "2026-12-05",
-        "dateModified": "2026-12-05",
+        "dateModified": "2026-12-23",
         "inLanguage": "pt-BR",
         "image": "https://rxsync.com.br/assets/og-rxsync.png",
         "mainEntityOfPage": "https://rxsync.com.br/guias/lembrete-de-consulta/",
@@ -1423,10 +1424,10 @@
     ],
     "titulos": [
      "h1: Lembrete de consulta: quando enviar, quantos mandar e modelos para copiar",
+     "h2: Modelos para copiar",
      "h2: Lembrete de consulta funciona?",
      "h2: Quando mandar o lembrete",
      "h2: O que o lembrete diz",
-     "h2: Modelos para copiar",
      "h2: Pelo WhatsApp, por ligação ou por SMS?",
      "h2: Quem não respondeu ou desmarcou",
      "h2: Como saber se está funcionando",
@@ -1629,7 +1630,7 @@
         "headline": "Encaixe de consulta e lista de espera: como organizar",
         "description": "Encaixe de consulta e lista de espera no consultório: quando encaixar, como oferecer a vaga que abriu pelo WhatsApp e um modelo de mensagem.",
         "datePublished": "2026-12-05",
-        "dateModified": "2026-12-15",
+        "dateModified": "2026-12-23",
         "inLanguage": "pt-BR",
         "image": "https://rxsync.com.br/assets/og-rxsync.png",
         "mainEntityOfPage": "https://rxsync.com.br/guias/lista-de-espera-e-encaixe/",
@@ -1740,7 +1741,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 89.9
+   "pesoKB": 89.7
   },
   "guias/mensagens-prontas-recepcao/index.html": {
    "seo": {
