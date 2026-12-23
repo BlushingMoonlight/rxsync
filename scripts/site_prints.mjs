@@ -24,6 +24,7 @@ function dados(caminho, b, foto) {
     r.data.push(nova(900, 'Juliana M.', '2026-11-05T12:30:00.000Z', '2026-11-05T13:20:00.000Z', 'ia', 1), nova(911, 'Lia S.', '2026-11-06T13:00:00.000Z', '2026-11-06T13:50:00.000Z', 'manual', 2), nova(912, 'Rafael B.', '2026-11-06T18:00:00.000Z', '2026-11-06T18:50:00.000Z', 'ia', 2));
   }
   if (b.acao === 'indicadores') delete r.data.pesquisa;
+  if (b.acao === 'abrir') r.editaveis = { ...r.editaveis, func_lembretes: 'SIM', lembrete_horarios: '24,2' };   // o site vende o lembrete: a foto o mostra ligado
   return r;
 }
 const verDia = async p => { const v = p.locator('#calVisao'); if (await v.count()) { await v.selectOption('dia'); await p.waitForTimeout(600); } };

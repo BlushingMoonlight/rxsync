@@ -48,6 +48,7 @@
 .topo .topo-cta:hover { background: var(--superficie-2); color: var(--texto); }
 .topo.mostrar-cta .topo-cta, .topo.mostrar-cta .topo-cta:hover { background: var(--primaria); color: var(--botao-texto); border-color: var(--primaria); }
 .btn-menu, .menu-m > summary { box-sizing: border-box; width: 44px; height: 44px; border-radius: var(--r-botao); border: 1px solid var(--borda); background: var(--superficie); color: var(--texto); display: grid; place-items: center; cursor: pointer; list-style: none; }
+.menu-m > summary svg { width: 20px; height: 20px; }
 .menu-m > summary::-webkit-details-marker { display: none; }
 .menu-m[open] > summary { background: var(--primaria-suave); color: var(--primaria); }
 div.menu-m { display: none; border-top: 1px solid var(--borda); background: var(--fundo); padding: 8px 16px 20px; max-height: calc(100dvh - var(--header-h)); overflow-y: auto; }
@@ -91,6 +92,7 @@ div.menu-m.aberto { display: block; }
 /* no celular e no iPad, o alvo do toque tem 44 px; no computador, as linhas ficam mais juntas */
 .rodape li a, .link-rodape { display: inline-flex; align-items: center; min-height: var(--alvo); padding: 4px 0; box-sizing: border-box; line-height: 1.35; }
 .rodape-base { padding-top: 24px; border-top: 1px solid var(--risco); margin-top: 56px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: var(--t-2); }
+@media (max-width: 359px) { .rodape-grid { grid-template-columns: minmax(0, 1fr); } }   /* o e-mail inteiro cabe, sem rolar para o lado */
 @media (min-width: 700px) { .rodape-grid { grid-template-columns: repeat(4, 1fr); } }
 @media (min-width: 1024px) { .rodape ul { gap: 10px; } .rodape li a, .link-rodape { min-height: 24px; padding: 0; } }
 @media (min-width: 1100px) { .rodape-grid { grid-template-columns: 1.5fr 1fr 1.25fr 1fr 1.3fr; } .rodape-grid > div:first-child { grid-column: auto; } }

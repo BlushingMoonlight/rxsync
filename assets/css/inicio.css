@@ -735,3 +735,13 @@ input[type=range] { width: 100%; margin-top: 12px; accent-color: var(--primaria)
 }
 /* a coluna da direita: sempre em duas linhas, para nada pular quando a letra chega */
 @media (min-width: 1024px) { .hero-ctas, .hero-micro { flex-direction: column; align-items: flex-start; } .hero-micro span { white-space: nowrap; } }
+/* os três planos na mesma linha: o texto de três linhas, o preço e a condição com a mesma altura em cada um */
+@media (min-width: 1024px) { .plano .para { min-height: 4.8em; } .plano .preco { min-height: 51px; } .plano .preco-sub { min-height: 3.2em; } }
+/* no iPad deitado, a explicação começa junto do título, e os momentos ficam um embaixo do outro, com a conversa ao lado do texto */
+@media (min-width: 1024px) and (max-width: 1099px) {
+  .cab2 { align-items: start; }
+  .momento:not(.largo) { grid-column: 1 / -1; grid-template-columns: minmax(0, .56fr) minmax(0, 1fr); gap: 44px; align-items: end; }
+  .momento:not(.largo) .txt { align-self: center; padding-bottom: 40px; }
+  .momento:not(.largo) .par { grid-template-columns: .92fr 1.08fr; }
+  .momento:not(.largo) .conv { border-radius: var(--r-cartao) var(--r-cartao) 0 0; }
+}
