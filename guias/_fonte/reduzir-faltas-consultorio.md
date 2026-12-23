@@ -8,7 +8,7 @@ pesquisa-alvo: como reduzir faltas no consultório
 publicado-em: 2026-10-28
 revisado-em: 2026-12-21
 rascunho: não
-relacionados: calculadora-faltas, lista-de-espera-e-encaixe, paciente-sem-resposta-whatsapp, mensagens-prontas-recepcao
+relacionados: calculadora-faltas, lista-de-espera-e-encaixe, paciente-sem-resposta-whatsapp, confirmacao-de-consulta
 perguntas:
   - pergunta: Quando mandar o lembrete da consulta?
     resposta: O que tem mais prova é o lembrete por mensagem. Na véspera, cerca de um dia antes, foi o horário que mais reduziu as faltas num estudo grande, ainda sem revisão. O lembrete precisa chegar a tempo de o paciente reorganizar o dia e desmarcar.

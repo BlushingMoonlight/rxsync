@@ -8,7 +8,7 @@ pesquisa-alvo: calcular prejuízo de faltas no consultório
 publicado-em: 2026-12-05
 revisado-em: 2026-12-11
 rascunho: não
-relacionados: reduzir-faltas-consultorio, paciente-sem-resposta-whatsapp, agendamento-pelo-whatsapp
+relacionados: reduzir-faltas-consultorio, paciente-sem-resposta-whatsapp, agendamento-pelo-whatsapp, agenda-de-pacientes
 perguntas:
   - pergunta: Como calcular a taxa de faltas da agenda?
     resposta: Divida o número de consultas em que o paciente faltou sem avisar pelo número de consultas marcadas no mesmo período, e multiplique por cem. Use um mês inteiro, para não pegar só uma semana fora do comum.

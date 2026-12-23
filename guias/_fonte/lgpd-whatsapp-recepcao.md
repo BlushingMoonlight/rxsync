@@ -8,7 +8,7 @@ pesquisa-alvo: LGPD WhatsApp clínica dados de pacientes
 publicado-em: 2026-12-05
 revisado-em: 2026-12-11
 rascunho: não
-relacionados: whatsapp-pessoal-e-da-clinica, ia-whatsapp-clinica-cfm, mensagens-prontas-recepcao
+relacionados: whatsapp-pessoal-e-da-clinica, ia-whatsapp-clinica-cfm, mensagens-prontas-recepcao, cfm-whatsapp
 perguntas:
   - pergunta: A clínica pode atender pacientes pelo WhatsApp pela LGPD?
     resposta: Pode. A lei não proíbe nenhum aplicativo; ela pede que a clínica trate só o necessário, com segurança e com transparência. O CFM também permite o WhatsApp com o paciente, com sigilo.
