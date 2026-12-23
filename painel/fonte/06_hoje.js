@@ -2,7 +2,7 @@
 // Ordem: o WhatsApp da clínica (sempre, rxsync-sistema DEC-352) · estado da conta (e a pausa, DEC-317) · primeiros passos (só no começo, com o próximo assunto em contexto) · precisa de você · consultas de hoje · amanhã · os 3 números do mês.
 // Usa só o que o servidor já manda: agenda_listar, agenda_documentos, agenda_chamados (S3), assistente_estado, termos_estado, indicadores, abrir
 // e, com o Reservio, o status do workflow 12 (as tarefas para fazer no Reservio, DEC-248).
-const HOJE = { docs7: null, naoPagas: null, ind: null, chamados: null, semGestaoFechado: false };
+const HOJE = { docs7: null, naoPagas: null, ind: null, chamados: null, semGestaoFechado: false, falha: {} };   // falha: o que não carregou (rxsync-sistema DEC-480)
 tela('hoje', {
   montar: () => [el('div', { class: 'cab-tela' }, el('h1', { text: 'Hoje' }), el('span', { class: 'mudo peq', id: 'hojeData' })), el('div', { id: 'hojeCorpo' })],
   entrar: () => { hojeCarregar(); hojeRender(); if (ZAP_COMECAR) { ZAP_COMECAR = false; zapIniciar(); } }   // DEC-352: a faixa e a Conta abrem aqui já pedindo o código
@@ -11,12 +11,15 @@ function hojeCarregar() {
   // DEC-248: o que fazer no Reservio (cancelar, bloquear, tirar a reserva antiga, lançar) entra em "Precisa de você".
   if (ligado('func_reservio')) intStatus().then(hojeRender);
   // S3 (rxsync-sistema sql/067): quem pediu uma pessoa ou teve urgência nas últimas 48 horas e ainda não foi resolvido.
-  d24('agenda_chamados').then(rows => { HOJE.chamados = Array.isArray(rows) ? rows : []; hojeRender(); }).catch(() => {});
-  if (!sem('documentos')) d24('agenda_documentos').then(rows => { const lim = Date.now() - 7 * 86400000; HOJE.docs7 = comoLista(rows).filter(d => new Date(d.recebido_em).getTime() > lim).length; hojeRender(); }).catch(() => {});
-  if (ligado('func_pagamento_link')) d24('agenda_listar', { nao_pagas: true }).then(rows => { HOJE.naoPagas = comoLista(rows); hojeRender(); }).catch(() => {});
+  d24('agenda_chamados').then(rows => { HOJE.chamados = Array.isArray(rows) ? rows : []; HOJE.falha.chamados = false; hojeRender(); }).catch(() => hojeFalhou('chamados'));
+  if (!sem('documentos')) d24('agenda_documentos').then(rows => { const lim = Date.now() - 7 * 86400000; HOJE.docs7 = comoLista(rows).filter(d => new Date(d.recebido_em).getTime() > lim).length; HOJE.falha.docs = false; hojeRender(); }).catch(() => hojeFalhou('docs'));
+  if (ligado('func_pagamento_link')) d24('agenda_listar', { nao_pagas: true }).then(rows => { HOJE.naoPagas = comoLista(rows); HOJE.falha.naoPagas = false; hojeRender(); }).catch(() => hojeFalhou('naoPagas'));
   // Os números do mês chegam depois: o "indicadores" consulta o Chatwoot e demora.
-  if (!HOJE.ind) d24('indicadores', { dias: 30 }).then(r => { HOJE.ind = r || {}; hojeRender(); }).catch(() => { HOJE.ind = { erro: true }; hojeRender(); });
+  if (!HOJE.ind || HOJE.ind.erro) d24('indicadores', { dias: 30 }).then(r => { HOJE.ind = r || {}; hojeRender(); }).catch(() => { HOJE.ind = { erro: true }; hojeRender(); });
 }
+function hojeFalhou(qual) { HOJE.falha[qual] = true; hojeRender(); }
+function hojeDeNovo() { agCarregar(); hojeCarregar(); }
+const hojeNaoCarregou = (titulo, texto) => el('div', { class: 'cartao' }, vazio(titulo, texto, btn('Tentar de novo', hojeDeNovo, 'sec')));
 function hojeRender() {
   const box = $('hojeCorpo'); if (!box) return;
   $('hojeData').textContent = fmtD(hojeLocal(), { weekday: 'long', day: 'numeric', month: 'long' });
@@ -40,7 +43,7 @@ function hojeRender() {
   const appBox = el('div', { class: 'lista', id: 'appCartao' });
   const passos = [
     ['Mande "oi" do seu celular para o WhatsApp da clínica e veja a assistente responder', !!(HOJE.ind && HOJE.ind.atual && HOJE.ind.atual.conversas > 0), null],
-    ['Horários de atendimento conferidos', (GRADE.dados || []).length > 0 || MED.modo, 'agenda/horarios/grade'],
+    GRADE.erro ? null : ['Horários de atendimento conferidos', (GRADE.dados || []).length > 0 || MED.modo, 'agenda/horarios/grade'],
     ['Lembretes de consulta ligados', lembretesLigados(), 'assistente/automaticas']].filter(Boolean);
   // O resto em contexto (rxsync-sistema DEC-301, o CP-5): no teste, um assunto por vez, o primeiro que falta, com o porquê.
   const inicio = CONTA.situacao === 'em_teste' || CONTA.situacao === 'teste_aguardando' || CONTA.no_ar === false;
@@ -68,12 +71,16 @@ function hojeRender() {
   if (semTel) precisa.push(el('button', { class: 'linha', type: 'button', id: 'hojeSemTel', onclick: () => { AG.filtro = 'semtel'; AG.visao = 'lista'; ir('agenda'); } }, el('span', { class: 'ic' }, icone('alerta')),
     el('span', { class: 'tx' }, el('span', { class: 't1', text: semTel === 1 ? '1 consulta sem telefone' : semTel >= 2000 ? '2.000 ou mais consultas sem telefone' : semTel + ' consultas sem telefone' }), el('span', { class: 't2', text: 'Sem lembrete enquanto estiver sem telefone' })), el('span', { class: 'seta' }, icone('seta'))));
   if (HOJE.docs7) precisa.push(linhaLink(HOJE.docs7 === 1 ? '1 documento recebido' : HOJE.docs7 + ' documentos recebidos', 'De pacientes, nos últimos 7 dias', 'agenda/documentos', 'documento'));
-  const colPrincipal = [el('div', { class: 'bloco', id: 'hojeAtencao' }, el('h2', { text: 'Precisa de você' }), precisa.length ? el('div', { class: 'lista' }, precisa) : el('div', { class: 'cartao' }, vazio(null, 'Nada pendente agora.'))),
+  const faltou = Object.values(HOJE.falha).some(Boolean) || (AG.erro && !AG.carregou);
+  const colPrincipal = [el('div', { class: 'bloco', id: 'hojeAtencao' }, el('h2', { text: 'Precisa de você' }), precisa.length ? el('div', { class: 'lista' }, precisa) : null,
+      // o que não carregou nunca vira "nada pendente" (rxsync-sistema DEC-480)
+      faltou ? hojeNaoCarregou(precisa.length ? 'Uma parte não carregou' : 'Não deu para carregar', 'Pode haver paciente esperando.')
+        : precisa.length ? null : el('div', { class: 'cartao' }, HOJE.chamados === null || !AG.carregou ? esqueleto() : vazio(null, 'Nada pendente agora.'))),
     el('div', { class: 'bloco' }, el('h2', { class: 'tit-bloco' }, 'Consultas de hoje', el('span', { class: 'extra num', id: 'hojeTotal', text: lista.filter(a => a.servico !== 'BLOQUEIO').length ? pl(lista.filter(a => a.servico !== 'BLOQUEIO').length, 'consulta', 'consultas') : '' })),
-      el('div', { id: 'hojeLinha' }, AG.carregou ? (lista.length ? el('div', { class: 'lista' }, lista.map(a => consultaLinha(a, { hora: true }))) : el('div', { class: 'cartao' }, vazio('Nenhuma consulta hoje', 'Quando a assistente ou a equipe marcar, a consulta aparece aqui.', btn('Nova consulta', () => { ir('agenda'); setTimeout(() => consultaNova(), 50); }, 'sec', 'soma')))) : el('div', { class: 'cartao' }, esqueleto())),
+      el('div', { id: 'hojeLinha' }, AG.carregou ? (lista.length ? el('div', { class: 'lista' }, lista.map(a => consultaLinha(a, { hora: true }))) : el('div', { class: 'cartao' }, vazio('Nenhuma consulta hoje', 'Quando a assistente ou a equipe marcar, a consulta aparece aqui.', btn('Nova consulta', () => { ir('agenda'); setTimeout(() => consultaNova(), 50); }, 'sec', 'soma')))) : AG.erro ? hojeNaoCarregou('Não deu para carregar', 'As consultas de hoje não carregaram agora.') : el('div', { class: 'cartao' }, esqueleto())),
       el('p', { class: 'mudo peq pilha', id: 'hojeAmanha', text: nAmanha ? 'Amanhã: ' + nAmanha + (nAmanha === 1 ? ' consulta marcada.' : ' consultas marcadas.') : '' }))];
   const ind = HOJE.ind, a = ind && ind.atual;
-  const numeros = el('div', { class: 'bloco', id: 'hojeNumeros' }, el('h2', { text: 'Últimos 30 dias' }), !ind ? el('div', { class: 'cartao' }, esqueleto()) : ind.erro ? el('div', { class: 'cartao' }, vazio(null, 'Os números não carregaram agora.')) :
+  const numeros = el('div', { class: 'bloco', id: 'hojeNumeros' }, el('h2', { text: 'Últimos 30 dias' }), !ind ? el('div', { class: 'cartao' }, esqueleto()) : ind.erro ? hojeNaoCarregou(null, 'Os números não carregaram agora.') :
     el('div', { class: 'numeros' }, indicador('Conversas', fmtNum(a.conversas), 'pessoas que falaram com a assistente'), indicador('Marcadas pela assistente', fmtNum(a.agendadas_ia), 'consultas sem trabalho da equipe'),
       indicador('Confirmaram presença', a.com_lembrete ? a.presenca_confirmada + ' de ' + a.com_lembrete : '—', 'responderam ao lembrete')),
     el('div', { class: 'pilha' }, btn('Ver resultados', () => ir('resultados'), 'sec', 'grafico')));
