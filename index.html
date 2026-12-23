@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iftfJhPukYwL9EqAIjXeOGaTNT1yIErn1wfzFnsjfaw=' 'self' https://*.googletagmanager.com; style-src 'sha256-dsPv11Q0YLi0Q8IYq9QsIoYytKJqmbqTLaozNCjmXoY=' 'sha256-rkEGPq5HkTxsgnoLirISlTknticN3ODUfBPbcIKD6u4=' 'self'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pGMUfZpXb900uopALf5OohvxsAWdDgnpDoEMRiosWW4=' 'self' https://*.googletagmanager.com; style-src 'sha256-dsPv11Q0YLi0Q8IYq9QsIoYytKJqmbqTLaozNCjmXoY=' 'sha256-rkEGPq5HkTxsgnoLirISlTknticN3ODUfBPbcIKD6u4=' 'self'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="only light">
     <meta name="theme-color" content="#FFFFFF">
@@ -2000,7 +2000,7 @@ input[type=range] { width: 100%; margin-top: 12px; accent-color: var(--primaria)
             var btn = el('mtBtn'), d;
             enviando = true; btn.disabled = true; btn.textContent = 'Só um instante…';
             try {
-                d = await postar('mini-teste-iniciar', { nome: nome, telefone: fone, aceite_whatsapp: true, versao_politica: '2026-12-v42', empresa_site: '',
+                d = await postar('mini-teste-iniciar', { nome: nome, telefone: fone, aceite_whatsapp: true, versao_politica: '2026-12-v43', empresa_site: '',
                     pagina: (window.rxPagina ? window.rxPagina() : location.origin + location.pathname) });
             } catch (e) { d = { mensagem: 'Sem conexão agora. Confira a internet e tente de novo.' }; }
             enviando = false; btn.disabled = false; btn.textContent = 'Continuar o teste';
