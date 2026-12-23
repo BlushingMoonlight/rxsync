@@ -422,9 +422,9 @@ const MUDOU = [['Agenda › Horários', 'Agenda › Ajustes da agenda', 'agenda/
 tela('conta/mudou', { montar: () => [cabTela('O que mudou no painel', { voltar: VOLTA_CONTA, sub: 'O painel ganhou um visual novo e cada assunto ganhou a sua página. Nada mudou no que a assistente faz, nos dados nem nas senhas.' }),
   el('div', { class: 'bloco' }, el('h2', { text: 'Para andar no painel' }), el('div', { class: 'cartao pad' }, el('ul', { class: 'lista-texto' },
     el('li', { text: 'No celular, as abas de baixo são Hoje, Agenda, Pacientes e Assistente; a Conta fica no ícone de pessoa, no alto. No iPad e no computador, o menu fica na lateral.' }),
-    el('li', { text: 'O estado da assistente fica sempre no alto ("Atendendo"). Tocar nele mostra o que está acontecendo e o botão de testar.' }),
+    el('li', { text: 'O estado da assistente fica sempre no alto ("Conectado"). Tocar nele mostra o que está acontecendo e o botão de testar.' }),
     el('li', { text: 'A lupa, no alto, acha qualquer tela pelo nome novo ou pelo antigo, e também pacientes e consultas.' }),
-    el('li', { text: 'O assistente de gestão abre pelo ícone de conversa, no alto.' })))),
+    el('li', { text: 'O assistente de gestão abre pelo balão, no canto de baixo.' })))),
   el('div', { class: 'bloco' }, el('h2', { text: 'Onde ficou cada coisa' }), el('div', { class: 'lista', id: 'mudouLista' }, MUDOU.map(([antes, agora, rota]) => linhaLink(agora, 'Antes: ' + antes, rota))))] });
 tela('conta/contrato', { montar: () => [cabTela('Dados do contrato', { voltar: VOLTA_CONTA, sub: 'Para mudar algum desses dados, fale com a RXSync.' }),
   el('div', { class: 'cartao', id: 'somenteLeitura' }, el('dl', { class: 'dados' }, READONLY.map(([k, r]) => [el('dt', { text: r }), el('dd', { text: (k === 'numero_whatsapp' ? foneBonito(RO[k]) : RO[k]) || '—' })])))] });
