@@ -57,7 +57,7 @@ export function quadroSimulado({ vazio, poucos } = {}) {
   };
   // Uma ação do Jean: confere a versão, muda, guarda o "Desfazer".
   const acao = (muda, atividade) => d => { const l = achar(d); if (!l) return { ok: false, mensagem: 'Este lead não existe mais.' }; if (d.versao !== undefined && d.versao !== l.versao) return { ok: false, versao_velha: true, mensagem: 'Este lead mudou enquanto a tela estava aberta. Confira e tente de novo.' };
-    const antes = structuredClone(l), e = muda(l, d); if (e) return { ok: false, mensagem: e }; l.atividades.unshift({ em: new Date().toISOString(), quem: 'jean', ...atividade(d) }); mudou(l); s.desfazer = { id: ++s.reg, l, antes }; return { ok: true, registro_id: s.reg, pode_desfazer: true, versao: l.versao, coluna: l.coluna }; };
+    const antes = structuredClone(l), e = muda(l, d); if (e) return { ok: false, mensagem: e }; l.atividades.unshift({ em: new Date().toISOString(), quem: 'jean', ...atividade(d) }); mudou(l); s.desfazer = { id: ++s.reg, l, antes }; return { ok: true, registro_id: s.reg, pode_desfazer: true, versao: l.versao, lead: l.lead, coluna: l.coluna }; };
   const linhaCli = l => cli(l.cliente_id, l.clinica, l.plano, l.coluna === 'saiu' ? 'Cancelado' : 'Ativo', { relacao: l.coluna === 'ativo' ? 'cliente' : 'lead', quadro: l.quadro, coluna: l.coluna, saiu: l.coluna === 'saiu' });
   s.respostas = {
     crm_quadro: quadro, crm_marca: () => ({ ok: true, dados: { marca: mais(0) + '-' + s.marca } }),

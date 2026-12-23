@@ -88,10 +88,10 @@ const FILTROS_CLI = [['todos', 'Todas', x => !x.saiu], ['ar', 'No ar', x => !x.s
   ['interna', 'Clínicas de teste', x => !!x.interna && !['Excluir agora', 'Dados apagados'].includes(x.status)]];
 // Com o CRM dos leads ligado, Clientes tem quem está no quadro de Clientes: dos 7 dias de teste em diante. Com o servidor de antes
 // (sem o campo quadro), só quem já paga.
-const ehCliente = x => !x.interna && (x.quadro ? x.quadro === 'clientes' : x.relacao !== 'lead') && !['Excluir agora', 'Dados apagados'].includes(x.status);
-const FILTROS_PAGA = [['todos', 'Todos', ehCliente], ['teste', 'Em teste', x => ehCliente(x) && x.coluna === 'teste'], ['atraso', 'Em atraso', x => ehCliente(x) && (x.em_atraso === true || /atraso/i.test(x.situacao_nome || ''))], ['pausadas', 'Pausadas', x => ehCliente(x) && rotuloStatus(x) === 'Pausada'],
+const ehCliente = x => !x.interna && (x.quadro ? x.quadro === 'clientes' && x.coluna !== 'saiu' : x.relacao !== 'lead') && !['Excluir agora', 'Dados apagados'].includes(x.status);
+const FILTROS_PAGA = [['todos', 'Todos', ehCliente], ['teste', 'Em teste', x => ehCliente(x) && x.coluna === 'teste'], ['atraso', 'Em atraso', x => ehCliente(x) && (x.quadro ? x.coluna === 'atraso' : x.em_atraso === true || /atraso/i.test(x.situacao_nome || ''))], ['pausadas', 'Pausadas', x => ehCliente(x) && rotuloStatus(x) === 'Pausada'],
   ['suspensas', 'Suspensas', x => ehCliente(x) && x.status === 'Suspenso'], ['congeladas', 'Congeladas', x => ehCliente(x) && x.status === 'Congelado'],
-  ['interna', 'Clínicas de teste', x => !!x.interna && !['Excluir agora', 'Dados apagados'].includes(x.status)], ['apagados', 'Dados apagados', x => ['Excluir agora', 'Dados apagados'].includes(x.status)]];
+  ['interna', 'Clínicas de teste', x => !!x.interna && !['Excluir agora', 'Dados apagados'].includes(x.status)], ['sairam', 'Saíram', x => !x.interna && x.quadro === 'clientes' && x.coluna === 'saiu' && !['Excluir agora', 'Dados apagados'].includes(x.status)], ['apagados', 'Dados apagados', x => ['Excluir agora', 'Dados apagados'].includes(x.status)]];
 const filtrosCli = () => crmLigado() ? FILTROS_PAGA : FILTROS_CLI;
 // O selo da clínica: "Pausada" (no ar, com a assistente parada) e "Congelada" no lugar do status do cadastro.
 const saiuHoje = x => !!x.saiu || (!!x.cancelar_em && String(x.cancelar_em) <= hojeISO());

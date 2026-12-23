@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7skEwMj0DiH1TQ8nyHb67n+aFK63tN/87q4gOs3EGbA='; style-src 'sha256-vMqr9dP5Lll1bcWYu1oekX7O3sF+6t+6pV1ltfciWoQ='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HAluvCUrE0g/EqXySnHuGVtfMcyijBlCgM20uBX9IoM='; style-src 'sha256-ndzm2RDv5gKLwcaqCfmMxnA/WJVzKdUl9XJ/EP5M7rU='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -647,7 +647,7 @@ body.arrastando, body.arrastando * { cursor: grabbing !important; } body.arrasta
 /* a lista */
 .q-tab { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--e-4) calc(var(--alvo-principal) + var(--e-10)); }
 .q-lin { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--e-3); width: 100%; min-height: 60px; align-items: center; padding: var(--e-3) 0; border: 0; border-bottom: 1px solid var(--borda-suave); background: none; color: inherit; text-align: left; font-size: var(--t-2); cursor: pointer; }
-.q-lin .c1 { font-weight: 600; } .q-lin > span { min-width: 0; } .q-lin .dir { text-align: right; white-space: nowrap; color: var(--texto-2); } .q-lin .so-l { display: none; } .q-lin.topo-l { display: none; }
+.q-lin .c1 { font-weight: 600; overflow-wrap: anywhere; } .q-lin > span { min-width: 0; } .q-lin .dir { text-align: right; white-space: nowrap; color: var(--texto-2); } .q-lin .so-l { display: none; } .q-lin.topo-l { display: none; }
 @media (min-width: 768px) {
   .q-tab { padding: 0 var(--e-6) calc(var(--alvo-principal) + var(--e-10)); }
   .q-lin { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, 1.5fr) 90px 90px; } .q-lin .so-l { display: block; } .q-lin .so-c { display: none; } .q-lin:hover { background: var(--superficie-2); }
@@ -767,6 +767,9 @@ const ehApp = (window.matchMedia && matchMedia('(display-mode: standalone)').mat
 // op.limite (ms): espera no máximo isso pela resposta (o assistente, DEC-145); passou, ou a conexão caiu no meio, a
 // resposta é { ok: false, tempo_esgotado: true } com op.mensagemLimite.
 async function chamar(acao, dados, op) {
+  const dela = est.sessao;
+  // Duas ações seguidas no mesmo lead: vale a versão que a resposta da primeira trouxe (só as nossas; a mudança de outro continua recusada).
+  if (dados && dados.lead && dados.versao < q.versoes[dados.lead]) dados = { ...dados, versao: q.versoes[dados.lead] };
   const cab = { 'Content-Type': 'application/json', 'x-rxsync-origem': ORIGEM, 'x-rxsync-aparelho': aparelho, 'x-rxsync-app': ehApp ? 'sim' : 'nao' };
   if (est.sessao) cab['x-rxsync-sessao'] = est.sessao;
   const limite = op && op.limite, corte = limite ? new AbortController() : null;
@@ -778,7 +781,9 @@ async function chamar(acao, dados, op) {
   } catch (e) { r = limite ? { ok: false, tempo_esgotado: true, mensagem: op.mensagemLimite || 'Não respondeu a tempo. Tente de novo.' } : { ok: false, mensagem: 'Sem conexão com a Central. Confira a internet e tente de novo.' }; }
   finally { if (relogio) clearTimeout(relogio); }
   r = r || { ok: false, mensagem: 'Resposta vazia.' };
-  if (r.sair && acao !== 'sair' && acao !== 'sair_todos') { guardarSessao(''); entrada(r.mensagem); }
+  if (r.ok && r.versao && dados && dados.lead) q.versoes[r.lead || dados.lead] = r.versao;
+  // Só a primeira resposta leva à entrada. op.sozinha: o que a aba pergunta sem ninguém tocar nunca reabre a sessão do aparelho lembrado.
+  if (r.sair && acao !== 'sair' && acao !== 'sair_todos' && est.sessao === dela) { guardarSessao(''); entrada(r.mensagem, !!(op && op.sozinha)); }
   // Nível 3 com a última senha há mais de 12 horas (DEC-095): pede só a senha e repete a ação uma vez.
   if (r.pedir_senha && acao !== 'senha_reconfirmar' && !(dados && dados._repetido) && await pedirSenha(r.mensagem)) return chamar(acao, { ...(dados || {}), _repetido: true }, op);
   return r;
@@ -973,8 +978,13 @@ function lembrancaGuardar(v) { try { if (v) localStorage.setItem('central_lembra
 // A página guardou a lembrança nova: avisa o servidor (fim da folga de 24 horas da anterior).
 async function lembrancaNova(v) { if (!/^[0-9a-f]{64}$/.test(v || '')) return; lembrancaGuardar(v); await chamar('lembranca_usada', { lembranca: v }); }
 let ultimaRetomada = 0;
-async function entrada(mensagem) {
+async function entrada(mensagem, sozinha) {
   esquecerAssistente();   // a conversa com o assistente some ao sair (DEC-145)
+  // A aba esquecida: o aparelho lembrado só entra de novo quando a pessoa tocar.
+  if (sozinha && /^[0-9a-f]{64}$/.test(lembrancaLer())) {
+    const b = el('button', { class: 'btn pri plena', type: 'button', text: 'Voltar à Central', onclick: () => { b.disabled = true; entrada(); } });
+    telaEntrada(el('h2', { text: 'Sua sessão terminou' }), el('p', { class: 'mudo', text: 'A Central ficou 30 minutos sem uso. Este aparelho continua lembrado.' }), b); b.focus(); return;
+  }
   const r = await chamar('estado');
   if (r.ok && r.tem_senha === false) { lembrancaGuardar(''); return pedirCodigoSenha(true, mensagem); }
   // Aparelho lembrado: entra direto (no máximo uma tentativa por minuto, para nunca ficar em volta).
@@ -1442,10 +1452,10 @@ const FILTROS_CLI = [['todos', 'Todas', x => !x.saiu], ['ar', 'No ar', x => !x.s
   ['interna', 'Clínicas de teste', x => !!x.interna && !['Excluir agora', 'Dados apagados'].includes(x.status)]];
 // Com o CRM dos leads ligado, Clientes tem quem está no quadro de Clientes: dos 7 dias de teste em diante. Com o servidor de antes
 // (sem o campo quadro), só quem já paga.
-const ehCliente = x => !x.interna && (x.quadro ? x.quadro === 'clientes' : x.relacao !== 'lead') && !['Excluir agora', 'Dados apagados'].includes(x.status);
-const FILTROS_PAGA = [['todos', 'Todos', ehCliente], ['teste', 'Em teste', x => ehCliente(x) && x.coluna === 'teste'], ['atraso', 'Em atraso', x => ehCliente(x) && (x.em_atraso === true || /atraso/i.test(x.situacao_nome || ''))], ['pausadas', 'Pausadas', x => ehCliente(x) && rotuloStatus(x) === 'Pausada'],
+const ehCliente = x => !x.interna && (x.quadro ? x.quadro === 'clientes' && x.coluna !== 'saiu' : x.relacao !== 'lead') && !['Excluir agora', 'Dados apagados'].includes(x.status);
+const FILTROS_PAGA = [['todos', 'Todos', ehCliente], ['teste', 'Em teste', x => ehCliente(x) && x.coluna === 'teste'], ['atraso', 'Em atraso', x => ehCliente(x) && (x.quadro ? x.coluna === 'atraso' : x.em_atraso === true || /atraso/i.test(x.situacao_nome || ''))], ['pausadas', 'Pausadas', x => ehCliente(x) && rotuloStatus(x) === 'Pausada'],
   ['suspensas', 'Suspensas', x => ehCliente(x) && x.status === 'Suspenso'], ['congeladas', 'Congeladas', x => ehCliente(x) && x.status === 'Congelado'],
-  ['interna', 'Clínicas de teste', x => !!x.interna && !['Excluir agora', 'Dados apagados'].includes(x.status)], ['apagados', 'Dados apagados', x => ['Excluir agora', 'Dados apagados'].includes(x.status)]];
+  ['interna', 'Clínicas de teste', x => !!x.interna && !['Excluir agora', 'Dados apagados'].includes(x.status)], ['sairam', 'Saíram', x => !x.interna && x.quadro === 'clientes' && x.coluna === 'saiu' && !['Excluir agora', 'Dados apagados'].includes(x.status)], ['apagados', 'Dados apagados', x => ['Excluir agora', 'Dados apagados'].includes(x.status)]];
 const filtrosCli = () => crmLigado() ? FILTROS_PAGA : FILTROS_CLI;
 // O selo da clínica: "Pausada" (no ar, com a assistente parada) e "Congelada" no lugar do status do cadastro.
 const saiuHoje = x => !!x.saiu || (!!x.cancelar_em && String(x.cancelar_em) <= hojeISO());
@@ -2900,12 +2910,14 @@ function qSelo(s) {
 }
 Object.assign(ICONES, { quadro: 'M4 5h4.5v14H4zM9.75 5h4.5v9h-4.5zM15.5 5H20v11.5h-4.5z', lista: 'M8.5 6.5H20M8.5 12H20M8.5 17.5H20M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01' });
 
-const q = { quadro: '', modo: 'quadro', dados: null, filtro: {}, ate: {}, col: { leads: 'chegou', clientes: 'teste' }, aberta: null, det: null, arrasta: null, gravando: 0, pendente: false, vez: 0, espera: 15000, toque: Date.now() };
+const q = { quadro: '', modo: 'quadro', dados: null, filtro: {}, ate: {}, col: { leads: 'chegou', clientes: 'teste' }, aberta: null, det: null, arrasta: null, gravando: 0, fila: Promise.resolve(), versoes: {}, pendente: false, vez: 0, espera: 15000, toque: Date.now() };
 const qSemMov = () => matchMedia('(prefers-reduced-motion: reduce)').matches, qCelular = () => matchMedia('(max-width: 767px)').matches;
 const qReal = v => v == null ? 'sem preço' : crmReal(v), qPorMes = v => v == null ? 'Sem preço' : Number(v) ? '' : 'Sem cobrança', qNomeCol = (quadro, c) => (COLS[quadro].find(x => x[0] === c) || [])[1] || (c === QUADROS[quadro].codigo ? (quadro === 'leads' ? 'Perdido' : 'Saiu') : crmNome({}, c));
 const qQuem = l => l.pessoa || l.especialidade || '';
 const qPassoNome = l => l.precisa_jean ? qPrecisa(l.precisa_jean, 0) : l.acao === 'outra' ? l.acao_nota || (l.coluna === 'contatado' ? 'Esperar a resposta' : 'Outra coisa') : crmNome(Q_ACAO[l.acao] ? Q_ACAO : CRM_ACAO, l.acao);
-const qPasso = l => !l.acao && !l.precisa_jean ? (l.acao_parada_por ? 'Em pausa' : 'Sem próximo passo') : [qPassoNome(l), l.acao_parada_por && !l.precisa_jean ? 'em pausa' : crmDiaTxt(l.acao_em)].filter(Boolean).join(' · ');
+// Sem o ano (não cabe no cartão); só o que está a mais de 10 meses leva o ano, com 2 dígitos.
+const qDia = v => { const t = crmDiaTxt(v), d = crmDia(v); return !/^\d/.test(t) ? t : diaCurto(d) + (Math.abs(new Date(d) - new Date(hojeISO())) > 300 * 86400000 ? '/' + d.slice(2, 4) : ''); };
+const qPasso = l => !l.acao && !l.precisa_jean ? (l.acao_parada_por ? 'Em pausa' : 'Sem próximo passo') : [qPassoNome(l), l.acao_parada_por && !l.precisa_jean ? 'em pausa' : qDia(l.acao_em)].filter(Boolean).join(' · ');
 // Quem já paga e quem só foi contatado podem não ter próximo passo: a linha só aparece quando há o que dizer.
 const qTemPasso = l => !!(l.acao || l.precisa_jean || l.acao_parada_por || (l.quadro === 'leads' && l.coluna !== 'contatado') || l.coluna === 'teste');
 const qFiltrando = () => !!(q.filtro.busca || q.filtro.precisa || q.filtro.esfriando);
@@ -2913,7 +2925,7 @@ const qId = l => l.lead || l.cliente_id;
 const qCartoes = () => q.dados ? q.dados.colunas.flatMap(c => c.cartoes) : [];
 const qNo = id => document.querySelector(`.quadro [data-id="${CSS.escape(id)}"] .q-cartao`);
 const noQuadro = () => !!document.querySelector('#conteudo .quadro, #conteudo .q-tab');
-const qPedir = mais => chamar('crm_quadro', { quadro: q.quadro, busca: q.filtro.busca || '', precisa: !!q.filtro.precisa, esfriando: !!q.filtro.esfriando, ...(Object.keys(q.ate).length ? { ate: q.ate } : {}), ...mais });
+const qPedir = mais => chamar('crm_quadro', { quadro: q.quadro, busca: q.filtro.busca || '', precisa: !!q.filtro.precisa, esfriando: !!q.filtro.esfriando, ...(Object.keys(q.ate).length ? { ate: q.ate } : {}), ...mais }, mais && mais.sozinha ? { sozinha: true } : null);
 // A resposta sem as colunas é a do servidor de antes. Sem internet, sessão vencida, chave desligada e erro interno não são: esses aparecem como erro.
 const qServidorAntigo = r => r.ok ? !(r.dados && r.dados.colunas) : !r.sair && !r.desligada && /inválida|não existe mais/i.test(r.mensagem || '');
 const qLer = d => ({ ...d, contagem: d.contagem || {}, colunas: COLS[q.quadro].map(([codigo]) => { const c = d.colunas.find(x => x.codigo === codigo) || {}; return { total: 0, valor: 0, mais: false, ...c, codigo, cartoes: (c.cartoes || []).map(l => ({ quadro: q.quadro, coluna: codigo, selos: [], ...l })) }; }) });
@@ -3007,7 +3019,7 @@ async function telaFora(c, quadro) {
   c.classList.add('tela-quadro'); est.rotaLeads = 'leads/perdidos'; q.dados = null; q.quadro = quadro;
   const motivos = (r.dados.motivos || []).filter(x => Number(x.n)), total = Number((r.dados.contagem || {}).fora) || 0, cx = el('div'); let mot = '', vez = 0;
   const linha = l => { const abre = () => l.lead && quadro === 'leads' ? qAbrir(l.lead) : irCliente(l.cliente_id);
-    return el('div', { class: 'q-lin-f' }, el('div', {}, el('button', { type: 'button', class: 'q-pessoa', onclick: abre }, el('b', { text: l.clinica || qQuem(l) || crmPessoa(l) }), el('span', { class: 'mudo', text: [qMotivo(l.motivo_codigo), crmDiaTxt(l.fora_em), ...(l.selos || []).map(s => qSelo(s)[0])].filter(Boolean).join(' · ') }))),
+    return el('div', { class: 'q-lin-f' }, el('div', {}, el('button', { type: 'button', class: 'q-pessoa', onclick: abre }, el('b', { text: l.clinica || qQuem(l) || crmPessoa(l) }), el('span', { class: 'mudo', text: [qMotivo(l.motivo_codigo), qDia(l.fora_em), ...(l.selos || []).map(s => qSelo(s)[0])].filter(Boolean).join(' · ') }))),
       quadro === 'leads' ? btn('Reabrir', () => crmReabrir(l), 'sec') : null); };
   const pinta = d => {
     const col = (d.colunas || [])[0] || { cartoes: [] }, itens = el('div', {}, col.cartoes.map(linha)); let n = col.cartoes.length;
@@ -3067,7 +3079,7 @@ function qAplicar(novos, ids, sozinha) {
   if (sozinha) { const m = qCartoes().filter(l => mudou.includes(qId(l)) && (antes.has(qId(l)) ? antes.get(qId(l)).coluna !== l.coluna : l.coluna === 'chegou')), d = $('q-dizer'); if (m.length && d) d.textContent = m.length === 1 ? (m[0].clinica || qQuem(m[0])) + ' foi para ' + qNomeCol(q.quadro, m[0].coluna) + '.' : fmtNum(m.length) + ' cartões mudaram de etapa.'; }
   if (!q.aberta) return;
   const l = qCartoes().find(x => qId(x) === q.aberta);
-  if (!l) { if (!qFiltrando() && antes.has(q.aberta)) qFechar(); } else if (!sozinha) qAbrir(q.aberta, true);
+  if (!l) { if (!qFiltrando() && antes.has(q.aberta) && !q.dados.colunas.some(c => c.mais)) qFechar(); } else if (!sozinha) qAbrir(q.aberta, true);
   else if (mudou.includes(q.aberta)) { if (Date.now() - q.toque < 300000) qAbrir(q.aberta, true); else qFicha(q.aberta, l, (q.det || {}).id === q.aberta ? q.det.dados : null, true); }   // buscar a ficha renova a sessão: só se houve um toque há pouco
 }
 function qRealcar(id, de) {
@@ -3085,18 +3097,20 @@ function qRealcar(id, de) {
 // A consulta leve: só com a aba à vista, a cada 15 segundos, e na hora ao voltar. Só a marca vai e volta quando nada mudou.
 // Falhou: espera o dobro, até 4 minutos, sem mensagem. Nem a marca nem o quadro pedido sozinho ("sozinha") renovam a sessão: a aba
 // esquecida aberta sai no prazo de sempre.
-function qVigiar() { clearTimeout(q.relogio); if (noQuadro() && !document.hidden && est.sessao) q.relogio = setTimeout(qPerguntar, q.espera); }
-async function qPerguntar() {
+function qVigiar() { clearTimeout(q.relogio); if (noQuadro() && !document.hidden && est.sessao) q.relogio = setTimeout(() => qPerguntar(), q.espera); }
+async function qPerguntar(voltou) {   // voltou: a pessoa abriu a aba de novo
   clearTimeout(q.relogio); if (!noQuadro() || document.hidden || !est.sessao || q.perguntando) return;
   q.perguntando = true; let bem = false;
   try {
-    const r = await chamar('crm_marca'), marca = r.ok ? (r.dados || r).marca : null; bem = marca != null;
+    const r = await chamar('crm_marca', {}, voltou ? null : { sozinha: true }), marca = r.ok ? (r.dados || r).marca : null; bem = marca != null;
     if (bem && q.dados && String(marca) !== String(q.dados.marca)) bem = await qAtualizar();
   } finally { q.perguntando = false; }
   q.espera = bem ? 15000 : Math.min(q.espera * 2, 240000); qVigiar();
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(q.relogio); return; } q.toque = Date.now(); q.espera = 15000; qPerguntar(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(q.relogio); return; } q.toque = Date.now(); q.espera = 15000; qPerguntar(true); });
 for (const t of ['pointerdown', 'keydown']) document.addEventListener(t, () => { q.toque = Date.now(); }, { passive: true });
+// Esc fecha a ficha mesmo quando o botão tocado saiu da tela ("Resolvi", "Desfazer") e o foco se perdeu. A janela aberta e o arraste vêm antes.
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && q.aberta && q.fecharFicha && !q.arrasta && !$('camada').childElementCount && !(e.target.matches && e.target.matches('input, textarea, select')) && !(e.target.closest && e.target.closest('#assistente'))) q.fecharFicha(); });
 new MutationObserver(() => { if (q.pendente && !qOcupado()) qAtualizar(); }).observe($('camada'), { childList: true });
 // O iPad girou (ou a janela mudou de faixa): o mesmo quadro na forma nova, sem buscar de novo.
 matchMedia('(max-width: 767px)').addEventListener('change', () => { if (noQuadro() && q.dados) { const f = q.aberta; qFechar(); qDesenhar($('conteudo')); if (f) qAbrir(f, true); } });
@@ -3108,13 +3122,27 @@ async function qMover(l, coluna) {
   const nome = l.clinica || qQuem(l);
   if (coluna === 'conta') return rapida('Este passo é da clínica: ela mesma cria a conta.');   // a conta é um fato: ninguém entra nem sai dela à mão
   if (l.coluna === 'conta') return rapida(nome + ' já criou a conta. Quando conectar o WhatsApp, vai para Clientes.');
-  // o cartão anda na hora; se o servidor recusar, o quadro volta ao que é
-  if (noQuadro()) qAplicar({ ...q.dados, colunas: q.dados.colunas.map(c => { const sai = c.codigo === l.coluna, entra = c.codigo === coluna, d = (entra ? 1 : 0) - (sai ? 1 : 0), cs = c.cartoes.filter(x => qId(x) !== qId(l));
-    return { ...c, total: c.total + d, valor: Number(c.valor || 0) + d * (Number(l.valor) || 0), cartoes: entra ? [...cs, { ...l, coluna, parado_dias: 0, esfriando: false }].sort((a, b) => qOrdem(a) < qOrdem(b) ? -1 : 1) : cs }; }) }, [qId(l)]);
-  let r; q.gravando++;
-  try { r = await fazer('crm_mover', { ...crmChave(l), coluna }, crmOp({ depois: () => {}, erro: x => rapida(x.mensagem || 'Não consegui mover. Tente de novo.') })); } finally { q.gravando--; }
-  if (r) rapida(r.mensagem || nome + ' foi para ' + qNomeCol('leads', coluna) + '.', r.pode_desfazer && r.registro_id ? leadDesfazer(r) : null);
-  await redesenhar();
+  // uma de cada vez: a segunda ação no mesmo cartão espera a primeira terminar e usa a versão nova
+  const anterior = q.fila; let soltar; q.fila = new Promise(f => { soltar = f; }); await anterior;
+  try {
+    const id = qId(l); l = qCartoes().find(x => qId(x) === id) || l; const de = l.coluna; if (coluna === de) return;
+    // o cartão anda na hora; se o servidor recusar ou a internet cair, volta ao lugar de antes
+    const antes = noQuadro() ? q.dados : null, col = c => q.dados && q.dados.colunas.find(x => x.codigo === c); let andou = null, r;
+    if (antes) { andou = { ...antes, colunas: antes.colunas.map(c => { const sai = c.codigo === de, entra = c.codigo === coluna, d = (entra ? 1 : 0) - (sai ? 1 : 0), cs = c.cartoes.filter(x => qId(x) !== id);
+      return { ...c, total: c.total + d, valor: Number(c.valor || 0) + d * (Number(l.valor) || 0), cartoes: entra ? [...cs, { ...l, coluna, parado_dias: 0, esfriando: false }].sort((a, b) => qOrdem(a) < qOrdem(b) ? -1 : 1) : cs }; }) }; qAplicar(andou, [id]); }
+    q.gravando++;
+    try { r = await fazer('crm_mover', { ...crmChave(l), coluna }, crmOp({ depois: () => {}, erro: x => rapida(x.mensagem || 'Não consegui mover. Tente de novo.') })); } finally { q.gravando--; }
+    if (!r && andou && q.dados === andou && noQuadro()) qAplicar(antes, [id]);
+    // a coluna abre o bastante para o cartão não sumir atrás do "Ver mais"
+    const abrir = (c, soma) => { const x = col(c); if (x && x.total + soma > 20) q.ate[c] = Math.max(q.ate[c] || 0, Math.min(500, x.total + soma)); };
+    if (r) { abrir(coluna, 0); rapida(r.mensagem || nome + ' foi para ' + qNomeCol('leads', coluna) + '.', r.pode_desfazer && r.registro_id ? async () => { abrir(de, 1); await leadDesfazer(r)(); qMostrar(id); } : null); }
+    await redesenhar(); if (r) qMostrar(id);
+  } finally { soltar(); }
+}
+// Põe o cartão à vista. No celular, só dentro da coluna dele: a tela não pula de etapa.
+function qMostrar(id) {
+  const n = qNo(id); if (!n) return; if (!qCelular()) return n.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  const ul = n.closest('.q-lista'), a = n.getBoundingClientRect(), u = ul.getBoundingClientRect(); if (a.top < u.top) ul.scrollTop += a.top - u.top; else if (a.bottom > u.bottom) ul.scrollTop += a.bottom - u.bottom;
 }
 async function qPedirMover(l) {
   if (l.coluna === 'conta') return qMover(l, 'proposta');
@@ -3184,10 +3212,10 @@ function qFicha(id, l, d, mesma) {
   const nome = x.clinica || x.nome || leadTel(x.telefone) || 'Sem nome', p = x.plano && typeof x.plano === 'object' ? x.plano : {}, aFazer = !fora && (lead || x.relacao === 'lead');
   const fim = () => { qFechar(); if (/^#leads\/./.test(location.hash) && q.modo === 'quadro' && noQuadro()) history.replaceState(null, '', '#leads');   // o endereço de uma pessoa vira o do quadro
     const v = document.querySelector(`#conteudo [data-id="${CSS.escape(id)}"] .q-abre, #conteudo .q-lin[data-id="${CSS.escape(id)}"]`); if (v) v.focus({ preventScroll: true }); };
-  if (!mesma || q.aberta !== id) qFechar(); else velha && velha.remove(); q.aberta = id;
+  if (!mesma || q.aberta !== id) qFechar(); else velha && velha.remove(); q.aberta = id; q.fecharFicha = fim;
   const n = qNo(id); if (n) n.classList.add('aberto');
   const pediu = d ? crmPediuCorpo(d) : null, valor = p.valor != null ? p.valor : l.valor, passo = lead ? !fora : l.acao || (l.coluna === 'ativo' && l.acao_em);
-  const f = el('aside', { class: 'q-ficha' + (velha ? '' : ' entra'), role: 'dialog', 'aria-modal': qCelular() ? 'true' : null, 'aria-label': nome, tabindex: '-1', onkeydown: e => { if (e.key === 'Escape' && !$('camada').childElementCount) { e.stopPropagation(); fim(); } } },
+  const f = el('aside', { class: 'q-ficha' + (velha ? '' : ' entra'), role: 'dialog', 'aria-modal': qCelular() ? 'true' : null, 'aria-label': nome, tabindex: '-1' },
     el('div', { class: 'cab' }, el('div', { class: 'texto' }, el('h2', { text: nome }), el('p', { text: [x.clinica ? x.nome : null, fora ? 'Perdido' + (x.motivo_codigo ? ': ' + crmNome(CRM_MOTIVO, x.motivo_codigo).replace(/^./, s => s.toLowerCase()) : '') : l.coluna ? qNomeCol(l.quadro, l.coluna) : null].filter(Boolean).join(' · ') })),
       el('button', { class: 'btn-ic', type: 'button', 'aria-label': 'Fechar', onclick: fim }, icone('fechar'))),
     el('div', { class: 'acoes' }, d ? crmFalar(x, 'pri') : el('button', { class: 'btn pri', type: 'button', disabled: true, text: 'WhatsApp' }), fora ? btn('Reabrir', () => crmReabrir(x), 'sec') : lead ? (l.coluna === 'conta' ? null : btn('Mover', () => qPedirMover({ ...l, versao: x.versao }), 'sec')) : btn('Ações', () => qMenu(l), 'sec'),

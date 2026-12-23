@@ -79,6 +79,9 @@ const ehApp = (window.matchMedia && matchMedia('(display-mode: standalone)').mat
 // op.limite (ms): espera no máximo isso pela resposta (o assistente, DEC-145); passou, ou a conexão caiu no meio, a
 // resposta é { ok: false, tempo_esgotado: true } com op.mensagemLimite.
 async function chamar(acao, dados, op) {
+  const dela = est.sessao;
+  // Duas ações seguidas no mesmo lead: vale a versão que a resposta da primeira trouxe (só as nossas; a mudança de outro continua recusada).
+  if (dados && dados.lead && dados.versao < q.versoes[dados.lead]) dados = { ...dados, versao: q.versoes[dados.lead] };
   const cab = { 'Content-Type': 'application/json', 'x-rxsync-origem': ORIGEM, 'x-rxsync-aparelho': aparelho, 'x-rxsync-app': ehApp ? 'sim' : 'nao' };
   if (est.sessao) cab['x-rxsync-sessao'] = est.sessao;
   const limite = op && op.limite, corte = limite ? new AbortController() : null;
@@ -90,7 +93,9 @@ async function chamar(acao, dados, op) {
   } catch (e) { r = limite ? { ok: false, tempo_esgotado: true, mensagem: op.mensagemLimite || 'Não respondeu a tempo. Tente de novo.' } : { ok: false, mensagem: 'Sem conexão com a Central. Confira a internet e tente de novo.' }; }
   finally { if (relogio) clearTimeout(relogio); }
   r = r || { ok: false, mensagem: 'Resposta vazia.' };
-  if (r.sair && acao !== 'sair' && acao !== 'sair_todos') { guardarSessao(''); entrada(r.mensagem); }
+  if (r.ok && r.versao && dados && dados.lead) q.versoes[r.lead || dados.lead] = r.versao;
+  // Só a primeira resposta leva à entrada. op.sozinha: o que a aba pergunta sem ninguém tocar nunca reabre a sessão do aparelho lembrado.
+  if (r.sair && acao !== 'sair' && acao !== 'sair_todos' && est.sessao === dela) { guardarSessao(''); entrada(r.mensagem, !!(op && op.sozinha)); }
   // Nível 3 com a última senha há mais de 12 horas (DEC-095): pede só a senha e repete a ação uma vez.
   if (r.pedir_senha && acao !== 'senha_reconfirmar' && !(dados && dados._repetido) && await pedirSenha(r.mensagem)) return chamar(acao, { ...(dados || {}), _repetido: true }, op);
   return r;

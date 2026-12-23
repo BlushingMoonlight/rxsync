@@ -92,7 +92,7 @@ body.arrastando, body.arrastando * { cursor: grabbing !important; } body.arrasta
 /* a lista */
 .q-tab { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--e-4) calc(var(--alvo-principal) + var(--e-10)); }
 .q-lin { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--e-3); width: 100%; min-height: 60px; align-items: center; padding: var(--e-3) 0; border: 0; border-bottom: 1px solid var(--borda-suave); background: none; color: inherit; text-align: left; font-size: var(--t-2); cursor: pointer; }
-.q-lin .c1 { font-weight: 600; } .q-lin > span { min-width: 0; } .q-lin .dir { text-align: right; white-space: nowrap; color: var(--texto-2); } .q-lin .so-l { display: none; } .q-lin.topo-l { display: none; }
+.q-lin .c1 { font-weight: 600; overflow-wrap: anywhere; } .q-lin > span { min-width: 0; } .q-lin .dir { text-align: right; white-space: nowrap; color: var(--texto-2); } .q-lin .so-l { display: none; } .q-lin.topo-l { display: none; }
 @media (min-width: 768px) {
   .q-tab { padding: 0 var(--e-6) calc(var(--alvo-principal) + var(--e-10)); }
   .q-lin { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, 1.5fr) 90px 90px; } .q-lin .so-l { display: block; } .q-lin .so-c { display: none; } .q-lin:hover { background: var(--superficie-2); }

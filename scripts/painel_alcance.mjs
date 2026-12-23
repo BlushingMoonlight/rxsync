@@ -402,9 +402,11 @@ if (!SO || SO === 'central') for (const largura of LARGURAS_CENTRAL) {
   avisarDisposicao('Central com o quadro', largura, r3.disposicao);
   const cam3 = caminhosPeloDiagrama(esperadas3, r3.arestas, pai2, { hoje: [] }, true).cam, botoes3 = {}; cam3.delete('hoje');
   // O nome do exemplo sai ("Mover Clínica Vale do Sol" vira "Mover"; o cartão, com o texto todo, não é nome de botão), e a contagem colada também ("Perdidos1" vira "Perdidos").
-  const semNome = t => /^(Mover|Ações de) /.test(t) ? t.split(' ')[0] : t.replace(/^\d+(?=\p{Lu})|(?<=\p{Ll})\d+$/gu, ''), vale = t => !/Clínica Vale do Sol./.test(t);
-  for (const c of comGrupos(cam3, r3.arestas, pai2, r3, botoes3)) { const n = c.split(' › ').map(semNome).join(' › '); if (vale(n)) todosCaminhos.central.add(n); }
-  for (const [c, b] of Object.entries(botoes3)) { const n = c.split(' › ').map(semNome).join(' › '); if (vale(n)) todosBotoes.central[n] = [...new Set([...(todosBotoes.central[n] || []), ...b.map(semNome).filter(vale)])]; }
+  const semNome = t => /^(Mover|Ações de) /.test(t) ? t.split(' ')[0] : t.replace(/^\d+(?=\p{Lu})|(?<=\p{Ll})\d+$/gu, ''), vale = t => !/Clínica Vale do Sol(?! ›|$)/.test(t),
+    // O "⋯" do cartão é da clínica: "Clientes › (a clínica) › Ações" e "Leads › (a clínica) › Mover", como na ficha.
+    lugar = c => c.split(' › ').map(t => t.startsWith('Ações de ') ? 'Clínica interna › Ações' : t.startsWith('Mover ') ? 'Clínica Vale do Sol › Mover' : semNome(t)).join(' › ');
+  for (const c of comGrupos(cam3, r3.arestas, pai2, r3, botoes3)) { const n = lugar(c); if (vale(n)) todosCaminhos.central.add(n); }
+  for (const [c, b] of Object.entries(botoes3)) { const n = lugar(c); if (vale(n)) todosBotoes.central[n] = [...new Set([...(todosBotoes.central[n] || []), ...b.map(semNome).filter(vale)])]; }
   // A ficha ao lado: não é outra tela nem janela; os botões dela entram no caminho da pessoa.
   await p3.evaluate(() => { location.hash = 'leads'; }); await p3.waitForSelector('.quadro'); await p3.waitForTimeout(300); await p3.evaluate(() => document.querySelector('.q-abre').click()); await p3.waitForSelector('.q-ficha .q-tempo');
   todosCaminhos.central.add('Leads › Clínica Vale do Sol'); todosBotoes.central['Leads › Clínica Vale do Sol'] = [...new Set([...(todosBotoes.central['Leads › Clínica Vale do Sol'] || []), ...await p3.evaluate(() => [...document.querySelectorAll('.q-ficha button, .q-ficha a')].map(e => e.textContent.trim() || e.getAttribute('aria-label')))])];

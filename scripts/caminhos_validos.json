@@ -145,15 +145,10 @@
   "API (Enterprise) › Revogar",
   "Avisos",
   "Clientes",
-  "Clientes › Ações",
-  "Clientes › Ações › Agendar o cancelamento",
-  "Clientes › Ações › Congelar",
-  "Clientes › Ações › É uma clínica de teste",
-  "Clientes › Ações › Editar o cadastro",
-  "Clientes › Ações › Usar como clínica de teste da cobrança",
   "Clientes › Clínica interna",
   "Clientes › Clínica interna › Ações",
   "Clientes › Clínica interna › Ações › Agendar o cancelamento",
+  "Clientes › Clínica interna › Ações › Congelar",
   "Clientes › Clínica interna › Ações › É uma clínica de teste",
   "Clientes › Clínica interna › Ações › Editar o cadastro",
   "Clientes › Clínica interna › Ações › Usar como clínica de teste da cobrança",
@@ -167,6 +162,7 @@
   "Leads › Clínica Vale do Sol",
   "Leads › Clínica Vale do Sol › Escrever uma nota",
   "Leads › Clínica Vale do Sol › Feito",
+  "Leads › Clínica Vale do Sol › Mover",
   "Leads › Clínica Vale do Sol › Mudar",
   "Leads › Clínica Vale do Sol › Mudar a etapa",
   "Leads › Clínica Vale do Sol › Mudar o plano",
@@ -174,7 +170,6 @@
   "Leads › Feito",
   "Leads › Funil",
   "Leads › Lista",
-  "Leads › Mover",
   "Leads › Perdidos",
   "Mais",
   "Mais › Agregados de pacientes",
@@ -2189,46 +2184,6 @@
     "Todas",
     "Uso e limites"
    ],
-   "Clientes › Ações": [
-    "Agendar o cancelamento",
-    "Congelar",
-    "É uma clínica de teste",
-    "Editar o cadastro",
-    "Encerrar todos os acessos",
-    "Enviar os dados ao e-mail do cadastro",
-    "Excluir a clínica",
-    "Fechar",
-    "Pausar a pedido da clínica",
-    "Reenviar o endereço do painel",
-    "Reenviar o onboarding",
-    "Suspender",
-    "Usar como clínica de teste da cobrança"
-   ],
-   "Clientes › Ações › Agendar o cancelamento": [
-    "Agendar o cancelamento",
-    "Cancelar",
-    "Fechar"
-   ],
-   "Clientes › Ações › Congelar": [
-    "Cancelar",
-    "Congelar a clínica",
-    "Fechar"
-   ],
-   "Clientes › Ações › É uma clínica de teste": [
-    "Cancelar",
-    "Fechar",
-    "Marcar como teste"
-   ],
-   "Clientes › Ações › Editar o cadastro": [
-    "Cancelar",
-    "Fechar",
-    "Salvar"
-   ],
-   "Clientes › Ações › Usar como clínica de teste da cobrança": [
-    "Cancelar",
-    "Confirmar",
-    "Fechar"
-   ],
    "Clientes › Clínica interna": [
     "Abrir o menu",
     "Ações",
@@ -2273,6 +2228,7 @@
    ],
    "Clientes › Clínica interna › Ações": [
     "Agendar o cancelamento",
+    "Congelar",
     "É uma clínica de teste",
     "Editar o cadastro",
     "Encerrar todos os acessos",
@@ -2288,6 +2244,11 @@
    "Clientes › Clínica interna › Ações › Agendar o cancelamento": [
     "Agendar o cancelamento",
     "Cancelar",
+    "Fechar"
+   ],
+   "Clientes › Clínica interna › Ações › Congelar": [
+    "Cancelar",
+    "Congelar a clínica",
     "Fechar"
    ],
    "Clientes › Clínica interna › Ações › É uma clínica de teste": [
@@ -2567,6 +2528,11 @@
     "Fechar",
     "Salvar"
    ],
+   "Leads › Clínica Vale do Sol › Mover": [
+    "Cancelar",
+    "Fechar",
+    "Mover"
+   ],
    "Leads › Clínica Vale do Sol › Mudar": [
     "Cancelar",
     "Fechar",
@@ -2692,11 +2658,6 @@
     "Saúde do sistema",
     "Segurança",
     "Uso e limites"
-   ],
-   "Leads › Mover": [
-    "Cancelar",
-    "Fechar",
-    "Mover"
    ],
    "Leads › Perdidos": [
     "Abrir o menu",

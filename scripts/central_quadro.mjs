@@ -83,6 +83,31 @@ for (const [w, h] of [[390, 844], [820, 1180], [1024, 768], [1280, 800]]) for (c
   await ir(page, 'clientes/lista'); await page.locator('.filtros').getByText('Clínicas de teste').click(); ok(await page.locator('.linha.cli').count() === 1, 'a lista de Clientes, com os filtros'); await fim('o mouse');
 }
 
+// 2: a internet cai ao mover, a coluna com mais de 20, duas ações seguidas, Esc depois de "Resolvi" e "Desfazer", e a data do outro ano
+{
+  const { ctx, page, s, n, ultima, fim } = await abrir(820, 1180), mover = async (id, nome) => { await page.click(`[data-id=${id}] .q-menu`); await page.locator(janela).getByText(nome, { exact: true }).click(); await page.locator(janela).getByRole('button', { name: 'Mover' }).click(); };
+  const total = c => page.locator(`.q-col[data-col=${c}] .n-col`).innerText(), aVista = id => page.evaluate(i => { const r = document.querySelector(`[data-id=${i}] .q-cartao`).getBoundingClientRect(), u = document.querySelector(`[data-id=${i}]`).closest('.q-lista').getBoundingClientRect(); return r.top >= u.top - 2 && r.bottom <= u.bottom + 2 && r.left >= 0 && r.right <= innerWidth + 1; }, id);
+  let caiu = true; await page.route(N8N, r => caiu ? r.abort() : r.fallback()); await mover('LEAD-000002', 'Proposta enviada'); await page.getByText('Sem conexão').waitFor(); await page.waitForTimeout(400);
+  ok(await col(page, 'LEAD-000002') === 'chegou' && await total('chegou') === '4' && await total('proposta') === '6', 'sem internet, o cartão e os totais voltam ao lugar'); caiu = false;
+  // Contatado tem 28 e mostra 20: o cartão movido (o próximo passo dele é o mais longe) continua à vista, e a ficha não fecha
+  s.maria('LEAD-000003', { acao: 'retorno', acao_em: mais(200) }); await page.click('[data-id=LEAD-000003] .q-abre'); await page.locator('.q-ficha .q-tempo').waitFor(); await page.locator('.q-ficha').getByRole('button', { name: 'Fechar' }).click();
+  await page.getByRole('button', { name: 'Atualizar' }).click(); await page.waitForSelector('[data-id=LEAD-000003]'); await page.click('[data-id=LEAD-000003] .q-abre'); await page.locator('.q-ficha .q-tempo').waitFor(); await page.locator('.q-ficha').getByRole('button', { name: 'Mover' }).click(); await page.locator(janela).getByText('Contatado', { exact: true }).click(); await page.locator(janela).getByRole('button', { name: 'Mover' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('[data-col=contatado] .q-cartao').length === 29); await page.waitForTimeout(400);
+  ok(await col(page, 'LEAD-000003') === 'contatado' && ultima('crm_quadro').ate.contatado === 29 && await page.locator('.q-ficha').count() === 1 && await aVista('LEAD-000003'), 'na coluna com mais de 20, o cartão movido fica à vista e a ficha, aberta');
+  ok(await page.locator('[data-id=LEAD-000003] .c3').innerText().then(t => /· \d{2}\/\d{2}$/.test(t)) && await page.locator('[data-id=LEAD-000003] .c3 span').evaluate(e => e.scrollWidth <= e.clientWidth + 1), 'a data do outro ano cabe no cartão, sem o ano');
+  // duas ações seguidas, sem esperar a tela: a segunda usa a versão que a primeira devolveu
+  const m0 = n('crm_mover'); await page.keyboard.press('Escape'); await mover('LEAD-000001', 'Contatado'); await mover('LEAD-000001', 'Em conversa'); await page.waitForTimeout(900);
+  ok(await col(page, 'LEAD-000001') === 'conversa' && n('crm_mover') === m0 + 2 && s.itens.find(l => l.lead === 'LEAD-000001').coluna === 'conversa' && ultima('crm_mover').versao === 4, 'duas ações seguidas no mesmo cartão valem');
+  await page.locator('#rapida').getByRole('button', { name: 'Desfazer' }).click(); ok(await espera(page, 'LEAD-000001', 'contatado'), '"Desfazer" depois de duas ações');
+  // Esc fecha a ficha mesmo com o botão tocado fora da tela
+  await page.waitForTimeout(400); await page.click('[data-id=LEAD-000033] .q-abre'); await page.getByRole('button', { name: 'Resolvi' }).click(); await page.waitForFunction(() => !document.querySelector('.q-ficha .aviso')); await page.waitForTimeout(300); await page.keyboard.press('Escape'); ok(!await page.locator('.q-ficha').count(), 'Esc fecha a ficha depois de "Resolvi"');
+  await page.click('[data-id=LEAD-000042] .q-abre'); await page.getByRole('button', { name: 'Resolvi' }).click(); await page.waitForFunction(() => !document.querySelector('.q-ficha .aviso')); await page.locator('#rapida').getByRole('button', { name: 'Desfazer' }).click(); await page.locator('.q-ficha .aviso').waitFor(); await page.waitForTimeout(300); await page.keyboard.press('Escape'); ok(!await page.locator('.q-ficha').count(), 'Esc fecha a ficha depois de "Desfazer"');
+  // a lista de Clientes bate com o quadro
+  await ir(page, 'clientes'); const abertos = await page.locator('.q-cartao').count(), atraso = await total('atraso'); await ir(page, 'clientes/lista'); const chip = nome => page.locator('.filtros button', { hasText: nome }).locator('.n').innerText();
+  ok(await chip('Todos') === String(abertos) && await chip('Em atraso') === atraso && await chip('Saíram') === '3', 'Clientes: "Todos" e "Em atraso" da lista batem com o quadro');
+  await page.unroute(N8N).catch(() => {}); await ctx.close();
+}
+
 // 3: a atualização sozinha
 {
   const { page, s, n, ultima, fim } = await abrir(1180, 820, { relogio: true });
@@ -106,6 +131,14 @@ for (const [w, h] of [[390, 844], [820, 1180], [1024, 768], [1280, 800]]) for (c
   // sair da tela para de perguntar, e a sessão vencida leva à entrada sem a ficha por cima
   await ir(page, 'ajustes'); const m2 = n('crm_marca'); await passar(60000); ok(n('crm_marca') === m2, 'fora do quadro, não pergunta');
   await ir(page, 'leads'); await page.click('[data-id=LEAD-000001] .q-abre'); s.respostas.crm_marca = { ok: false, sair: true, mensagem: 'Sua sessão terminou. Entre de novo.' }; await passar(16000); ok(await page.locator('#entrada').waitFor({ state: 'visible' }).then(() => true).catch(() => false) && !await page.locator('.q-ficha').isVisible(), 'a sessão que venceu leva à entrada'); await fim('sozinha');
+}
+
+{
+  // o aparelho lembrado: a consulta sozinha não reabre a sessão; a pessoa, ao tocar, sim
+  const { page, s, n, fim } = await abrir(390, 844, { relogio: true }); await page.evaluate(() => localStorage.setItem('central_lembranca', 'b'.repeat(64)));
+  s.respostas.crm_marca = { ok: false, sair: true, mensagem: 'Sua sessão terminou. Entre de novo.' }; s.respostas.retomar = { ok: true, sessao: 'c'.repeat(64), lembranca: 'd'.repeat(64) };
+  await page.clock.runFor(15500); await page.getByRole('button', { name: 'Voltar à Central' }).waitFor(); await page.clock.runFor(120000); ok(n('retomar') === 0, 'a aba esquecida não reabre a sessão sozinha');
+  delete s.respostas.crm_marca; await page.getByRole('button', { name: 'Voltar à Central' }).click(); await page.locator('.quadro').waitFor(); ok(n('retomar') === 1, 'a pessoa toca, e a Central volta no mesmo lugar'); await fim('o aparelho lembrado');
 }
 
 // 2: o dedo. No Chrome, o toque de verdade; no motor do Safari, os mesmos eventos, mandados pela página.
