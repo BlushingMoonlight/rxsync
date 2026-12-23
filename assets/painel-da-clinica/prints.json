@@ -10,13 +10,6 @@
       "alt": "Tela Hoje do painel no celular: Precisa de você, com um pedido de pessoa, e as consultas do dia"
     },
     {
-      "nome": "agenda-ipad",
-      "tela": "agenda",
-      "largura": 820,
-      "altura": 1000,
-      "alt": "Agenda do painel no iPad: a semana com as consultas de dois médicos, o filtro por médico e o botão Nova consulta"
-    },
-    {
       "nome": "precisa-de-voce",
       "tela": "hoje",
       "largura": 390,

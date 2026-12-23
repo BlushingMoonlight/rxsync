@@ -151,5 +151,6 @@ jobs:
       - if: steps.cache.outputs.cache-hit == 'true'
         run: npx --no-install playwright install-deps webkit
       - run: node scripts/testes_tela.mjs painel_
+      - run: node scripts/testes_tela.mjs inicio_   # o visual da página inicial (rxsync-sistema DEC-497)
         env:
           NAVEGADOR: webkit

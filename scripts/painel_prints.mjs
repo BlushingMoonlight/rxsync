@@ -80,7 +80,6 @@ export function mascarar() {
 // Os prints: o nome do arquivo, a tela, a largura da tela, a altura da foto (em pontos de tela) e o que fazer antes.
 const PRINTS = [
   { nome: 'hoje-celular', rota: 'hoje', largura: 390, altura: 844, alt: 'Tela Hoje do painel no celular: Precisa de você, com um pedido de pessoa, e as consultas do dia' },
-  { nome: 'agenda-ipad', rota: 'agenda', largura: 820, altura: 1000, alt: 'Agenda do painel no iPad: a semana com as consultas de dois médicos, o filtro por médico e o botão Nova consulta' },
   { nome: 'precisa-de-voce', rota: 'hoje', largura: 390, altura: 844, alt: 'Bloco Precisa de você em Hoje: um paciente que pediu para falar com uma pessoa, com os botões Abrir no WhatsApp e Resolvido' },
   { nome: 'agenda-celular', rota: 'agenda', largura: 390, altura: 844, antes: async p => { const v = p.locator('#calVisao'); if (await v.count()) await v.selectOption('dia'); }, alt: 'Agenda do painel no celular: as consultas do dia, de quem a assistente marcou e de quem a equipe marcou' },
   { nome: 'assistente-valores', rota: 'assistente/valores', largura: 390, altura: 844, alt: 'Tela Assistente, Valores, convênios e regras: os preços, as formas de pagamento e os convênios que a assistente usa nas respostas' },

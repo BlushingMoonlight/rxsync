@@ -48,16 +48,49 @@
   .sumario a { text-decoration: none; }
 </style>
 <link rel="stylesheet" href="/assets/ancora/site.css">
+<link rel="stylesheet" href="/assets/ancora/institucional.css">
 </head>
 <body class="bg-slate-50 font-sans antialiased">
-  <header class="bg-primary-900 text-white">
-    <div class="max-w-4xl mx-auto px-5 py-5 flex items-center justify-between gap-4">
-      <a href="/" class="font-extrabold tracking-tight text-lg">RXSync</a>
-      <span class="text-xs font-bold bg-white/10 border border-white/20 rounded-full px-3 py-1.5">Versão 2026-12-v43</span>
-    </div>
-  </header>
+<!-- topo do site: montado pelo scripts/guias_montar.mjs a partir do guias/_fonte/molde.html (não edite à mão) -->
+<a href="#conteudo" class="pular">Pular para o conteúdo</a>
 
-  <main class="max-w-4xl mx-auto px-5 py-10">
+<!-- ===================== topo: o mesmo do site (index.html), sem JavaScript; no celular, o menu abre com details ===================== -->
+<header class="topo">
+  <div class="topo-faixa">
+    <a href="/" class="marca" aria-label="RXSync, página inicial"><span class="marca-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>RXSync</a>
+    <nav class="nav" aria-label="Navegação principal">
+      <a href="/#teste-ao-vivo">Teste a assistente</a>
+      <a href="/#como-funciona">Como funciona</a>
+      <a href="/#recursos">O que faz</a>
+      <a href="/#seguranca">Segurança</a>
+      <a href="/precos/">Preços</a>
+      <a href="/#duvidas">Dúvidas</a>
+      <a href="/guias/">Guias</a>
+    </nav>
+    <div class="topo-acoes">
+      <a href="/painel/" class="link-entrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></svg>Já sou cliente</a>
+      <a href="/contratar.html" class="btn btn-prim topo-cta">Começar grátis</a>
+      <details class="menu-m">
+        <summary aria-label="Abrir menu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg><span class="sr">Menu</span></summary>
+        <div class="menu-m-lista">
+          <a href="/#teste-ao-vivo">Teste a assistente</a>
+          <a href="/#como-funciona">Como funciona</a>
+          <a href="/#recursos">O que faz</a>
+          <a href="/painel-da-clinica/">O painel da clínica</a>
+          <a href="/#seguranca">Segurança</a>
+          <a href="/precos/">Preços</a>
+          <a href="/#duvidas">Dúvidas</a>
+          <a href="/guias/">Guias</a>
+          <a href="/painel/">Já sou cliente: entrar no painel</a>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>
+<!-- /topo do site -->
+  <p class="doc-versao">Versão 2026-12-v43</p>
+
+  <main id="conteudo" class="max-w-4xl mx-auto px-5 py-10">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 md:p-10">
       <h1 class="text-2xl md:text-3xl font-extrabold text-primary-900 leading-tight">Política de Privacidade</h1>
       <p class="text-slate-500 mt-2 mb-8">Plataforma RXSync de Atendimento Automatizado para clínicas, consultórios e profissionais de saúde</p>
@@ -456,5 +489,60 @@
       <br><a href="/" class="underline">Voltar ao site</a> · <a href="/termos/2026-12-v18.html" class="underline">Termos de Uso</a>
     </p>
   </main>
+<!-- rodapé do site: montado pelo scripts/guias_montar.mjs a partir do guias/_fonte/molde.html (não edite à mão) -->
+<footer class="rodape">
+  <div class="rodape-faixa">
+    <div class="rodape-grid">
+      <div>
+        <a href="/" class="marca"><span class="marca-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>RXSync</a>
+        <p class="desc">Assistente virtual que atende e marca consultas pelo WhatsApp de clínicas e consultórios.</p>
+      </div>
+      <div>
+        <p class="sr">Navegação</p>
+        <p class="rodape-tit">Produto</p>
+        <ul>
+          <li><a href="/#teste-ao-vivo">Teste a assistente</a></li>
+          <li><a href="/#como-funciona">Como funciona</a></li>
+          <li><a href="/#recursos">O que faz</a></li>
+          <li><a href="/painel-da-clinica/">O painel da clínica</a></li>
+          <li><a href="/precos/">Planos e preços</a></li>
+          <li><a href="/painel/">Já é cliente? Entrar no painel</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="rodape-tit">Conteúdo</p>
+        <ul>
+          <li><a href="/guias/">Guias</a></li>
+          <li><a href="/guias/ia-whatsapp-clinica-cfm/">IA e a resolução do CFM</a></li>
+          <li><a href="/guias/lgpd-whatsapp-recepcao/">LGPD no WhatsApp da clínica</a></li>
+          <li><a href="/material/clinica/">Apresentação para clínicas</a></li>
+          <li><a href="/#duvidas">Dúvidas</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="sr">Contato e legal</p>
+        <p class="rodape-tit">Segurança e legal</p>
+        <ul>
+          <li><a href="/#seguranca">Segurança</a></li>
+          <li><a href="/termos/2026-12-v18.html">Termos de Uso</a></li>
+          <li><a href="/privacidade.html">Política de Privacidade</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="rodape-tit">Contato</p>
+        <ul>
+          <li><a href="mailto:contato@rxsync.com.br">contato@rxsync.com.br</a></li>
+          <li><a href="/#contato">Pedir demonstração</a></li>
+          <li>Suporte de segunda a sexta, das 9h às 18h</li>
+        </ul>
+      </div>
+    </div>
+    <div class="rodape-base">
+      <span>© 2026 RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78 · contato@rxsync.com.br</span>
+      <span>Feita em Florianópolis/SC</span>
+    </div>
+  </div>
+</footer>
+<!-- /rodapé do site -->
 </body>
 </html>

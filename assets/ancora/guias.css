@@ -7,7 +7,7 @@
    ===================================================================================================== */
 :root {
   --guia-h1: var(--t-numero); --guia-h1-l: var(--l-numero); --guia-h2: var(--t-titulo); --guia-h2-l: var(--l-titulo); --guia-h3: var(--t-destaque); --guia-h3-l: var(--l-destaque);
-  --guia-texto: var(--t-bloco); --guia-texto-l: 28px; --guia-leitura: 680px; --guia-faixa: 1200px; --guia-indice: 220px; --guia-lateral: 260px;
+  --guia-texto: var(--t-bloco); --guia-texto-l: 28px; --guia-leitura: 680px; --guia-faixa: var(--wrap); --guia-indice: 220px; --guia-lateral: 260px;
 }
 @media (max-width: 767px) { :root { --guia-h1: var(--t-titulo); --guia-h1-l: var(--l-titulo); --guia-h2: var(--t-sub); --guia-h2-l: var(--l-sub); --guia-h3: var(--t-bloco); --guia-h3-l: var(--l-bloco); } }
 
@@ -18,9 +18,6 @@ h1, h2, h3 { font-family: var(--fonte); font-weight: 600; color: var(--texto); m
 p { margin: 0; }
 a { color: var(--primaria); text-underline-offset: 3px; }
 img { max-width: 100%; height: auto; display: block; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.pular { position: absolute; left: -9999px; top: var(--e-2); z-index: 20; padding: var(--e-3) var(--e-4); background: var(--fundo); color: var(--texto); border: 1px solid var(--borda-campo); border-radius: var(--r-botao); }
-.pular:focus { left: var(--e-2); }
 .ic { width: 20px; height: 20px; flex-shrink: 0; }
 :focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
 
@@ -29,44 +26,11 @@ img { max-width: 100%; height: auto; display: block; }
 .btn-prim { background: var(--primaria); color: var(--botao-texto); }
 .btn-prim:hover { background: var(--primaria-forte); }
 
-/* topo (o mesmo do site): marca, menu, "Já sou cliente" e "Começar grátis"; no celular, o menu abre com <details> */
-.topo { background: var(--fundo); border-bottom: 1px solid var(--borda); }
-.topo-faixa, .rodape-faixa { max-width: 1160px; margin: 0 auto; padding: 0 var(--e-4); }
-.topo-faixa { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); min-height: var(--barra-h); }
-.marca { display: inline-flex; align-items: center; gap: var(--e-2); min-height: var(--alvo); font-family: var(--fonte); font-weight: 600; font-size: var(--t-destaque); color: var(--texto); text-decoration: none; }
-.marca-ic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--r-botao); background: var(--primaria); color: var(--botao-texto); }
-.nav { display: none; gap: var(--e-1); }
-.nav a, .link-entrar { display: inline-flex; align-items: center; min-height: var(--alvo); padding: 0 var(--e-3); border-radius: var(--r-botao); color: var(--texto-2); font-size: var(--t-2); font-weight: 500; text-decoration: none; white-space: nowrap; }
-.nav a:hover, .link-entrar:hover { color: var(--texto); background: var(--superficie-2); }
-.topo-acoes { display: flex; align-items: center; gap: var(--e-2); }
-.link-entrar { display: none; }
-.topo-cta { min-height: var(--alvo); padding: 0 var(--e-4); font-size: var(--t-2); white-space: nowrap; }
-.menu-m > summary { display: grid; place-items: center; width: var(--alvo); height: var(--alvo); border-radius: var(--r-botao); color: var(--texto); cursor: pointer; list-style: none; }
-.menu-m > summary::-webkit-details-marker { display: none; }
-.menu-m[open] > summary { background: var(--primaria-suave); color: var(--primaria); }
-.menu-m-lista { position: absolute; left: 0; right: 0; top: var(--barra-h); z-index: 10; display: grid; padding: var(--e-2) var(--e-4) var(--e-4); background: var(--fundo); border-bottom: 1px solid var(--borda); box-shadow: var(--sombra-menu); }
-.menu-m-lista a { display: flex; align-items: center; min-height: var(--alvo); color: var(--texto); text-decoration: none; border-bottom: 1px solid var(--borda); }
-.topo { position: relative; }
-@media (max-width: 359px) { .topo-cta { display: none; } }
-/* Como na página inicial: o menu inteiro só a partir de 1280 px (abaixo disso, ele não cabe numa linha e fica no menu ☰). */
-@media (min-width: 1024px) { .link-entrar { display: inline-flex; } }
-@media (min-width: 1280px) { .nav { display: flex; } .nav a { padding: 0 9px; } .menu-m { display: none; } }
-
-/* rodapé (o mesmo do site) */
-.rodape { margin-top: var(--e-12); padding: var(--e-12) 0 var(--e-8); background: var(--superficie-2); border-top: 1px solid var(--borda); color: var(--texto-2); font-size: var(--t-2); line-height: 24px; }
-.rodape-grade { display: grid; gap: var(--e-8); }
-@media (min-width: 900px) { .rodape-grade { grid-template-columns: 1.4fr 1fr 1fr; } }
-.rodape-desc { margin-top: var(--e-3); max-width: 380px; }
-.rodape-tit { font-family: var(--fonte); font-size: var(--t-2); font-weight: 600; color: var(--texto); margin-bottom: var(--e-3); letter-spacing: 0; }
-.rodape ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e-1); }
-.rodape li a { display: inline-flex; align-items: center; min-height: var(--alvo); color: var(--texto-2); text-decoration: none; }
-.rodape li a:hover { color: var(--primaria); text-decoration: underline; }
-.rodape .link-rodape { display: inline-flex; align-items: center; min-height: var(--alvo); padding: 0; border: 0; background: none; font: inherit; color: var(--texto-2); cursor: pointer; text-align: left; }
-.rodape .link-rodape:hover { color: var(--primaria); text-decoration: underline; }
-.rodape-base { margin-top: var(--e-8); padding-top: var(--e-6); border-top: 1px solid var(--borda); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--e-3); font-size: var(--t-2); line-height: var(--l-2); }
+/* o topo e o rodapé (os mesmos do site): assets/ancora/institucional.css */
 
 /* ---------------------------------------------------------------- a página de guia */
-.guia, .guias-pagina { max-width: var(--guia-faixa); margin: 0 auto; padding: 0 var(--e-4); }
+.guia, .guias-pagina { max-width: var(--guia-faixa); margin: 0 auto; padding: 0 20px 72px; }
+@media (min-width: 640px) { .guia, .guias-pagina { padding: 0 32px 96px; } }
 .caminho ol { list-style: none; display: flex; flex-wrap: wrap; gap: var(--e-1); margin: var(--e-4) 0 0; padding: 0; font-size: var(--t-2); line-height: var(--l-2); color: var(--texto-2); }
 .caminho li + li::before { content: "›"; margin-right: var(--e-1); }
 .caminho a { display: inline-flex; align-items: center; min-height: var(--alvo); margin: calc((var(--alvo) - var(--l-2)) / -2) 0; }
@@ -76,12 +40,12 @@ img { max-width: 100%; height: auto; display: block; }
 .indice, .lateral { display: none; }
 @media (min-width: 1024px) {
   .guia-grade { grid-template-columns: var(--guia-indice) minmax(0, var(--guia-leitura)); }
-  .indice { display: block; position: sticky; top: var(--e-6); align-self: start; }
+  .indice { display: block; position: sticky; top: calc(var(--header-h) + var(--e-6)); align-self: start; }
   .indice-m { display: none; }
 }
 @media (min-width: 1200px) {
   .guia-grade { grid-template-columns: var(--guia-indice) minmax(0, var(--guia-leitura)) var(--guia-lateral); }
-  .lateral { display: block; position: sticky; top: var(--e-6); align-self: start; }
+  .lateral { display: block; position: sticky; top: calc(var(--header-h) + var(--e-6)); align-self: start; }
 }
 .indice-tit { font-size: var(--t-2); line-height: var(--l-2); font-weight: 600; color: var(--texto); margin-bottom: var(--e-2); }
 .indice ol, .indice-m ol { list-style: none; margin: 0; padding: 0; }
@@ -98,7 +62,7 @@ img { max-width: 100%; height: auto; display: block; }
 .leitura > p, .leitura > ul, .leitura > ol { margin-top: var(--e-5); }
 .leitura ul, .leitura ol { padding-left: var(--e-6); }
 .leitura li + li { margin-top: var(--e-2); }
-.leitura h2 { margin-top: var(--e-12); font-size: var(--guia-h2); line-height: var(--guia-h2-l); scroll-margin-top: var(--e-4); }
+.leitura h2 { margin-top: var(--e-12); font-size: var(--guia-h2); line-height: var(--guia-h2-l); scroll-margin-top: var(--e-6); }
 .leitura h3 { margin-top: var(--e-8); font-size: var(--guia-h3); line-height: var(--guia-h3-l); }
 .leitura strong { font-weight: 600; }
 .cartao-lateral { padding: var(--e-5); border: 1px solid var(--borda); border-radius: var(--r-cartao); font-size: var(--t-2); line-height: var(--l-2); color: var(--texto-2); }
@@ -160,7 +124,7 @@ img { max-width: 100%; height: auto; display: block; }
 .temas ul { list-style: none; display: flex; flex-wrap: wrap; gap: var(--e-2); margin: var(--e-5) 0 0; padding: 0; }
 .temas a { display: inline-flex; align-items: center; min-height: var(--alvo); padding: 0 var(--e-4); border: 1px solid var(--borda-campo); border-radius: var(--r-capsula); color: var(--texto); text-decoration: none; font-size: var(--t-2); font-weight: 500; }
 .temas a:hover { border-color: var(--primaria); color: var(--primaria); }
-.tema { margin-top: var(--e-10); scroll-margin-top: var(--e-4); }
+.tema { margin-top: var(--e-10); scroll-margin-top: var(--e-6); }
 .tema h2 { font-size: var(--guia-h2); line-height: var(--guia-h2-l); }
 @media (min-width: 768px) { .tema .cartoes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1100px) { .tema .cartoes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
