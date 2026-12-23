@@ -82,7 +82,7 @@ function hojeRender() {
   const ind = HOJE.ind, a = ind && ind.atual;
   const numeros = el('div', { class: 'bloco', id: 'hojeNumeros' }, el('h2', { text: 'Últimos 30 dias' }), !ind ? el('div', { class: 'cartao' }, esqueleto()) : ind.erro ? hojeNaoCarregou(null, 'Os números não carregaram agora.') :
     el('div', { class: 'numeros' }, indicador('Conversas', fmtNum(a.conversas), 'pessoas que falaram com a assistente'), indicador('Marcadas pela assistente', fmtNum(a.agendadas_ia), 'consultas sem trabalho da equipe'),
-      indicador('Confirmaram presença', a.com_lembrete ? a.presenca_confirmada + ' de ' + a.com_lembrete : '—', 'responderam ao lembrete')),
+      indicador('Confirmaram presença', a.com_lembrete ? [a.presenca_confirmada, ' de ' + a.com_lembrete] : '—', 'responderam ao lembrete')),
     el('div', { class: 'pilha' }, btn('Ver resultados', () => ir('resultados'), 'sec', 'grafico')));
   const colLado = [numeros, sem('assistente_dono') && !HOJE.semGestaoFechado && ehDono() ? el('div', { class: 'cartao pad bloco' }, el('p', { class: 'tit-bloco' }, el('span', { class: 'selo-plano', text: 'Gestão' }), 'Assistente de gestão no WhatsApp'),
     el('p', { class: 'mudo', text: 'Pergunte sobre a agenda e peça mudanças pelo seu WhatsApp, sem abrir o painel, e receba o resumo do dia. Faz parte do plano Gestão. Pelo painel, o assistente já está no seu plano, no balão do canto.' }),
@@ -135,7 +135,7 @@ function chamadoLinha(ch) {
       el('div', { class: 'linha-botoes' }, d ? el('a', { class: 'btn sec', href: zap(d), target: '_blank', rel: 'noopener' }, icone('zap', 'p'), 'Abrir no WhatsApp') : null, resolver)));
 }
 function indicador(rot, val, fonte, varia) {
-  return el('div', { class: 'indicador' }, el('div', { class: 'rot', text: rot }), el('div', { class: 'val num', text: val }), varia ? el('div', { class: 'var ' + (varia.bom === true ? 'bom' : varia.bom === false ? 'ruim' : ''), text: varia.txt }) : null,
+  return el('div', { class: 'indicador' }, el('div', { class: 'rot', text: rot }), el('div', { class: 'val num' }, Array.isArray(val) ? [val[0], el('small', { text: val[1] })] : val), varia ? el('div', { class: 'var ' + (varia.bom === true ? 'bom' : varia.bom === false ? 'ruim' : ''), text: varia.txt }) : null,
     fonte ? el('div', { class: 'fonte', text: fonte }) : null);
 }
 
@@ -177,7 +177,7 @@ function resultadosCarregar() {
       indicador('Marcadas pela equipe', fmtNum(a.agendadas_manual), 'lançadas no painel', resDelta(a.agendadas_manual, ant('agendadas_manual'))),
       indicador('Taxa de agendamento', a.taxa_agendamento == null ? '—' : String(a.taxa_agendamento).replace('.', ',') + '%', 'consultas da assistente ÷ conversas', resDelta(a.taxa_agendamento, ant('taxa_agendamento'))),
       indicador('Tempo da 1ª resposta', resTempo(a.tempo_resposta_seg), 'média no período', resDelta(a.tempo_resposta_seg, ant('tempo_resposta_seg'), true)),
-      indicador('Confirmaram presença', a.com_lembrete ? a.presenca_confirmada + ' de ' + a.com_lembrete : '—', 'consultas que receberam lembrete', resDelta(pct(a.presenca_confirmada, a.com_lembrete), p ? pct(p.presenca_confirmada, p.com_lembrete) : null)),
+      indicador('Confirmaram presença', a.com_lembrete ? [a.presenca_confirmada, ' de ' + a.com_lembrete] : '—', 'consultas que receberam lembrete', resDelta(pct(a.presenca_confirmada, a.com_lembrete), p ? pct(p.presenca_confirmada, p.com_lembrete) : null)),
       indicador('Cancelamentos', fmtNum(a.canceladas), 'consultas canceladas no período', resDelta(a.canceladas, ant('canceladas'), true))];
     // S4 (rxsync-sistema sql/075): a taxa de faltas, só entre as consultas com "Chegou" ou "Faltou" marcado pela equipe.
     if (a.faltaram != null) nums.push(indicador('Taxa de faltas', a.taxa_faltas == null ? '—' : String(a.taxa_faltas).replace('.', ',') + '%',

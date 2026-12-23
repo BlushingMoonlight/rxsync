@@ -571,12 +571,15 @@ function calGrade(dias) {
     gv.filter(g => g.dia === d.getUTCDay()).forEach(g => { const b = el('div', { class: 'livre' }); b.style.top = px(hm(g.inicio)); b.style.height = ((hm(g.fim) - hm(g.inicio)) / 60 * PX) + 'px'; col.append(b); });
     for (let m = ini; m < fim; m += 60) { const ln = el('div', { class: 'lh' }); ln.style.top = px(m); col.append(ln); }
     calFaixas(AG.cal.filter(a => chaveIso(a.inicio) === chave(d)).sort((x, y) => new Date(x.inicio) - new Date(y.inicio))).forEach(x => {
-      const a = x.a, bq = ehBloqueio(a);
+      const a = x.a, bq = ehBloqueio(a); let alto;
       // Arrastar para remarcar (DEC-363): só a consulta futura, no computador e no iPad; o bloqueio não arrasta.
       const b = el('button', { type: 'button', class: 'cal-ev' + (bq ? ' bloq' : a.criado_por === 'ia' ? '' : ' equipe'), onclick: () => { if (Date.now() - ARR.fim > 400) consultaAbrir(a); },
         onpointerdown: bq ? null : e => arrPegar(e, a, b), ontouchmove: e => { if (ARR.s) e.preventDefault(); } },
-        el('b', { text: hhmm(x.s) + ' ' + (bq ? 'Bloqueado' : a.nome_paciente) }), a.servico && !bq ? el('span', { text: a.servico }) : null);
-      b.style.top = px(Math.max(x.s, ini)); b.style.height = Math.max((Math.min(x.e, fim) - Math.max(x.s, ini)) / 60 * PX - 2, 22) + 'px';
+        // na coluna estreita (a semana no iPad), a hora sai do cartão: a régua da esquerda já a mostra, e o nome cabe
+        el('b', {}, el('i', { class: 'hr', text: hhmm(x.s) + ' ' }), bq ? 'Bloqueado' : a.nome_paciente), a.servico && !bq ? el('span', { text: a.servico }) : null);
+      b.title = hhmm(x.s) + ' ' + (bq ? 'Bloqueado' : a.nome_paciente);
+      b.style.top = px(Math.max(x.s, ini)); b.style.height = (alto = Math.max((Math.min(x.e, fim) - Math.max(x.s, ini)) / 60 * PX - 2, 22)) + 'px';
+      if (alto < 38) b.classList.add('curta');   // só cabe uma linha: o serviço sairia cortado ao meio
       b.style.left = (x.lane / x.n * 100) + '%'; b.style.width = (100 / x.n - 1) + '%';
       col.append(b);
     });
