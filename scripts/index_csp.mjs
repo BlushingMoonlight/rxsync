@@ -5,8 +5,7 @@
 //   3. os botões: o menu do celular, as abas e as respostas das Dúvidas, mensal e anual, "Falar com a equipe" e
 //      "Peça uma demonstração" (levam ao formulário), o "Testar grátis" da calculadora e o "Começar" dos planos (levam
 //      à contratação, com o plano e o ciclo);
-//   4. o teste ao vivo (começar, mandar uma mensagem, marcar uma consulta só na conversa, sem a agenda de exemplo
-//      que saiu em 10/11/2026) e o formulário de demonstração;
+//   4. o teste ao vivo (a primeira mensagem, o contato, a resposta e a consulta marcada na conversa) e o formulário de demonstração;
 //   5. o chat da Maria: abre ao toque (no botão e no "Pergunte no chat") e sozinho com ?suporte=1; o Chatwoot nunca
 //      carrega (saiu do site no passo 16, rxsync-sistema DEC-288);
 //   em todos, nenhum bloqueio da regra.
@@ -17,7 +16,7 @@ const { ok, semBloqueio, falhas } = conferidor();
 let mensagens = 0;
 const responder = caminho => {
   // O que o workflow 40 devolve desde 10/11/2026: sem a agenda de exemplo (ela fica só no servidor, para a IA).
-  if (caminho === 'mini-teste-iniciar') return { ok: true, sessao: 's'.repeat(32), restantes: 5, clinica: 'Clínica Teste', especialidade: 'Pediatria' };
+  if (caminho === 'mini-teste-iniciar') return { ok: true, sessao: 's'.repeat(32), restantes: 5, clinica: 'Clínica Vila Modelo', especialidade: 'clínica de exemplo' };
   if (caminho === 'mini-teste-mensagem') return ++mensagens === 1 ? { ok: true, resposta: 'Olá! Posso ajudar a marcar uma consulta.', restantes: 4 }
     : { ok: true, resposta: 'Pronto, Maria! Consulta marcada para terça às 10h.', restantes: 3, agendamento: { dia: 'd1', hora: '10:00', prof: 0, paciente: 'Maria', servico: 'Consulta' }, novo_agendamento: true };
   if (caminho === 'formulario-site') return { ok: true };
@@ -72,27 +71,16 @@ ok(page.url() === antesUrl, '"Peça uma demonstração" leva ao formulário sem 
 await semBloqueio(page, 'Dúvidas, planos e os botões do formulário');
 
 // 4. O teste ao vivo
-await page.selectOption('#mt_especialidade', { index: 1 });
-await page.fill('#mt_clinica', 'Clínica Teste'); await page.fill('#mt_profissionais', 'Dra. Teste'); await page.fill('#mt_telefone', '41999990000');
-ok(!(await page.isChecked('#mt_aceite_whatsapp')), 'teste ao vivo: a caixa do WhatsApp vem desmarcada (DEC-259)');
-await page.check('#mt_aceite_whatsapp');
-await page.locator('#mtForm button[type="submit"], #mtBtn').first().click();
-// No Safari do Playwright, às vezes o toque não chega ao formulário (o botão nem passa a "Preparando…"): toca de novo, uma vez.
-if (!await page.locator('#mtTeste').isVisible() && !await page.locator('#mtBtn').isDisabled()) {
-  await page.locator('#mtTeste').waitFor({ state: 'visible', timeout: 4000 }).catch(() => page.locator('#mtBtn').click());
-}
-await page.locator('#mtTeste').waitFor({ state: 'visible' });
+// (o fluxo inteiro, nos três tamanhos: scripts/teste_ao_vivo.mjs; aqui, a regra de segurança e o que vai ao n8n)
 await page.fill('#mtTexto', 'Quero marcar uma consulta'); await page.click('#mtEnv');
+await page.locator('#mtContato').waitFor();
+ok(!(await page.isChecked('#mt_aceite_whatsapp')) && !chamadas.some(c => c.caminho.startsWith('mini-teste')), 'teste ao vivo: a caixa do WhatsApp vem desmarcada, e nada sai antes do contato (DEC-259, DEC-475)');
+await page.fill('#mt_nome', 'Maria Teste'); await page.fill('#mt_telefone', '41991230000'); await page.check('#mt_aceite_whatsapp');
+await page.click('#mtBtn');
 await page.getByText('Olá! Posso ajudar a marcar uma consulta.').waitFor();
 ok(chamadas.some(c => c.caminho === 'mini-teste-mensagem'), 'o teste ao vivo começa e responde (n8n simulado)');
-await page.fill('#mtTexto', 'Pode ser terça às 10h, meu nome é Maria'); await page.click('#mtEnv');
+await page.fill('#mtTexto', 'Pode ser terça às 10h'); await page.click('#mtEnv');
 await page.getByText('Pronto, Maria! Consulta marcada para terça às 10h.').waitFor();
-ok(await page.locator('.mt-agenda, #mtGrade, #mtToast').count() === 0 && await page.locator('.mt-msgs .b-sis').filter({ hasText: 'agenda' }).count() === 0,
-  'o teste ao vivo marca a consulta só na conversa: sem a agenda de exemplo nem o aviso "na agenda"');
-const conversa = await page.evaluate(() => { const c = document.querySelector('.mt-card').getBoundingClientRect(), m = document.getElementById('mtMsgs').getBoundingClientRect();
-  return { cartao: c.width, conversa: m.width, alto: m.height, tela: innerWidth }; });
-ok(conversa.conversa >= conversa.cartao - 2 && conversa.cartao <= 762 && conversa.alto >= 320 && conversa.cartao <= conversa.tela,
-  `a conversa ocupa o cartão (${Math.round(conversa.conversa)} de ${Math.round(conversa.cartao)} px, ${Math.round(conversa.alto)} px de altura)`);
 await semBloqueio(page, 'o teste ao vivo');
 // O formulário de demonstração
 await page.fill('#nome', 'Maria Teste'); await page.fill('#clinica', 'Clínica Teste'); await page.fill('#email', 'maria@exemplo.test'); await page.fill('#telefone', '41999990000');
