@@ -1,0 +1,121 @@
+/* O material de vendas da RXSync: um documento A4 em pé (794 × 1123 px na tela, 210 × 297 mm no PDF), só com as cores e os
+   tamanhos do assets/ancora/tokens.css. Corpo de 14 px (10,5 pt), títulos de 28 px (21 pt), tabelas de 12 px (9 pt).
+   Grade de 12 colunas com margem de 64 px. No celular, a página do site vira uma coluna só; no PDF, cada folha tem a altura
+   fixa, e o scripts/material_pdf.mjs acusa o que não couber ou a folha meio vazia. */
+@page { size: 794px 1123px; margin: 0; }
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--superficie-2); color: var(--texto); font-family: var(--fonte); font-size: var(--t-2); line-height: var(--l-2); font-variant-numeric: tabular-nums; }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+p { text-wrap: pretty; }
+a { color: var(--primaria); text-underline-offset: 2px; }
+a:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+
+.barra { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); max-width: 794px; margin: 0 auto; padding: var(--e-3) var(--e-4) 0; }
+.barra p { color: var(--texto-2); }
+.barra a { display: inline-flex; align-items: center; min-height: var(--alvo); padding: 0 var(--e-4); border: 1px solid var(--borda-campo); border-radius: var(--r-botao); background: var(--superficie); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.pilha { display: flex; flex-direction: column; gap: var(--e-6); max-width: 794px; margin: 0 auto; padding: var(--e-4) 0; }
+.pagina { display: flex; flex-direction: column; gap: 14px; min-height: 1123px; padding: 40px 64px 32px; background: var(--fundo); border: 1px solid var(--borda); }
+
+/* O cabeçalho e o rodapé discretos */
+.topo, .rodape { display: flex; justify-content: space-between; gap: var(--e-4); color: var(--texto-2); font-size: var(--t-peq); line-height: var(--l-peq); }
+.topo { padding-bottom: var(--e-2); border-bottom: 1px solid var(--borda); }
+.topo span:first-child { color: var(--primaria); font-weight: 600; }
+.rodape { margin-top: auto; padding-top: var(--e-2); border-top: 1px solid var(--borda); }
+
+h2 { margin-top: var(--e-2); font-size: var(--t-titulo); line-height: var(--l-titulo); font-weight: 600; letter-spacing: var(--ls-titulo); text-wrap: balance; }
+h2 .num { margin-right: var(--e-3); color: var(--primaria); }
+h2.sub { margin: var(--e-1) 0; font-size: var(--t-destaque); line-height: var(--l-destaque); }
+h3 { margin-bottom: var(--e-1); font-size: var(--t-corpo); line-height: var(--l-corpo); font-weight: 600; }
+.intro { color: var(--texto-2); }
+.fonte { color: var(--texto-2); font-size: var(--t-peq); line-height: var(--l-peq); }
+.notas { display: grid; gap: 2px; padding-left: var(--e-4); list-style: decimal; }
+.aviso { padding: var(--e-2) var(--e-3); border-left: 3px solid var(--primaria); background: var(--superficie-2); }
+.lista { display: grid; gap: var(--e-1); }
+.lista li { position: relative; padding-left: var(--e-4); }
+.lista li::before { content: ''; position: absolute; left: 2px; top: 9px; width: 6px; height: 1px; background: var(--primaria); }
+
+/* A grade de 12 colunas */
+.grade { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--e-6); row-gap: var(--e-4); }
+.c4 { grid-column: span 4; }
+.c6 { grid-column: span 6; }
+
+table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: var(--t-peq); line-height: var(--l-peq); }
+caption { padding-bottom: var(--e-1); text-align: left; font-size: var(--t-corpo); line-height: var(--l-corpo); font-weight: 600; }
+th, td { padding: 5px var(--e-3) 5px 0; border-bottom: 1px solid var(--borda-suave); text-align: left; vertical-align: top; }
+thead th { border-bottom: 1px solid var(--primaria); color: var(--primaria); font-weight: 600; }
+tbody th { font-weight: 600; }
+td { color: var(--texto-2); }
+.l1 { width: 8.33%; } .l2 { width: 16.66%; } .l3 { width: 25%; } .l4 { width: 33.33%; } .l5 { width: 41.66%; } .l6 { width: 50%; } .l7 { width: 58.33%; } .l8 { width: 66.66%; } .l9 { width: 75%; }
+.planos tbody th { font-weight: 500; }
+.planos td { color: var(--texto); }
+.nao { color: var(--texto-2); }
+
+figure { display: flex; flex-direction: column; gap: var(--e-2); }
+figure img { display: block; width: 100%; height: auto; border: 1px solid var(--borda); border-radius: var(--r-botao); }
+figcaption { color: var(--texto-2); font-size: var(--t-peq); line-height: var(--l-peq); }
+
+/* O diagrama do caminho da mensagem */
+.diagrama { display: block; width: 100%; height: auto; font-size: var(--t-peq); }
+.diagrama text { fill: var(--texto); text-anchor: middle; }
+.diagrama .cab { font-weight: 600; fill: var(--primaria); }
+.diagrama .raia { fill: var(--superficie-2); }
+.diagrama .cx { fill: var(--superficie); stroke: var(--borda-campo); }
+.diagrama .dec { fill: var(--primaria-suave); stroke: var(--primaria); }
+.diagrama .seta { fill: none; stroke: var(--texto-2); stroke-width: 1.25; }
+.diagrama .ponta { fill: var(--texto-2); }
+
+/* A capa */
+.capa { padding-top: 64px; padding-bottom: 0; }
+.marca { display: flex; align-items: center; gap: var(--e-3); font-size: var(--t-destaque); line-height: var(--l-destaque); font-weight: 600; }
+.marca-ic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--r-botao); background: var(--primaria); color: var(--botao-texto); }
+.marca-ic .ic { width: 22px; height: 22px; }
+.capa-titulo { display: grid; gap: var(--e-5); max-width: 540px; margin: auto 0; }
+.capa-titulo p:last-child { font-size: var(--t-corpo); line-height: var(--l-corpo); color: var(--texto-2); }
+.tipo { color: var(--primaria); font-weight: 600; }
+h1 { font-size: var(--t-numero); line-height: var(--l-numero); font-weight: 600; letter-spacing: var(--ls-titulo); }
+.capa-dados { margin: 0 -64px; padding: var(--e-10) 64px; background: var(--primaria); color: var(--botao-texto); }
+.capa-dados dl { display: grid; grid-template-columns: 5fr 3fr 4fr; gap: var(--e-6); }
+.capa-dados dt { margin-bottom: var(--e-1); font-size: var(--t-peq); line-height: var(--l-peq); }
+.capa-dados dd { font-weight: 500; }
+
+.sumario { display: grid; }
+.sumario a { display: grid; grid-template-columns: 32px minmax(0, 1fr) 32px; padding: 7px 0; border-bottom: 1px solid var(--borda-suave); color: var(--texto); text-decoration: none; }
+.sumario .n { color: var(--primaria); font-weight: 600; }
+.sumario .pg { text-align: right; }
+
+.perguntas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-4) var(--e-6); }
+.perguntas h3 { font-size: var(--t-2); line-height: var(--l-2); }
+.perguntas p { color: var(--texto-2); }
+.chamada { display: inline-flex; align-items: center; min-height: var(--alvo); padding: 0 var(--e-5); border-radius: var(--r-botao); background: var(--primaria); color: var(--botao-texto); font-weight: 600; text-decoration: none; }
+
+/* No celular: uma coluna; as tabelas viram blocos, e o diagrama rola dentro do próprio quadro */
+@media screen and (max-width: 793px) {
+  .pagina { min-height: 0; padding: var(--e-6) var(--e-4); border-width: 1px 0; }
+  .rodape { margin-top: var(--e-2); }
+  .c4, .c6 { grid-column: 1 / -1; }
+  /* cada linha da tabela vira um bloco, com o nome da coluna antes do valor; a dos planos cabe inteira */
+  table:not(.planos), table:not(.planos) :is(caption, tbody, tr, th, td) { display: block; width: auto; }
+  table:not(.planos) :is(thead, colgroup) { display: none; }
+  table:not(.planos) { font-size: var(--t-2); line-height: var(--l-2); }
+  table:not(.planos) tr { padding: var(--e-2) 0; border-bottom: 1px solid var(--borda); }
+  table:not(.planos) :is(th, td) { padding: 0; border: 0; }
+  table:not(.planos, .ficha, .falas) td:nth-child(n + 3)::before { content: attr(data-r) ': '; color: var(--texto); font-weight: 500; }
+  .planos .l6 { width: 40%; }
+  .planos .l2 { width: 20%; }
+  .planos :is(th, td) { padding-right: var(--e-1); }
+  .rolar:has(.diagrama) { overflow-x: auto; }
+  .rolar .diagrama { width: 666px; }
+  .rolar:has(.diagrama) + figcaption::after { content: ' Arraste para o lado para ver inteiro.'; }
+  .perguntas, .capa-dados dl { grid-template-columns: minmax(0, 1fr); }
+  .capa-titulo { margin: var(--e-12) 0; }
+  .capa-dados { margin: 0 calc(-1 * var(--e-4)); padding: var(--e-6) var(--e-4); }
+  .sumario a { padding: var(--e-3) 0; }
+}
+@media print {
+  body { background: var(--fundo); }
+  .barra { display: none; }
+  .pilha { display: block; max-width: none; padding: 0; }
+  .pagina { width: 794px; height: 1123px; min-height: 0; overflow: hidden; border: 0; break-after: page; break-inside: avoid; }
+  .pagina:last-child { break-after: auto; }
+}

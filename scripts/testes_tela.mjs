@@ -8,6 +8,7 @@ const PASTA = path.dirname(fileURLToPath(import.meta.url));
 // Ferramentas (não são testes): o servidor simulado, as regras de segurança (e o que os testes delas fazem igual), a montagem da Central e as conferências (o SEO, a velocidade e as capturas da Central rodam na Action "SEO e velocidade"; o teste do enxugar roda no verificar_site.mjs, e a conferência dele pelo esbuild, no job leve do conferir.yml).
 const FERRAMENTAS = ['painel_prints.mjs', 'prancheta_fotos.mjs', 'central_simulado.mjs', 'guias_montar.mjs', 'central_csp.mjs', 'csp_comum.mjs', 'central_montar.mjs', 'painel_montar.mjs', 'csp.mjs', 'verificar_site.mjs', 'testes_tela.mjs', 'caminhos_conferir.mjs', 'seo.mjs', 'seo_velocidade.mjs', 'central_capturas.mjs', 'painel_enxugar.mjs', 'painel_esbuild.mjs', 'indexnow.mjs', 'indexnow_teste.mjs'];
 const SEM_FOTOS = ['central_telas.mjs'];
+FERRAMENTAS.push('material_pdf.mjs', 'material_prints.mjs');   // o material de vendas: o PDF (na Action própria) e as fotos do painel
 const testes = fs.readdirSync(PASTA).filter(f => f.endsWith('.mjs') && !FERRAMENTAS.includes(f) && f.startsWith(process.argv[2] || '')).sort();
 const rodar = f => new Promise(ok => {
   const inicio = Date.now(); let saida = '';
