@@ -310,7 +310,7 @@ select.entrada { background-image: linear-gradient(45deg, transparent 50%, curre
 .cal-ev b i { font-style: normal; }
 .cal-ev.curta span { display: none; }
 .cal-col { container-type: inline-size; }
-@container (max-width: 116px) { .cal-ev { padding: 2px 4px; } .cal-ev b i { display: none; } }
+@container (max-width:116px) { .cal-ev { padding: 2px 4px; } .cal-ev b i { display: none; } }
 #arrDica { margin: 0; padding: var(--e-2) var(--e-3); max-width: none; }
 .cal-ev span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--texto-2); }
 .cal-mes { display: grid; grid-template-columns: repeat(7, 1fr); }
