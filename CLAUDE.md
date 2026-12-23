@@ -81,7 +81,7 @@ navegador, celular 390 e iPad 820 e 1024 px sem rolar para o lado, contraste de 
   vem para cá.
 - Material de vendas: `material/clinica/` (noindex, fora do sitemap, sem JavaScript), um documento institucional em A4, de
   12 a 16 páginas, só com os tokens. Cada página termina com as fontes: mudou o site, os Termos ou a Política, confira a
-  página que os cita. As telas saem do `node scripts/material_prints.mjs`, e o PDF, do `node scripts/material_pdf.mjs
+  página que os cita (a versão dos Termos fica só no `data-versao-termos` da página 2). As telas saem do `node scripts/material_prints.mjs`, e o PDF, do `node scripts/material_pdf.mjs
   --saida=pasta --capturas=pasta`, que recusa texto cortado, folha meio vazia e sumário errado; ele nunca entra no repositório: a Action "Material de vendas" o põe no Release `material-de-vendas`, no Merge.
   Sem preço (só o endereço do site), e só o que o site já afirma.
 - Ao mudar `privacidade.html` ou `termos/`, atualize a versão e a data no próprio documento. Versão nova dos Termos:

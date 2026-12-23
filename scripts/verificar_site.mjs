@@ -492,6 +492,7 @@ let avisosTermos = 0;
       const s = fs.readFileSync(f, 'utf8').replace(/<li><strong>\d{4}-\d{2}-v\d+<\/strong>[\s\S]*?<\/li>/g, '');
       const citadas = new Set([...s.matchAll(/termos\/(\d{4}-\d{2}-v\d+)\.html/g)].map(m => m[1]));
       for (const m of s.matchAll(/\b(?:VERSAO|VERSAO_TERMOS|TERMOS_ASAAS)\s*=\s*["'](\d{4}-\d{2}-v\d+)["']/g)) citadas.add(m[1]);
+      for (const m of s.matchAll(/data-versao-termos>(\d{4}-\d{2}-v\d+)</g)) citadas.add(m[1]);   // a apresentação para clínicas (material/)
       for (const v of citadas) if (v !== vigente) { avisosTermos++; console.log(`::warning title=Termos::${f} cita os Termos ${v}, mas a versão mais nova é ${vigente} (rxsync-sistema#103).`); }
     }
   }
