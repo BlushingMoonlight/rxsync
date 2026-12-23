@@ -200,6 +200,9 @@ button.etq { border: 1px solid currentColor; min-height: var(--alvo); padding: 0
 .aviso.atencao { background: var(--atencao-fundo); color: var(--atencao-texto); }
 .aviso.perigo { background: var(--perigo-fundo); color: var(--perigo-texto); }
 .aviso strong { font-weight: 600; }
+.como-chamar { margin: var(--e-3) 0 0; }
+.como-chamar strong { font-weight: 600; }
+.como-chamar p { margin: var(--e-1) 0 0; }
 .aviso .link { min-height: 0; padding: 10px 0; margin: -10px 0; }   /* o alvo de 44 px sem abrir as linhas do texto */
 
 /* ---------------------------------------------------------------- campos (salvam ao sair) */
