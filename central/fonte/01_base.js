@@ -199,6 +199,14 @@ function pedirAcao(acao, d, op) {
     const ins = {}; const erro = el('p', { class: 'erro', role: 'alert' });
     const corpoCampos = campos.map(f => {
       let i; const id = 'c-' + f.k;
+      if (f.radio) {
+        // Uma escolha entre poucas, todas à vista (os motivos e quem faz, em Leads): o value é o da marcada.
+        const ops = f.radio.map(([v, t]) => el('label', {}, el('input', { type: 'radio', name: id, value: v, checked: f.valor === v }), t));
+        i = el('div', { class: 'opcoes', id, role: 'radiogroup', 'aria-label': f.rot, tabindex: '-1' }, ops);
+        Object.defineProperty(i, 'value', { get: () => (i.querySelector('input:checked') || { value: '' }).value });
+        ins[f.k] = i;
+        return el('div', { class: 'campo' }, el('span', { class: 'rot', text: f.rot }), i, f.ajuda ? el('span', { class: 'ajuda', text: f.ajuda }) : null);
+      }
       if (f.opcoes) i = el('select', { class: 'entrada', id }, f.opcoes.map(([v, t]) => el('option', { value: v, text: t, selected: String(f.valor == null ? '' : f.valor) === v })));
       else if (f.longo) i = el('textarea', { class: 'entrada', id, rows: '3', maxlength: String(f.max || 600), autocomplete: 'off', value: f.valor || '' });
       else i = el('input', { class: 'entrada', id, type: f.tipo || 'text', inputmode: f.inputmode, autocomplete: 'off', spellcheck: 'false', value: f.valor == null ? null : String(f.valor), min: f.min, max: f.max, placeholder: f.ph });
