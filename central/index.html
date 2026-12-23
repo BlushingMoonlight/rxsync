@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Vbcfr9YzzhAZEhRlP753Fh/DZlkpFelgRTjZ3C3f9qM='; style-src 'sha256-6F/koxDO/+QrouehgPegAZZM3rt0VTQGtlwaO1dgpeY='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LtztZ0h3NiP0JoKS4k8mnX1CgA6ECUC4RolLClsCTxw='; style-src 'sha256-blw+4RWzw5M6rh/RDWWU29xxJsXp35mZ5OK0unTXMOc='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -235,6 +235,7 @@ p { margin: 0 0 var(--e-3); }
 .cartao > .cab { display: flex; align-items: center; gap: var(--e-3); flex-wrap: wrap; padding: var(--e-4) var(--e-4) var(--e-3); }
 .cartao > .cab h2 { flex: 1 1 auto; min-width: 0; }
 .cartao > .corpo { padding: 0 var(--e-4) var(--e-4); }
+.cartao > .corpo:first-child { padding-top: var(--e-4); }   /* sem título, o conteúdo não encosta na borda de cima (o nome na ficha) */
 .cartao > .lista:last-child > li:last-child .linha { border-radius: 0 0 var(--r-cartao) var(--r-cartao); }
 .pilha { display: grid; gap: var(--e-4); grid-template-columns: minmax(0, 1fr); }
 .grade-2 { display: grid; gap: var(--e-4); grid-template-columns: minmax(0, 1fr); }
@@ -257,7 +258,7 @@ p { margin: 0 0 var(--e-3); }
 .etq.perigo { background: var(--perigo-fundo); color: var(--perigo-texto); } .etq.info { background: var(--superficie-2); color: var(--texto); }
 .etqs { display: flex; gap: var(--e-2); flex-wrap: wrap; }
 /* botões */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--e-2); min-height: var(--alvo); padding: 0 var(--e-4); border-radius: var(--r-botao); border: 1px solid transparent; font-weight: 600; font-size: var(--t-2); cursor: pointer; text-align: center; transition: background-color var(--mov-rapido); transition-timing-function: var(--ease); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--e-2); min-height: var(--alvo); padding: 0 var(--e-4); border-radius: var(--r-botao); border: 1px solid transparent; font-weight: 600; font-size: var(--t-2); cursor: pointer; text-align: center; text-decoration: none; transition: background-color var(--mov-rapido); transition-timing-function: var(--ease); }
 .btn.pri { background: var(--primaria); color: var(--botao-texto); } .btn.pri:hover { background: var(--primaria-forte); }
 .btn.sec { background: var(--superficie); color: var(--texto); border-color: var(--borda-campo); } .btn.sec:hover { background: var(--superficie-2); }
 .btn.fant { background: none; color: var(--primaria); padding: 0 var(--e-2); } .btn.fant:hover { background: var(--borda-suave); }
@@ -441,6 +442,52 @@ table.ad td.depois { font-weight: 600; color: var(--texto); }
 .menu-acoes .separador { border-top: 1px solid var(--borda); margin: var(--e-2) 0; }
 .linha.cli.sel { cursor: pointer; }
 .linha.cli.sel input { width: 22px; height: 22px; flex: none; accent-color: var(--primaria); }
+
+/* No celular, o fim da tela rola até passar do balão do assistente, para ele não cobrir o último botão (pente fino de
+   23/12/2026, item 16b: "Encerrar o lead"). Do iPad em diante, a folga está no estilo_assistente.css. */
+@media (max-width: 767px) { .casca.com-balao .conteudo { padding-bottom: calc(var(--barra-h) + var(--alvo-principal) + var(--e-10) + env(safe-area-inset-bottom, 0px)); } }
+
+/* Leads como CRM (08_leads_crm.js; rxsync-sistema DEC-458 a DEC-460): as três visões, a próxima ação, as etapas e a conta */
+.visoes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-1); padding: var(--e-1); background: var(--superficie-2); border: 1px solid var(--borda); border-radius: var(--r-cartao); width: 100%; max-width: 480px; }
+.visoes button { min-height: var(--alvo); padding: 0 var(--e-1); border: 1px solid transparent; border-radius: var(--r-botao); background: none; color: var(--texto-2); font-size: var(--t-2); font-weight: 600; cursor: pointer; white-space: nowrap; }
+.visoes button[aria-pressed="true"] { background: var(--superficie); border-color: var(--borda-campo); color: var(--texto); }
+.visoes .n { font-weight: 500; }
+/* Os blocos da pessoa em duas colunas: o último, quando sobra sozinho na linha, ocupa a linha toda (sem vão ao lado) */
+@media (min-width: 900px) { .crm-blocos > .cartao:last-child:nth-child(odd) { grid-column: 1 / -1; } .crm-blocos > .cartao { align-self: stretch; } }
+.crm-filtros { display: grid; gap: var(--e-2); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.crm-filtros > input { grid-column: 1 / -1; }
+.crm-filtros select { font-size: var(--t-2); text-overflow: ellipsis; }
+@media (min-width: 768px) { .crm-filtros { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); } .crm-filtros > input { grid-column: auto; } .crm-filtros.so-busca { grid-template-columns: minmax(0, 480px); } }
+.item-lead { display: grid; gap: var(--e-2); padding: var(--e-3) var(--e-4); }
+.item-lead > .abre-lead { background: none; border: 0; padding: 0; text-align: left; color: inherit; cursor: pointer; min-height: var(--alvo); }
+.item-lead .t1, .item-lead .t2 { display: block; overflow-wrap: anywhere; } .item-lead .t1 { font-weight: 600; } .item-lead .t2 { font-size: var(--t-2); color: var(--texto-2); }
+.prox { display: flex; gap: var(--e-2); align-items: flex-start; font-size: var(--t-2); line-height: var(--l-2); overflow-wrap: anywhere; }
+.prox .icone { margin-top: 2px; color: var(--texto-2); } .prox.vencida { color: var(--atencao-texto); font-weight: 600; } .prox.vencida .icone { color: inherit; }
+.item-lead.perdido { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+@media (min-width: 768px) { .item-lead.com-acao { grid-template-columns: minmax(0, 1fr) auto; } .item-lead.com-acao > * { grid-column: 1; } .item-lead.com-acao > .acoes { grid-column: 2; grid-row: 1 / span 3; align-self: center; } }
+.etapa { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 0 var(--e-3); align-items: center; width: 100%; min-height: 60px; padding: var(--e-3) var(--e-4); border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.etapa:hover { background: var(--superficie-2); }
+.etapa .t1 { font-weight: 600; display: block; } .etapa .s { display: block; } .etapa .v { font-size: var(--t-2); white-space: nowrap; } .etapa .q { font-size: var(--t-destaque); font-weight: 600; min-width: 1.5em; text-align: right; }
+.etapa[aria-current="true"] { background: var(--primaria-suave); }
+.linha-t { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--e-3); padding: var(--e-3) var(--e-4); }
+.linha-t .t1 { font-weight: 600; } .linha-t .q { font-size: var(--t-2); color: var(--texto-2); white-space: nowrap; } .linha-t .texto-t { grid-column: 1 / -1; white-space: pre-wrap; overflow-wrap: anywhere; }
+.opcoes { display: grid; gap: var(--e-2); } .opcoes:focus { outline: none; }
+.opcoes label { display: flex; align-items: center; gap: var(--e-3); min-height: var(--alvo); padding: var(--e-2) var(--e-3); border: 1px solid var(--borda-campo); border-radius: var(--r-botao); cursor: pointer; }
+.opcoes input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--primaria); }
+.opcoes label:has(input:checked) { border-color: var(--primaria); background: var(--primaria-suave); }
+.conta { width: 100%; border-collapse: collapse; font-size: var(--t-2); }
+.conta th, .conta td { padding: var(--e-3) 0 var(--e-3) var(--e-3); border-bottom: 1px solid var(--borda-suave); text-align: right; font-weight: 400; vertical-align: top; }
+.conta td.num { white-space: nowrap; } .conta td a { display: flex; align-items: center; min-height: var(--alvo); margin: calc(-1 * var(--e-3)) 0 calc(-1 * var(--e-2)); font-weight: 600; } .conta td:first-child { overflow-wrap: anywhere; }
+.conta th:first-child, .conta td:first-child { text-align: left; padding-left: 0; } .conta thead th { font-size: var(--t-peq); color: var(--texto-2); }
+.conta tr.total td { font-weight: 600; border-bottom: 0; } .conta small { display: block; font-size: var(--t-peq); color: var(--texto-2); }
+.soma { font-size: var(--t-numero); line-height: var(--l-numero); letter-spacing: var(--ls-titulo); font-weight: 600; margin: 0; }
+.abre { display: flex; justify-content: space-between; align-items: center; gap: var(--e-3); width: 100%; min-height: var(--alvo); padding: var(--e-3) var(--e-4); background: none; border: 0; border-top: 1px solid var(--borda-suave); border-radius: 0 0 var(--r-cartao) var(--r-cartao); color: var(--primaria); font-weight: 600; font-size: var(--t-2); cursor: pointer; text-align: left; }
+.abre:hover { background: var(--superficie-2); }
+/* a linha das somas: os dois cartões da mesma altura, com o "Ver" embaixo */
+.grade-2.somas > .cartao { align-self: stretch; display: flex; flex-direction: column; } .grade-2.somas > .cartao > .abre { margin-top: auto; }
+/* com o Acompanhamento são 6 abas: elas quebram em duas linhas, em vez de sair pela borda */
+.abas.quebra { flex-wrap: wrap; overflow: visible; gap: 0; } .abas.quebra button { padding: 0 var(--e-2); }
+.filtros.quebra { flex-wrap: wrap; overflow: visible; }
 /* ---------- IA da Central (DEC-145): o assistente ao lado (1180 px ou mais) ou em tela cheia (iPad em pé e celular) ---------- */
 /* O balão do canto de baixo (rxsync-sistema DEC-326): no celular, só o desenho, acima da barra de baixo; do iPad em diante,
    com o nome. Some com a conversa aberta e com o teclado. */
@@ -734,6 +781,14 @@ function pedirAcao(acao, d, op) {
     const ins = {}; const erro = el('p', { class: 'erro', role: 'alert' });
     const corpoCampos = campos.map(f => {
       let i; const id = 'c-' + f.k;
+      if (f.radio) {
+        // Uma escolha entre poucas, todas à vista (os motivos e quem faz, em Leads): o value é o da marcada.
+        const ops = f.radio.map(([v, t]) => el('label', {}, el('input', { type: 'radio', name: id, value: v, checked: f.valor === v }), t));
+        i = el('div', { class: 'opcoes', id, role: 'radiogroup', 'aria-label': f.rot, tabindex: '-1' }, ops);
+        Object.defineProperty(i, 'value', { get: () => (i.querySelector('input:checked') || { value: '' }).value });
+        ins[f.k] = i;
+        return el('div', { class: 'campo' }, el('span', { class: 'rot', text: f.rot }), i, f.ajuda ? el('span', { class: 'ajuda', text: f.ajuda }) : null);
+      }
       if (f.opcoes) i = el('select', { class: 'entrada', id }, f.opcoes.map(([v, t]) => el('option', { value: v, text: t, selected: String(f.valor == null ? '' : f.valor) === v })));
       else if (f.longo) i = el('textarea', { class: 'entrada', id, rows: '3', maxlength: String(f.max || 600), autocomplete: 'off', value: f.valor || '' });
       else i = el('input', { class: 'entrada', id, type: f.tipo || 'text', inputmode: f.inputmode, autocomplete: 'off', spellcheck: 'false', value: f.valor == null ? null : String(f.valor), min: f.min, max: f.max, placeholder: f.ph });
@@ -951,11 +1006,17 @@ const SECOES = [
 const TRILHO = ['hoje', 'clientes', 'leads', 'avisos', 'financeiro'];   // iPad em pé
 const BARRA = ['hoje', 'clientes', 'leads', 'avisos'];         // celular
 const naLista = l => l.map(id => SECOES.find(s => s.id === id)).filter(s => s && visivel(s));
-const visivel = s => !(s.escondeDesligada && !ligada(s.chave));
+// Com o CRM dos leads ligado (tela_leads_crm, rxsync-sistema DEC-458), Leads aparece mesmo com a chave antiga desligada.
+const visivel = s => !(s.escondeDesligada && !ligada(s.chave)) || (s.id === 'leads' && crmLigado());
 const TELAS = {};
 est.contadores = {};
 function ir(rota) { if (location.hash === '#' + rota) rotear(); else location.hash = rota; }
-function secaoAtiva() { const a = (location.hash || '#hoje').slice(1).split('/')[0]; return a === 'mais' ? 'mais' : (SECOES.find(s => s.id === a) || { id: 'hoje' }).id; }
+function secaoAtiva() { const [a, id] = (location.hash || '#hoje').slice(1).split('/');
+  // A ficha é uma só; a de quem ainda não paga pertence a Leads (rxsync-sistema DEC-458).
+  if (a === 'clientes' && id && ehLead(decodeURIComponent(id))) return 'leads';
+  return a === 'mais' ? 'mais' : (SECOES.find(s => s.id === a) || { id: 'hoje' }).id; }
+est.relacao = {};   // cliente_id → 'lead' ou 'cliente', dito pelo servidor na lista e na ficha
+const ehLead = id => crmLigado() && est.relacao[id] === 'lead';
 function montarNav() {
   // IA da Central (DEC-145): o balão do canto de baixo (rxsync-sistema DEC-326, no lugar do ícone do alto), só com a chave
   // tela_assistente ligada; some com a conversa aberta.
@@ -963,6 +1024,7 @@ function montarNav() {
   if (!ligada('tela_assistente')) { if (bal) bal.remove(); }
   else if (!bal) $('app').append(el('button', { class: 'balao-ia', id: 'btn-assistente', type: 'button', 'aria-label': 'Assistente', 'aria-expanded': String(ia.aberto), 'aria-controls': 'assistente', onclick: alternarAssistente },
     icone('assistente'), el('span', { class: 'balao-rotulo', text: 'Assistente' })));
+  $('app').classList.toggle('com-balao', ligada('tela_assistente'));   // o fim da tela rola acima do balão
   const ativa = secaoAtiva(); const trilho = naLista(TRILHO), barra = naLista(BARRA);
   // AF-24 (DEC-275): o "Mais" soma o número das seções que ficam nele (hoje, a Saúde do sistema), como o menu do computador.
   const contMais = fora => { const n = SECOES.filter(s => visivel(s) && !fora.some(f => f.id === s.id)).reduce((t, s) => t + (Number(est.contadores[s.id]) || 0), 0);
@@ -999,7 +1061,7 @@ function topo(titulo, caminho, voltar) {
     el('div', { class: 'titulo', text: titulo }),
     el('nav', { class: 'migalhas', 'aria-label': 'Onde estou' }, el('ol', {}, caminho.map(([nome, rota], i) => el('li', {}, i ? icone('seta', 'p') : null,
       rota ? el('a', { href: '#' + rota, text: nome }) : el('span', { 'aria-current': 'page', text: nome }))))),
-    el('button', { class: 'busca-campo', type: 'button', onclick: abrirBusca }, icone('busca', 'p'), 'Buscar clínica, código ou tela', el('kbd', { text: '⌘K' })),
+    el('button', { class: 'busca-campo', type: 'button', onclick: abrirBusca }, icone('busca', 'p'), crmLigado() ? 'Buscar pessoa, clínica ou tela' : 'Buscar clínica, código ou tela', el('kbd', { text: '⌘K' })),
     el('button', { class: 'btn-ic btn-busca', type: 'button', 'aria-label': 'Buscar clínica ou tela', onclick: abrirBusca }, icone('busca')),
     el('button', { class: 'btn-ic', type: 'button', 'aria-label': 'Atualizar', title: 'Atualizar', onclick: () => { est.clientes = null; rotear(); } }, icone('atualizar')));
 }
@@ -1032,24 +1094,30 @@ async function listaClientes() {
   if (!ligada('tela_clientes')) return [];
   const r = await chamar('clientes');
   est.clientes = r.ok ? r.dados.clientes : [];
+  for (const x of est.clientes) if (x.relacao) est.relacao[x.cliente_id] = x.relacao;
   return est.clientes;
 }
 function abrirBusca() {
-  const inp = el('input', { type: 'search', placeholder: 'Clínica, código (CLI-…) ou tela', 'aria-label': 'Buscar', autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'go', 'aria-controls': 'busca-res' });
+  const inp = el('input', { type: 'search', placeholder: crmLigado() ? 'Pessoa, clínica ou tela' : 'Clínica, código (CLI-…) ou tela', 'aria-label': 'Buscar', autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'go', 'aria-controls': 'busca-res' });
   const res = el('div', { class: 'resultados', id: 'busca-res', role: 'listbox', 'aria-label': 'Resultados' });
-  let itens = [], sel = 0, fechar;
+  let itens = [], sel = 0, fechar, leads = [], espera, vez = 0;
   const telas = [...SECOES.filter(visivel).map(s => ({ nome: s.nome, desc: s.desc || '', rota: s.id, ic: s.ic })),
     { nome: 'Registro', desc: 'Entradas e edições (12 meses)', rota: 'seguranca/registro', ic: 'seguranca' }];
   const desenhar = clientes => {
     const q = semAcento(inp.value);
     const cl = (clientes || []).filter(x => !q || semAcento(x.nome + ' ' + x.cliente_id).includes(q)).slice(0, 8);
     const tl = telas.filter(t => q && semAcento(t.nome + ' ' + t.desc).includes(q)).slice(0, 5);
-    itens = [...cl.map(x => ({ rota: 'clientes/' + encodeURIComponent(x.cliente_id), no: el('button', { class: 'linha cli', type: 'button', role: 'option', tabindex: '-1' },
+    // Com o CRM (rxsync-sistema DEC-458), quem ainda não tem conta também é achado aqui, pelo nome ou pelo telefone.
+    const ld = q ? leads.filter(l => !l.cliente_id).slice(0, 8) : [];
+    itens = [...ld.map(l => ({ rota: 'leads/' + encodeURIComponent(l.lead), no: el('button', { class: 'linha', type: 'button', role: 'option', tabindex: '-1' }, el('span', { class: 'icone-caixa' }, icone('leads')),
+        el('div', { class: 'cresce' }, el('div', { class: 't1', text: crmPessoa(l) }), el('div', { class: 't2', text: crmEtapa(l.etapa_codigo) }))) })),
+      ...cl.map(x => ({ rota: 'clientes/' + encodeURIComponent(x.cliente_id), no: el('button', { class: 'linha cli', type: 'button', role: 'option', tabindex: '-1' },
       el('span', { class: 'avatar ' + tomDe(x), text: iniciais(x.nome), 'aria-hidden': 'true' }), el('div', { class: 'cresce' }, el('div', { class: 't1', text: x.nome }), el('div', { class: 't2', text: x.cliente_id + ' · ' + planoMostrado(x) })), etq(rotuloStatus(x), tomDe(x))) })),
       ...tl.map(t => ({ rota: t.rota, no: el('button', { class: 'linha', type: 'button', role: 'option', tabindex: '-1' }, el('span', { class: 'icone-caixa' }, icone(t.ic)), el('div', { class: 'cresce' }, el('div', { class: 't1', text: t.nome }), el('div', { class: 't2', text: t.desc }))) }))];
     sel = 0;
-    trocar(res, cl.length ? el('p', { class: 'menu-grupo', text: 'Clínicas' }) : null, ...itens.slice(0, cl.length).map(i => i.no),
-      tl.length ? el('p', { class: 'menu-grupo', text: 'Telas' }) : null, ...itens.slice(cl.length).map(i => i.no),
+    const a = ld.length, b = a + cl.length;
+    trocar(res, a ? el('p', { class: 'menu-grupo', text: 'Leads' }) : null, ...itens.slice(0, a).map(i => i.no), cl.length ? el('p', { class: 'menu-grupo', text: 'Clínicas' }) : null, ...itens.slice(a, b).map(i => i.no),
+      tl.length ? el('p', { class: 'menu-grupo', text: 'Telas' }) : null, ...itens.slice(b).map(i => i.no),
       itens.length ? null : vazio(q ? 'Nada encontrado para "' + inp.value.trim() + '".' : 'Digite o nome ou o código da clínica.', 'busca'));
     itens.forEach((it, k) => { it.no.onclick = () => { fechar(); ir(it.rota); }; it.no.setAttribute('aria-selected', String(k === sel)); });
   };
@@ -1062,7 +1130,11 @@ function abrirBusca() {
     el('div', { class: 'busca' }, icone('busca'), inp, el('button', { class: 'btn-ic', type: 'button', 'aria-label': 'Fechar', onclick: () => fechar() }, icone('fechar'))), res), { cheia: true });
   inp.dataset.foco = '1';
   desenhar(est.clientes);
-  listaClientes().then(l => { inp.oninput = () => desenhar(l); desenhar(l); });
+  const buscarLeads = clientes => {
+    clearTimeout(espera); const minha = ++vez, q = inp.value.trim(); if (q.length < 2) { leads = []; return; }
+    espera = setTimeout(async () => { const r = await chamar('crm_leads', { visao: 'funil', busca: q }); if (minha !== vez || !inp.isConnected) return; leads = (r.ok && r.dados && r.dados.leads) || []; desenhar(clientes); }, 350);
+  };
+  listaClientes().then(l => { inp.oninput = () => { if (crmLigado()) buscarLeads(l); desenhar(l); }; inp.oninput(); });
 }
 // Situação da clínica: tom da etiqueta (cor + ponto + palavra, nunca só cor).
 const tomStatus = s => { const t = String(s || ''); return /^(Ativo|Pago)$/.test(t) ? 'ok' : /Em teste/.test(t) ? 'info' : /Suspenso|Cancelado|apagados|encerrado/i.test(t) ? 'perigo' : 'atencao'; };
@@ -1132,11 +1204,13 @@ TELAS.hoje = async c => {
       ia.quem ? `${nomeCli(ia.quem)} indicou ${nomeCli(ia.indicado || {})}` + (ia.motivo && IND_MOTIVO[ia.motivo] ? ' · ' + IND_MOTIVO[ia.motivo].replace(/ da clínica que indicou$/, '') : '') : 'Ver em Financeiro',
       'financeiro/indicacoes' + (p.indicacoes_conferir === 1 && ia.id ? '/' + ia.id : '')); }
   const limite = somaDias(hojeISO(), 3);
-  for (const x of (rd && rd.ok ? rd.dados.testes : []) || []) if (x.fim_teste && x.fim_teste <= limite) add('atencao', 'Teste termina em ' + fmtData(x.fim_teste), nomeCli(x), 'clientes/' + encodeURIComponent(x.cliente_id) + '/cobranca');
+  for (const x of (rd && rd.ok ? rd.dados.testes : []) || []) if (x.fim_teste && x.fim_teste <= limite) add('atencao', 'Teste termina em ' + fmtData(x.fim_teste), nomeCli(x), 'clientes/' + encodeURIComponent(x.cliente_id) + (crmLigado() ? '/acompanhamento' : '/cobranca'));
   // Os leads (sql/124, DEC-264): o de mais de 24 horas é atenção (conta no número); o mais novo, informação.
-  if (p.leads_24h) add('atencao', pl(p.leads_24h, 'lead sem resposta há mais de 24 horas', 'leads sem resposta há mais de 24 horas'), 'Toque para responder', 'leads');
-  if ((p.leads_sem_resposta || 0) > (p.leads_24h || 0)) add('info', pl(p.leads_sem_resposta - (p.leads_24h || 0), 'lead novo sem resposta', 'leads novos sem resposta'), 'Os novos chegam também por e-mail', 'leads');
-  est.contadores.leads = p.leads_sem_resposta || 0;
+  const crm = crmLigado(), esperam = Number(p.leads_esperam) || 0;   // rxsync-sistema DEC-458: o que espera o Jean, na primeira visão de Leads
+  if (crm) { if (esperam) add('atencao', pl(esperam, 'lead espera você', 'leads esperam você'), 'Responder, ligar ou marcar a próxima ação', 'leads'); }
+  else if (p.leads_24h) add('atencao', pl(p.leads_24h, 'lead sem resposta há mais de 24 horas', 'leads sem resposta há mais de 24 horas'), 'Toque para responder', 'leads');
+  if (!crm && (p.leads_sem_resposta || 0) > (p.leads_24h || 0)) add('info', pl(p.leads_sem_resposta - (p.leads_24h || 0), 'lead novo sem resposta', 'leads novos sem resposta'), 'Os novos chegam também por e-mail', 'leads');
+  est.contadores.leads = crm ? esperam : p.leads_sem_resposta || 0;
   est.contadores.hoje = pend.filter(x => x.prior !== 'info').length || 0;
   // AF-24 (DEC-275): os avisos não lidos no botão Avisos (barra, trilho e menu), como o Hoje (sql/131).
   est.contadores.avisos = Number(p.avisos_nao_lidos) || 0;
@@ -1153,8 +1227,8 @@ TELAS.hoje = async c => {
             el('span', { class: 'prior ' + x.prior, 'aria-hidden': 'true' }), el('div', { class: 'cresce' }, el('div', { class: 't1' }, el('span', { class: 'sr', text: nomePrior[x.prior] + ': ' }), x.t), el('div', { class: 't2', text: x.s })), icone('seta')))))
             : vazio('Nada pendente agora.', 'ok')),
         cartao('Agora', null, corpo(dados([['Mensagens hoje', fmtNum(n.mensagens_hoje)], ['Falhas hoje', fmtNum(n.falhas_hoje)], ['Avisos hoje', fmtNum(n.avisos_hoje)],
-          ['Leads sem resposta', fmtNum(p.leads_sem_resposta)]])))),
-      el('div', { class: 'kpis' }, kpi('Receita do mês', fmtReal(n.receita_mensal), 'anual à vista conta 1/12'), kpi('Pagantes no ar', fmtNum(n.pagantes_no_ar)),
+          crm ? ['Leads esperando você', fmtNum(esperam)] : ['Leads sem resposta', fmtNum(p.leads_sem_resposta)]])))),
+      el('div', { class: 'kpis' }, kpi(crm ? 'Entra por mês hoje' : 'Receita do mês', fmtReal(n.receita_mensal), 'anual à vista conta 1/12'), kpi(crm ? 'Clientes pagando' : 'Pagantes no ar', fmtNum(n.pagantes_no_ar)),
         kpi('Em teste', fmtNum(n.em_teste)), kpi('Em implantação', fmtNum(n.em_implantacao))),
       el('div', { class: 'grade-2' },
         cartao('Funil · 30 dias', null, corpo(grafBarras((f.por_dia || []).map(x => ({ r: diaCurto(x.dia), v: (x.pedidos || 0) + (x.mini_testes || 0) + (x.cadastros || 0) })), 'Pedidos, mini testes e cadastros por dia'),
@@ -1252,20 +1326,27 @@ const FILTROS_CLI = [['todos', 'Todas', x => !x.saiu], ['ar', 'No ar', x => !x.s
   ['congeladas', 'Congeladas', x => x.status === 'Congelado'],
   ['fora', 'Canceladas e excluídas', x => !!x.saiu],
   ['interna', 'Clínicas de teste', x => !!x.interna && !['Excluir agora', 'Dados apagados'].includes(x.status)]];
+// Com o CRM dos leads ligado (rxsync-sistema DEC-458), Clientes tem só quem já paga: o teste e o cadastro parado ficam em Leads.
+const ehCliente = x => !x.interna && x.relacao !== 'lead' && !['Excluir agora', 'Dados apagados'].includes(x.status);
+const FILTROS_PAGA = [['todos', 'Todos', ehCliente], ['atraso', 'Em atraso', x => ehCliente(x) && (x.em_atraso === true || /atraso/i.test(x.situacao_nome || ''))], ['pausadas', 'Pausadas', x => ehCliente(x) && rotuloStatus(x) === 'Pausada'],
+  ['suspensas', 'Suspensas', x => ehCliente(x) && x.status === 'Suspenso'], ['congeladas', 'Congeladas', x => ehCliente(x) && x.status === 'Congelado'],
+  ['interna', 'Clínicas de teste', x => !!x.interna && !['Excluir agora', 'Dados apagados'].includes(x.status)], ['apagados', 'Dados apagados', x => ['Excluir agora', 'Dados apagados'].includes(x.status)]];
+const filtrosCli = () => crmLigado() ? FILTROS_PAGA : FILTROS_CLI;
 // O selo da clínica: "Pausada" (no ar, com a assistente parada) e "Congelada" no lugar do status do cadastro.
 const saiuHoje = x => !!x.saiu || (!!x.cancelar_em && String(x.cancelar_em) <= hojeISO());
 const rotuloStatus = x => x.status === 'Congelado' ? 'Congelada' : x.status === 'Ativo' && !x.ativo && !saiuHoje(x) ? 'Pausada' : (x.situacao_nome || x.status || '—');
 const tomDe = x => x.status === 'Congelado' ? 'info' : x.status === 'Ativo' && !x.ativo && !saiuHoje(x) ? 'atencao' : tomStatus(x.situacao_nome || x.status);
 est.filtroCli = 'todos'; est.buscaCli = '';
 function listaDeClientes(todos, selecionado) {
-  const lista = el('ul', { class: 'lista' }); const filtros = el('div', { class: 'filtros', role: 'toolbar', 'aria-label': 'Filtrar clínicas' }); const acoesLote = el('div', { class: 'acoes' });
+  const lista = el('ul', { class: 'lista' }); const filtros = el('div', { class: 'filtros' + (crmLigado() ? ' quebra' : ''), role: 'toolbar', 'aria-label': 'Filtrar clínicas' }); const acoesLote = el('div', { class: 'acoes' });
   const busca = el('input', { class: 'entrada', type: 'search', placeholder: 'Filtrar por nome ou código', 'aria-label': 'Filtrar por nome ou código', autocomplete: 'off', enterkeyhint: 'search', value: est.buscaCli || null });
+  if (!filtrosCli().some(f => f[0] === est.filtroCli)) est.filtroCli = 'todos';
   const desenhar = () => {
     // AF-23: só os filtros com alguma clínica, mais "Todas" e o escolhido (a fileira cabe no celular sem rolar para o lado).
-    trocar(filtros, ...FILTROS_CLI.filter(([k, , fn]) => k === 'todos' || k === est.filtroCli || todos.some(fn)).map(([k, n, fn]) => el('button', { type: 'button', 'aria-pressed': String(est.filtroCli === k), onclick: () => { est.filtroCli = k; desenhar(); } }, n, el('span', { class: 'n', text: todos.filter(fn).length }))));
-    const fn = FILTROS_CLI.find(f => f[0] === est.filtroCli)[2], q = semAcento(busca.value);
+    trocar(filtros, ...filtrosCli().filter(([k, , fn]) => k === 'todos' || k === est.filtroCli || todos.some(fn)).map(([k, n, fn]) => el('button', { type: 'button', 'aria-pressed': String(est.filtroCli === k), onclick: () => { est.filtroCli = k; desenhar(); } }, n, el('span', { class: 'n', text: todos.filter(fn).length }))));
+    const fn = filtrosCli().find(f => f[0] === est.filtroCli)[2], q = semAcento(busca.value);
     // Com a busca em "Todas", as que saíram também aparecem (com o selo), para achar uma clínica pelo nome.
-    const vis = todos.filter(x => (fn(x) || (q && est.filtroCli === 'todos')) && (!q || semAcento(x.nome + ' ' + x.cliente_id).includes(q)));
+    const vis = todos.filter(x => (fn(x) || (q && est.filtroCli === 'todos' && !crmLigado())) && (!q || semAcento(x.nome + ' ' + x.cliente_id).includes(q)));
     // DEC-190: só no filtro "Clínicas de teste", "Selecionar" mostra uma caixa em cada linha e "Excluir as selecionadas".
     const sel = est.filtroCli === 'interna' && est.selCli ? est.selCli : null;
     trocar(acoesLote, ...(est.filtroCli === 'interna' && vis.length && ligada('editar_situacao') ? [
@@ -1278,7 +1359,7 @@ function listaDeClientes(todos, selecionado) {
       el('span', { class: 'avatar ' + tomDe(x), text: iniciais(x.nome), 'aria-hidden': 'true' }),
       el('div', { class: 'cresce' }, el('div', { class: 't1', text: x.nome }), el('div', { class: 't2', text: `${x.cliente_id} · ${planoMostrado(x)} · ${fmtNum(x.mensagens_mes)} de ${fmtNum(x.franquia)}` + (x.whatsapp && x.whatsapp !== 'open' ? ' · WhatsApp fora' : '') }), barraUso(x.mensagens_mes, x.franquia)),
       el('div', { class: 'direita' }, x.interna ? etq('clínica de teste', '', true) : null, etq(rotuloStatus(x), tomDe(x)))))));
-    if (!vis.length) trocar(lista, el('li', {}, vazio('Nenhuma clínica com esse filtro.', 'clientes')));
+    if (!vis.length) trocar(lista, el('li', {}, vazio(!crmLigado() ? 'Nenhuma clínica com esse filtro.' : q || est.filtroCli !== 'todos' ? 'Nenhum cliente com esse nome ou filtro. Quem ainda não paga fica em Leads.' : 'Nenhum cliente pagando ainda. Quem está no teste fica em Leads.', 'clientes')));
   };
   busca.oninput = () => { est.buscaCli = busca.value; desenhar(); };
   desenhar();
@@ -1292,13 +1373,15 @@ function excluirLote(ids) {
     depois: () => { est.selCli = null; est.clientes = null; rotear(); } });
 }
 TELAS.clientes = async (c, [id, aba]) => {
+  // A ficha de um lead abre na largura toda: ele não está na lista de Clientes ao lado.
   const largo = matchMedia('(min-width: 1024px)').matches;
-  if (!id || largo) {
+  if (id && largo && crmLigado() && !est.relacao[id]) await listaClientes();
+  if (!id || (largo && !ehLead(id))) {
     topo('Clientes', id ? [['Clientes', 'clientes'], ['…']] : [['Clientes']]);
     if (!ligada('tela_clientes')) { if (falhou(c, { desligada: true, chave: 'tela_clientes' }, 'Clientes')) return; }
     const todos = await listaClientes();
     const ativas = todos.filter(x => !x.saiu);
-    const cab = cabecalho('Clientes', `${fmtNum(ativas.length)} ${ativas.length === 1 ? 'clínica' : 'clínicas'} · ${fmtNum(ativas.filter(x => x.ativo && x.modalidade === 'contratado').length)} no ar`);
+    const cab = crmLigado() ? cabecalho('Clientes', 'quem já pagou uma mensalidade') : cabecalho('Clientes', `${fmtNum(ativas.length)} ${ativas.length === 1 ? 'clínica' : 'clínicas'} · ${fmtNum(ativas.filter(x => x.ativo && x.modalidade === 'contratado').length)} no ar`);
     if (!id) { trocar(c, cab, largo ? el('div', { class: 'mestre-detalhe' }, listaDeClientes(todos), cartao(null, null, vazio('Escolha uma clínica na lista para ver a ficha.', 'clientes'))) : listaDeClientes(todos)); return; }
     const detalhe = el('div', { class: 'pilha' }, esqueleto());
     trocar(c, cab, el('div', { class: 'mestre-detalhe' }, listaDeClientes(todos, id), detalhe));
@@ -1311,24 +1394,31 @@ TELAS.clientes = async (c, [id, aba]) => {
 
 // ---------- ficha
 const ABAS = [['geral', 'Visão geral'], ['cobranca', 'Cobrança'], ['recursos', 'Plano e recursos'], ['cadastro', 'Cadastro'], ['historico', 'Histórico']];
+// O Acompanhamento (rxsync-sistema DEC-458): a primeira aba do lead; no cliente, o histórico com a Maria, antes do Histórico.
+const ACOMP = ['acompanhamento', 'Acompanhamento'];
+const abasDe = x => !crmLigado() || !x || !x.relacao ? ABAS : x.relacao === 'lead' ? [ACOMP, ...ABAS] : [...ABAS.slice(0, -1), ACOMP, ABAS[ABAS.length - 1]];
 async function ficha(alvo, id, aba, embutida) {
   const r = await chamar('cliente', { cliente_id: id });
-  aba = ABAS.some(a => a[0] === aba) ? aba : 'geral';
-  const nomeAba = ABAS.find(a => a[0] === aba)[1];
+  const abas = abasDe(r.cliente);
+  aba = abas.some(a => a[0] === aba) ? aba : abas[0][0];
+  const nomeAba = abas.find(a => a[0] === aba)[1];
   if (r.desligada || !r.ok) { topo('Clínica', [['Clientes', 'clientes'], ['Clínica']], 'clientes'); falhou(alvo, r, 'Clínica'); return; }
   const x = r.cliente;
-  topo(x.nome, [['Clientes', 'clientes'], [x.nome, 'clientes/' + encodeURIComponent(x.cliente_id)], [nomeAba]], embutida ? null : 'clientes');
+  if (x.relacao && est.relacao[x.cliente_id] !== x.relacao) est.relacao[x.cliente_id] = x.relacao;
+  const lead = ehLead(x.cliente_id); if (crmLigado()) montarNav();   // o menu marca Leads ou Clientes, conforme quem é
+  const volta = lead ? est.rotaLeads || 'leads' : 'clientes';
+  topo(x.nome, [[lead ? 'Leads' : 'Clientes', volta], ...(aba === 'acompanhamento' ? [[x.nome]] : [[x.nome, 'clientes/' + encodeURIComponent(x.cliente_id)], [nomeAba]])], embutida ? null : volta);
   const pode = podeEm(x);
   const cab = cartao(null, null, corpo(
     el('div', { class: 'ficha-cab' }, el('span', { class: 'avatar ' + tomDe(x), text: iniciais(x.nome), 'aria-hidden': 'true' }),
       el('div', { class: 'texto' }, el(embutida ? 'h2' : 'h1', { class: 'nome-ficha', text: x.nome }),
         el('div', { class: 'etqs' }, etq(rotuloStatus(x), tomDe(x)), etq(planoMostrado(x), 'info', true), etq(x.cliente_id, '', true), x.interna ? etq('clínica de teste', '', true) : null, ehTesteCobranca(x) ? etq('teste da cobrança', 'atencao') : null)),
-      el('div', { class: 'acoes' }, ligada('tela_assistente') ? btn('Perguntar ao assistente', () => abrirAssistente('Sobre a ' + x.cliente_id + ' (' + x.nome + '): '), 'sec', 'assistente') : null,
-        btn('Ações', () => menuAcoes(x), 'sec', 'mais'))),
-    el('div', { class: 'abas', role: 'tablist', 'aria-label': 'Partes da ficha' }, ABAS.map(([k, n]) => el('button', { role: 'tab', type: 'button', 'aria-selected': String(aba === k), onclick: () => irCliente(x.cliente_id, k) }, n)))));
+      el('div', { class: 'acoes' }, lead ? [crmFalar(x, 'pri'), btn('Ações', () => menuAcoes(x), 'sec', 'mais')] : null, ligada('tela_assistente') ? btn('Perguntar ao assistente', () => abrirAssistente('Sobre a ' + x.cliente_id + ' (' + x.nome + '): '), 'sec', 'assistente') : null,
+        lead ? null : btn('Ações', () => menuAcoes(x), 'sec', 'mais'))),
+    el('div', { class: 'abas' + (abas.length > ABAS.length ? ' quebra' : ''), role: 'tablist', 'aria-label': 'Partes da ficha' }, abas.map(([k, n]) => el('button', { role: 'tab', type: 'button', 'aria-selected': String(aba === k), onclick: () => irCliente(x.cliente_id, k) }, n)))));
   const conteudo = el('div', { class: 'pilha', role: 'tabpanel', 'aria-label': nomeAba });
   trocar(alvo, el('div', { class: 'pilha ficha' }, cab, conteudo));
-  const ABA = { geral: abaGeral, cobranca: abaCobranca, recursos: abaRecursos, cadastro: abaCadastro, historico: abaHistorico };
+  const ABA = { geral: abaGeral, cobranca: abaCobranca, recursos: abaRecursos, cadastro: abaCadastro, historico: abaHistorico, acompanhamento: abaAcompanhamento };
   ABA[aba](conteudo, x, pode);
 }
 function abaGeral(c, x) {
@@ -1676,6 +1766,9 @@ function menuAcoes(x) {
   if (!['Dados apagados', 'Excluir agora'].includes(st)) item('Enviar os dados ao e-mail do cadastro', 'Nível 2. Conversas, agenda e pacientes, só a pedido da clínica; os arquivos não passam pela Central.', () => fazer('conversas_enviar', { cliente_id: x.cliente_id }, {
     titulo: 'Enviar os dados de ' + x.nome, ok: 'Pedido na fila.',
     texto: 'Em até 15 minutos, três planilhas (CSV) vão para o e-mail do cadastro' + (x.email ? ' (' + x.email + ')' : '') + ': o histórico das conversas (uma linha por mensagem, sem as notas internas), a agenda e os pacientes. Os arquivos não passam pela Central nem pelo banco; a Central avisa em Avisos quando sair ou se falhar.' }));
+  // O lead com conta (rxsync-sistema DEC-458): o plano provável e o perdido, também daqui, sem sair da ficha.
+  const doLead = fn => async () => { const r = await chamar('crm_lead', { cliente_id: x.cliente_id }); if (r.ok && r.dados && r.dados.lead) return fn(r.dados); rapida(r.mensagem || 'Não consegui abrir. Tente de novo.'); };
+  if (ehLead(x.cliente_id)) item('Mudar o plano provável', 'Só para a previsão do Financeiro; não muda a conta nem a cobrança.', doLead(crmPlano));
   // 2) A situação leve.
   if (pode('editar_situacao')) {
     if (x.ativo && !parada) item('Pausar a pedido da clínica', 'Cláusula 8.4: a assistente para; a mensalidade continua. Só a Central retoma, em Ações; o painel não retoma.', () => fazer('situacao_pausar', { cliente_id: x.cliente_id }, { titulo: 'Pausar a assistente de ' + x.nome, linhas: [['Assistente', 'atendendo', 'pausada']], ok: 'Pausada.' }));
@@ -1697,6 +1790,7 @@ function menuAcoes(x) {
   }
   // 3) Os perigosos, depois de uma linha.
   const antesPerigosos = itens.length;
+  if (ehLead(x.cliente_id)) item('Marcar como perdido', 'Sai do funil, com o motivo. Se a pessoa voltar, ela volta ao funil.', doLead(crmPerder), true);
   if (pode('editar_situacao')) {
     if (!parada) item('Suspender', 'Nível 3. Equipe: só volta pela Central. Inadimplência: volta ao pagar.', () => fazer('situacao_suspender', { cliente_id: x.cliente_id }, { titulo: 'Suspender ' + x.nome, nome: x.nome, botao: 'Suspender a clínica', ok: 'Suspensa.',
       texto: 'A assistente para de atender os pacientes desta clínica na hora. O aviso vai para Avisos (sem dados pessoais).', linhas: [['Situação', st, 'Suspenso'], ['Assistente', x.ativo ? 'atendendo' : 'parada', 'parada']],
@@ -1764,6 +1858,7 @@ const listaCli = (arr, fn, aba, txtVazio) => arr && arr.length ? el('ul', { clas
 
 TELAS.financeiro = async (c, [sub, ...resto]) => {
   if (sub === 'indicacoes') return telasIndicacoes(c, resto);
+  if (crmLigado()) return telaReceita(c, sub);   // 08_leads_crm.js (rxsync-sistema DEC-460)
   topo('Financeiro', [['Operação'], ['Financeiro']]);
   const r = await chamar('dinheiro'); if (falhou(c, r, 'Financeiro')) return;
   const d = r.dados;
@@ -2016,10 +2111,11 @@ const leadMaria = m => m && LEAD_MARIA[m.situacao] ? etq(LEAD_MARIA[m.situacao],
 const LEAD_VISOES = [['', 'Sem resposta', 'sem_resposta'], ['conversa', 'Em conversa', 'conversa'], ['teste', 'Em teste', 'teste'],
   ['contratou', 'Contratou', 'contratou'], ['encerrados', 'Encerrados', 'encerrados']];
 
-TELAS.leads = async (c, [visao]) => {
+TELAS.leads = async (c, [visao, etapa]) => {
   // A clínica que chegou sem lead tem o id "c-" e o código (rxsync-sistema sql/224): o endereço aberto à mão leva à ficha,
   // no lugar do endereço (o "Voltar" não cai de novo aqui).
   if (visao && /^c-CLI-/.test(visao)) { location.replace('#clientes/' + encodeURIComponent(visao.slice(2))); return; }
+  if (crmLigado()) return telaCrm(c, [visao, etapa]);   // 08_leads_crm.js (rxsync-sistema DEC-458 a DEC-460)
   if (visao && !LEAD_VISOES.some(v => v[0] === visao)) return telaLead(c, visao);
   const v = LEAD_VISOES.find(x => x[0] === (visao || '')) || LEAD_VISOES[0];
   topo('Leads', [['Leads']]);
@@ -2285,7 +2381,7 @@ const NOME_CHAVE = { tela_inicio: 'Hoje', tela_clientes: 'Clientes', tela_dinhei
   editar_limites: 'Limites e franquia', editar_onboarding: 'Reenviar o onboarding', editar_chaves_api: 'Chaves da API', editar_avisos_eventos: 'Avisos de eventos', editar_empresa: 'Dados da empresa',
   editar_assistente: 'Assistente', editar_configuracoes: 'Configurações', editar_recursos: 'O que ela faz', liberar_recursos: 'Liberar recursos', editar_plano: 'Plano', editar_preco: 'Preço especial',
   editar_cobranca: 'Cobrança', editar_teste: 'Estender o teste', editar_situacao: 'Situação (suspender, pausar, cancelar)', editar_links: 'Links da clínica', cobranca_teste_cliente: 'Clínica de teste da cobrança', asaas_ambiente: 'Ambiente do Asaas',
-  tela_assistente: 'Assistente (IA da Central)', tela_metricas: 'Métricas', assistente_politica: 'Política v18 publicada (IA da Central)' };
+  tela_assistente: 'Assistente (IA da Central)', tela_metricas: 'Métricas', tela_leads_crm: 'Leads como CRM (cliente é só quem paga)', assistente_politica: 'Política v18 publicada (IA da Central)' };
 // O nome da chave como em Ajustes, para as notas e a tela desligada (AF-16: nunca o nome técnico na tela).
 const nomeChave = k => NOME_CHAVE[k] || 'a chave desta tela';
 const GRUPOS_CHAVE = [
@@ -2373,6 +2469,286 @@ TELAS.mais = async c => {
       el('li', {}, el('div', { class: 'linha' }, el('span', { class: 'icone-caixa' }, icone('lua')), el('div', { class: 'cresce t1', text: 'Aparência' }), el('div', { class: 'direita' }, seletorAparencia()))),
       el('li', {}, el('button', { class: 'linha', type: 'button', onclick: sair }, el('span', { class: 'icone-caixa' }, icone('sair')), el('div', { class: 'cresce' }, el('div', { class: 't1', text: 'Sair' }), el('div', { class: 't2', text: 'Encerra a sessão neste aparelho' })))))));
 };
+
+// ==== 08_leads_crm.js
+// ---------------------------------------------------------------- Leads como CRM (rxsync-sistema DEC-458 a DEC-460), atrás da chave tela_leads_crm
+// Cliente é só quem já paga (relacao = cliente, dita pelo servidor); o resto é lead, sempre numa etapa só. Com a chave desligada,
+// Leads, Clientes, Hoje e Financeiro ficam como antes (06_telas.js e 05_clientes.js). O contrato e a prancheta: rxsync-sistema docs/front/leads-crm.md.
+// Os códigos vêm do servidor; aqui só o nome de cada um. Código que a página não conhece aparece por extenso, nunca adivinhado.
+const crmLigado = () => ligada('tela_leads_crm');
+const CRM_ETAPAS = [['procurado', 'Procurados pela Maria', 'ela escreveu, sem resposta'], ['chegou', 'Vieram até nós', 'ainda sem conversa'], ['conversa', 'Em conversa', 'a pessoa respondeu'],
+  ['teste', 'Em teste', 'os 7 dias grátis'], ['fechando', 'Fechando', 'falta só pagar']];
+const CRM_MOTIVO = { nao_quis: 'Não quis', sem_resposta: 'Não respondeu', preco: 'Achou caro', ja_tem_outro: 'Já usa outro sistema', falta_funcao: 'Falta algo que precisa', nao_e_o_publico: 'Não é clínica ou número errado',
+  parou: 'Pediu para não chamar', teste_encerrado: 'O teste terminou', cancelou: 'Cancelou' };
+const CRM_ACAO = { responder: 'Responder', ligar: 'Ligar', retorno: 'Escrever de novo', mandar_link: 'Mandar o link do teste', ajudar_a_configurar: 'Ajudar a configurar', conferir_pagamento: 'Conferir o pagamento',
+  voltar_a_falar: 'Voltar a falar mais para a frente', abrir: 'Abrir a conversa', outra: 'Outra coisa' };
+const CRM_ORIGEM = { procurada: 'Procurada pela Maria', site: 'Site', chat: 'Chat do site', cadastro: 'Cadastro no site', teste_ao_vivo: 'Teste ao vivo', demonstracao: 'Pedido de demonstração', indicacao: 'Indicação', escreveu_primeiro: 'Escreveu primeiro' };
+const CRM_PARADA = { prospeccao_pausada: 'a prospecção está pausada', fora_do_horario: 'espera o horário da clínica', recesso: 'espera o fim do recesso', limite_do_dia: 'o limite do dia acabou', segurada: 'a conversa está segurada',
+  parar_tudo: 'a Maria está parada', numero_da_assistente: 'o número é de uma assistente' };
+const CRM_TEMP = { quente: ['Quente', 'ok'], morno: ['Morno', 'atencao'], frio: ['Frio', ''] };
+const CRM_FEITO = { escreveu: 'A Maria escreveu', respondeu: 'A pessoa respondeu', so_robo: 'Só um robô respondeu', passou_ao_jean: 'A Maria passou para você', fim_das_tentativas: 'Acabaram as tentativas', sem_interesse: 'Disse que não quer',
+  agora_nao: 'Pediu para falar depois', acao_mudou: 'Você mudou a próxima ação', acao_feita: 'Você marcou como feito', dono_mudou: 'Mudou quem cuida', nota: 'Sua nota', proposta: 'Você mandou a proposta', conversou: 'Você conversou com a pessoa',
+  plano_mudou: 'Você mudou o plano provável', perdido: 'Marcado como perdido', reabriu: 'Reaberto', chegou: 'Chegou pelo site', pedido: 'Pediu uma demonstração', teste_ao_vivo: 'Fez o teste ao vivo', chat: 'Escreveu no chat do site',
+  cadastro: 'Começou o cadastro', conta: 'Criou a conta', no_ar: 'Foi ao ar', plano: 'Escolheu o plano', cobranca: 'Recebeu a cobrança', pagou: 'Pagou', cancelou: 'Cancelou', teste_encerrado: 'O teste terminou' };
+const CRM_ASSUNTO = { abertura: 'Abertura', retorno: 'Retorno', duvida: 'Dúvida', preco: 'Preço', link: 'Link do teste', teste: 'Teste', configuracao: 'Configuração', fim_do_teste: 'Fim do teste', outro: '' };
+const crmNome = (mapa, k) => !k ? '' : mapa[k] != null ? mapa[k] : String(k).replace(/_/g, ' ').replace(/^./, s => s.toUpperCase());
+const crmEtapa = k => (CRM_ETAPAS.find(e => e[0] === k) || [])[1] || (k === 'perdido' ? 'Perdido' : crmNome({}, k));
+const crmCuida = d => d === 'jean' ? 'você' : d === 'maria' ? 'a Maria' : 'ninguém ainda';
+const crmReal = v => fmtReal(v).replace(/,00$/, '');
+const crmPessoa = l => [l.clinica, l.nome].filter(Boolean).join(' · ') || l.email || leadTel(l.telefone) || 'Sem nome';
+// O dia de uma data ou de uma hora, no fuso do aparelho (AAAA-MM-DD).
+const crmDia = v => { if (!v) return ''; if (String(v).length === 10) return String(v); const d = new Date(String(v).replace(' ', 'T')); if (isNaN(d)) return ''; d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const crmDiaTxt = v => { const d = crmDia(v), h = hojeISO(); return !d ? '' : d === h ? 'hoje' : d === somaDias(h, 1) ? 'amanhã' : d === somaDias(h, -1) ? 'ontem' : d.slice(0, 4) === h.slice(0, 4) ? diaCurto(d) : fmtData(d); };
+const crmQuando = v => { const t = crmDiaTxt(v); if (!t || String(v).length === 10) return t; return t + ', ' + new Date(String(v).replace(' ', 'T')).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); };
+const crmVencida = l => l.acao_vencida === true || (l.acao_vencida == null && !!l.acao_em && crmDia(l.acao_em) < hojeISO());
+const crmAcaoTxt = l => !l.acao ? '' : l.acao === 'outra' && l.acao_nota ? l.acao_nota : crmNome(CRM_ACAO, l.acao) + (l.acao_nota ? ': ' + l.acao_nota : '');
+const crmPrazo = l => l.acao_parada_por ? 'parada: ' + crmNome(CRM_PARADA, l.acao_parada_por) : !l.acao_em ? '' : crmVencida(l) ? 'venceu ' + (/^\d/.test(crmDiaTxt(l.acao_em)) ? 'em ' : '') + crmDiaTxt(l.acao_em) : crmDiaTxt(l.acao_em);
+const crmProx = l => { const falta = !l.acao, v = !falta && !l.acao_parada_por && crmVencida(l); return el('div', { class: 'prox' + (v || falta ? ' vencida' : '') }, icone(v || falta ? 'alerta' : 'relogio', 'p'),
+  el('span', { text: falta ? 'Sem próxima ação marcada' : [crmAcaoTxt(l), crmPrazo(l)].filter(Boolean).join(' · ') })); };
+const crmTemp = l => l.temperatura ? etq(...(CRM_TEMP[l.temperatura] || [crmNome({}, l.temperatura), ''])) : null;
+// Os sinais da linha (não são etapas): o teste perto do fim e as tentativas da Maria.
+function crmSinais(l) {
+  const fim = crmDia(l.teste_fim), s = [];
+  if (fim && fim < hojeISO()) s.push(etq('Teste acabou ' + (/^\d/.test(crmDiaTxt(fim)) ? 'em ' : '') + crmDiaTxt(fim), 'atencao'));
+  else if (fim && fim <= somaDias(hojeISO(), 3)) s.push(etq('Teste acaba ' + (/^\d/.test(crmDiaTxt(fim)) ? 'em ' : '') + crmDiaTxt(fim), 'atencao'));
+  if (Number(l.tentativa) && l.etapa_codigo === 'procurado') s.push(etq(Number(l.tentativas_max) ? l.tentativa + ' de ' + pl(l.tentativas_max, 'tentativa', 'tentativas') : pl(l.tentativa, 'tentativa', 'tentativas'), '', true));
+  return s;
+}
+// Quem já tem conta abre a ficha da clínica (uma só), no Acompanhamento; quem não tem, a tela da pessoa.
+const crmAbrir = l => l.cliente_id ? irCliente(l.cliente_id, 'acompanhamento') : ir('leads/' + encodeURIComponent(l.lead));
+const crmFalar = (l, tom) => leadWa(l.telefone) ? el('a', { class: 'btn ' + tom, href: leadWa(l.telefone), target: '_blank', rel: 'noopener noreferrer', text: 'WhatsApp' })
+  : l.email ? el('a', { class: 'btn ' + tom, href: 'mailto:' + l.email, text: 'E-mail' }) : null;
+
+// ---------- o que o Jean muda (nível 1, com "Desfazer"; "Pediu para não chamar" é nível 2, porque apaga)
+// Se a Maria ou outro aparelho mudou o lead no meio, o servidor recusa pela versão, e a tela mostra o estado novo.
+const crmOp = op => ({ nivel: 1, silencioso: true, erro: r => { rapida(r.mensagem || 'Não consegui. Tente de novo.'); if (r.versao_velha) rotear(); }, ...op });
+const crmChave = l => ({ lead: l.lead, versao: l.versao });
+async function crmFim(pedido, texto) { const r = await pedido; if (r) rapida(r.mensagem || texto, r.pode_desfazer && r.registro_id ? leadDesfazer(r) : null); return r; }
+// "Mudar" e "Feito" abrem a mesma folha: o "Feito" fecha a ação de agora e já marca a próxima, numa gravação só (todo lead aberto tem uma).
+const crmMudarAcao = (l, feita) => crmFim(fazer('crm_acao', { ...crmChave(l), ...(feita && l.acao_id ? { acao_feita: l.acao_id } : {}) }, crmOp({
+  titulo: feita ? 'Feito. E depois?' : 'Próxima ação', texto: crmPessoa(l), botao: 'Salvar',
+  campos: [{ k: 'acao', rot: 'O que fazer', opcoes: Object.entries(CRM_ACAO), valor: feita ? 'retorno' : l.acao || 'retorno' },
+    { k: 'nota', rot: 'Detalhe (se precisar)', valor: feita ? '' : l.acao_nota || '', max: 120, ph: 'Ex.: pediu desconto' },
+    { k: 'dono', rot: 'Quem faz', radio: [['maria', 'A Maria'], ['jean', 'Eu']], valor: l.dono || 'jean', ajuda: 'A Maria escreve no horário dela. Se a prospecção estiver pausada, ela espera.' },
+    { k: 'em', rot: 'Quando', tipo: 'date', min: hojeISO(), obrig: true, erro: 'Escolha o dia.', valor: !feita && crmDia(l.acao_em) >= hojeISO() ? crmDia(l.acao_em) : somaDias(hojeISO(), 1) }] })), 'Próxima ação marcada.');
+const crmMudarDono = l => { const dono = l.dono === 'jean' ? 'maria' : 'jean'; return crmFim(fazer('crm_dono', { ...crmChave(l), dono }, crmOp({})), dono === 'jean' ? 'Agora você cuida.' : 'Agora a Maria cuida.'); };
+const crmMover = l => crmFim(fazer('crm_mover', crmChave(l), crmOp({ titulo: 'Mudar a etapa', botao: 'Salvar',
+  texto: crmPessoa(l) + ' está na etapa "' + crmEtapa(l.etapa_codigo) + '". As outras mudam sozinhas: quem cria a conta entra em teste, e quem paga vira cliente.',
+  campos: [{ k: 'etapa', rot: 'O que aconteceu', radio: [['conversa', 'Conversei com a pessoa: Em conversa'], ['fechando', 'Mandei a proposta: Fechando']], valor: l.etapa_codigo === 'conversa' ? 'fechando' : 'conversa' }] })), 'Etapa mudada.');
+// O preço combinado vem só da Maria (rxsync-sistema DEC-485): vai como está, e o servidor recusa mudar.
+const crmPlano = l => { const p = l.plano || {}; return crmFim(fazer('crm_plano', { ...crmChave(l), preco_combinado: p.combinado ? String(p.combinado).replace('.', ',') : '' }, crmOp({ titulo: 'Plano provável', texto: 'Serve para a previsão do Financeiro. Nada muda na conta nem na cobrança de ' + crmPessoa(l) + '.', botao: 'Salvar',
+  campos: [{ k: 'plano', rot: 'Plano', opcoes: [['essencial', 'Essencial'], ['gestao', 'Gestão'], ['enterprise', 'Enterprise']], valor: p.plano || 'essencial' }, { k: 'ciclo', rot: 'Pagamento', opcoes: [['mensal', 'Mensal'], ['anual', 'Anual']], valor: p.ciclo || 'mensal' }] })), 'Plano provável mudado.'); };
+const crmNota = l => crmFim(fazer('crm_nota', { lead: l.lead }, crmOp({ titulo: 'Escrever uma nota', texto: 'Só você vê. Não escreva dado de paciente.', botao: 'Salvar',
+  campos: [{ k: 'nota', rot: 'Nota', longo: true, obrig: true, max: 500, erro: 'Escreva a nota.' }] })), 'Nota guardada.');
+const crmReabrir = l => crmFim(fazer('crm_reabrir', crmChave(l), crmOp({})), 'De volta ao funil.');
+async function crmPerder(l) {
+  const v = await pedirAcao('crm_perdido', crmChave(l), { nivel: 1, titulo: 'Marcar como perdido', botao: 'Marcar como perdido', perigo: true,
+    texto: crmPessoa(l) + '. Se a pessoa voltar a escrever, ela volta ao funil sozinha.',
+    campos: [{ k: 'motivo', rot: 'Por quê', radio: ['nao_quis', 'sem_resposta', 'preco', 'ja_tem_outro', 'falta_funcao', 'nao_e_o_publico', 'parou'].map(k => [k, CRM_MOTIVO[k]]), obrig: true, erro: 'Escolha o motivo.' }] });
+  if (!v) return null;
+  const parou = v.motivo === 'parou';
+  return crmFim(fazer('crm_perdido', v, crmOp({ nivel: parou ? 2 : 1, rotuloNivel: 'apaga o contato', titulo: 'Apagar e não chamar mais', botao: 'Apagar o contato', perigo: true,
+    texto: 'Os dados de ' + crmPessoa(l) + ' saem daqui e da Maria agora, e ninguém escreve de novo. Fica só um código que não permite ler o número. Não tem volta.' + (l.cliente_id ? ' O cadastro da clínica segue as regras dele, em Ações.' : ''),
+    depois: () => ir(parou || !l.cliente_id ? 'leads/perdidos' : 'clientes/' + encodeURIComponent(l.cliente_id) + '/acompanhamento') })), parou ? 'Contato apagado.' : 'Marcado como perdido.');
+}
+
+// ---------- as listas
+est.crm = { busca: '', temperatura: '', dono: '' };   // a busca e os filtros valem nesta aba, só na memória
+const crmFiltrando = () => !!(est.crm.busca || est.crm.temperatura || est.crm.dono);
+const crmItem = (l, modo) => el('li', {}, el('div', { class: 'item-lead' + (modo === 'fazer' ? ' com-acao' : modo === 'perdido' ? ' perdido' : '') },
+  el('button', { type: 'button', class: 'abre-lead', onclick: () => crmAbrir(l) }, el('span', { class: 't1', text: crmPessoa(l) }),
+    el('span', { class: 't2', text: modo === 'perdido' ? [crmNome(CRM_MOTIVO, l.motivo_codigo), crmDiaTxt(l.perdido_em)].filter(Boolean).join(' · ') : [crmNome(CRM_ORIGEM, l.origem), 'cuida: ' + crmCuida(l.dono)].filter(Boolean).join(' · ') }),
+    l.junto_de && modo !== 'perdido' ? el('span', { class: 't2', text: 'Da mesma clínica' + (l.junto_de_nome ? ' de ' + l.junto_de_nome : '') + ': conta uma vez só' }) : null),
+  modo === 'perdido' ? null : el('div', { class: 'etqs' }, modo === 'etapa' || !l.etapa_codigo ? null : etq(crmEtapa(l.etapa_codigo), 'info', true), crmTemp(l), crmSinais(l)),
+  modo === 'perdido' ? null : crmProx(l),
+  modo === 'fazer' ? el('div', { class: 'acoes' }, crmFalar(l, 'sec'), l.acao ? btn('Feito', () => crmMudarAcao(l, true), 'fant') : btn('Marcar', () => crmMudarAcao(l), 'fant'))
+    : modo === 'perdido' ? el('div', { class: 'acoes' }, btn('Reabrir', () => crmReabrir(l), 'fant')) : null));
+// Uma lista com o próprio carregando, vazio, erro e "Ver mais": a busca troca só ela, sem tirar o cursor do campo.
+function crmLista({ pedido, modo, titulo, vazios, inicial }) {
+  const cx = el('div', { class: 'crm-lista', 'aria-live': 'polite' }); let vez = 0;
+  const desenhar = d => {
+    const lista = el('ul', { class: 'lista' }, (d.leads || []).map(l => crmItem(l, modo))); let n = (d.leads || []).length; const total = Math.max(Number(d.total) || 0, n);
+    if (!n) { trocar(cx, cartao(null, null, vazio(crmFiltrando() ? 'Ninguém com essa busca ou esses filtros.' : vazios, 'leads'))); return; }
+    const resumo = el('p', { class: 'mudo peq', role: 'status' }), erro = el('p', { class: 'erro', role: 'alert' });
+    const mais = btn('Ver mais', async () => {
+      mais.disabled = true; erro.textContent = '';
+      const r = await chamar('crm_leads', { ...pedido(), desde: n }); mais.disabled = false;
+      if (!r.ok) { erro.textContent = r.mensagem || 'Não consegui carregar mais. Tente de novo.'; return; }
+      const novos = (r.dados && r.dados.leads) || []; novos.forEach(l => lista.append(crmItem(l, modo))); n += novos.length; mostrar(!!r.dados.mais && novos.length > 0);
+    }, 'sec');
+    const fim = corpo(resumo, erro, el('div', { class: 'acoes' }, mais));
+    const mostrar = tem => { fim.hidden = !tem; resumo.textContent = 'Mostrando ' + fmtNum(n) + ' de ' + fmtNum(Math.max(total, n)) + '.'; };
+    mostrar(!!d.mais);
+    const quantos = pl(total, 'pessoa', 'pessoas') + (Number(d.clinicas) && Number(d.clinicas) !== total ? ' de ' + pl(d.clinicas, 'clínica', 'clínicas') : '');
+    trocar(cx, cartao(titulo, el('span', { class: 'mudo peq', text: quantos }), lista, fim));
+  };
+  cx.carregar = async () => {
+    const minha = ++vez; trocar(cx, cartao(titulo, null, corpo(esqueleto())));
+    const r = await chamar('crm_leads', pedido()); if (minha !== vez) return;
+    if (!r.ok) { trocar(cx, el('div', { class: 'aviso perigo', role: 'alert' }, icone('alerta'), el('div', { text: r.mensagem || 'Não consegui carregar a lista.' })), el('div', { class: 'acoes mt' }, btn('Tentar de novo', () => cx.carregar(), 'sec'))); return; }
+    desenhar(r.dados || {});
+  };
+  if (inicial) desenhar(inicial);
+  return cx;
+}
+// A busca e, no Funil, os dois filtros. aoMudar troca só o que depende deles.
+function crmFiltros(aoMudar, soBusca) {
+  const busca = el('input', { class: 'entrada', type: 'search', placeholder: 'Buscar nome, clínica ou telefone', 'aria-label': 'Buscar nome, clínica ou telefone', autocomplete: 'off', enterkeyhint: 'search', value: est.crm.busca || null });
+  let espera; const mudou = () => { clearTimeout(espera); if (busca.value.trim() === est.crm.busca) return; est.crm.busca = busca.value.trim(); aoMudar(); };
+  busca.addEventListener('input', () => { clearTimeout(espera); espera = setTimeout(mudou, 350); }); busca.addEventListener('change', mudou);
+  const escolha = (k, rot, ops) => el('select', { class: 'entrada', 'aria-label': rot, onchange: e => { est.crm[k] = e.target.value; aoMudar(); } }, ops.map(([v, t]) => el('option', { value: v, text: t, selected: est.crm[k] === v })));
+  return el('div', { class: 'crm-filtros' + (soBusca ? ' so-busca' : '') }, busca, soBusca ? null : escolha('temperatura', 'Temperatura', [['', 'Toda temperatura'], ['quente', 'Só quentes'], ['morno', 'Só mornos'], ['frio', 'Só frios']]),
+    soBusca ? null : escolha('dono', 'Quem cuida', [['', 'A Maria e eu'], ['jean', 'Só comigo'], ['maria', 'Só com a Maria']]));
+}
+const crmVisoes = (atual, n) => el('div', { class: 'visoes', role: 'toolbar', 'aria-label': 'Visões dos leads' }, [['fazer', 'Para fazer', 'leads'], ['funil', 'Funil', 'leads/funil'], ['perdidos', 'Perdidos', 'leads/perdidos']].map(([k, nome, rota]) =>
+  el('button', { type: 'button', 'aria-pressed': String(k === atual), onclick: () => { est.crm = { busca: '', temperatura: '', dono: '' }; ir(rota); } }, el('span', { class: 't1', text: nome }), el('span', { class: 'n', text: ' ' + fmtNum(n[k] || 0) }))));
+const crmContador = n => { est.contadores.leads = Number(n.fazer) || 0; montarNav(); };
+const crmEtapasCartao = (etapas, atual) => cartao('Etapas', atual ? btn('Ver todas', () => ir('leads/funil'), 'fant') : null, el('ul', { class: 'lista' }, CRM_ETAPAS.map(([k, nome, sub]) => { const e = etapas.find(x => x.codigo === k) || {};
+  return el('li', {}, el('button', { type: 'button', class: 'etapa', 'aria-current': k === atual ? 'true' : null, onclick: () => ir('leads/funil/' + k) },
+    el('span', {}, el('span', { class: 't1', text: nome }), el('span', { class: 'mudo peq s', text: sub })), el('span', { class: 'mudo num v', text: Number(e.valor) ? crmReal(e.valor) : '' }),
+    el('span', { class: 'q num', text: fmtNum(e.clinicas || 0) }))); })),
+  corpo(el('p', { class: 'mudo peq mt', text: 'O número conta clínicas. O valor é a mensalidade de todas, se fecharem.' })));
+
+async function telaCrm(c, [visao, etapa]) {
+  // Os endereços de antes da chave continuam abrindo o lugar de hoje.
+  const antigo = { conversa: 'leads/funil/conversa', teste: 'leads/funil/teste', encerrados: 'leads/perdidos', contratou: 'clientes' }[visao];
+  if (antigo) { location.replace('#' + antigo); return; }
+  if (visao && !['funil', 'perdidos'].includes(visao)) return telaPessoa(c, visao);
+  const v = visao || 'fazer'; etapa = v === 'funil' && CRM_ETAPAS.some(e => e[0] === etapa) ? etapa : '';
+  est.rotaLeads = ['leads', visao, etapa].filter(Boolean).join('/');
+  const largo = matchMedia('(min-width: 1024px)').matches, nomeEtapa = etapa ? crmEtapa(etapa) : '';
+  if (etapa) topo(nomeEtapa, [['Leads', 'leads'], ['Funil', 'leads/funil'], [nomeEtapa]], 'leads/funil');
+  else topo('Leads', v === 'fazer' ? [['Leads']] : [['Leads', 'leads'], [v === 'funil' ? 'Funil' : 'Perdidos']]);
+  const pedido = () => v === 'fazer' ? { visao: v } : { visao: v, ...(etapa ? { etapa } : {}), ...(est.crm.busca ? { busca: est.crm.busca } : {}),
+    ...(v === 'funil' && est.crm.temperatura ? { temperatura: est.crm.temperatura } : {}), ...(v === 'funil' && est.crm.dono ? { dono: est.crm.dono } : {}) };
+  const r = await chamar('crm_leads', pedido()); if (falhou(c, r, 'Leads')) return;
+  const d = r.dados || {}, n = d.contagem || {}; crmContador(n);
+  const cab = cabecalho(etapa ? nomeEtapa : 'Leads', etapa ? CRM_ETAPAS.find(e => e[0] === etapa)[2] : 'quem ainda não paga');
+  if (v === 'fazer') {
+    const m = d.maria || {}, linhas = [Number(m.hoje) ? ['Hoje', pl(m.hoje, 'ação', 'ações')] : null, Number(m.depois) ? ['Depois', pl(m.depois, 'ação marcada', 'ações marcadas')] : null,
+      Number(m.paradas) ? ['Paradas', fmtNum(m.paradas) + (m.parada_por ? ': ' + crmNome(CRM_PARADA, m.parada_por) : '')] : null].filter(Boolean);
+    trocar(c, cab, el('div', { class: 'pilha' }, crmVisoes(v, n), crmLista({ pedido, modo: 'fazer', titulo: 'Espera você', vazios: 'Nada espera você agora.', inicial: d }),
+      cartao('Com a Maria', btn('Ver no funil', () => { est.crm = { busca: '', temperatura: '', dono: 'maria' }; ir('leads/funil'); }, 'fant'), corpo(linhas.length ? dados(linhas) : el('p', { class: 'mudo', text: 'Nenhuma ação marcada com ela.' })))));
+    return;
+  }
+  if (v === 'perdidos') {
+    const motivos = (d.motivos || []).filter(x => Number(x.n));
+    const lista = crmLista({ pedido, modo: 'perdido', titulo: 'Pessoas', vazios: 'Nenhum lead perdido.', inicial: d });
+    trocar(c, cab, el('div', { class: 'pilha' }, crmVisoes(v, n),
+      motivos.length ? cartao('Por quê', null, corpo(dados(motivos.map(x => [crmNome(CRM_MOTIVO, x.codigo), fmtNum(x.n) + (x.codigo === 'parou' ? ', sem nenhum dado guardado' : '')])))) : null,
+      Number(n.perdidos) ? crmFiltros(() => lista.carregar(), true) : null, lista));
+    return;
+  }
+  const lista = crmLista({ pedido, modo: etapa ? 'etapa' : 'funil', titulo: 'Pessoas', vazios: etapa ? 'Ninguém nesta etapa agora.' : 'Nenhum lead aberto agora.', inicial: d });
+  // No iPad deitado e no computador, as etapas ficam ao lado das pessoas. No celular e no iPad em pé, a primeira tela são as etapas,
+  // e as pessoas entram ao escolher uma etapa, buscar ou filtrar.
+  const etapas = largo || !etapa ? crmEtapasCartao(d.etapas || [], etapa) : null;
+  const lado = () => { lista.hidden = !largo && !etapa && !crmFiltrando(); }; lado();
+  trocar(c, cab, el('div', { class: 'pilha' }, etapa && !largo ? null : crmVisoes(v, n), crmFiltros(() => { lado(); lista.carregar(); }),
+    largo ? el('div', { class: 'mestre-detalhe' }, etapas, lista) : [lista, etapas]));
+}
+
+// ---------- a pessoa e o Acompanhamento da ficha (os mesmos blocos)
+const crmLinhaTempo = a => { const nome = a.quem === 'maria' && a.o_que === 'escreveu' ? 'A Maria escreveu' : a.quem === 'jean' && a.o_que === 'escreveu' ? 'Você escreveu' : crmNome(CRM_FEITO, a.o_que);
+  const sub = a.texto || (a.assunto ? crmNome(CRM_ASSUNTO, a.assunto) : '') || (a.motivo ? crmNome(CRM_MOTIVO, a.motivo) : '');
+  return el('li', {}, el('div', { class: 'linha-t' }, el('span', { class: 't1', text: nome }), el('span', { class: 'q num', text: crmQuando(a.em) }), sub ? el('span', { class: 'mudo peq texto-t', text: sub }) : null)); };
+const crmAconteceu = l => cartao('O que aconteceu', l.lead ? btn('Escrever uma nota', () => crmNota(l), 'fant') : null, (l.atividades || []).length ? el('ul', { class: 'lista' }, l.atividades.map(crmLinhaTempo)) : vazio('Nada registrado ainda.', 'relogio'));
+const crmProxima = l => cartao('Próxima ação', null, corpo(el('p', { class: 'forte', text: l.acao ? crmAcaoTxt(l) : 'Nenhuma marcada' }),
+  el('p', { class: 'mudo peq', text: l.acao ? (l.dono === 'jean' ? 'Você' : 'A Maria') + (crmPrazo(l) ? ', ' + crmPrazo(l) : '') + '.' + (l.dono === 'maria' && !l.acao_parada_por ? ' Ela escreve no horário da clínica.' : '') : 'Marque o que fazer e quando, para ninguém esquecer.' }),
+  el('div', { class: 'acoes' }, btn(l.acao ? 'Mudar' : 'Marcar', () => crmMudarAcao(l), 'sec'), l.acao && l.dono === 'jean' ? btn('Feito', () => crmMudarAcao(l, true), 'fant') : null,
+    btn(l.dono === 'jean' ? 'A Maria cuida' : 'Eu cuido', () => crmMudarDono(l), 'fant'))));
+const crmSeFechar = l => { const p = l.plano || {}; return cartao('Se fechar', null, corpo(dados([['Plano provável', [p.nome || 'Essencial', p.ciclo].filter(Boolean).join(', ')], ['Por mês', Number(p.valor) ? fmtReal(p.valor) : 'sem preço combinado'],
+  p.por_que ? ['Por que este plano', p.por_que] : null]), el('div', { class: 'acoes mt' }, btn('Mudar o plano', () => crmPlano(l), 'sec')))); };
+const crmFimDaTela = l => el('div', { class: 'acoes-fim' }, btn('Mudar a etapa', () => crmMover(l), 'sec'), btn('Marcar como perdido', () => crmPerder(l), 'perigo-sec'));
+const crmEtiquetas = l => el('div', { class: 'etqs' }, etq(l.etapa_codigo === 'perdido' ? 'Perdido' + (l.motivo_codigo ? ': ' + crmNome(CRM_MOTIVO, l.motivo_codigo).replace(/^./, s => s.toLowerCase()) : '') : crmEtapa(l.etapa_codigo), l.etapa_codigo === 'perdido' ? '' : 'info'),
+  l.etapa_codigo === 'perdido' ? null : [crmTemp(l), crmSinais(l), etq(crmCuida(l.dono).replace(/^./, s => s.toUpperCase()) + (l.dono ? ' cuida' : ''), '', true)]);
+// O que a pessoa pediu no site: o pedido, o teste ao vivo, o cadastro e a dúvida do chat (o que já saiu pelos prazos não aparece).
+function crmPediu(l) {
+  const f = l.fontes_detalhe || [], de = t => { const x = f.find(y => y.fonte === t); return x ? x.detalhe || {} : null; }, ped = de('pedido'), tst = de('teste'), cad = de('cadastro'), cht = de('chat');
+  const linhas = [ped && ped.plano_interesse ? ['Plano de interesse', ped.plano_interesse] : null, ped && ped.sistema_atual ? ['Sistema de agenda', ped.sistema_atual] : null,
+    tst ? ['Teste ao vivo', [tst.especialidade, pl(tst.mensagens, 'mensagem', 'mensagens'), tst.marcou_consulta ? 'marcou uma consulta de exemplo' : 'não marcou'].filter(Boolean).join(' · ')] : null,
+    cad ? ['Cadastro', [cad.plano, cad.ciclo].filter(Boolean).join(', ') || 'parado antes do plano'] : null, cht && cht.duvida ? ['Dúvida no chat', cht.duvida] : null].filter(Boolean);
+  const conversa = tst && Array.isArray(tst.conversa) ? tst.conversa : [];
+  return linhas.length ? cartao('O que pediu', null, corpo(dados(linhas), conversa.length ? el('details', { class: 'mt' }, el('summary', { text: 'Ver a conversa do teste' }),
+    el('ul', { class: 'lista' }, conversa.map(t => el('li', {}, el('div', { class: 't2', text: (t.r === 'a' ? 'Assistente: ' : 'Pessoa: ') + String(t.t || '') }))))) : null)) : null;
+}
+async function telaPessoa(c, id) {
+  const volta = est.rotaLeads || 'leads';
+  topo('Lead', [['Leads', volta], ['Lead']], volta);
+  const r = await chamar('crm_lead', { lead: id }); if (falhou(c, r, 'Lead')) return;
+  const l = r.dados || {};
+  // Quem já tem conta tem uma ficha só (no lugar do endereço, para o "Voltar" não cair de novo aqui).
+  if (l.cliente_id) { location.replace('#clientes/' + encodeURIComponent(l.cliente_id) + '/acompanhamento'); return; }
+  const titulo = l.clinica || crmPessoa(l), perdido = l.etapa_codigo === 'perdido'; topo(titulo, [['Leads', volta], [titulo]], volta);
+  trocar(c, cabecalho(titulo, l.clinica ? [l.nome, l.especialidade].filter(Boolean).join(' · ') : l.especialidade || null, ...[perdido ? btn('Reabrir', () => crmReabrir(l), 'pri') : crmFalar(l, 'pri'), perdido ? crmFalar(l, 'sec') : null,
+      !perdido && leadWa(l.telefone) && l.email ? el('a', { class: 'btn sec', href: 'mailto:' + l.email, text: 'E-mail' }) : null].filter(Boolean)),
+    el('div', { class: 'pilha' }, crmEtiquetas(l),
+      l.junto_de ? el('div', { class: 'aviso info' }, icone('info'), el('div', { text: 'É da mesma clínica' + (l.junto_de_nome ? ' de ' + l.junto_de_nome : ' de outra pessoa daqui') + '. Na previsão, a clínica conta uma vez só.' })) : null,
+      el('div', { class: 'grade-2 iguais crm-blocos' }, perdido ? null : crmProxima(l),
+        cartao('Quem é', null, corpo(dados([l.telefone ? ['WhatsApp', leadTel(l.telefone)] : null, l.email ? ['E-mail', l.email] : null, l.cidade ? ['Cidade', l.cidade] : null, ['Origem', crmNome(CRM_ORIGEM, l.origem)],
+          l.origem_detalhe ? ['De onde veio', l.origem_detalhe === 'google' ? 'Número público no Google' : l.origem_detalhe] : null, l.primeiro ? ['Chegou', crmQuando(l.primeiro)] : null, l.apagar_em ? ['Os dados saem em', fmtData(l.apagar_em)] : null]))),
+        perdido || l.junto_de ? null : crmSeFechar(l), crmPediu(l)),
+      crmAconteceu(l), perdido ? null : crmFimDaTela(l)));
+}
+async function abaAcompanhamento(c, x) {
+  trocar(c, cartao(null, null, corpo(el('div', { class: 'mt' }, esqueleto()))));
+  const r = await chamar('crm_lead', { cliente_id: x.cliente_id });
+  if (!r.ok) { trocar(c, el('div', { class: 'aviso perigo', role: 'alert' }, icone('alerta'), el('div', { text: r.mensagem || 'Não consegui carregar o acompanhamento.' })), el('div', { class: 'acoes' }, btn('Tentar de novo', () => abaAcompanhamento(c, x), 'sec'))); return; }
+  const l = r.dados || {};
+  // O cliente que paga: só o histórico dele com a Maria (a próxima ação e o funil são dos leads).
+  if (x.relacao !== 'lead' || !l.lead) { trocar(c, crmAconteceu(l)); return; }
+  const perdido = l.etapa_codigo === 'perdido';
+  trocar(c, crmEtiquetas(l), el('div', { class: 'grade-2 iguais crm-blocos' }, perdido ? null : crmProxima(l), perdido ? null : crmSeFechar(l), crmPediu(l)), crmAconteceu(l),
+    perdido ? el('div', { class: 'acoes-fim' }, btn('Reabrir', () => crmReabrir(l), 'sec')) : crmFimDaTela(l));
+}
+
+// ---------- o Financeiro: o que entra hoje e a previsão (rxsync-sistema DEC-460). As contas são do servidor (rx_crm_receita), uma função só.
+const CRM_MES = { novo: ['Cliente novo', 1], voltou: ['Voltou', 1], aumentou: ['Aumentou', 1], diminuiu: ['Diminuiu', -1], saiu: ['Saiu', -1] };
+const crmAbre = (texto, rota) => el('button', { class: 'abre', type: 'button', onclick: () => ir(rota) }, texto, icone('seta'));
+const crmSinal = v => (v < 0 ? '− ' : v > 0 ? '+ ' : '') + fmtReal(Math.abs(v));
+async function telaReceita(c, sub) {
+  const nome = { hoje: 'Entra por mês hoje', conta: 'Se todos os leads fecharem' }[sub];
+  const curto = sub === 'conta' ? 'A conta' : nome;   // o título do alto cabe no celular; o inteiro fica na página
+  topo(curto || 'Financeiro', nome ? [['Financeiro', 'financeiro'], [curto]] : [['Operação'], ['Financeiro']], nome ? 'financeiro' : null);
+  const [r, rd] = await Promise.all([chamar('receita'), nome ? null : chamar('dinheiro')]); if (falhou(c, r, nome || 'Financeiro')) return;
+  const d = r.dados || {}, h = d.hoje || {}, ld = d.leads || {}, hoje = Number(h.valor) || 0, todos = Number(ld.valor) || 0, prov = Number(ld.provavel) || 0, clientes = h.clientes || [];
+  const semPreco = Number(ld.sem_preco) ? pl(ld.sem_preco, 'clínica sem preço combinado fica fora da soma', 'clínicas sem preço combinado ficam fora da soma') + '.' : '';
+  if (sub === 'hoje') {
+    trocar(c, cabecalho(nome, 'a mensalidade de cada cliente'), el('div', { class: 'pilha' }, clientes.length ? cartao('Clientes', el('span', { class: 'mudo peq', text: pl(h.pagando, 'pagando', 'pagando') }), corpo(el('table', { class: 'conta' },
+      el('tbody', {}, clientes.map(x => el('tr', {}, el('td', {}, el('a', { href: '#clientes/' + encodeURIComponent(x.cliente_id) + '/cobranca', text: x.nome }), el('small', { text: [x.plano_nome, x.ciclo, x.situacao_nome].filter(Boolean).join(' · ') })),
+        el('td', { class: 'num' }, x.entra === false ? 'não entra' : fmtReal(x.valor)))), el('tr', { class: 'total' }, el('td', { text: 'Total' }), el('td', { class: 'num', text: fmtReal(hoje) })))),
+      el('p', { class: 'mudo peq mt', text: 'O anual à vista conta 1/12 por mês. Em atraso ainda conta; suspensa e congelada, não.' }))) : cartao(null, null, vazio('Nenhum cliente pagando ainda.', 'financeiro'))));
+    return;
+  }
+  if (sub === 'conta') {
+    const linhas = CRM_ETAPAS.map(([k, n]) => [n, (ld.etapas || []).find(e => e.codigo === k) || {}]);
+    trocar(c, cabecalho(nome, 'a conta, etapa por etapa'), el('div', { class: 'pilha' },
+      cartao('Leads abertos', null, corpo(el('table', { class: 'conta' }, el('thead', {}, el('tr', {}, ['Etapa', 'Se fecharem', 'Provável'].map(t => el('th', { scope: 'col', text: t })))),
+        el('tbody', {}, linhas.map(([n, e]) => el('tr', {}, el('td', {}, n, el('small', { text: pl(e.clinicas, 'clínica', 'clínicas') + (Number(e.sem_preco) ? ', ' + fmtNum(e.sem_preco) + ' sem preço' : '') })), el('td', { class: 'num', text: fmtReal(e.valor) }),
+          el('td', { class: 'num' }, fmtReal(e.provavel), el('small', { text: 'conta ' + fmtNum(Math.round((Number(e.peso) || 0) * 100)) + '%' })))),
+          el('tr', {}, el('td', { text: 'Leads' }), el('td', { class: 'num', text: fmtReal(todos) }), el('td', { class: 'num', text: fmtReal(prov) })), el('tr', {}, el('td', { text: 'Entra hoje' }), el('td', { class: 'num', text: fmtReal(hoje) }), el('td', { class: 'num', text: fmtReal(hoje) })),
+          el('tr', { class: 'total' }, el('td', { text: 'Total' }), el('td', { class: 'num', text: fmtReal(hoje + todos) }), el('td', { class: 'num', text: fmtReal(hoje + prov) }))))), corpo(el('div', { class: 'acoes' }, btn('Ver os leads', () => ir('leads/funil'), 'sec')))),
+      cartao('Como a conta é feita', null, corpo(dados([['Quem entra', 'Cada clínica uma vez, mesmo com duas pessoas'], ['Quem fica fora', 'Clientes, perdidos e clínicas de teste'], ['O preço', 'O combinado ou o plano escolhido; sem isso, o Essencial mensal'],
+        ['Implantação', 'Fica fora: é paga uma vez só'], ['As porcentagens', 'Estimativa nossa, até haver história de verdade']]), semPreco ? el('p', { class: 'mudo peq mt', text: semPreco }) : null))));
+    return;
+  }
+  const g = rd && rd.ok ? rd.dados : {}, mes = (d.mes || []).filter(x => Number(x.valor) || Number(x.n)), saldo = mes.reduce((s, x) => s + Math.abs(Number(x.valor) || 0) * (CRM_MES[x.tipo] || [0, 1])[1], 0), fora = (d.fora || []).filter(x => Number(x.n));
+  const soma = (titulo, valor, texto, abre) => cartao(titulo, null, corpo(el('p', { class: 'soma num', text: fmtReal(valor) }), el('p', { class: 'mudo peq', text: texto })), abre);
+  const lista = (titulo, arr, fn, aba) => (arr || []).length ? cartao(titulo, null, listaCli(arr, fn, aba)) : null;
+  const pares = [lista('Aviso de atraso enviado', g.aviso_atraso, x => 'desde ' + fmtData(x.desde), 'cobranca'), lista('Cancelamentos agendados', g.cancelamentos, x => fmtData(x.em), 'geral')].filter(Boolean);
+  trocar(c, cabecalho('Financeiro', 'o que entra e o que pode entrar'), el('div', { class: 'pilha' },
+    g.asaas_ambiente === 'sandbox' ? el('div', { class: 'aviso atencao' }, icone('alerta'), el('div', { text: 'O Asaas está no ambiente de testes: os valores não são dinheiro real.' })) : null,
+    el('div', { class: 'grade-2 iguais somas' }, soma('Entra por mês hoje', hoje, Number(h.pagando) ? pl(h.pagando, 'cliente pagando', 'clientes pagando') : 'nenhum cliente pagando ainda', clientes.length ? crmAbre('Ver os clientes', 'financeiro/hoje') : null),
+      soma('Se todos os leads fecharem', hoje + todos, Number(ld.clinicas) ? `${fmtReal(hoje)} de hoje + ${fmtReal(todos)} de ${pl(ld.clinicas, 'clínica', 'clínicas')}. ${semPreco}`.trim() : 'nenhum lead aberto agora', Number(ld.clinicas) ? crmAbre('Ver a conta', 'financeiro/conta') : null),
+      soma('O mais provável', hoje + prov, prov ? `Dos leads, contamos ${fmtReal(prov)}. Quem está mais perto de fechar conta mais. É uma estimativa.` : 'sem leads abertos, é igual ao de hoje'),
+      cartao('Este mês', null, corpo(mes.length ? dados([...mes.map(x => { const [n, s] = CRM_MES[x.tipo] || [crmNome({}, x.tipo), 1]; return [n + (Number(x.n) > 1 ? ' (' + fmtNum(x.n) + ')' : ''), crmSinal(Math.abs(Number(x.valor) || 0) * s)]; }), ['Mudou no mês', crmSinal(saldo)]])
+        : el('p', { class: 'mudo', text: 'Nada entrou nem saiu neste mês.' })))),
+    fora.length ? cartao('Cliente que não entra na conta de hoje', null, corpo(dados(fora.map(x => [x.situacao, fmtNum(x.n) + (Number(x.valor) ? ', de ' + fmtReal(x.valor) : '')])))) : null,
+    pares.length > 1 ? el('div', { class: 'grade-2 iguais' }, pares) : pares,
+    g.indicacoes ? cartaoIndicacoes(g.indicacoes) : null,
+    (g.receita_12_meses || []).some(x => Number(x.receita_mensal)) ? cartao('Receita no fim de cada mês', null, corpo(grafBarras(g.receita_12_meses.map(x => ({ r: fmtData(x.dia).slice(3), v: Number(x.receita_mensal) || 0 })), 'Receita mensal'))) : null,
+    rd && !rd.ok ? el('div', { class: 'aviso atencao', role: 'status' }, icone('alerta'), el('div', { text: 'Não consegui carregar os atrasos, os cancelamentos e as indicações. Toque em Atualizar.' })) : null));
+}
 
 // ==== 10_assistente.js
 // ---------------------------------------------------------------- IA da Central: o assistente ao lado e as propostas (DEC-145)
