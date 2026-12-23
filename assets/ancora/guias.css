@@ -123,6 +123,9 @@ img { max-width: 100%; height: auto; display: block; }
 .p-tabela caption { text-align: left; padding: var(--e-3) var(--e-4); font-size: var(--t-2); line-height: var(--l-2); color: var(--texto-2); }
 .p-tabela th, .p-tabela td { padding: var(--e-3) var(--e-4); border-top: 1px solid var(--borda); text-align: left; vertical-align: top; min-width: 140px; }
 .p-tabela th { background: var(--superficie-2); font-weight: 600; }
+/* no celular, a tabela cabe sem cortar a última coluna: um valor cortado ("R$ 4.80") parece outro valor */
+@media (max-width: 599px) { .p-tabela table { font-size: var(--t-2); line-height: var(--l-2); } .p-tabela caption { white-space: normal; }
+  .p-tabela th, .p-tabela td { min-width: 0; padding: var(--e-3) var(--e-2); } .p-tabela th:first-child, .p-tabela td:first-child { padding-left: var(--e-3); } }
 .p-modelo { margin: var(--e-6) 0 0; }
 .p-modelo figcaption { font-size: var(--t-2); line-height: var(--l-2); font-weight: 600; margin-bottom: var(--e-2); }
 .p-modelo blockquote { margin: 0; padding: var(--e-4) var(--e-5); border: 1px solid var(--borda); border-left: 4px solid var(--primaria); border-radius: var(--r-cartao); background: var(--superficie); }

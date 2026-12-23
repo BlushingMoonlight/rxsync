@@ -8,7 +8,8 @@
 //      teste vencido recomeça;
 //   4. quem se recusa tem saída e pode voltar atrás, e nada foi enviado; o limite do dia tem resposta;
 //   5. o sinal de urgência responde na hora com o 192 e o 188, sem pedir contato e, no meio do teste, sem mandar nada; a lista
-//      inteira é conferida com o scripts/urgencia_casos.json, o mesmo arquivo do rxsync-sistema (o workflow 40).
+//      inteira é conferida com o scripts/urgencia_casos.json, o mesmo arquivo do rxsync-sistema (o workflow 40);
+//   6. na primeira visita, o aviso de cookies fica à vista sem cobrir a conversa nem o campo de escrever.
 // Uso (precisa do Playwright): node scripts/teste_ao_vivo.mjs [pasta das fotos]
 // Com as fotos, a conferência dos bloqueios da regra (CSP) fica de fora: no WebKit, a própria foto do Playwright põe um
 // <style> na página, que a regra recusa. A CI roda sem fotos, com ela.
@@ -157,6 +158,33 @@ for (const [largura, altura] of [[390, 844], [820, 1180], [1280, 800]]) {
   await page.getByText('Esse WhatsApp já fez 3 testes hoje.').waitFor();
   ok(await page.locator('#mtFimTeste').isVisible(), 'o limite do dia tem resposta e leva aos 7 dias grátis');
   await semBloqueio(page, 'a recusa, o vencido e o limite');
+  await ctx.close();
+}
+// 6. a primeira visita, com o aviso de cookies na tela: ele continua inteiro e à vista, e não cobre a conversa nem o campo de escrever.
+for (const [largura, altura] of [[390, 844], [820, 1180], [1024, 768], [1280, 800]]) {
+  const L = ` (${largura} px)`;
+  estado.modo = '';
+  const { ctx, page } = await contextoCsp(browser, { responder, viewport: { width: largura, height: altura } });
+  await page.goto(site.base + '/#teste-ao-vivo');
+  await parou(page);
+  const livre = (...sels) => page.evaluate(async sels => {
+    for (let i = 0; i < 40; i++) {
+      const a = document.querySelector('.rxc-aviso').getBoundingClientRect();
+      const inteiro = a.top >= 0 && a.left >= 0 && a.bottom <= innerHeight && a.right <= innerWidth;
+      if (inteiro && sels.every(s => { const r = document.querySelector(s).getBoundingClientRect(); return r.height > 0 && (r.bottom <= a.top || r.top >= a.bottom || r.right <= a.left || r.left >= a.right); })) return true;
+      await new Promise(k => setTimeout(k, 100));
+    }
+    return false;
+  }, sels);
+  ok(await livre('.mt-card', '#mtTexto') && await naTela(page, '#mtTexto'), 'na primeira visita, o aviso de cookies aparece inteiro e não cobre a conversa nem o campo de escrever' + L);
+  if (PASTA) await page.screenshot({ path: `${PASTA}/${largura}-10-cookies.png` });
+  await mandar(page, 'Preciso de pediatra');
+  await page.locator('#mtContato').waitFor();
+  await parou(page);
+  ok(await livre('#mtContato', '#mtBtn') && await naTela(page, '#mtBtn'), 'com o aviso na tela, o pedido do contato aparece inteiro, até o botão' + L);
+  if (PASTA) await page.screenshot({ path: `${PASTA}/${largura}-11-cookies-contato.png` });
+  await tocar(page, '.rxc-nao');
+  ok(await page.locator('.rxc-aviso').count() === 0 && await page.evaluate(() => localStorage.getItem('rx_cookies')) === 'nao', 'a escolha dos cookies funciona dali mesmo' + L);
   await ctx.close();
 }
 await browser.close(); site.fechar();
