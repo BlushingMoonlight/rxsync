@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HAluvCUrE0g/EqXySnHuGVtfMcyijBlCgM20uBX9IoM='; style-src 'sha256-ndzm2RDv5gKLwcaqCfmMxnA/WJVzKdUl9XJ/EP5M7rU='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-igzbZKWjYUjG7dP2L3L5/fvmxfGEAsmqi476OlKP6to='; style-src 'sha256-ndzm2RDv5gKLwcaqCfmMxnA/WJVzKdUl9XJ/EP5M7rU='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -3079,7 +3079,11 @@ function qAplicar(novos, ids, sozinha) {
   if (sozinha) { const m = qCartoes().filter(l => mudou.includes(qId(l)) && (antes.has(qId(l)) ? antes.get(qId(l)).coluna !== l.coluna : l.coluna === 'chegou')), d = $('q-dizer'); if (m.length && d) d.textContent = m.length === 1 ? (m[0].clinica || qQuem(m[0])) + ' foi para ' + qNomeCol(q.quadro, m[0].coluna) + '.' : fmtNum(m.length) + ' cartões mudaram de etapa.'; }
   if (!q.aberta) return;
   const l = qCartoes().find(x => qId(x) === q.aberta);
-  if (!l) { if (!qFiltrando() && antes.has(q.aberta) && !q.dados.colunas.some(c => c.mais)) qFechar(); } else if (!sozinha) qAbrir(q.aberta, true);
+  if (!l) {   // o cartão está além dos que a coluna mostra, ou saiu do quadro
+    if (!sozinha) qAbrir(q.aberta, true);
+    else if (antes.has(q.aberta) && !qFiltrando()) { if (!q.dados.colunas.some(c => c.mais)) qFechar(); else if (Date.now() - q.toque < 300000) qAbrir(q.aberta, true); }
+    else if (!antes.has(q.aberta) && Date.now() - q.toque < 300000) qAbrir(q.aberta, true);
+  } else if (!sozinha) qAbrir(q.aberta, true);
   else if (mudou.includes(q.aberta)) { if (Date.now() - q.toque < 300000) qAbrir(q.aberta, true); else qFicha(q.aberta, l, (q.det || {}).id === q.aberta ? q.det.dados : null, true); }   // buscar a ficha renova a sessão: só se houve um toque há pouco
 }
 function qRealcar(id, de) {
@@ -3132,6 +3136,7 @@ async function qMover(l, coluna) {
       return { ...c, total: c.total + d, valor: Number(c.valor || 0) + d * (Number(l.valor) || 0), cartoes: entra ? [...cs, { ...l, coluna, parado_dias: 0, esfriando: false }].sort((a, b) => qOrdem(a) < qOrdem(b) ? -1 : 1) : cs }; }) }; qAplicar(andou, [id]); }
     q.gravando++;
     try { r = await fazer('crm_mover', { ...crmChave(l), coluna }, crmOp({ depois: () => {}, erro: x => rapida(x.mensagem || 'Não consegui mover. Tente de novo.') })); } finally { q.gravando--; }
+    while (q.arrasta) await new Promise(f => setTimeout(f, 50));   // outro cartão está no dedo: a tela só muda ao soltar
     if (!r && andou && q.dados === andou && noQuadro()) qAplicar(antes, [id]);
     // a coluna abre o bastante para o cartão não sumir atrás do "Ver mais"
     const abrir = (c, soma) => { const x = col(c); if (x && x.total + soma > 20) q.ate[c] = Math.max(q.ate[c] || 0, Math.min(500, x.total + soma)); };
@@ -3141,7 +3146,7 @@ async function qMover(l, coluna) {
 }
 // Põe o cartão à vista. No celular, só dentro da coluna dele: a tela não pula de etapa.
 function qMostrar(id) {
-  const n = qNo(id); if (!n) return; if (!qCelular()) return n.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  const n = qNo(id); if (!n || q.arrasta) return; if (!qCelular()) return n.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   const ul = n.closest('.q-lista'), a = n.getBoundingClientRect(), u = ul.getBoundingClientRect(); if (a.top < u.top) ul.scrollTop += a.top - u.top; else if (a.bottom > u.bottom) ul.scrollTop += a.bottom - u.bottom;
 }
 async function qPedirMover(l) {
@@ -3163,7 +3168,7 @@ function qLigarArrasto(no, l) {
     const x0 = e.clientX, y0 = e.clientY, mouse = e.pointerType === 'mouse'; let ativo = false, fantasma, alvo, solta, raf, px = x0, py = y0, segura;
     const r0 = no.getBoundingClientRect(), r = qCelular() ? { left: Math.min(x0 - 24, innerWidth - 260), top: y0 + 14, width: 236 } : r0;   // no celular, o cartão vai abaixo do dedo, para as abas ficarem à vista
     const comecar = () => {
-      if (!no.isConnected || q.gravando) return fim(); ativo = true; q.arrasta = qId(l); document.body.classList.add('arrastando'); no.classList.add('origem'); if (navigator.vibrate) navigator.vibrate(10);
+      if (!no.isConnected) return fim(); ativo = true; q.arrasta = qId(l); document.body.classList.add('arrastando'); no.classList.add('origem'); if (navigator.vibrate) navigator.vibrate(10);
       fantasma = no.cloneNode(true); fantasma.className = 'q-cartao q-voa dedo'; fantasma.setAttribute('aria-hidden', 'true'); Object.assign(fantasma.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px' });
       solta = el('div', { class: 'q-solta', 'data-col': 'perdido' }, icone('fechar', 'p'), 'Soltar aqui: perdido'); document.body.append(solta, fantasma); rolar(); seguir(); };
     const seguir = () => { fantasma.style.transform = `translate(${px - x0}px, ${py - y0}px)`; const n = document.elementFromPoint(px, py), a = n && n.closest('[data-col]'); if (a === alvo) return;
@@ -3198,10 +3203,11 @@ function qFechar() {
 async function qAbrir(id, mesma) {
   const l = qCartoes().find(x => qId(x) === id), guardado = q.det && q.det.id === id ? q.det.dados : null;
   if (l) qFicha(id, l, guardado, mesma);
-  const r = await chamar('crm_lead', l && !l.lead ? { cliente_id: l.cliente_id } : { lead: l ? l.lead : id }); if (l && q.aberta !== id) return;
+  const r = await chamar('crm_lead', l && !l.lead ? { cliente_id: l.cliente_id } : { lead: l ? l.lead : id }); if ((l || mesma) && q.aberta !== id) return;   // fechou, ou abriu outra, enquanto a resposta vinha
   if (!r.ok || !r.dados) { if (r.sair) return; if (!l) return rapida(r.mensagem || 'Não consegui abrir este lead.'); const e = document.querySelector('.q-ficha .q-carrega'); if (e) trocar(e, el('p', { class: 'mudo', role: 'alert', text: r.mensagem || 'Não consegui carregar o resto.' }), btn('Tentar de novo', () => qAbrir(id, true), 'sec')); return; }
   const d = r.dados;
-  if (!l && d.cliente_id && (d.quadro || (d.relacao === 'cliente' ? 'clientes' : 'leads')) === 'clientes') { location.replace('#clientes/' + encodeURIComponent(d.cliente_id) + '/acompanhamento'); return; }
+  if (!l && mesma && noQuadro() && d.quadro && d.quadro !== q.quadro) return qFechar();   // foi para o outro quadro
+  if (!l && !mesma && d.cliente_id && (d.quadro || (d.relacao === 'cliente' ? 'clientes' : 'leads')) === 'clientes') { location.replace('#clientes/' + encodeURIComponent(d.cliente_id) + '/acompanhamento'); return; }
   if (!l && d.junto_de && qCartoes().some(x => qId(x) === d.junto_de)) return qAbrir(d.junto_de);   // a segunda pessoa está dentro da ficha da primeira
   const chave = l ? id : d.lead || id; q.det = { id: chave, dados: d };
   qFicha(chave, qCartoes().find(x => qId(x) === chave) || { pessoa: d.nome, coluna: d.etapa_codigo === 'perdido' ? 'perdido' : null, selos: [], quadro: 'leads', parado_dias: null, ...d }, d, mesma || !!l);
