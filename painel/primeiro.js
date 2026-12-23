@@ -250,7 +250,7 @@
   }
   function noAr() {
     pararZap();
-    estado('on', 'Atendendo');
+    estado('on', 'Conectado');
     Z.tela = 'ok';
     const pronto = conta => {
       // O contratado do cadastro antigo não tem teste: sem a frase dos 7 dias.

@@ -173,7 +173,7 @@ for (const largura of [390, 820, 1024]) {
   op.conectado = true;
   await page.locator('#primTela h1', { hasText: 'A assistente está no ar' }).waitFor({ timeout: 25000 });
   op.ligando = false;
-  ok((await page.locator('#primNoAr').textContent()).includes('Os 7 dias grátis começam hoje e vão até dom. 13/12.') && await page.locator('#primEstado').textContent() === 'Atendendo'
+  ok((await page.locator('#primNoAr').textContent()).includes('Os 7 dias grátis começam hoje e vão até dom. 13/12.') && await page.locator('#primEstado').textContent() === 'Conectado'
     && await page.locator('#primPainel').textContent() === 'Ir para o painel', 'conectado: "A assistente está no ar", o fim do teste e "Ir para o painel"' + L);
   ok(await page.locator('#primPassos li.feito').count() === 4, 'os 4 passos feitos' + L);
   // rxsync-sistema DEC-443: antes de testar, de onde mandar o "oi" e o que cala a assistente.

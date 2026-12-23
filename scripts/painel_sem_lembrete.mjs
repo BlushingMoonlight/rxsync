@@ -4,6 +4,8 @@
 //      filtro "Sem lembrete", com o motivo e quem precisa lembrar; a que já confirmou não entra na conta;
 //   2. sem nenhuma, nem a linha em Hoje nem o filtro aparecem;
 //   4. a lista que não carregou aparece como falha, com "Tentar de novo", nunca como "nenhuma";
+//   5. a clínica que nunca teve conversa vê uma frase no lugar dos números; a que só teve um período parado vê os números
+//      e o "Desde o início" (rxsync-sistema DEC-482);
 //   3. "Confirmaram presença" (Hoje e Resultados) usa o número do servidor e some quando nenhum lembrete saiu.
 // Fotos: FOTOS=pasta node scripts/painel_sem_lembrete.mjs grava Hoje e o filtro a 390, 820 e 1024 px.
 // Uso (precisa do Playwright): node scripts/painel_sem_lembrete.mjs
@@ -15,7 +17,7 @@ const SESSAO = 'a'.repeat(64);
 const iso = (n, h) => { const d = new Date(Date.now() + n * 86400000); d.setHours(h, 0, 0, 0); return d.toISOString(); };
 const consulta = (id, nome, tel, n, h) => ({ id, nome_paciente: nome, telefone_paciente: tel, servico: 'Consulta', inicio: iso(n, h), fim: iso(n, h + 1), status: 'confirmado', visto: true,
   criado_por: 'manual', lembrete_desligado: false, externo_plataforma: null, no_externo: false });
-let SEM_LEMB = [], LEMBRETES = 0, FALHA = false;
+let SEM_LEMB = [], LEMBRETES = 0, FALHA = false, NUMEROS = null;
 const chamadas = [], fora = [];
 function responder(url, h, b) {
   const caminho = url.slice(N8N.length);
@@ -24,6 +26,7 @@ function responder(url, h, b) {
     recursos: Object.fromEntries(['documentos', 'fila', 'pesquisa', 'reconhecer', 'tipo_visita', 'empilhamento', 'preconsulta', 'medicos', 'relacionamento', 'assistente_dono', 'pacientes'].map(k => [k, false])), limite_catalogo: 500 };
   if (FALHA && b.acao === 'agenda_listar' && b.dados && b.dados.sem_lembrete) return { ok: false };
   if (caminho === 'autoedicao' && b.acao === 'agenda_listar') return { ok: true, data: b.dados && b.dados.sem_lembrete ? SEM_LEMB : b.dados && b.dados.sem_telefone ? [] : [consulta(9601, 'Gil Exemplo', '11900000999', 2, 9)] };
+  if (caminho === 'autoedicao' && b.acao === 'indicadores' && NUMEROS) return { ok: true, data: NUMEROS };
   if (caminho === 'autoedicao' && b.acao === 'indicadores') return { ok: true, data: { atual: { conversas: 12, agendadas_ia: 5, agendadas_manual: 3, taxa_agendamento: 41.7, com_lembrete: LEMBRETES, presenca_confirmada: LEMBRETES ? 2 : 0, canceladas: 1 },
     anterior: { conversas: 10, agendadas_ia: 4, agendadas_manual: 3, com_lembrete: 0, presenca_confirmada: 0, canceladas: 2 }, serie: [{ dia: '2026-12-01', ia: 2, manual: 1 }], semana: [0, 2, 3, 1, 2, 4, 0], hora: Array(24).fill(0) } };
   if (caminho === 'integracao-agenda') return { ok: true, conectado: false };
@@ -108,6 +111,26 @@ for (const w of [390, 1024]) {
 }
 
 ok(!fora.length, 'nenhum pedido a outro endereço' + (fora.length ? ': ' + fora.join(', ') : ''));
+// 5) sem nenhuma conversa ainda, e o período parado de quem já tem história
+{
+  const zero = { conversas: 0, agendadas_ia: 0, agendadas_manual: 0, com_lembrete: 0, presenca_confirmada: 0, canceladas: 0, chegaram: 0, faltaram: 0 }, FRASE = 'Os números aparecem depois das primeiras conversas.';
+  const base = { atual: zero, anterior: zero, serie: [{ dia: '2026-12-01', ia: 0, manual: 0 }], semana: [0, 0, 0, 0, 0, 0, 0], hora: Array(24).fill(0) };
+  for (const [nome, dados, frase] of [
+    ['a clínica nova', { ...base, totais: { ia: 0, manual: 0, presenca: 0, vagas: 0 }, uso: { mes: 0, total: 0, franquia: 5000 } }, true],
+    ['o período parado', { ...base, totais: { ia: 42, manual: 7, presenca: 20, vagas: 0, desde: '2026-10-01' }, uso: { mes: 0, total: 900, franquia: 5000 } }, false]]) {
+    NUMEROS = dados;
+    const { ctx, page, erros } = await abrir(390, '#hoje');
+    await page.locator(frase ? '#hojeNumeros .cartao p, #hojeNumeros .vazio' : '#hojeNumeros .indicador').first().waitFor();
+    ok((await page.locator('#hojeNumeros').textContent()).includes(FRASE) === frase, `Hoje, ${nome}: ${frase ? 'a frase no lugar dos números' : 'os números'}`);
+    await page.evaluate(() => { location.hash = 'resultados'; });
+    await page.waitForFunction(f => { const t = document.getElementById('resCorpo'); return t && (t.textContent.includes(f) || t.textContent.includes('Desde o início')); }, FRASE);
+    const t = await page.locator('#resCorpo').textContent();
+    ok(t.includes(FRASE) === frase && t.includes('42 consultas marcadas pela assistente') === !frase, `Resultados, ${nome}: ${frase ? 'a frase no lugar dos gráficos' : 'o "Desde o início" continua na tela'}`);
+    ok(!erros.length, `${nome}: sem erro de script` + (erros.length ? ': ' + erros.join(' | ') : ''));
+    await ctx.close();
+  }
+  NUMEROS = null;
+}
 await browser.close(); site.fechar();
 console.log(falhas ? `${falhas} falha(s).` : 'Tudo certo: Hoje e a Agenda mostram quem fica sem lembrete, e o número conta só o que saiu.');
 process.exit(falhas ? 1 : 0);
