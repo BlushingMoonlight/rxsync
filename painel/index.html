@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MfOOtyXYEwvpbSoFAujMViVz+vgNU4t0czq10oQ/HeM=' 'self'; style-src 'sha256-XAlue7p0RyBBrq1L0Ngt42m6OdGB6RVEomi+KyuvemQ=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://brasilapi.com.br; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+FnzsHiYt2B36USXdpllUPoB3p/vrX8zhE7v6vgGFzk=' 'self'; style-src 'sha256-XAlue7p0RyBBrq1L0Ngt42m6OdGB6RVEomi+KyuvemQ=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://brasilapi.com.br; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -985,6 +985,9 @@ el('span',{class:'tx'},el('span',{class:'t1',text:rsvN+' para fazer no Reservio'
 const semTel=(AG.semTel||[]).length;
 if(semTel)precisa.push(el('button',{class:'linha',type:'button',id:'hojeSemTel',onclick:()=>{AG.filtro='semtel';AG.visao='lista';ir('agenda');}},el('span',{class:'ic'},icone('alerta')),
 el('span',{class:'tx'},el('span',{class:'t1',text:semTel===1?'1 consulta sem telefone':semTel>=2000?'2.000 ou mais consultas sem telefone':semTel+' consultas sem telefone'}),el('span',{class:'t2',text:'Sem lembrete enquanto estiver sem telefone'})),el('span',{class:'seta'},icone('seta'))));
+const semLemb=(AG.semLemb||[]).length;
+if(semLemb)precisa.push(el('button',{class:'linha',type:'button',id:'hojeSemLemb',onclick:()=>{AG.filtro='semlembrete';AG.visao='lista';ir('agenda');}},el('span',{class:'ic'},icone('alerta')),
+el('span',{class:'tx'},el('span',{class:'t1',text:pl(semLemb,'consulta sem lembrete','consultas sem lembrete')}),el('span',{class:'t2',text:'A equipe precisa lembrar'})),el('span',{class:'seta'},icone('seta'))));
 if(HOJE.docs7)precisa.push(linhaLink(HOJE.docs7===1?'1 documento recebido':HOJE.docs7+' documentos recebidos','De pacientes, nos últimos 7 dias','agenda/documentos','documento'));
 const colPrincipal=[el('div',{class:'bloco',id:'hojeAtencao'},el('h2',{text:'Precisa de você'}),precisa.length?el('div',{class:'lista'},precisa):el('div',{class:'cartao'},vazio(null,'Nada pendente agora.'))),
 el('div',{class:'bloco'},el('h2',{class:'tit-bloco'},'Consultas de hoje',el('span',{class:'extra num',id:'hojeTotal',text:lista.filter(a=>a.servico!=='BLOQUEIO').length?pl(lista.filter(a=>a.servico!=='BLOQUEIO').length,'consulta','consultas'):''})),
@@ -993,7 +996,7 @@ el('p',{class:'mudo peq pilha',id:'hojeAmanha',text:nAmanha?'Amanhã: '+nAmanha+
 const ind=HOJE.ind,a=ind&&ind.atual;
 const numeros=el('div',{class:'bloco',id:'hojeNumeros'},el('h2',{text:'Últimos 30 dias'}),!ind?el('div',{class:'cartao'},esqueleto()):ind.erro?el('div',{class:'cartao'},vazio(null,'Os números não carregaram agora.')):
 el('div',{class:'numeros'},indicador('Conversas',fmtNum(a.conversas),'pessoas que falaram com a assistente'),indicador('Marcadas pela assistente',fmtNum(a.agendadas_ia),'consultas sem trabalho da equipe'),
-indicador('Confirmaram presença',a.com_lembrete?a.presenca_confirmada+' de '+a.com_lembrete:'—','responderam ao lembrete')),
+a.com_lembrete?indicador('Confirmaram presença',a.presenca_confirmada+' de '+a.com_lembrete,'responderam ao lembrete'):null),
 el('div',{class:'pilha'},btn('Ver resultados',()=>ir('resultados'),'sec','grafico')));
 const colLado=[numeros,sem('assistente_dono')&&!HOJE.semGestaoFechado&&ehDono()?el('div',{class:'cartao pad bloco'},el('p',{class:'tit-bloco'},el('span',{class:'selo-plano',text:'Gestão'}),'Assistente de gestão no WhatsApp'),
 el('p',{class:'mudo',text:'Pergunte sobre a agenda e peça mudanças pelo seu WhatsApp, sem abrir o painel, e receba o resumo do dia. Faz parte do plano Gestão. Pelo painel, o assistente já está no seu plano, no balão do canto.'}),
@@ -1080,7 +1083,7 @@ indicador('Marcadas pela assistente',fmtNum(a.agendadas_ia),'consultas sem traba
 indicador('Marcadas pela equipe',fmtNum(a.agendadas_manual),'lançadas no painel',resDelta(a.agendadas_manual,ant('agendadas_manual'))),
 indicador('Taxa de agendamento',a.taxa_agendamento==null?'—':String(a.taxa_agendamento).replace('.',',')+'%','consultas da assistente ÷ conversas',resDelta(a.taxa_agendamento,ant('taxa_agendamento'))),
 indicador('Tempo da 1ª resposta',resTempo(a.tempo_resposta_seg),'média no período',resDelta(a.tempo_resposta_seg,ant('tempo_resposta_seg'),true)),
-indicador('Confirmaram presença',a.com_lembrete?a.presenca_confirmada+' de '+a.com_lembrete:'—','consultas que receberam lembrete',resDelta(pct(a.presenca_confirmada,a.com_lembrete),p?pct(p.presenca_confirmada,p.com_lembrete):null)),
+a.com_lembrete?indicador('Confirmaram presença',a.presenca_confirmada+' de '+a.com_lembrete,'consultas que receberam lembrete',resDelta(pct(a.presenca_confirmada,a.com_lembrete),p?pct(p.presenca_confirmada,p.com_lembrete):null)):null,
 indicador('Cancelamentos',fmtNum(a.canceladas),'consultas canceladas no período',resDelta(a.canceladas,ant('canceladas'),true))];
 if(a.faltaram!=null)nums.push(indicador('Taxa de faltas',a.taxa_faltas==null?'—':String(a.taxa_faltas).replace('.',',')+'%',
 a.taxa_faltas==null?'marque "Chegou" ou "Faltou" nas consultas que já passaram':a.faltaram+' de '+pl(a.chegaram+a.faltaram,'consulta marcada','consultas marcadas'),resDelta(a.taxa_faltas,ant('taxa_faltas'),true)));
@@ -1092,7 +1095,7 @@ const blocos=[el('div',{class:'bloco'},el('div',{class:'numeros'},nums),p?el('p'
 if(r.totais)blocos.push(resTotais(r.totais));
 if(r.uso)blocos.push(resUso(r.uso));
 if(r.serie)blocos.push(el('div',{class:'bloco'},el('h2',{text:'Consultas marcadas por dia'}),el('div',{class:'cartao pad'},el('div',{class:'grafico-caixa'},el('canvas',{id:'grDias',role:'img','aria-label':resDescreverSerie(r.serie)})),el('p',{class:'legenda pilha',text:resDescreverSerie(r.serie)}))),
-el('div',{class:'duas-ipad'},resCartaoGrafico('Quem marcou','grOrigem'),resCartaoGrafico('Presença nas consultas com lembrete','grPresenca')),
+el('div',{class:'duas-ipad'},resCartaoGrafico('Quem marcou','grOrigem'),(r.atual||r).com_lembrete?resCartaoGrafico('Presença nas consultas com lembrete','grPresenca'):null),
 el('div',{class:'duas-ipad'},resCartaoGrafico('Dias mais procurados','grSemana'),resCartaoGrafico('Horários mais procurados','grHora')));
 if(r.totais)blocos.push(resConquistas(r));
 blocos.push(el('div',{id:'resAvaliacoes'}));
@@ -1152,7 +1155,7 @@ RES.graficos.push(new window.Chart($('grDias'),{type:'bar',data:{labels:rot,data
 options:{...base,plugins:{legend:{display:true,position:'bottom'}},scales:{x:{...eixos.x,stacked:true},y:{...eixos.y,stacked:true}}}}));
 const a=r.atual||r,barras=(id,rotulos,dados,cores)=>RES.graficos.push(new window.Chart($(id),{type:'bar',data:{labels:rotulos,datasets:[{data:dados,backgroundColor:cores}]},options:{...base,indexAxis:'y',scales:{x:eixos.y,y:eixos.x}}}));
 barras('grOrigem',['Pela assistente','Pela equipe'],[a.agendadas_ia||0,a.agendadas_manual||0],[MARCA,CINZA]);
-barras('grPresenca',['Confirmaram','Não confirmaram'],[a.presenca_confirmada||0,Math.max(0,(a.com_lembrete||0)-(a.presenca_confirmada||0))],[MARCA,CINZA]);
+if(a.com_lembrete)barras('grPresenca',['Confirmaram','Não confirmaram'],[a.presenca_confirmada||0,Math.max(0,(a.com_lembrete||0)-(a.presenca_confirmada||0))],[MARCA,CINZA]);
 const ordem=[1,2,3,4,5,6,0],NOMES=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const semana=ordem.map(i=>(r.semana||[])[i]||0),maxS=Math.max(...semana);
 RES.graficos.push(new window.Chart($('grSemana'),{type:'bar',data:{labels:ordem.map(i=>NOMES[i]),datasets:[{data:semana,backgroundColor:semana.map(v=>v&&v===maxS?MARCA:CINZA)}]},options:{...base,scales:eixos}}));
@@ -1178,7 +1181,7 @@ a.pesquisa_comentario?el('span',{class:'t2',text:'“'+a.pesquisa_comentario+'�
 }
 
 // ==== 07_agenda.js
-const AG={dados:[],carregou:false,filtro:'novos',naoPagas:null,semTel:null,visao:window.innerWidth<768?'dia':'semana',cal:[],calReq:0,aberta:null};
+const AG={dados:[],carregou:false,filtro:'novos',naoPagas:null,semTel:null,semLemb:null,visao:window.innerWidth<768?'dia':'semana',cal:[],calReq:0,aberta:null};
 const MED={dados:[],modo:false,reservio:false,padrao:{agendamento:true},filtro:''};
 const GRADE={dados:[]};
 let calRef=hojeLocal();
@@ -1200,7 +1203,7 @@ function agCarregar(){
 return d24('agenda_listar').then(rows=>{
 AG.dados=comoLista(rows);AG.carregou=true;
 if(!agGrupos().novos.length&&AG.filtro==='novos')AG.filtro='proximos';
-agSelo();agRender();hojeRender();agSemTelCarregar();
+agSelo();agRender();hojeRender();agSemTelCarregar();agSemLembCarregar();
 if(AG.visao!=='lista'&&!(AG.visao==='dia'&&estreito()))calCarregar();
 }).catch(()=>{AG.carregou=true;const l=$('agLista');if(l)trocar(l,el('div',{class:'cartao'},vazio('Não deu para carregar','A agenda não carregou agora.',btn('Tentar de novo',agCarregar,'sec'))));});
 }
@@ -1212,6 +1215,9 @@ return d24('agenda_listar',{nao_pagas:true}).then(rows=>{AG.naoPagas=comoLista(r
 }
 function agSemTelCarregar(){
 return d24('agenda_listar',{sem_telefone:true}).then(rows=>{AG.semTel=comoLista(rows).filter(a=>!/\d/.test(a.telefone_paciente||''));agRender();hojeRender();}).catch(()=>{});
+}
+function agSemLembCarregar(){
+return d24('agenda_listar',{sem_lembrete:true}).then(rows=>{AG.semLemb=comoLista(rows).filter(a=>agAtiva(a)&&!a.presenca_confirmada&&!a.lembrete_desligado&&new Date(a.inicio).getTime()>Date.now());agRender();hojeRender();}).catch(()=>{});
 }
 const agPagoTxt=a=>a.pago_origem==='remarcada'?'Paga (remarcada)':a.pago_origem==='asaas'?'Paga (Asaas)':'Paga';
 const podePagar=a=>!ehBloqueio(a)&&(agAtiva(a)||a.pago_em);
@@ -1261,7 +1267,8 @@ agRender();
 if(!lista)calCarregar();
 }
 const AG_FIL=[['novos','Novas'],['proximos','Próximas'],['passados','Passadas'],['cancelados','Canceladas'],['naopagas','Não pagas']];
-const agFil=()=>(rsvConectado()?AG_FIL.concat([['reservio','Para fazer no Reservio']]):AG_FIL).concat((AG.semTel||[]).length||AG.filtro==='semtel'?[['semtel','Sem telefone']]:[]);
+const agFil=()=>(rsvConectado()?AG_FIL.concat([['reservio','Para fazer no Reservio']]):AG_FIL).concat((AG.semTel||[]).length||AG.filtro==='semtel'?[['semtel','Sem telefone']]:[])
+.concat((AG.semLemb||[]).length||AG.filtro==='semlembrete'?[['semlembrete','Sem lembrete']]:[]);
 function agFiltroFolha(){
 const qtd=AG.contagem||(()=>'');
 const opc=agFil().map(([k,t])=>el('button',{class:'linha'+(AG.filtro===k?' selecionada':''),type:'button','aria-pressed':String(AG.filtro===k),
@@ -1276,7 +1283,7 @@ function agRender(){
 const lista=$('agLista');if(!lista||!AG.carregou)return;
 if(AG.visao==='dia'&&estreito())return calCarregar();
 if(AG.visao!=='lista')return;
-const g=agGrupos(AG.dados.filter(medFiltra));g.naopagas=(AG.naoPagas||[]).filter(medFiltra);g.reservio=rsvTarefas();g.semtel=(AG.semTel||[]).filter(medFiltra);
+const g=agGrupos(AG.dados.filter(medFiltra));g.naopagas=(AG.naoPagas||[]).filter(medFiltra);g.reservio=rsvTarefas();g.semtel=(AG.semTel||[]).filter(medFiltra);g.semlembrete=(AG.semLemb||[]).filter(medFiltra);
 const FIL=agFil();
 if(AG.filtro==='reservio'&&!rsvConectado())AG.filtro='novos';
 const qtd=k=>k==='naopagas'&&AG.naoPagas===null?'':' ('+g[k].length+')';
@@ -1289,6 +1296,7 @@ const itens=g[AG.filtro]||[];
 const topo=[];
 if(AG.filtro==='naopagas')topo.push(el('p',{class:'mudo peq bloco',text:AG.naoPagas===null?'Carregando…':'Consultas confirmadas sem pagamento marcado, dos últimos 180 dias em diante. Marcar como paga é só um registro: nada é cancelado sozinho.'}));
 if(AG.filtro==='semtel')topo.push(el('p',{class:'mudo peq bloco',id:'agSemTelDica',text:'Consultas futuras que entraram sem telefone: não recebem lembrete. Abra a consulta, toque em "Remarcar", depois em "Outro dia ou hora à mão", e ponha o telefone; com ele, o lembrete passa a valer se a importação foi feita com "Mandar lembrete".'}));
+if(AG.filtro==='semlembrete')topo.push(el('p',{class:'mudo peq bloco',id:'agSemLembDica',text:'Consultas dos próximos 3 dias de pacientes que nunca conversaram com a clínica no WhatsApp: a assistente só manda lembrete a quem já conversou. A equipe precisa lembrar.'}));
 if(AG.filtro==='cancelados'&&itens.length)topo.push(el('div',{class:'bloco'},btn('Excluir todas as canceladas ('+itens.length+')',async ev=>{
 const b=ev.currentTarget;
 if(!(await confirmar({titulo:itens.length===1?'Excluir a consulta cancelada?':'Excluir as '+itens.length+' consultas canceladas?',texto:'Saem de vez da agenda. Não dá para desfazer.',botao:'Excluir '+itens.length,perigo:true})))return;
@@ -1303,7 +1311,7 @@ trocar(lista,el('p',{class:'dica bloco',text:'O que a integração não consegui
 itens.length?el('div',{class:'lista',id:'agReservio'},itens.map(rsvTarefaLinha)):el('div',{class:'cartao'},vazio(null,'Nada para fazer no Reservio.')));
 return;
 }
-trocar(lista,topo,itens.length?el('div',{class:'lista'},itens.map(a=>consultaLinha(a))):el('div',{class:'cartao'},vazio(null,AG.filtro==='novos'?'Nenhuma consulta nova para ver.':AG.filtro==='semtel'?'Todas as consultas futuras têm telefone.':'Nada por aqui.')));
+trocar(lista,topo,itens.length?el('div',{class:'lista'},itens.map(a=>consultaLinha(a))):el('div',{class:'cartao'},vazio(null,AG.filtro==='novos'?'Nenhuma consulta nova para ver.':AG.filtro==='semtel'?'Todas as consultas futuras têm telefone.':AG.filtro==='semlembrete'?'Nenhuma consulta dos próximos 3 dias sem lembrete.':'Nada por aqui.')));
 }
 function consultaLinha(a,op){
 op=op||{};
