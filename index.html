@@ -1381,12 +1381,27 @@ input[type=range] { width: 100%; margin-top: 12px; accent-color: var(--primaria)
 <!-- ===================== FINAL + FORMULÁRIO ===================== -->
 <section class="sec final" id="contato" aria-labelledby="titulo-final">
   <div class="wrap final-grid">
-    <div>
+    <div class="final-texto">
       <h2 id="titulo-final">Teste no WhatsApp da sua clínica por 7 dias, de graça.</h2>
       <p class="lead">A assistente atende seus pacientes de verdade, com os seus horários, valores e convênios. Se não fizer diferença, você não paga nada.</p>
-      <figure class="foto final-foto">
-        <img src="/assets/fotos/celular-balcao-1x.webp" srcset="/assets/fotos/celular-balcao-1x.webp 1x, /assets/fotos/celular-balcao-2x.webp 2x" width="560" height="315" loading="lazy" decoding="async" alt="Celular sobre a mesa de madeira de um consultório, com um estetoscópio apoiado na tela">
-        <figcaption>Imagem ilustrativa</figcaption>
+      <figure class="final-visual">
+        <div class="final-cena" role="img" aria-label="Celular com um exemplo de conversa: na véspera, a assistente virtual da clínica lembra o paciente da consulta das 14:00, ele responde que confirma e ela agradece.">
+          <div class="moldura" aria-hidden="true">
+            <div class="celular-tela moldura-tela">
+              <div class="wa-topo">
+                <span class="wa-av">BE</span>
+                <div><div class="wa-nome">Clínica Bem Estar</div><div class="wa-sub">online</div></div>
+              </div>
+              <div class="wa-corpo">
+                <span class="wa-dia">Hoje</span>
+                <div class="b b-in">Olá, Rafael! Aqui é a assistente virtual de Clínica Bem Estar. Passando para lembrar da sua consulta amanhã, às 14:00. Você consegue comparecer? Se sim, é só responder <strong>confirmo</strong>.<small>14:00</small></div>
+                <div class="b b-out">Confirmo<small>14:04</small></div>
+                <div class="b b-in">Obrigada por confirmar, Rafael!<small>14:04</small></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <figcaption>Conversa ilustrativa</figcaption>
       </figure>
       <ul class="lista-check">
         <li><span class="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span><strong>Sem cartão de crédito</strong> para começar.</span></li>
