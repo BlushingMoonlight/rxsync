@@ -52,10 +52,9 @@ jobs:
             ~/.cache/ms-playwright
           key: playwright-1.63.0-chromium-${{ runner.os }}
       - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.63.0 pdf-lib@1.17.1
+      # sem as bibliotecas do sistema (apt): o ubuntu-latest já tem as do Chrome, e o apt às vezes trava
       - if: steps.cache.outputs.cache-hit != 'true'
-        run: npx --no-install playwright install --with-deps chromium
-      - if: steps.cache.outputs.cache-hit == 'true'
-        run: npx --no-install playwright install-deps chromium
+        run: npx --no-install playwright install chromium
       - run: node scripts/material_pdf.mjs --saida=_material --capturas=_material/folhas
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
