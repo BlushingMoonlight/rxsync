@@ -86,20 +86,27 @@ const FILTROS_CLI = [['todos', 'Todas', x => !x.saiu], ['ar', 'No ar', x => !x.s
   ['congeladas', 'Congeladas', x => x.status === 'Congelado'],
   ['fora', 'Canceladas e excluídas', x => !!x.saiu],
   ['interna', 'Clínicas de teste', x => !!x.interna && !['Excluir agora', 'Dados apagados'].includes(x.status)]];
+// Com o CRM dos leads ligado (rxsync-sistema DEC-458), Clientes tem só quem já paga: o teste e o cadastro parado ficam em Leads.
+const ehCliente = x => !x.interna && x.relacao !== 'lead' && !['Excluir agora', 'Dados apagados'].includes(x.status);
+const FILTROS_PAGA = [['todos', 'Todos', ehCliente], ['atraso', 'Em atraso', x => ehCliente(x) && (x.em_atraso === true || /atraso/i.test(x.situacao_nome || ''))], ['pausadas', 'Pausadas', x => ehCliente(x) && rotuloStatus(x) === 'Pausada'],
+  ['suspensas', 'Suspensas', x => ehCliente(x) && x.status === 'Suspenso'], ['congeladas', 'Congeladas', x => ehCliente(x) && x.status === 'Congelado'],
+  ['interna', 'Clínicas de teste', x => !!x.interna && !['Excluir agora', 'Dados apagados'].includes(x.status)], ['apagados', 'Dados apagados', x => ['Excluir agora', 'Dados apagados'].includes(x.status)]];
+const filtrosCli = () => crmLigado() ? FILTROS_PAGA : FILTROS_CLI;
 // O selo da clínica: "Pausada" (no ar, com a assistente parada) e "Congelada" no lugar do status do cadastro.
 const saiuHoje = x => !!x.saiu || (!!x.cancelar_em && String(x.cancelar_em) <= hojeISO());
 const rotuloStatus = x => x.status === 'Congelado' ? 'Congelada' : x.status === 'Ativo' && !x.ativo && !saiuHoje(x) ? 'Pausada' : (x.situacao_nome || x.status || '—');
 const tomDe = x => x.status === 'Congelado' ? 'info' : x.status === 'Ativo' && !x.ativo && !saiuHoje(x) ? 'atencao' : tomStatus(x.situacao_nome || x.status);
 est.filtroCli = 'todos'; est.buscaCli = '';
 function listaDeClientes(todos, selecionado) {
-  const lista = el('ul', { class: 'lista' }); const filtros = el('div', { class: 'filtros', role: 'toolbar', 'aria-label': 'Filtrar clínicas' }); const acoesLote = el('div', { class: 'acoes' });
+  const lista = el('ul', { class: 'lista' }); const filtros = el('div', { class: 'filtros' + (crmLigado() ? ' quebra' : ''), role: 'toolbar', 'aria-label': 'Filtrar clínicas' }); const acoesLote = el('div', { class: 'acoes' });
   const busca = el('input', { class: 'entrada', type: 'search', placeholder: 'Filtrar por nome ou código', 'aria-label': 'Filtrar por nome ou código', autocomplete: 'off', enterkeyhint: 'search', value: est.buscaCli || null });
+  if (!filtrosCli().some(f => f[0] === est.filtroCli)) est.filtroCli = 'todos';
   const desenhar = () => {
     // AF-23: só os filtros com alguma clínica, mais "Todas" e o escolhido (a fileira cabe no celular sem rolar para o lado).
-    trocar(filtros, ...FILTROS_CLI.filter(([k, , fn]) => k === 'todos' || k === est.filtroCli || todos.some(fn)).map(([k, n, fn]) => el('button', { type: 'button', 'aria-pressed': String(est.filtroCli === k), onclick: () => { est.filtroCli = k; desenhar(); } }, n, el('span', { class: 'n', text: todos.filter(fn).length }))));
-    const fn = FILTROS_CLI.find(f => f[0] === est.filtroCli)[2], q = semAcento(busca.value);
+    trocar(filtros, ...filtrosCli().filter(([k, , fn]) => k === 'todos' || k === est.filtroCli || todos.some(fn)).map(([k, n, fn]) => el('button', { type: 'button', 'aria-pressed': String(est.filtroCli === k), onclick: () => { est.filtroCli = k; desenhar(); } }, n, el('span', { class: 'n', text: todos.filter(fn).length }))));
+    const fn = filtrosCli().find(f => f[0] === est.filtroCli)[2], q = semAcento(busca.value);
     // Com a busca em "Todas", as que saíram também aparecem (com o selo), para achar uma clínica pelo nome.
-    const vis = todos.filter(x => (fn(x) || (q && est.filtroCli === 'todos')) && (!q || semAcento(x.nome + ' ' + x.cliente_id).includes(q)));
+    const vis = todos.filter(x => (fn(x) || (q && est.filtroCli === 'todos' && !crmLigado())) && (!q || semAcento(x.nome + ' ' + x.cliente_id).includes(q)));
     // DEC-190: só no filtro "Clínicas de teste", "Selecionar" mostra uma caixa em cada linha e "Excluir as selecionadas".
     const sel = est.filtroCli === 'interna' && est.selCli ? est.selCli : null;
     trocar(acoesLote, ...(est.filtroCli === 'interna' && vis.length && ligada('editar_situacao') ? [
@@ -112,7 +119,7 @@ function listaDeClientes(todos, selecionado) {
       el('span', { class: 'avatar ' + tomDe(x), text: iniciais(x.nome), 'aria-hidden': 'true' }),
       el('div', { class: 'cresce' }, el('div', { class: 't1', text: x.nome }), el('div', { class: 't2', text: `${x.cliente_id} · ${planoMostrado(x)} · ${fmtNum(x.mensagens_mes)} de ${fmtNum(x.franquia)}` + (x.whatsapp && x.whatsapp !== 'open' ? ' · WhatsApp fora' : '') }), barraUso(x.mensagens_mes, x.franquia)),
       el('div', { class: 'direita' }, x.interna ? etq('clínica de teste', '', true) : null, etq(rotuloStatus(x), tomDe(x)))))));
-    if (!vis.length) trocar(lista, el('li', {}, vazio('Nenhuma clínica com esse filtro.', 'clientes')));
+    if (!vis.length) trocar(lista, el('li', {}, vazio(!crmLigado() ? 'Nenhuma clínica com esse filtro.' : q || est.filtroCli !== 'todos' ? 'Nenhum cliente com esse nome ou filtro. Quem ainda não paga fica em Leads.' : 'Nenhum cliente pagando ainda. Quem está no teste fica em Leads.', 'clientes')));
   };
   busca.oninput = () => { est.buscaCli = busca.value; desenhar(); };
   desenhar();
@@ -126,13 +133,15 @@ function excluirLote(ids) {
     depois: () => { est.selCli = null; est.clientes = null; rotear(); } });
 }
 TELAS.clientes = async (c, [id, aba]) => {
+  // A ficha de um lead abre na largura toda: ele não está na lista de Clientes ao lado.
   const largo = matchMedia('(min-width: 1024px)').matches;
-  if (!id || largo) {
+  if (id && largo && crmLigado() && !est.relacao[id]) await listaClientes();
+  if (!id || (largo && !ehLead(id))) {
     topo('Clientes', id ? [['Clientes', 'clientes'], ['…']] : [['Clientes']]);
     if (!ligada('tela_clientes')) { if (falhou(c, { desligada: true, chave: 'tela_clientes' }, 'Clientes')) return; }
     const todos = await listaClientes();
     const ativas = todos.filter(x => !x.saiu);
-    const cab = cabecalho('Clientes', `${fmtNum(ativas.length)} ${ativas.length === 1 ? 'clínica' : 'clínicas'} · ${fmtNum(ativas.filter(x => x.ativo && x.modalidade === 'contratado').length)} no ar`);
+    const cab = crmLigado() ? cabecalho('Clientes', 'quem já pagou uma mensalidade') : cabecalho('Clientes', `${fmtNum(ativas.length)} ${ativas.length === 1 ? 'clínica' : 'clínicas'} · ${fmtNum(ativas.filter(x => x.ativo && x.modalidade === 'contratado').length)} no ar`);
     if (!id) { trocar(c, cab, largo ? el('div', { class: 'mestre-detalhe' }, listaDeClientes(todos), cartao(null, null, vazio('Escolha uma clínica na lista para ver a ficha.', 'clientes'))) : listaDeClientes(todos)); return; }
     const detalhe = el('div', { class: 'pilha' }, esqueleto());
     trocar(c, cab, el('div', { class: 'mestre-detalhe' }, listaDeClientes(todos, id), detalhe));
@@ -145,24 +154,31 @@ TELAS.clientes = async (c, [id, aba]) => {
 
 // ---------- ficha
 const ABAS = [['geral', 'Visão geral'], ['cobranca', 'Cobrança'], ['recursos', 'Plano e recursos'], ['cadastro', 'Cadastro'], ['historico', 'Histórico']];
+// O Acompanhamento (rxsync-sistema DEC-458): a primeira aba do lead; no cliente, o histórico com a Maria, antes do Histórico.
+const ACOMP = ['acompanhamento', 'Acompanhamento'];
+const abasDe = x => !crmLigado() || !x || !x.relacao ? ABAS : x.relacao === 'lead' ? [ACOMP, ...ABAS] : [...ABAS.slice(0, -1), ACOMP, ABAS[ABAS.length - 1]];
 async function ficha(alvo, id, aba, embutida) {
   const r = await chamar('cliente', { cliente_id: id });
-  aba = ABAS.some(a => a[0] === aba) ? aba : 'geral';
-  const nomeAba = ABAS.find(a => a[0] === aba)[1];
+  const abas = abasDe(r.cliente);
+  aba = abas.some(a => a[0] === aba) ? aba : abas[0][0];
+  const nomeAba = abas.find(a => a[0] === aba)[1];
   if (r.desligada || !r.ok) { topo('Clínica', [['Clientes', 'clientes'], ['Clínica']], 'clientes'); falhou(alvo, r, 'Clínica'); return; }
   const x = r.cliente;
-  topo(x.nome, [['Clientes', 'clientes'], [x.nome, 'clientes/' + encodeURIComponent(x.cliente_id)], [nomeAba]], embutida ? null : 'clientes');
+  if (x.relacao && est.relacao[x.cliente_id] !== x.relacao) est.relacao[x.cliente_id] = x.relacao;
+  const lead = ehLead(x.cliente_id); if (crmLigado()) montarNav();   // o menu marca Leads ou Clientes, conforme quem é
+  const volta = lead ? est.rotaLeads || 'leads' : 'clientes';
+  topo(x.nome, [[lead ? 'Leads' : 'Clientes', volta], ...(aba === 'acompanhamento' ? [[x.nome]] : [[x.nome, 'clientes/' + encodeURIComponent(x.cliente_id)], [nomeAba]])], embutida ? null : volta);
   const pode = podeEm(x);
   const cab = cartao(null, null, corpo(
     el('div', { class: 'ficha-cab' }, el('span', { class: 'avatar ' + tomDe(x), text: iniciais(x.nome), 'aria-hidden': 'true' }),
       el('div', { class: 'texto' }, el(embutida ? 'h2' : 'h1', { class: 'nome-ficha', text: x.nome }),
         el('div', { class: 'etqs' }, etq(rotuloStatus(x), tomDe(x)), etq(planoMostrado(x), 'info', true), etq(x.cliente_id, '', true), x.interna ? etq('clínica de teste', '', true) : null, ehTesteCobranca(x) ? etq('teste da cobrança', 'atencao') : null)),
-      el('div', { class: 'acoes' }, ligada('tela_assistente') ? btn('Perguntar ao assistente', () => abrirAssistente('Sobre a ' + x.cliente_id + ' (' + x.nome + '): '), 'sec', 'assistente') : null,
-        btn('Ações', () => menuAcoes(x), 'sec', 'mais'))),
-    el('div', { class: 'abas', role: 'tablist', 'aria-label': 'Partes da ficha' }, ABAS.map(([k, n]) => el('button', { role: 'tab', type: 'button', 'aria-selected': String(aba === k), onclick: () => irCliente(x.cliente_id, k) }, n)))));
+      el('div', { class: 'acoes' }, lead ? [crmFalar(x, 'pri'), btn('Ações', () => menuAcoes(x), 'sec', 'mais')] : null, ligada('tela_assistente') ? btn('Perguntar ao assistente', () => abrirAssistente('Sobre a ' + x.cliente_id + ' (' + x.nome + '): '), 'sec', 'assistente') : null,
+        lead ? null : btn('Ações', () => menuAcoes(x), 'sec', 'mais'))),
+    el('div', { class: 'abas' + (abas.length > ABAS.length ? ' quebra' : ''), role: 'tablist', 'aria-label': 'Partes da ficha' }, abas.map(([k, n]) => el('button', { role: 'tab', type: 'button', 'aria-selected': String(aba === k), onclick: () => irCliente(x.cliente_id, k) }, n)))));
   const conteudo = el('div', { class: 'pilha', role: 'tabpanel', 'aria-label': nomeAba });
   trocar(alvo, el('div', { class: 'pilha ficha' }, cab, conteudo));
-  const ABA = { geral: abaGeral, cobranca: abaCobranca, recursos: abaRecursos, cadastro: abaCadastro, historico: abaHistorico };
+  const ABA = { geral: abaGeral, cobranca: abaCobranca, recursos: abaRecursos, cadastro: abaCadastro, historico: abaHistorico, acompanhamento: abaAcompanhamento };
   ABA[aba](conteudo, x, pode);
 }
 function abaGeral(c, x) {
@@ -510,6 +526,9 @@ function menuAcoes(x) {
   if (!['Dados apagados', 'Excluir agora'].includes(st)) item('Enviar os dados ao e-mail do cadastro', 'Nível 2. Conversas, agenda e pacientes, só a pedido da clínica; os arquivos não passam pela Central.', () => fazer('conversas_enviar', { cliente_id: x.cliente_id }, {
     titulo: 'Enviar os dados de ' + x.nome, ok: 'Pedido na fila.',
     texto: 'Em até 15 minutos, três planilhas (CSV) vão para o e-mail do cadastro' + (x.email ? ' (' + x.email + ')' : '') + ': o histórico das conversas (uma linha por mensagem, sem as notas internas), a agenda e os pacientes. Os arquivos não passam pela Central nem pelo banco; a Central avisa em Avisos quando sair ou se falhar.' }));
+  // O lead com conta (rxsync-sistema DEC-458): o plano provável e o perdido, também daqui, sem sair da ficha.
+  const doLead = fn => async () => { const r = await chamar('crm_lead', { cliente_id: x.cliente_id }); if (r.ok && r.dados && r.dados.lead) return fn(r.dados); rapida(r.mensagem || 'Não consegui abrir. Tente de novo.'); };
+  if (ehLead(x.cliente_id)) item('Mudar o plano provável', 'Só para a previsão do Financeiro; não muda a conta nem a cobrança.', doLead(crmPlano));
   // 2) A situação leve.
   if (pode('editar_situacao')) {
     if (x.ativo && !parada) item('Pausar a pedido da clínica', 'Cláusula 8.4: a assistente para; a mensalidade continua. Só a Central retoma, em Ações; o painel não retoma.', () => fazer('situacao_pausar', { cliente_id: x.cliente_id }, { titulo: 'Pausar a assistente de ' + x.nome, linhas: [['Assistente', 'atendendo', 'pausada']], ok: 'Pausada.' }));
@@ -531,6 +550,7 @@ function menuAcoes(x) {
   }
   // 3) Os perigosos, depois de uma linha.
   const antesPerigosos = itens.length;
+  if (ehLead(x.cliente_id)) item('Marcar como perdido', 'Sai do funil, com o motivo. Se a pessoa voltar, ela volta ao funil.', doLead(crmPerder), true);
   if (pode('editar_situacao')) {
     if (!parada) item('Suspender', 'Nível 3. Equipe: só volta pela Central. Inadimplência: volta ao pagar.', () => fazer('situacao_suspender', { cliente_id: x.cliente_id }, { titulo: 'Suspender ' + x.nome, nome: x.nome, botao: 'Suspender a clínica', ok: 'Suspensa.',
       texto: 'A assistente para de atender os pacientes desta clínica na hora. O aviso vai para Avisos (sem dados pessoais).', linhas: [['Situação', st, 'Suspenso'], ['Assistente', x.ativo ? 'atendendo' : 'parada', 'parada']],
