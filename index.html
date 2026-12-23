@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pGMUfZpXb900uopALf5OohvxsAWdDgnpDoEMRiosWW4=' 'self' https://*.googletagmanager.com; style-src 'sha256-dsPv11Q0YLi0Q8IYq9QsIoYytKJqmbqTLaozNCjmXoY=' 'sha256-rkEGPq5HkTxsgnoLirISlTknticN3ODUfBPbcIKD6u4=' 'self'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NV/n4w6Pkl52agcWqRyqd+kRlA/FaJmhIUvbOIDJAJc=' 'self' https://*.googletagmanager.com; style-src 'sha256-dsPv11Q0YLi0Q8IYq9QsIoYytKJqmbqTLaozNCjmXoY=' 'sha256-rkEGPq5HkTxsgnoLirISlTknticN3ODUfBPbcIKD6u4=' 'self'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="only light">
     <meta name="theme-color" content="#FFFFFF">
@@ -1016,7 +1016,7 @@ input[type=range] { width: 100%; margin-top: 12px; accent-color: var(--primaria)
       <li class="passo">
         <span class="n">2</span>
         <h3>Conte como a clínica funciona</h3>
-        <p>Um formulário guiado sobre serviços, valores, convênios, horários e jeito de falar. O responsável técnico aprova. Se travar em alguma parte, a gente te ajuda no passo a passo.</p>
+        <p>Um formulário guiado sobre serviços, valores, convênios, horários e jeito de falar. Se quiser, o responsável técnico registra a aprovação ali mesmo. Se travar em alguma parte, a gente te ajuda no passo a passo.</p>
         <span class="tempo"><svg class="ic-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Cerca de 10 minutos</span>
       </li>
       <li class="passo">
@@ -1122,7 +1122,7 @@ input[type=range] { width: 100%; margin-top: 12px; accent-color: var(--primaria)
     <div class="sec-head">
       <span class="eyebrow">Segurança e regras da saúde</span>
       <h2 class="h2" id="titulo-seg">Feita para as regras da saúde.</h2>
-      <p class="lead">Explicamos tudo antes de você contratar. Os <a href="/termos/2026-12-v18.html" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a> são públicos.</p>
+      <p class="lead">Explicamos tudo antes de você contratar. Os <a href="/termos/2026-12-v19.html" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a> são públicos.</p>
     </div>
     <div class="seg">
       <article class="seg-item"><span class="ico"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg></span><h3>Só o administrativo</h3><p>Não interpreta exames, não orienta tratamento e passa para a equipe o que precisa do profissional.</p></article>
@@ -1461,7 +1461,7 @@ input[type=range] { width: 100%; margin-top: 12px; accent-color: var(--primaria)
         <h4>Contato e legal</h4>
         <ul>
           <li><a href="mailto:contato@rxsync.com.br">contato@rxsync.com.br</a></li>
-          <li><a href="/termos/2026-12-v18.html" target="_blank" rel="noopener">Termos de Uso</a></li>
+          <li><a href="/termos/2026-12-v19.html" target="_blank" rel="noopener">Termos de Uso</a></li>
           <li><a href="/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a></li>
           <li><button type="button" class="link-rodape" data-cookies>Preferências de cookies</button></li>
         </ul>
@@ -2000,7 +2000,7 @@ input[type=range] { width: 100%; margin-top: 12px; accent-color: var(--primaria)
             var btn = el('mtBtn'), d;
             enviando = true; btn.disabled = true; btn.textContent = 'Só um instante…';
             try {
-                d = await postar('mini-teste-iniciar', { nome: nome, telefone: fone, aceite_whatsapp: true, versao_politica: '2026-12-v43', empresa_site: '',
+                d = await postar('mini-teste-iniciar', { nome: nome, telefone: fone, aceite_whatsapp: true, versao_politica: '2026-12-v44', empresa_site: '',
                     pagina: (window.rxPagina ? window.rxPagina() : location.origin + location.pathname) });
             } catch (e) { d = { mensagem: 'Sem conexão agora. Confira a internet e tente de novo.' }; }
             enviando = false; btn.disabled = false; btn.textContent = 'Continuar o teste';
