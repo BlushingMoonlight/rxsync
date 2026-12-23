@@ -21,11 +21,17 @@ const SECOES = [
 const TRILHO = ['hoje', 'clientes', 'leads', 'avisos', 'financeiro'];   // iPad em pé
 const BARRA = ['hoje', 'clientes', 'leads', 'avisos'];         // celular
 const naLista = l => l.map(id => SECOES.find(s => s.id === id)).filter(s => s && visivel(s));
-const visivel = s => !(s.escondeDesligada && !ligada(s.chave));
+// Com o CRM dos leads ligado (tela_leads_crm, rxsync-sistema DEC-458), Leads aparece mesmo com a chave antiga desligada.
+const visivel = s => !(s.escondeDesligada && !ligada(s.chave)) || (s.id === 'leads' && crmLigado());
 const TELAS = {};
 est.contadores = {};
 function ir(rota) { if (location.hash === '#' + rota) rotear(); else location.hash = rota; }
-function secaoAtiva() { const a = (location.hash || '#hoje').slice(1).split('/')[0]; return a === 'mais' ? 'mais' : (SECOES.find(s => s.id === a) || { id: 'hoje' }).id; }
+function secaoAtiva() { const [a, id] = (location.hash || '#hoje').slice(1).split('/');
+  // A ficha é uma só; a de quem ainda não paga pertence a Leads (rxsync-sistema DEC-458).
+  if (a === 'clientes' && id && ehLead(decodeURIComponent(id))) return 'leads';
+  return a === 'mais' ? 'mais' : (SECOES.find(s => s.id === a) || { id: 'hoje' }).id; }
+est.relacao = {};   // cliente_id → 'lead' ou 'cliente', dito pelo servidor na lista e na ficha
+const ehLead = id => crmLigado() && est.relacao[id] === 'lead';
 function montarNav() {
   // IA da Central (DEC-145): o balão do canto de baixo (rxsync-sistema DEC-326, no lugar do ícone do alto), só com a chave
   // tela_assistente ligada; some com a conversa aberta.
@@ -33,6 +39,7 @@ function montarNav() {
   if (!ligada('tela_assistente')) { if (bal) bal.remove(); }
   else if (!bal) $('app').append(el('button', { class: 'balao-ia', id: 'btn-assistente', type: 'button', 'aria-label': 'Assistente', 'aria-expanded': String(ia.aberto), 'aria-controls': 'assistente', onclick: alternarAssistente },
     icone('assistente'), el('span', { class: 'balao-rotulo', text: 'Assistente' })));
+  $('app').classList.toggle('com-balao', ligada('tela_assistente'));   // o fim da tela rola acima do balão
   const ativa = secaoAtiva(); const trilho = naLista(TRILHO), barra = naLista(BARRA);
   // AF-24 (DEC-275): o "Mais" soma o número das seções que ficam nele (hoje, a Saúde do sistema), como o menu do computador.
   const contMais = fora => { const n = SECOES.filter(s => visivel(s) && !fora.some(f => f.id === s.id)).reduce((t, s) => t + (Number(est.contadores[s.id]) || 0), 0);
@@ -69,7 +76,7 @@ function topo(titulo, caminho, voltar) {
     el('div', { class: 'titulo', text: titulo }),
     el('nav', { class: 'migalhas', 'aria-label': 'Onde estou' }, el('ol', {}, caminho.map(([nome, rota], i) => el('li', {}, i ? icone('seta', 'p') : null,
       rota ? el('a', { href: '#' + rota, text: nome }) : el('span', { 'aria-current': 'page', text: nome }))))),
-    el('button', { class: 'busca-campo', type: 'button', onclick: abrirBusca }, icone('busca', 'p'), 'Buscar clínica, código ou tela', el('kbd', { text: '⌘K' })),
+    el('button', { class: 'busca-campo', type: 'button', onclick: abrirBusca }, icone('busca', 'p'), crmLigado() ? 'Buscar pessoa, clínica ou tela' : 'Buscar clínica, código ou tela', el('kbd', { text: '⌘K' })),
     el('button', { class: 'btn-ic btn-busca', type: 'button', 'aria-label': 'Buscar clínica ou tela', onclick: abrirBusca }, icone('busca')),
     el('button', { class: 'btn-ic', type: 'button', 'aria-label': 'Atualizar', title: 'Atualizar', onclick: () => { est.clientes = null; rotear(); } }, icone('atualizar')));
 }
@@ -102,24 +109,30 @@ async function listaClientes() {
   if (!ligada('tela_clientes')) return [];
   const r = await chamar('clientes');
   est.clientes = r.ok ? r.dados.clientes : [];
+  for (const x of est.clientes) if (x.relacao) est.relacao[x.cliente_id] = x.relacao;
   return est.clientes;
 }
 function abrirBusca() {
-  const inp = el('input', { type: 'search', placeholder: 'Clínica, código (CLI-…) ou tela', 'aria-label': 'Buscar', autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'go', 'aria-controls': 'busca-res' });
+  const inp = el('input', { type: 'search', placeholder: crmLigado() ? 'Pessoa, clínica ou tela' : 'Clínica, código (CLI-…) ou tela', 'aria-label': 'Buscar', autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'go', 'aria-controls': 'busca-res' });
   const res = el('div', { class: 'resultados', id: 'busca-res', role: 'listbox', 'aria-label': 'Resultados' });
-  let itens = [], sel = 0, fechar;
+  let itens = [], sel = 0, fechar, leads = [], espera, vez = 0;
   const telas = [...SECOES.filter(visivel).map(s => ({ nome: s.nome, desc: s.desc || '', rota: s.id, ic: s.ic })),
     { nome: 'Registro', desc: 'Entradas e edições (12 meses)', rota: 'seguranca/registro', ic: 'seguranca' }];
   const desenhar = clientes => {
     const q = semAcento(inp.value);
     const cl = (clientes || []).filter(x => !q || semAcento(x.nome + ' ' + x.cliente_id).includes(q)).slice(0, 8);
     const tl = telas.filter(t => q && semAcento(t.nome + ' ' + t.desc).includes(q)).slice(0, 5);
-    itens = [...cl.map(x => ({ rota: 'clientes/' + encodeURIComponent(x.cliente_id), no: el('button', { class: 'linha cli', type: 'button', role: 'option', tabindex: '-1' },
+    // Com o CRM (rxsync-sistema DEC-458), quem ainda não tem conta também é achado aqui, pelo nome ou pelo telefone.
+    const ld = q ? leads.filter(l => !l.cliente_id).slice(0, 8) : [];
+    itens = [...ld.map(l => ({ rota: 'leads/' + encodeURIComponent(l.lead), no: el('button', { class: 'linha', type: 'button', role: 'option', tabindex: '-1' }, el('span', { class: 'icone-caixa' }, icone('leads')),
+        el('div', { class: 'cresce' }, el('div', { class: 't1', text: crmPessoa(l) }), el('div', { class: 't2', text: crmEtapa(l.etapa_codigo) }))) })),
+      ...cl.map(x => ({ rota: 'clientes/' + encodeURIComponent(x.cliente_id), no: el('button', { class: 'linha cli', type: 'button', role: 'option', tabindex: '-1' },
       el('span', { class: 'avatar ' + tomDe(x), text: iniciais(x.nome), 'aria-hidden': 'true' }), el('div', { class: 'cresce' }, el('div', { class: 't1', text: x.nome }), el('div', { class: 't2', text: x.cliente_id + ' · ' + planoMostrado(x) })), etq(rotuloStatus(x), tomDe(x))) })),
       ...tl.map(t => ({ rota: t.rota, no: el('button', { class: 'linha', type: 'button', role: 'option', tabindex: '-1' }, el('span', { class: 'icone-caixa' }, icone(t.ic)), el('div', { class: 'cresce' }, el('div', { class: 't1', text: t.nome }), el('div', { class: 't2', text: t.desc }))) }))];
     sel = 0;
-    trocar(res, cl.length ? el('p', { class: 'menu-grupo', text: 'Clínicas' }) : null, ...itens.slice(0, cl.length).map(i => i.no),
-      tl.length ? el('p', { class: 'menu-grupo', text: 'Telas' }) : null, ...itens.slice(cl.length).map(i => i.no),
+    const a = ld.length, b = a + cl.length;
+    trocar(res, a ? el('p', { class: 'menu-grupo', text: 'Leads' }) : null, ...itens.slice(0, a).map(i => i.no), cl.length ? el('p', { class: 'menu-grupo', text: 'Clínicas' }) : null, ...itens.slice(a, b).map(i => i.no),
+      tl.length ? el('p', { class: 'menu-grupo', text: 'Telas' }) : null, ...itens.slice(b).map(i => i.no),
       itens.length ? null : vazio(q ? 'Nada encontrado para "' + inp.value.trim() + '".' : 'Digite o nome ou o código da clínica.', 'busca'));
     itens.forEach((it, k) => { it.no.onclick = () => { fechar(); ir(it.rota); }; it.no.setAttribute('aria-selected', String(k === sel)); });
   };
@@ -132,7 +145,11 @@ function abrirBusca() {
     el('div', { class: 'busca' }, icone('busca'), inp, el('button', { class: 'btn-ic', type: 'button', 'aria-label': 'Fechar', onclick: () => fechar() }, icone('fechar'))), res), { cheia: true });
   inp.dataset.foco = '1';
   desenhar(est.clientes);
-  listaClientes().then(l => { inp.oninput = () => desenhar(l); desenhar(l); });
+  const buscarLeads = clientes => {
+    clearTimeout(espera); const minha = ++vez, q = inp.value.trim(); if (q.length < 2) { leads = []; return; }
+    espera = setTimeout(async () => { const r = await chamar('crm_leads', { visao: 'funil', busca: q }); if (minha !== vez || !inp.isConnected) return; leads = (r.ok && r.dados && r.dados.leads) || []; desenhar(clientes); }, 350);
+  };
+  listaClientes().then(l => { inp.oninput = () => { if (crmLigado()) buscarLeads(l); desenhar(l); }; inp.oninput(); });
 }
 // Situação da clínica: tom da etiqueta (cor + ponto + palavra, nunca só cor).
 const tomStatus = s => { const t = String(s || ''); return /^(Ativo|Pago)$/.test(t) ? 'ok' : /Em teste/.test(t) ? 'info' : /Suspenso|Cancelado|apagados|encerrado/i.test(t) ? 'perigo' : 'atencao'; };

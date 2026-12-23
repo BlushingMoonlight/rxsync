@@ -262,7 +262,7 @@ const todosCaminhos = { painel: new Set(), central: new Set() };
 const todosBotoes = { painel: {}, central: {} }, lugarDoCampo = new Map(), todasTelas = { painel: new Set(), central: new Set() };
 // Nomes que só existem nos dados inventados deste teste (o paciente, o médico, a clínica): no caminho, valem por
 // "qualquer nome daquele lugar". As assistentes (rxsync-sistema, workflows 06 e 13) recebem a lista para não citá-los.
-const EXEMPLOS = ['Maria Souza', 'João Lima', 'Dra. Ana', 'Clínica interna', 'Clínica Desativada', 'Odonto Sul', '1 consulta nova para ver'];
+const EXEMPLOS = ['Maria Souza', 'João Lima', 'Dra. Ana', 'Clínica interna', 'Clínica Desativada', 'Odonto Sul', '1 consulta nova para ver', 'Clínica Vale do Sol'];
 const semExemplo = c => !c.split(' › ').some(x => EXEMPLOS.includes(x));
 const lista = l => l.length ? ':\n    ' + l.slice(0, 30).join('\n    ') + (l.length > 30 ? `\n    … e mais ${l.length - 30}` : '') : '';
 
@@ -370,6 +370,24 @@ if (!SO || SO === 'central') for (const largura of LARGURAS_CENTRAL) {
   if (largura >= 1024 || LARGURAS_CENTRAL.length === 1) for (const c of cam.values()) if (c && c.length && semExemplo(c.join(' › '))) todasTelas.central.add(c.join(' › '));
   if (process.env.ALCANCE_MOSTRAR) console.log([...cam].map(([k, v]) => '  ' + k + ' ← ' + (v ? v.join(' › ') : '(sem ligação)')).join('\n'));
   await ctx.close();
+  // A segunda rodada, com Leads como CRM (tela_leads_crm, rxsync-sistema DEC-458 a DEC-460), só no que ele muda: Leads e as visões,
+  // a pessoa e o Financeiro com a conta aberta. As duas formas valem enquanto a chave existir. No meio (820 px), o menu é o mesmo.
+  if (largura === 820 && LARGURAS_CENTRAL.length > 1) continue;
+  const ctx2 = await browser.newContext({ viewport: { width: largura, height: largura < 700 ? 800 : 900 }, isMobile: largura < 700, hasTouch: largura < 1024 });
+  const p2 = await ctx2.newPage(); p2.setDefaultTimeout(15000);
+  await entrarCentral(p2, site.base, { ...CHAVES_LIGADAS(), tela_leads_crm: 'SIM' }, []); await p2.waitForTimeout(300);
+  const rotaCrm = h => { const [a, b] = h.replace(/^#/, '').split('/'); return !TELAS_CENTRAL.includes(a) ? null : a === 'leads' && b ? 'leads/' + (/^LEAD-/.test(b) ? 'pessoa' : b) : a === 'financeiro' && b ? a + '/' + b : a; };
+  const r2 = await explorar(p2, { inicio: 'hoje', so: x => /^(leads|financeiro|mais)/.test(x), rotaDe: async (p, hash) => rotaCrm(hash != null ? hash : await p.evaluate(() => location.hash.slice(1) || 'hoje')) || (hash != null ? null : 'hoje'),
+    repor: async (p, hash) => { await p.keyboard.press('Escape').catch(() => {}); await p.evaluate(x => { if (location.hash !== '#' + x) location.hash = x; }, hash); await p.waitForLoadState('networkidle').catch(() => {}); await p.waitForTimeout(250); } });
+  const esperadas2 = ['leads', 'leads/funil', 'leads/perdidos', 'leads/pessoa', 'financeiro', 'financeiro/conta', 'financeiro/hoje'], faltam2 = esperadas2.filter(x => !r2.alcancadas.has(x));
+  ok(!faltam2.length && !r2.quebrados.length, `Central, ${largura} px, com Leads como CRM: ${esperadas2.length - faltam2.length} de ${esperadas2.length} telas alcançadas só tocando` + lista([...faltam2, ...r2.quebrados]));
+  avisarDisposicao('Central com Leads como CRM', largura, r2.disposicao);
+  const pai2 = x => x.includes('/') ? x.split('/')[0] : x === 'financeiro' && largura < 768 ? 'mais' : 'hoje';
+  const cam2 = caminhosPeloDiagrama([...r2.alcancadas].filter(x => x !== 'hoje' && !(x.includes('/') && !esperadas2.includes(x))), r2.arestas, pai2, { hoje: [] }, true).cam;
+  cam2.delete('hoje'); cam2.delete('mais');
+  for (const c of comGrupos(cam2, r2.arestas, pai2, r2, todosBotoes.central)) todosCaminhos.central.add(c);
+  // Só em "central", não em "telas": as assistentes citam os lugares de "telas", e estes só existem com a chave ligada.
+  await ctx2.close();
 }
 
 await browser.close(); site.fechar();
