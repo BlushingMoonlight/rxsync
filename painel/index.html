@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-68xvJ/wD2L/3UEd8MdH1VngqvwTzL3302p0ZbCEftzA=' 'self'; style-src 'sha256-NGCuX1P9BBphn/sOt9NrTQ50d6OBPD6BtHfXv+2fXMA=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://brasilapi.com.br; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GlTiJ+oKNv9nRkDyQ7VuiV7L7WCr9GH8mb5LZkfmlL0=' 'self'; style-src 'sha256-NGCuX1P9BBphn/sOt9NrTQ50d6OBPD6BtHfXv+2fXMA=' 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://brasilapi.com.br; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -1073,6 +1073,7 @@ const p=Math.round(((atual-anterior)/anterior)*100);
 if(p===0)return{txt:'igual ao período anterior',bom:null};
 return{txt:(p>0?'▲ +':'▼ −')+Math.abs(p)+'% sobre o período anterior',bom:menorMelhor?p<0:p>0};
 }
+const resNeutro=v=>v&&{...v,bom:null};
 const resTempo=seg=>seg==null?'—':seg<90?Math.round(seg)+' s':seg<5400?Math.round(seg/60)+' min':String(Math.round(seg/360)/10).replace('.',',')+' h';
 const RES_NIVEIS=[[0,'Começando'],[10,'Bronze'],[50,'Prata'],[150,'Ouro'],[500,'Platina'],[1000,'Diamante']];
 function resultadosCarregar(){
@@ -1083,7 +1084,7 @@ const a=r.atual||r,p=r.anterior||null,ant=k=>p?p[k]:null;
 const pct=(x,y)=>y?Math.round((x/y)*100):null;
 const nums=[indicador('Conversas',fmtNum(a.conversas),a.conversas==null?'indisponível no momento':'pessoas que falaram com a assistente',resDelta(a.conversas,ant('conversas'))),
 indicador('Marcadas pela assistente',fmtNum(a.agendadas_ia),'consultas sem trabalho da equipe',resDelta(a.agendadas_ia,ant('agendadas_ia'))),
-indicador('Marcadas pela equipe',fmtNum(a.agendadas_manual),'lançadas no painel',resDelta(a.agendadas_manual,ant('agendadas_manual'))),
+indicador('Marcadas pela equipe',fmtNum(a.agendadas_manual),'lançadas no painel',resNeutro(resDelta(a.agendadas_manual,ant('agendadas_manual')))),
 indicador('Taxa de agendamento',a.taxa_agendamento==null?'—':String(a.taxa_agendamento).replace('.',',')+'%','consultas da assistente ÷ conversas',resDelta(a.taxa_agendamento,ant('taxa_agendamento'))),
 indicador('Tempo da 1ª resposta',resTempo(a.tempo_resposta_seg),'média no período',resDelta(a.tempo_resposta_seg,ant('tempo_resposta_seg'),true)),
 indicador('Confirmaram presença',a.com_lembrete?[a.presenca_confirmada,' de '+a.com_lembrete]:'—','consultas que receberam lembrete',resDelta(pct(a.presenca_confirmada,a.com_lembrete),p?pct(p.presenca_confirmada,p.com_lembrete):null)),
@@ -2871,12 +2872,6 @@ t2.textContent=txt;if(!t2.parentNode)b.querySelector('.tx').append(t2);
 AO_SALVAR.push(()=>{if(TELAS.assistente&&TELAS.assistente.sec)assistenteResumos();});
 function pausaCarregar(){
 c29('assistente_estado').then(r=>{if(r&&r.sair){location.reload();return;}PAUSA=r&&r.ok?r:null;estadoMostrar();});
-}
-async function pausaPerguntarAoConectar(){
-const r=await c29('assistente_estado').catch(()=>null);
-if(r&&r.ok){PAUSA=r;estadoMostrar();}
-const msg=document.getElementById('zapQrMsg');
-if(msg&&/^WhatsApp conectado\./.test(msg.textContent))msg.textContent=zapConectadoTexto();
 }
 async function testar(){
 if(!(await salvarPendentes())){rapida('Não consegui salvar o que você escreveu. Tente de novo.');return;}

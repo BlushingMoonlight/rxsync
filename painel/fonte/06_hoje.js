@@ -164,6 +164,8 @@ function resDelta(atual, anterior, menorMelhor) {
   if (p === 0) return { txt: 'igual ao período anterior', bom: null };
   return { txt: (p > 0 ? '▲ +' : '▼ −') + Math.abs(p) + '% sobre o período anterior', bom: menorMelhor ? p < 0 : p > 0 };
 }
+// A equipe marcar menos não é bom nem ruim (a assistente pode estar marcando mais): a variação sem cor.
+const resNeutro = v => v && { ...v, bom: null };
 const resTempo = seg => seg == null ? '—' : seg < 90 ? Math.round(seg) + ' s' : seg < 5400 ? Math.round(seg / 60) + ' min' : String(Math.round(seg / 360) / 10).replace('.', ',') + ' h';
 const RES_NIVEIS = [[0, 'Começando'], [10, 'Bronze'], [50, 'Prata'], [150, 'Ouro'], [500, 'Platina'], [1000, 'Diamante']];
 function resultadosCarregar() {
@@ -174,7 +176,7 @@ function resultadosCarregar() {
     const pct = (x, y) => y ? Math.round((x / y) * 100) : null;
     const nums = [indicador('Conversas', fmtNum(a.conversas), a.conversas == null ? 'indisponível no momento' : 'pessoas que falaram com a assistente', resDelta(a.conversas, ant('conversas'))),
       indicador('Marcadas pela assistente', fmtNum(a.agendadas_ia), 'consultas sem trabalho da equipe', resDelta(a.agendadas_ia, ant('agendadas_ia'))),
-      indicador('Marcadas pela equipe', fmtNum(a.agendadas_manual), 'lançadas no painel', resDelta(a.agendadas_manual, ant('agendadas_manual'))),
+      indicador('Marcadas pela equipe', fmtNum(a.agendadas_manual), 'lançadas no painel', resNeutro(resDelta(a.agendadas_manual, ant('agendadas_manual')))),
       indicador('Taxa de agendamento', a.taxa_agendamento == null ? '—' : String(a.taxa_agendamento).replace('.', ',') + '%', 'consultas da assistente ÷ conversas', resDelta(a.taxa_agendamento, ant('taxa_agendamento'))),
       indicador('Tempo da 1ª resposta', resTempo(a.tempo_resposta_seg), 'média no período', resDelta(a.tempo_resposta_seg, ant('tempo_resposta_seg'), true)),
       indicador('Confirmaram presença', a.com_lembrete ? [a.presenca_confirmada, ' de ' + a.com_lembrete] : '—', 'consultas que receberam lembrete', resDelta(pct(a.presenca_confirmada, a.com_lembrete), p ? pct(p.presenca_confirmada, p.com_lembrete) : null)),

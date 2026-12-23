@@ -843,15 +843,15 @@ for (const arq of ['painel/app.js', 'painel/sw.js', 'painel/tour.js', 'painel/fa
 // O /conectar no visual das outras páginas do molde F (rxsync-sistema #225, item 20): cabeçalho branco com a marca, sem
 // degradê nem sombra de cartão nas classes da página.
 // O cabeçalho das páginas da contratação é exatamente o mesmo (revisão do rxsync-sistema #225, item 20): branco (estilo só no
-// assets/ancora/site.css), com o ícone rxsync-32 e "RXSync".
-{ const MARCA = '<header class="topo-f">\n  <div class="topo-f-in">\n    <a href="/" class="topo-f-marca"><img src="/assets/icones/rxsync-32.png" width="28" height="28" alt="">RXSync</a>';
+// assets/ancora/site.css), com o símbolo da marca e "RXSync".
+{ const MARCA = '<header class="topo-f">\n  <div class="topo-f-in">\n    <a href="/" class="topo-f-marca"><span class="topo-f-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>RXSync</a>';
   const norm = s => s.replace(/\r/g, '').replace(/^[ \t]+/gm, m => ' '.repeat(m.length));
   const PAGINAS_CONTRATACAO = ['contratar.html', 'onboarding.html', 'conectar.html'];
   for (const f of PAGINAS_CONTRATACAO) {
     const c = norm(fs.readFileSync(f, 'utf8'));
     const tira = c.replace(/^ +/gm, '');
     if ((c.match(/<header\b/g) || []).length !== 1 || !tira.includes(MARCA.replace(/\n +/g, '\n')))
-      erro(`${f}: o cabeçalho é o mesmo das páginas da contratação (${PAGINAS_CONTRATACAO.join(', ')}): <header class="topo-f">, o ícone rxsync-32 e "RXSync" (#225, item 20)`);
+      erro(`${f}: o cabeçalho é o mesmo das páginas da contratação (${PAGINAS_CONTRATACAO.join(', ')}): <header class="topo-f">, o símbolo da marca e "RXSync" (#225, item 20)`);
     if (/\.topo-f/.test(c.split('<body')[0])) erro(`${f}: o estilo do cabeçalho fica só no assets/ancora/site.css, igual nas páginas da contratação`);
   }
   const css = fs.readFileSync('assets/ancora/site.css', 'utf8');
