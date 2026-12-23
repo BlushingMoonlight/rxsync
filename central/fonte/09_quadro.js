@@ -318,7 +318,7 @@ function qFechar() {
 async function qAbrir(id, mesma) {
   const l = qCartoes().find(x => qId(x) === id), guardado = q.det && q.det.id === id ? q.det.dados : null;
   if (l) qFicha(id, l, guardado, mesma);
-  const r = await chamar('crm_lead', l && !l.lead ? { cliente_id: l.cliente_id } : { lead: l ? l.lead : id }); if ((l || mesma) && q.aberta !== id) return;   // fechou, ou abriu outra, enquanto a resposta vinha
+  const minha = q.vezFicha = (q.vezFicha || 0) + 1, r = await chamar('crm_lead', l && !l.lead ? { cliente_id: l.cliente_id } : { lead: l ? l.lead : id }); if (minha !== q.vezFicha || ((l || mesma) && q.aberta !== id)) return;   // fechou, ou abriu outra, enquanto a resposta vinha; e a resposta velha nunca cobre a nova
   if (!r.ok || !r.dados) { if (r.sair) return; if (!l) return rapida(r.mensagem || 'Não consegui abrir este lead.'); const e = document.querySelector('.q-ficha .q-carrega'); if (e) trocar(e, el('p', { class: 'mudo', role: 'alert', text: r.mensagem || 'Não consegui carregar o resto.' }), btn('Tentar de novo', () => qAbrir(id, true), 'sec')); return; }
   const d = r.dados;
   if (!l && mesma && noQuadro() && d.quadro && d.quadro !== q.quadro) return qFechar();   // foi para o outro quadro

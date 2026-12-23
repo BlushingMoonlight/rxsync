@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-igzbZKWjYUjG7dP2L3L5/fvmxfGEAsmqi476OlKP6to='; style-src 'sha256-ndzm2RDv5gKLwcaqCfmMxnA/WJVzKdUl9XJ/EP5M7rU='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5laYsUKAkpHnezWVkJwZUzCnWMk9qDxBDUySSFps5xg='; style-src 'sha256-ndzm2RDv5gKLwcaqCfmMxnA/WJVzKdUl9XJ/EP5M7rU='; font-src 'self'; img-src 'self' data:; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -3203,7 +3203,7 @@ function qFechar() {
 async function qAbrir(id, mesma) {
   const l = qCartoes().find(x => qId(x) === id), guardado = q.det && q.det.id === id ? q.det.dados : null;
   if (l) qFicha(id, l, guardado, mesma);
-  const r = await chamar('crm_lead', l && !l.lead ? { cliente_id: l.cliente_id } : { lead: l ? l.lead : id }); if ((l || mesma) && q.aberta !== id) return;   // fechou, ou abriu outra, enquanto a resposta vinha
+  const minha = q.vezFicha = (q.vezFicha || 0) + 1, r = await chamar('crm_lead', l && !l.lead ? { cliente_id: l.cliente_id } : { lead: l ? l.lead : id }); if (minha !== q.vezFicha || ((l || mesma) && q.aberta !== id)) return;   // fechou, ou abriu outra, enquanto a resposta vinha; e a resposta velha nunca cobre a nova
   if (!r.ok || !r.dados) { if (r.sair) return; if (!l) return rapida(r.mensagem || 'Não consegui abrir este lead.'); const e = document.querySelector('.q-ficha .q-carrega'); if (e) trocar(e, el('p', { class: 'mudo', role: 'alert', text: r.mensagem || 'Não consegui carregar o resto.' }), btn('Tentar de novo', () => qAbrir(id, true), 'sec')); return; }
   const d = r.dados;
   if (!l && mesma && noQuadro() && d.quadro && d.quadro !== q.quadro) return qFechar();   // foi para o outro quadro
