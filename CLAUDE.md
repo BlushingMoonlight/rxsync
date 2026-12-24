@@ -107,6 +107,10 @@ navegador, celular 390 e iPad 820 e 1024 px sem rolar para o lado, contraste de 
   acusa caminho escrito que não existe, também na descrição do PR. Mudou uma tela, um botão, um campo ou um nome do
   painel ou da Central: grave a lista de novo (`node scripts/painel_alcance.mjs --gravar`) e copie para o `scripts/` do
   `rxsync-sistema` no PR de lá.
+- Botão, aba e etiqueta do site (pedido do Jean, 23/12/2026): até 3 palavras, sempre em uma linha a 344, 384 e 820 px, com
+  um sistema só (principal, secundário e link, a mesma altura e o mesmo canto); a página inicial tem até 11.000 px no
+  celular e 8.000 px no computador, com cada tela do produto uma vez só. O que é detalhe vai numa dobra (`<details>`), com
+  o texto na página. O `scripts/site_botoes.mjs` confere.
 - Testes: `node scripts/testes_tela.mjs` (todos, no Chrome; `NAVEGADOR=webkit` roda no motor do Safari). O
   `verificar_site.mjs` confere também a CSP de cada página (`scripts/csp.mjs`), o limite de 400 KB do painel e as
   regras da P12.

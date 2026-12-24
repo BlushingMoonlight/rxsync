@@ -131,7 +131,7 @@
     aviso.setAttribute('role', 'region');
     aviso.setAttribute('aria-label', 'Aviso de cookies');
     var p = document.createElement('p');
-    p.appendChild(document.createTextNode('Usamos cookies do Google Analytics para medir as visitas, só se você aceitar. Veja a '));
+    p.appendChild(document.createTextNode('Medimos as visitas com o Google Analytics, só se você aceitar. '));
     var a = document.createElement('a'); a.href = '/privacidade.html'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Política de Privacidade';
     p.appendChild(a); p.appendChild(document.createTextNode('.'));
     var acoes = document.createElement('div'); acoes.className = 'rxc-acoes';
@@ -139,7 +139,7 @@
     var nao = document.createElement('button'); nao.type = 'button'; nao.className = 'rxc-nao'; nao.textContent = 'Só os necessários';
     sim.addEventListener('click', function () { gravar('sim'); fecharAviso(); ligarGA(); });
     nao.addEventListener('click', function () { gravar('nao'); fecharAviso(); if (gaLigado) location.reload(); });
-    acoes.appendChild(sim); acoes.appendChild(nao);
+    acoes.appendChild(nao); acoes.appendChild(sim);
     aviso.appendChild(p); aviso.appendChild(acoes);
     document.body.appendChild(aviso);
   }

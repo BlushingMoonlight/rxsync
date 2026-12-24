@@ -196,7 +196,7 @@ function paginaGuia(g, ctx) {
     URL: url, OG_TIPO: 'article', DADOS: dados, CONTEUDO: conteudo });
 }
 // Os guias que o rodapé do site cita (os mesmos da página inicial), só quando publicados.
-const GUIAS_NO_RODAPE = [['ia-whatsapp-clinica-cfm', 'IA e a resolução do CFM'], ['lgpd-whatsapp-recepcao', 'LGPD no WhatsApp da clínica']];
+const GUIAS_NO_RODAPE = [['ia-whatsapp-clinica-cfm', 'IA e o CFM'], ['lgpd-whatsapp-recepcao', 'LGPD no WhatsApp']];
 const linksSite = ctx => ({ MENU_GUIAS: ctx.temPublicado ? '<a href="/guias/">Guias</a>' : '', RODAPE_GUIAS: ctx.temPublicado ? ['<li><a href="/guias/">Guias</a></li>',
   ...GUIAS_NO_RODAPE.filter(([e]) => ctx.visiveis.has(e)).map(([e, nome]) => `<li><a href="/guias/${e}/">${nome}</a></li>`)].join('\n          ') : '' });
 
@@ -261,7 +261,7 @@ export function topoRodapeDocumento(ctx = contexto()) {
 const trechoDoMolde = (molde, ini, fim) => { const a = molde.indexOf(ini), b = molde.indexOf(fim, a); if (a < 0 || b < 0) throw new Error(`molde: não achei ${ini}`); return molde.slice(a, b + fim.length); };
 export function topoRodapeCom(html, ctx, arq = PAGINA_PAINEL) {
   const v = { ...linksSite(ctx), ORIGEM_TOPO: PAGINAS_SITE[arq],
-    RODAPE_COOKIES: '<li><button type="button" class="link-rodape" data-cookies>Preferências de cookies</button></li>' };
+    RODAPE_COOKIES: '<button type="button" class="link-rodape" data-cookies>Preferências de cookies</button>' };
   const molde = ctx.molde.pagina, doc = DOCUMENTOS.includes(arq) ? topoRodapeDocumento(ctx) : null;
   const topo = doc ? doc.topo : preencher(trechoDoMolde(molde, '<a href="#conteudo" class="pular">', '</header>'), v);
   const rodape = doc ? doc.rodape : preencher(trechoDoMolde(molde, '<footer class="rodape">', '</footer>'), v);

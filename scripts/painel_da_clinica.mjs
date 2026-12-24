@@ -83,7 +83,7 @@ for (const w of [390, 820, 1024]) {
   await p.locator('details.menu-m > summary').click();
   ok(await p.locator('.menu-m-lista a[href="/painel-da-clinica/"]').isVisible(), 'o menu do celular abre e tem "O painel da clínica"');
   const rod = await p.locator('footer.rodape').innerText();
-  ok(/O painel da clínica/.test(rod) && /Termos de Uso/.test(rod) && /Política de Privacidade/.test(rod) && /contato@rxsync\.com\.br/.test(rod) && /Guias/.test(rod), 'o rodapé do site completo, com "O painel da clínica"');
+  ok(/O painel da clínica/.test(rod) && /Termos de Uso/.test(rod) && /Privacidade/.test(rod) && /contato@rxsync\.com\.br/.test(rod) && /Guias/.test(rod), 'o rodapé do site completo, com "O painel da clínica"');
   for (const [url, nome] of [['/painel-da-clinica/', 'página do painel'], ['/contratar.html', 'contratar']]) {
     await p.goto(site.base + url, { waitUntil: 'load' });
     ok(!(await p.locator('.rxc-aviso').count()), `${nome}: com a escolha feita, o aviso de cookies não aparece`);
@@ -113,9 +113,9 @@ for (const w of [390, 820, 1280]) {
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
   const p = await ctx.newPage(); const baixados = []; p.on('requestfinished', q => baixados.push(q.url()));
   await p.goto(site.base + '/', { waitUntil: 'networkidle' });
-  // Os prints do tour (#gestao) só ao chegar na seção; o do passo 2 ("Como funciona", DEC-350) fica fora desta conta,
-  // porque no computador o "loading=lazy" do navegador já o baixa perto da abertura.
-  ok(!baixados.some(u => /\/assets\/painel-da-clinica\/(hoje|agenda|pacientes|resultados)-(pc|cel)\.webp/.test(u)), `página inicial, ${w} px: os prints do tour do painel não são baixados na abertura`);
+  // Os prints do tour (#gestao) só quando a aba abre; o de Hoje, a aberta, fica fora desta conta: a página ficou curta, e o
+  // "loading=lazy" do navegador já o baixa perto da abertura.
+  ok(!baixados.some(u => /\/assets\/painel-da-clinica\/(agenda|pacientes|resultados)-(pc|cel)\.webp/.test(u)), `página inicial, ${w} px: os prints das abas fechadas do painel não são baixados na abertura`);
   ok(await p.evaluate(() => document.documentElement.scrollWidth) <= w, `página inicial, ${w} px: nada rola para o lado`);
   await p.locator('#gestao').scrollIntoViewIfNeeded(); await p.waitForTimeout(800);
   // O tour de 4 telas (DEC-350): abre em Hoje; só a tela escolhida fica à mostra; a aba Resultados mostra o print dela.

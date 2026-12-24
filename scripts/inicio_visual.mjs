@@ -2,17 +2,14 @@
 // sai para a internet):
 //   1. na primeira tela, nem o botão do chat nem o balão "Dúvidas? Fale com a gente" aparecem (nem depois dos 12 segundos
 //      do balão): eles cobriam o celular da abertura; passando a abertura, o botão aparece e abre a janela;
-//   2. o aviso de cookies é uma faixa embaixo, com os dois botões iguais ("Aceitar" e "Só os necessários");
-//   3. o destaque da abertura fica em cima da consulta de Juliana M. na foto (o lugar que o scripts/site_prints.mjs mediu);
+//   2. o aviso de cookies é um cartão pequeno no canto de baixo, com os dois botões iguais ("Aceitar" e "Só os necessários");
+//   3. a abertura mostra a conversa inteira e a consulta marcada na agenda, sem corte;
 //   4. todas as fotos carregam ao rolar, nada rola para o lado e nenhuma letra tem menos de 12 px;
 //   5. o teclado: "Pular para o conteúdo" é o primeiro, as abas do painel andam pelas setas, a pergunta abre com Enter, e o
 //      foco aparece (o contorno), também nas áreas escuras;
 //   6. o leitor de tela: um h1 só, toda foto com texto alternativo ou escondida, e as partes da página com nome.
 // Uso (precisa do Playwright): node scripts/inicio_visual.mjs   (NAVEGADOR=webkit roda no motor do Safari)
-import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
-const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const { destaque } = JSON.parse(fs.readFileSync(path.join(RAIZ, 'assets/painel-da-clinica/site-prints.json'), 'utf8'));
 let falhas = 0; const ok = (c, m) => { if (!c) falhas++; console.log((c ? '✓ ' : '✗ ') + m); };
 const site = await servirSite(), browser = await abrirNavegador();
 async function abrir(w, h, { cookies = 'nao', relogio = false } = {}) {
@@ -49,17 +46,13 @@ for (const [w, h] of [[1440, 900], [1280, 800], [1024, 768], [820, 1180], [390, 
     await p.locator('.rxc-aviso').waitFor(); await p.waitForFunction(() => getComputedStyle(document.querySelector('.rxc-aviso')).position === 'fixed');
     const r = await p.evaluate(() => { const a = document.querySelector('.rxc-aviso').getBoundingClientRect(), e = s => { const c = getComputedStyle(document.querySelector(s)); return [c.backgroundColor, c.color, c.borderColor, c.fontWeight, c.fontSize, c.minHeight].join(); };
       return { largura: Math.round(a.width), altura: a.height, base: Math.round(innerHeight - a.bottom), iguais: e('.rxc-sim') === e('.rxc-nao'), cta: document.querySelector('.hero-ctas .btn').getBoundingClientRect().bottom <= a.top }; });
-    ok(r.largura === w && r.base === 0 && r.altura <= (w < 700 ? 140 : 72), `o aviso de cookies é uma faixa embaixo (${Math.round(r.altura)} px de altura)` + L);
+    ok(r.largura <= 370 && r.base >= 8 && r.altura <= 130, `o aviso de cookies é um cartão pequeno embaixo (${r.largura}×${Math.round(r.altura)} px)` + L);
     ok(r.iguais, '"Aceitar" e "Só os necessários" são iguais' + L); ok(r.cta, 'o aviso não cobre o botão principal' + L);
     await ctx.close();
   }
   // 3 e 4
   const { ctx, p, erros } = await abrir(w, h);
-  if (w >= 700) {
-    const med = destaque[w < 1024 ? 'hero820' : 'hero'];
-    const d = await p.evaluate(() => { const t = document.querySelector('.palco .janela img').getBoundingClientRect(), a = document.querySelector('.alvo').getBoundingClientRect(); return { x: (a.x - t.x) / t.width * 100, y: (a.y - t.y) / t.height * 100, largura: a.width / t.width * 100, altura: a.height / t.height * 100 }; });
-    ok(Object.keys(med).every(k => Math.abs(med[k] - d[k]) < 0.4), 'o destaque fica em cima da consulta de Juliana' + L + (Object.keys(med).every(k => Math.abs(med[k] - d[k]) < 0.4) ? '' : ' ' + JSON.stringify({ med, d })));
-  }
+  ok(await p.evaluate(() => { const n = document.querySelector('.noite').getBoundingClientRect(); return [...document.querySelectorAll('.palco .b, .dia')].every(e => { const c = e.getBoundingClientRect(); return c.height > 0 && getComputedStyle(e).opacity === '1' && c.left >= n.left && c.right <= n.right && c.top >= n.top && c.bottom <= n.bottom; }); }), 'a abertura mostra a conversa e a consulta marcada, inteiras' + L);
   const H = await p.evaluate(() => document.body.scrollHeight);
   for (let y = 0; y < H; y += h * 0.7) { await p.evaluate(v => scrollTo({ top: v, behavior: 'instant' }), y); await p.waitForTimeout(90); }
   // a foto que só carrega ao chegar: vai até ela e espera (numa máquina cheia, a rolagem passa antes de ela chegar)
