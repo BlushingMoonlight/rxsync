@@ -65,10 +65,17 @@ TELAS.hoje = async c => {
   for (const x of (rd && rd.ok ? rd.dados.testes : []) || []) if (x.fim_teste && x.fim_teste <= limite) add('atencao', 'Teste termina em ' + fmtData(x.fim_teste), nomeCli(x), 'clientes/' + encodeURIComponent(x.cliente_id) + (crmLigado() ? '/acompanhamento' : '/cobranca'));
   // Os leads (sql/124, DEC-264): o de mais de 24 horas é atenção (conta no número); o mais novo, informação.
   const crm = crmLigado(), esperam = Number(p.leads_esperam) || 0;   // rxsync-sistema DEC-458: o que espera o Jean, na primeira visão de Leads
-  if (crm) { if (esperam) add('atencao', pl(esperam, 'lead espera você', 'leads esperam você'), 'Responder, ligar ou marcar a próxima ação', 'leads'); }
+  // O quadro: "Precisa de você", a mesma conta do filtro (o servidor de antes não manda, e vale a linha de sempre).
+  const novo = crm && p.leads_precisam != null, precisam = Number(p.leads_precisam) || 0, cliPrecisam = Number(p.clientes_precisam) || 0, semConversa = novo ? esperam - precisam - cliPrecisam : 0;
+  if (novo) {
+    if (precisam) add('atencao', pl(precisam, 'lead precisa de você', 'leads precisam de você'), 'O motivo está em cada cartão', 'leads/precisa');
+    if (cliPrecisam) add('atencao', pl(cliPrecisam, 'cliente precisa de você', 'clientes precisam de você'), 'O motivo está em cada cartão', 'clientes/precisa');
+    if (semConversa > 0) add('info', pl(semConversa, 'lead novo sem conversa', 'leads novos sem conversa'), 'Chegou há mais de 10 minutos, e a Maria ainda não escreveu', 'leads/funil/chegou');
+  } else if (crm) { if (esperam) add('atencao', pl(esperam, 'lead espera você', 'leads esperam você'), 'Responder, ligar ou marcar a próxima ação', 'leads'); }
   else if (p.leads_24h) add('atencao', pl(p.leads_24h, 'lead sem resposta há mais de 24 horas', 'leads sem resposta há mais de 24 horas'), 'Toque para responder', 'leads');
   if (!crm && (p.leads_sem_resposta || 0) > (p.leads_24h || 0)) add('info', pl(p.leads_sem_resposta - (p.leads_24h || 0), 'lead novo sem resposta', 'leads novos sem resposta'), 'Os novos chegam também por e-mail', 'leads');
-  est.contadores.leads = crm ? esperam : p.leads_sem_resposta || 0;
+  if (novo) est.contadores.clientes = cliPrecisam;
+  est.contadores.leads = novo ? precisam : crm ? esperam : p.leads_sem_resposta || 0;
   est.contadores.hoje = pend.filter(x => x.prior !== 'info').length || 0;
   // AF-24 (DEC-275): os avisos não lidos no botão Avisos (barra, trilho e menu), como o Hoje (sql/131).
   est.contadores.avisos = Number(p.avisos_nao_lidos) || 0;
@@ -85,7 +92,7 @@ TELAS.hoje = async c => {
             el('span', { class: 'prior ' + x.prior, 'aria-hidden': 'true' }), el('div', { class: 'cresce' }, el('div', { class: 't1' }, el('span', { class: 'sr', text: nomePrior[x.prior] + ': ' }), x.t), el('div', { class: 't2', text: x.s })), icone('seta')))))
             : vazio('Nada pendente agora.', 'ok')),
         cartao('Agora', null, corpo(dados([['Mensagens hoje', fmtNum(n.mensagens_hoje)], ['Falhas hoje', fmtNum(n.falhas_hoje)], ['Avisos hoje', fmtNum(n.avisos_hoje)],
-          crm ? ['Leads esperando você', fmtNum(esperam)] : ['Leads sem resposta', fmtNum(p.leads_sem_resposta)]])))),
+          novo ? ['Leads que precisam de você', fmtNum(precisam)] : crm ? ['Leads esperando você', fmtNum(esperam)] : ['Leads sem resposta', fmtNum(p.leads_sem_resposta)]])))),
       el('div', { class: 'kpis' }, kpi(crm ? 'Entra por mês hoje' : 'Receita do mês', fmtReal(n.receita_mensal), 'anual à vista conta 1/12'), kpi(crm ? 'Clientes pagando' : 'Pagantes no ar', fmtNum(n.pagantes_no_ar)),
         kpi('Em teste', fmtNum(n.em_teste)), kpi('Em implantação', fmtNum(n.em_implantacao))),
       el('div', { class: 'grade-2' },

@@ -48,22 +48,55 @@
   .sumario a { text-decoration: none; }
 </style>
 <link rel="stylesheet" href="/assets/ancora/site.css">
+<link rel="stylesheet" href="/assets/ancora/institucional.css">
 </head>
 <body class="bg-slate-50 font-sans antialiased">
-  <header class="bg-primary-900 text-white">
-    <div class="max-w-4xl mx-auto px-5 py-5 flex items-center justify-between gap-4">
-      <a href="/" class="font-extrabold tracking-tight text-lg">RXSync</a>
-      <span class="text-xs font-bold bg-white/10 border border-white/20 rounded-full px-3 py-1.5">Versão 2027-01-v44</span>
-    </div>
-  </header>
+<!-- topo do site: montado pelo scripts/guias_montar.mjs a partir do guias/_fonte/molde.html (não edite à mão) -->
+<a href="#conteudo" class="pular">Pular para o conteúdo</a>
 
-  <main class="max-w-4xl mx-auto px-5 py-10">
+<!-- ===================== topo: o mesmo do site (index.html), sem JavaScript; no celular, o menu abre com details ===================== -->
+<header class="topo">
+  <div class="topo-faixa">
+    <a href="/" class="marca" aria-label="RXSync, página inicial"><span class="marca-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>RXSync</a>
+    <nav class="nav" aria-label="Navegação principal">
+      <a href="/#teste-ao-vivo">Teste a assistente</a>
+      <a href="/#como-funciona">Como funciona</a>
+      <a href="/#recursos">O que faz</a>
+      <a href="/#seguranca">Segurança</a>
+      <a href="/precos/">Preços</a>
+      <a href="/#duvidas">Dúvidas</a>
+      <a href="/guias/">Guias</a>
+    </nav>
+    <div class="topo-acoes">
+      <a href="/painel/" class="link-entrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></svg>Já sou cliente</a>
+      <a href="/contratar.html" class="btn btn-prim topo-cta">Começar grátis</a>
+      <details class="menu-m">
+        <summary aria-label="Abrir menu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg><span class="sr">Menu</span></summary>
+        <div class="menu-m-lista">
+          <a href="/#teste-ao-vivo">Teste a assistente</a>
+          <a href="/#como-funciona">Como funciona</a>
+          <a href="/#recursos">O que faz</a>
+          <a href="/painel-da-clinica/">O painel da clínica</a>
+          <a href="/#seguranca">Segurança</a>
+          <a href="/precos/">Preços</a>
+          <a href="/#duvidas">Dúvidas</a>
+          <a href="/guias/">Guias</a>
+          <a href="/painel/">Já sou cliente: entrar no painel</a>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>
+<!-- /topo do site -->
+  <p class="doc-versao">Versão 2026-12-v44</p>
+
+  <main id="conteudo" class="max-w-4xl mx-auto px-5 py-10">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 md:p-10">
       <h1 class="text-2xl md:text-3xl font-extrabold text-primary-900 leading-tight">Política de Privacidade</h1>
       <p class="text-slate-500 mt-2 mb-8">Plataforma RXSync de Atendimento Automatizado para clínicas, consultórios e profissionais de saúde</p>
 
       <div class="doc">
-        <p><strong>Versão 2027-01-v44</strong> · Vigente a partir de 4 de janeiro de 2027</p>
+        <p><strong>Versão 2026-12-v44</strong> · Vigente a partir de 24 de dezembro de 2026</p>
 
         <blockquote>
           <p><strong>Em resumo.</strong> A RXSync faz o atendimento de clínicas pelo WhatsApp com uma assistente virtual. Para as <strong>clínicas e quem visita nosso site</strong>, a RXSync é a responsável pelos dados e explica aqui o que faz com eles. Para os <strong>pacientes das clínicas</strong>, quem decide sobre os dados é a clínica; a RXSync só os trata, como operadora, para prestar o serviço contratado, sem uso próprio, sem venda e sem usá-los para treinar modelos de inteligência artificial de terceiros.</p>
@@ -92,7 +125,7 @@
           <h2>1. Quem somos e como falar conosco</h2>
           <p><strong>RXSync Tecnologia e Automação em Saúde</strong>, inscrita no CNPJ sob o nº 52.970.673/0001-78, com sede em Florianópolis/SC (“RXSync”, “nós”).</p>
           <p><strong>Canal para assuntos de privacidade e proteção de dados:</strong> <a href="mailto:contato@rxsync.com.br?subject=Privacidade%20e%20dados%20pessoais">contato@rxsync.com.br</a> (use “Privacidade” no assunto). O responsável por esse canal é o fundador da RXSync, <strong>Jean Duarte Cavalheiro</strong>, que atua como encarregado pelo tratamento de dados pessoais, nos termos do art. 41 da Lei nº 13.709/2018 (LGPD).</p>
-          <p>Esta Política vale para o site <strong>rxsync.com.br</strong>, para as páginas de contratação, implantação, conexão e configuração da Plataforma, e para o atendimento que a RXSync presta às clínicas. Os <a href="/termos/2027-01-v19.html">Termos de Uso</a> e o Acordo de Tratamento de Dados Pessoais (Anexo II dos Termos) regulam a relação com as clínicas clientes e prevalecem, quanto aos dados de pacientes, sobre o que está resumido aqui.</p>
+          <p>Esta Política vale para o site <strong>rxsync.com.br</strong>, para as páginas de contratação, implantação, conexão e configuração da Plataforma, e para o atendimento que a RXSync presta às clínicas. Os <a href="/termos/2026-12-v19.html">Termos de Uso</a> e o Acordo de Tratamento de Dados Pessoais (Anexo II dos Termos) regulam a relação com as clínicas clientes e prevalecem, quanto aos dados de pacientes, sobre o que está resumido aqui.</p>
         </section>
 
         <section id="papeis">
@@ -404,7 +437,7 @@
           <p>Podemos atualizar esta Política para refletir mudanças no serviço, nos fornecedores ou na lei. A versão vigente é sempre a publicada nesta página, com o número da versão e a data de início de vigência no topo. Mudanças relevantes que afetem clientes serão comunicadas ao e-mail cadastrado, com a antecedência prevista nos Termos de Uso. O uso do site e do serviço depois da vigência da nova versão não afeta os direitos que você tem pela lei.</p>
           <p><strong>Histórico de versões</strong></p>
           <ul>
-            <li><strong>2027-01-v44</strong>, vigente a partir de 4 de janeiro de 2027: a aprovação do conteúdo pelo responsável técnico da clínica passa a aparecer como ela é, opcional (seções 3 e 5); entram as cópias de segurança do servidor e em quanto tempo o que apagamos sai delas (seção 8); o link dos Termos de Uso passa à versão 2027-01-v19. Nada muda no que é coletado.</li>
+            <li><strong>2026-12-v44</strong>, vigente a partir de 24 de dezembro de 2026: a aprovação do conteúdo pelo responsável técnico da clínica passa a aparecer como ela é, opcional (seções 3 e 5); entram as cópias de segurança do servidor e em quanto tempo o que apagamos sai delas (seção 8); o link dos Termos de Uso passa à versão 2026-12-v19. Nada muda no que é coletado.</li>
             <li><strong>2026-12-v43</strong>, vigente a partir de 23 de dezembro de 2026: a RXSync volta a poder procurar uma clínica pelo WhatsApp, no número comercial que ela publicou ou que alguém indicou, com o que guardamos, a base legal (legítimo interesse, art. 7º, IX), o prazo de 6 meses depois do último contato e a saída pelo “pare”; o que a assistente virtual conta à RXSync sobre o contato com você passa a ter o assunto, de uma lista fechada, por que você não quer, se disser, o preço combinado e quando voltaremos a falar, sempre sem o texto da conversa; entram também as anotações da nossa equipe sobre o contato; e o “pare” de quem ainda não tem conta passa a apagar os dados na hora, e não só a parar as mensagens (seções 3, 5 e 8).</li>
             <li><strong>2026-12-v42</strong>, vigente a partir de 23 de dezembro de 2026: o teste ao vivo do site passa a ser com uma clínica de exemplo da RXSync, a mesma para todos: deixamos de pedir o nome da clínica e de quem atende e passamos a pedir o nome de quem testa, junto do WhatsApp; o nome, o WhatsApp e a caixa do WhatsApp passam a ser a condição para esse teste continuar, com o aviso antes, e o que se escreve antes disso só sai do navegador depois que a pessoa informa o nome, o WhatsApp e o aceite; guardamos também a versão desta Política que valia no aceite do teste; a conversa do teste, no navegador, fica só na aba aberta; à OpenAI vai, no teste, o primeiro nome, nunca o WhatsApp informado; fica mais claro que a assistente virtual da RXSync também pode chamar quem terminou o teste ao vivo ou fez o pedido de demonstração, e que o aviso interno de cada novo pedido de contato sai pelo Resend (seções 3, 5, 6 e 9).</li>
             <li><strong>2026-12-v41</strong>, vigente a partir de 16 de dezembro de 2026: a assistente virtual da RXSync pode perguntar, uma vez, como a pessoa conheceu a RXSync, e guarda só a fonte, de uma lista fechada, e quando perguntou (ou que não houve resposta), sem o nome de quem indicou, para saber de onde vêm os contatos, com a base legal do legítimo interesse (art. 7º, IX); quando foi a RXSync que procurou a pessoa, ou quando ela conta que alguém indicou, a fonte é registrada sem perguntar; responder é opcional, e a fonte sai junto com o contato, no mesmo prazo das conversas, e também com o “pare” ou o pedido de exclusão (seções 3, 5 e 8).</li>
@@ -455,8 +488,63 @@
 
     <p class="text-center text-xs text-slate-400 mt-6">
       &copy; 2026 RXSync Tecnologia e Automação em Saúde · CNPJ 52.970.673/0001-78 · Florianópolis/SC
-      <br><a href="/" class="underline">Voltar ao site</a> · <a href="/termos/2027-01-v19.html" class="underline">Termos de Uso</a>
+      <br><a href="/" class="underline">Voltar ao site</a> · <a href="/termos/2026-12-v19.html" class="underline">Termos de Uso</a>
     </p>
   </main>
+<!-- rodapé do site: montado pelo scripts/guias_montar.mjs a partir do guias/_fonte/molde.html (não edite à mão) -->
+<footer class="rodape">
+  <div class="rodape-faixa">
+    <div class="rodape-grid">
+      <div>
+        <a href="/" class="marca"><span class="marca-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>RXSync</a>
+        <p class="desc">Assistente virtual que atende e marca consultas pelo WhatsApp de clínicas e consultórios.</p>
+      </div>
+      <div>
+        <p class="sr">Navegação</p>
+        <p class="rodape-tit">Produto</p>
+        <ul>
+          <li><a href="/#teste-ao-vivo">Teste a assistente</a></li>
+          <li><a href="/#como-funciona">Como funciona</a></li>
+          <li><a href="/#recursos">O que faz</a></li>
+          <li><a href="/painel-da-clinica/">O painel da clínica</a></li>
+          <li><a href="/precos/">Planos e preços</a></li>
+          <li><a href="/painel/">Entrar no painel</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="rodape-tit">Conteúdo</p>
+        <ul>
+          <li><a href="/guias/">Guias</a></li>
+          <li><a href="/guias/ia-whatsapp-clinica-cfm/">IA e o CFM</a></li>
+          <li><a href="/guias/lgpd-whatsapp-recepcao/">LGPD no WhatsApp</a></li>
+          <li><a href="/material/clinica/">Apresentação</a></li>
+          <li><a href="/#duvidas">Dúvidas</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="sr">Contato e legal</p>
+        <p class="rodape-tit">Legal</p>
+        <ul>
+          <li><a href="/#seguranca">Segurança</a></li>
+          <li><a href="/termos/2026-12-v19.html">Termos de Uso</a></li>
+          <li><a href="/privacidade.html">Privacidade</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="rodape-tit">Contato</p>
+        <ul>
+          <li><a href="mailto:contato@rxsync.com.br">contato@rxsync.com.br</a></li>
+          <li><a href="/#contato">Pedir demonstração</a></li>
+          <li>Seg. a sex., 9h às 18h</li>
+        </ul>
+      </div>
+    </div>
+    <div class="rodape-base">
+      <span>© 2026 RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78</span>
+      <span>Feita em Florianópolis/SC</span>
+    </div>
+  </div>
+</footer>
+<!-- /rodapé do site -->
 </body>
 </html>

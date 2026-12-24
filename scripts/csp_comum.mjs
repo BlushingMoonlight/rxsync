@@ -20,8 +20,8 @@ new Image().src = 'https://www.google-analytics.com/collect?v=1';`;
 
 // Abre um contexto que registra cada bloqueio da regra (o navegador dispara "securitypolicyviolation") e responde o n8n
 // com responder(caminho, corpo). outras(url) pode responder outros endereços simulados ({ status, contentType, body }).
-export async function contextoCsp(browser, { responder = () => ({ ok: true }), outras = () => null, antes, viewport } = {}) {
-  const ctx = await browser.newContext({ viewport: viewport || { width: 1024, height: 900 }, acceptDownloads: true });
+export async function contextoCsp(browser, { responder = () => ({ ok: true }), outras = () => null, antes, viewport, reducedMotion } = {}) {
+  const ctx = await browser.newContext({ viewport: viewport || { width: 1024, height: 900 }, acceptDownloads: true, ...(reducedMotion && { reducedMotion }) });
   await ctx.addInitScript(() => { window.__bloqueios = []; document.addEventListener('securitypolicyviolation', e => window.__bloqueios.push(e.violatedDirective + ' ' + (e.blockedURI || 'inline'))); });
   if (antes) await ctx.addInitScript(antes.fn, antes.arg);
   const chamadas = [];

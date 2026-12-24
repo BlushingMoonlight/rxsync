@@ -1,43 +1,317 @@
-/* Página inicial: as imagens e o painel como software (prancheta _pranchetas/inicio-imagens.html, rxsync#231;
-   aprovada pelo Jean em 11/12/2026, rxsync-sistema DEC-350). Só as variáveis do assets/ancora/tokens.css (DEC-367).
-   Arquivo próprio para a regra de segurança (CSP) do index.html não mudar: style-src 'self'. */
+/* Página inicial (rxsync-sistema DEC-497; edição de 23/12/2026): poucas seções, uma ideia por seção, e o produto no lugar
+   do texto. A conversa do WhatsApp e a agenda são o desenho da página: a abertura mostra a conversa das 23h47 que vira
+   consulta, no único bloco escuro; o resto é branco e neblina.
+   As cores, os tamanhos, os cantos, as sombras e os tempos vêm do assets/ancora/tokens.css e do assets/ancora/institucional.css
+   (que traz também o topo, o rodapé e a janela do produto), e as peças (seção, botão, dobra e planos), do
+   assets/ancora/pecas.css, carregados antes: aqui, nenhuma cor à mão. O aviso de cookies e o
+   botão do chat ficam no assets/css/consentimento.css.
+   Vai para dentro do index.html pelo scripts/inicio_estilo.mjs (e o node scripts/csp.mjs): mudou aqui, rode os dois.
+   Botão, aba e etiqueta nunca quebram linha: o scripts/site_botoes.mjs confere a 344, 384 e 820 px. */
 
-/* Como funciona: o print do passo 2 ao lado dos passos, a partir do iPad deitado; antes, depois dos passos */
-.como-duas { display: grid; gap: 32px; }
-.como-print { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.como-print figcaption, .tour-tela figcaption { font-size: var(--t-peq); color: var(--texto-2); text-align: center; max-width: 340px; }
+/* ---------------------------------------------------------------- a base */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--fundo); color: var(--texto); font-family: var(--fonte); font-size: var(--t-corpo); line-height: 1.5; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+img, svg { display: block; }
+a { color: inherit; }
+button { font: inherit; color: inherit; cursor: pointer; }
+h1, h2, h3, h4 { margin: 0; line-height: 1.2; letter-spacing: var(--ls-bloco); font-weight: 600; color: var(--texto); }
+h3 { font-size: var(--t-destaque); line-height: var(--l-destaque); letter-spacing: var(--ls-titulo); }
+h4 { font-size: var(--t-corpo); line-height: var(--l-corpo); }
+p { margin: 0; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+b, strong, th { font-weight: 600; }
+[id] { scroll-margin-top: calc(var(--header-h) + 12px); }
+.ancora { display: block; height: 0; }
+.sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.pular:focus { position: fixed !important; top: 8px; left: 8px; z-index: 100; width: auto; height: auto; clip: auto; overflow: visible; padding: 12px 16px; border-radius: var(--r-botao); background: var(--superficie); color: var(--texto); font-weight: 600; box-shadow: var(--sombra-menu); }
+.ic { width: 20px; height: 20px; flex-shrink: 0; }
+.ic-l { width: 24px; height: 24px; flex-shrink: 0; }
+:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; border-radius: var(--r-marcar); }
+.isca { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+/* ---------------------------------------------------------------- a conversa: a mesma fala na abertura, em "O que faz" e no teste */
+.falas { display: flex; flex-direction: column; gap: 8px; }
+.b { max-width: 86%; padding: 9px 13px 10px; border-radius: var(--r-janela); font-size: var(--t-2); line-height: 1.43; }
+.b-in { align-self: flex-start; background: var(--superficie); border-bottom-left-radius: var(--r-marcar); }
+.b-out { align-self: flex-end; background: var(--fala-paciente); border-bottom-right-radius: var(--r-marcar); }
+.digitando { align-self: flex-start; background: var(--superficie); border-radius: var(--r-janela); padding: 12px 14px; display: none; gap: 4px; }
+.digitando i { width: 6px; height: 6px; border-radius: 50%; background: var(--desativado); animation: pula 1s infinite ease-in-out; }
+.digitando i:nth-child(2) { animation-delay: .15s; }
+.digitando i:nth-child(3) { animation-delay: .3s; }
+@keyframes pula { 0%, 60%, 100% { opacity: .4; } 30% { opacity: 1; } }
+
+/* ---------------------------------------------------------------- abertura: o texto e, na mesma tela, a conversa que vira consulta */
+.hero-texto { padding: 22px 0 24px; }
+.hero h1 { font-size: var(--t-abertura); line-height: 1.08; letter-spacing: -0.034em; text-wrap: balance; }
+.hero .lead { margin-top: 12px; }
+.hero-ctas { margin-top: 18px; }
+.hero-micro { margin-top: 10px; font-size: var(--t-2); line-height: var(--l-2); color: var(--texto-2); }
+.noite { background: var(--profundo); color: var(--sobre); margin: 0 -20px; padding: 18px 20px 24px; }
+.noite-hora { display: flex; justify-content: space-between; gap: 16px; font-size: var(--t-peq); line-height: var(--l-peq); color: var(--sobre-2); margin-bottom: 14px; }
+.noite .b { color: var(--texto); }
+.palco { position: relative; }
+.dia { background: var(--superficie); color: var(--texto); border-radius: var(--r-cartao); margin-top: 14px; overflow: hidden; }
+.dia-tit { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; font-size: var(--t-2); line-height: var(--l-2); font-weight: 600; border-bottom: 1px solid var(--borda); }
+.dia-ok { display: inline-flex; align-items: center; gap: 4px; color: var(--ok-texto); font-weight: 500; }
+.hora { display: grid; grid-template-columns: 56px 1fr; align-items: baseline; padding: 9px 14px 11px; line-height: 1.3; }
+.hora b { font-weight: 500; color: var(--texto-2); }
+.hora span { font-weight: 500; }
+.hora small { display: block; font-size: var(--t-2); line-height: var(--l-2); font-weight: 400; color: var(--texto-2); }
+.hora + .hora { border-top: 1px solid var(--borda-suave); }
+.hora-nova b { color: var(--primaria); font-weight: 600; }
+.hora-extra { display: none; }
+/* o quadro aparece inteiro desde o começo; a animação só realça a fala da vez e, no fim, a consulta que entrou */
+.hora-nova { background: var(--primaria-suave); }
+.palco .b, .hora-nova { transition: transform var(--mov-entra) var(--ease-entra), background var(--mov-entra) var(--ease-entra); }
+.palco .b-in { transform-origin: left; }
+.palco .b-out { transform-origin: right; }
+.palco .b.realce { transform: scale(1.035); }
+.palco.anima .hora-nova:not(.realce) { background: var(--superficie); }
+@media (min-width: 700px) {
+  .hero-texto { padding: 56px 0 48px; max-width: 640px; }
+  .hero .lead { margin-top: 18px; max-width: 30em; }
+  .hero-ctas { margin-top: 28px; }
+  .hero-micro { margin-top: 14px; }
+  .noite { margin: 0 -32px; padding: 48px 32px 56px; }
+  .palco { max-width: 460px; margin: 0 auto; }
+  .noite .b { font-size: var(--t-corpo); padding: 12px 16px 13px; }
+  .noite .falas { gap: 10px; }
+  .noite-hora { margin-bottom: 20px; font-size: var(--t-2); }
+  .dia { margin-top: 22px; }
+  .dia-tit { padding: 14px 18px; }
+  .hora { padding: 12px 18px 14px; grid-template-columns: 68px 1fr; }
+  .hora-extra { display: grid; }
+}
 @media (min-width: 1024px) {
-  .como-duas { grid-template-columns: minmax(0, 1fr) auto; gap: 72px; align-items: center; }
-  .como-duas .passos { grid-template-columns: 1fr; }
-  .como-print { padding-right: 24px; }
+  /* o palco vai até a borda da tela, da linha do topo até o fim da primeira tela */
+  .hero-grade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 56px; min-height: min(calc(100svh - var(--header-h)), 772px); }
+  .hero-texto { align-self: center; padding: 40px 0; }
+  .noite { margin: 0 min(-32px, (var(--wrap) - 100vw) / 2 - 32px) 0 0; display: grid; align-items: center; padding: 40px 32px; }
+  .palco { width: 100%; max-width: 428px; }
+  .hero h1 span { display: block; white-space: nowrap; }
 }
 
-/* O painel da clínica (#gestao): o tour de 4 telas, sem servidor, com os prints da clínica de exemplo */
-.tour { display: grid; gap: 20px; justify-items: center; }
+/* ---------------------------------------------------------------- teste ao vivo */
+.mt-grade { display: grid; grid-template-columns: minmax(0, 1fr); }
+.mt-grade .sec-head { margin-bottom: 24px; }
+.mt-card { background: var(--superficie); overflow: hidden; width: 100%; max-width: 620px; border-radius: var(--r-janela); box-shadow: var(--sombra-produto); }
+.wa-topo { padding: 12px 16px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--borda); }
+.wa-av { width: 36px; height: 36px; flex: none; border-radius: 50%; background: var(--primaria-suave); color: var(--primaria); display: grid; place-items: center; font-weight: 600; font-size: var(--t-2); }
+.wa-nome { font-weight: 600; line-height: 1.25; }
+.wa-sub { font-size: var(--t-peq); line-height: var(--l-peq); color: var(--texto-2); }
+.wa-corpo { padding: 14px 12px; display: flex; flex-direction: column; gap: 8px; }
+.wa-barra { border-top: 1px solid var(--borda); padding: 8px 10px; display: flex; gap: 8px; align-items: center; }
+.wa-campo { flex: 1; background: var(--neblina); border-radius: var(--r-capsula); padding: 9px 16px; color: var(--texto); }
+.wa-env { width: 44px; height: 44px; flex: none; border: 0; padding: 0; border-radius: 50%; background: var(--primaria); color: var(--botao-texto); display: grid; place-items: center; }
+.mt-chat { display: flex; flex-direction: column; position: relative; min-width: 0; }
+.mt-selo { margin-left: auto; padding: 3px 9px; border-radius: var(--r-marcar); background: var(--atencao-fundo); color: var(--atencao-texto); font-size: var(--t-peq); line-height: var(--l-peq); font-weight: 600; white-space: nowrap; }
+.mt-aviso { display: flex; justify-content: space-between; gap: 12px; padding: 8px 16px 0; font-size: var(--t-peq); line-height: var(--l-peq); color: var(--texto-2); }
+.mt-cont { font-weight: 600; white-space: nowrap; }
+.mt-msgs { overflow-y: auto; flex: none; height: clamp(150px, 100svh - 580px, 210px); }
+.mt-msgs.pedindo { height: auto; }
+.mt-msgs .b { white-space: pre-wrap; word-wrap: break-word; }
+.mt-msgs .b-in, .mt-msgs .digitando { background: var(--fala); }
+.mt-msgs .b small { display: block; text-align: right; font-size: var(--t-peq); color: var(--texto-2); margin-top: 2px; }
+.mt-msgs .b-sis { align-self: center; background: var(--atencao-fundo); color: var(--atencao-texto); font-size: var(--t-peq); max-width: 92%; text-align: center; padding: 6px 10px; }
+.mt-sug { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 12px 12px; }
+.mt-sug button { border: 1px solid var(--borda-campo); background: var(--superficie); color: var(--primaria); font-weight: 500; font-size: var(--t-2); padding: 0 8px; border-radius: var(--r-botao); min-height: 44px; white-space: nowrap; }
+.mt-sug button:hover { background: var(--primaria-suave); }
+.mt-input { border: 0; font: inherit; font-size: var(--t-corpo); min-height: 44px; min-width: 0; outline: none; }
+.mt-input:focus-visible { box-shadow: 0 0 0 3px var(--foco); }
+.wa-env:disabled, .mt-input:disabled { opacity: .55; cursor: not-allowed; }
+.mt-msgs .mt-contato { align-self: stretch; max-width: none; display: grid; gap: 12px; padding: 14px; white-space: normal; }
+.mt-contato[hidden] { display: none; }
+.mt-contato .privac, .mt-contato .erro-form { margin-top: 0; }
+.mt-contato .mt-para { font-size: var(--t-2); line-height: var(--l-2); }
+.mt-contato .mt-link { justify-self: center; }
+.mt-contato .mt-dois { display: grid; gap: 12px; }
+.mt-fim { border-top: 1px solid var(--borda); padding: 18px; display: grid; gap: 8px; text-align: center; }
+.mt-fim[hidden], .mt-fim [hidden], .mt-chat .wa-barra[hidden], .mt-sug[hidden] { display: none; }
+.mt-fim strong { font-size: var(--t-bloco); }
+.mt-fim p { color: var(--texto-2); font-size: var(--t-2); margin-top: 2px; }
+.mt-fim .btn { margin-top: 10px; }
+.mt-link { background: none; border: 0; color: var(--primaria); font-weight: 500; min-height: 44px; padding: 6px 10px; font-size: var(--t-2); white-space: nowrap; }
+.mt-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.caixa-wa { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; font-size: var(--t-2); line-height: var(--l-2); color: var(--texto-2); cursor: pointer; }
+.caixa-wa input { width: 20px; height: 20px; margin: 0; flex-shrink: 0; accent-color: var(--primaria); }
+/* quem chega pelo link vê o título, a conversa e o campo de escrever de uma vez: o respiro de cima da seção fica atrás do topo */
+#teste-ao-vivo { scroll-margin-top: 20px; }
+/* o botão flutuante do chat é para falar com a RXSync: some enquanto o teste está na tela, para não confundir nem cobrir o "Enviar" */
+.mt-avista .rxc-chat, .mt-avista .rxc-dica { visibility: hidden; }
+/* no celular, com o teste na tela, o aviso de cookies vai para cima: embaixo, ele cobriria o campo de escrever */
+@media (max-width: 699px) {
+  .mt-avista body .rxc-aviso { top: 8px; bottom: auto; }
+  .mt-avista:has(.rxc-aviso) .mt-card, .mt-avista:has(.rxc-aviso) .mt-msgs .b, .mt-avista:has(.rxc-aviso) .mt-contato { scroll-margin-top: 90px; }
+}
+@media (min-width: 640px) {
+  .mt-contato .mt-dois { grid-template-columns: 1fr 1fr; }
+  .mt-sug { grid-template-columns: repeat(4, 1fr); }
+  .mt-msgs { height: clamp(210px, 100svh - 580px, 250px); }
+}
+@media (min-width: 1024px) {
+  #teste-ao-vivo { scroll-margin-top: 0; }
+  .mt-grade { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); column-gap: 72px; align-items: center; }
+  .mt-grade .sec-head { margin: 0; }
+}
+
+/* ---------------------------------------------------------------- o que ela faz: três conversas, soltas no branco */
+.momentos { display: grid; }
+.momento { display: grid; gap: 18px; padding: 28px 0 32px; border-top: 1px solid var(--borda); }
+.momento:first-child { border-top: 0; padding-top: 0; }
+.momento-txt p { color: var(--texto-2); margin-top: 4px; }
+.momento .b-in { background: var(--fala); }
+.falas-dia { align-self: center; font-size: var(--t-peq); line-height: var(--l-peq); color: var(--texto-2); }
+@media (min-width: 700px) and (max-width: 1023px) {
+  .mt-card { max-width: none; }
+  .momento { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: 48px; padding: 36px 0; }
+}
+@media (min-width: 1024px) {
+  .momentos { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 56px; }
+  .momento { border: 0; border-left: 1px solid var(--borda); padding: 4px 32px; align-content: start; gap: 28px; }
+  .momento:first-child { padding: 4px 32px 4px 0; border: 0; }
+  .momento:last-child { padding-right: 0; }
+  .momento-txt { min-height: 84px; }
+}
+
+/* ---------------------------------------------------------------- o painel */
 .tour-abas { display: none; }
-.tour-js .tour-abas { display: grid; gap: 8px; width: 100%; max-width: 560px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (min-width: 640px) { .tour-js .tour-abas { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.tour-aba { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--borda-campo); border-radius: var(--r-botao); background: var(--superficie); color: var(--texto-2); font-weight: 600; }
-.tour-aba svg { width: 20px; height: 20px; flex: none; }
-.tour-aba:hover { color: var(--texto); border-color: var(--texto-2); }
-.tour-aba[aria-selected="true"] { border-color: var(--primaria); background: var(--primaria-suave); color: var(--primaria); }
+.tour-js .tour-abas { display: flex; justify-content: space-between; border-bottom: 1px solid var(--risco-claro); margin-bottom: 24px; }
+/* antes de o script chegar, já com as abas e uma tela só: nada pula, e as outras três fotos não são baixadas */
+@media (scripting: enabled) { .tour-abas { display: flex; justify-content: space-between; margin-bottom: 24px; } .tour:not(.tour-js) figure + figure { display: none; } }
+.tour-aba { flex: none; min-height: 44px; padding: 0 2px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; color: var(--texto-2); font-weight: 500; font-size: var(--t-corpo); white-space: nowrap; }
+.tour-aba:hover { color: var(--texto); }
+.tour-aba[aria-selected="true"] { color: var(--primaria); border-bottom-color: var(--primaria); }
 .tour-tela { display: grid; gap: 40px; }
-.tour-tela figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.tour-tela figure { margin: 0; }
 .tour-tela figure[hidden] { display: none; }
-.tour-tela figure:focus-visible { outline-offset: 6px; }
-@media (min-width: 1024px) { #gestao .tour { padding-right: 24px; } }
-
-/* Fotos de banco de imagens (sem pessoa, com a legenda "Imagem ilustrativa"; licenças em assets/fotos/LICENCAS.md) */
-.foto { margin: 0; }
-.foto img { width: 100%; height: auto; border-radius: var(--r-cartao); background: var(--superficie-2); }
-.foto figcaption { margin-top: 8px; font-size: var(--t-peq); color: var(--texto-2); }
-/* Perguntas: a foto só a partir do iPad deitado, ao lado das perguntas (no celular não entra nem carrega) */
-.faq-duas { display: block; }
-.faq-foto { display: none; }
-@media (min-width: 1024px) {
-  .faq-duas { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 48px; align-items: start; }
-  .faq-duas .faq-wrap { max-width: none; margin: 0; }
-  .faq-foto { display: block; position: sticky; top: calc(var(--header-h) + 24px); }
+.tour-tela figcaption { color: var(--texto-2); margin-top: 16px; }
+#gestao .link { margin: 4px 0 20px; }
+@media (max-width: 699px) { .tour-tela .janela { border-radius: var(--r-janela); } .tour-tela figcaption { min-height: 72px; } }
+@media (min-width: 700px) {
+  .tour .tour-abas { justify-content: flex-start; gap: 32px; margin-bottom: 28px; }
 }
-/* Chamada final: a foto abaixo do título e do texto */
-.final-foto { margin-top: 28px; max-width: 560px; }
+@media (min-width: 1024px) {
+  #gestao > .wrap { position: relative; }
+  #gestao .link { position: absolute; right: 32px; top: 0; margin: 0; }
+  #gestao .dobra { margin-top: 24px; }
+}
+
+/* ---------------------------------------------------------------- a conta: um número grande e três controles */
+.calc { display: grid; gap: 28px; }
+.calc-res .grande { font-size: var(--t-resultado); line-height: 1; letter-spacing: -0.05em; font-weight: 600; color: var(--primaria); margin: 20px 0 0 -0.03em; white-space: nowrap; }
+.calc-res .comp { margin-top: 12px; color: var(--texto-2); max-width: 32em; }
+.calc-res .comp b { color: var(--texto); white-space: nowrap; }
+.calc-ent { display: grid; gap: 16px; align-content: center; }
+.campo-r label { display: flex; justify-content: space-between; gap: 12px; font-weight: 500; }
+.campo-r label output { color: var(--texto); font-weight: 600; white-space: nowrap; }
+input[type=range] { display: block; width: 100%; height: 32px; margin: 2px 0 0; accent-color: var(--primaria); }
+.calc-ent .btn { margin-top: 4px; }
+.calc-ent .aviso { font-size: var(--t-peq); line-height: var(--l-peq); color: var(--texto-2); }
+.numeros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--borda); }
+.numero h3 { font-size: var(--t-corpo); white-space: nowrap; }
+.numero p { color: var(--texto-2); font-size: var(--t-2); line-height: var(--l-2); margin-top: 4px; }
+.numero .fonte { font-size: var(--t-2); line-height: var(--l-2); }
+.fonte a { display: inline-flex; min-height: 32px; align-items: center; color: var(--texto-2); text-underline-offset: 3px; }
+@media (min-width: 700px) {
+  .numeros { gap: 48px; margin-top: 48px; padding-top: 32px; }
+  .numero h3 { font-size: var(--t-sub); line-height: var(--l-sub); }
+  .numero p { font-size: var(--t-corpo); line-height: var(--l-corpo); max-width: 28em; }
+  .numero .fonte { font-size: var(--t-2); line-height: var(--l-2); }
+  .calc-ent .btn { justify-self: start; }
+}
+@media (min-width: 1024px) {
+  .calc { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 88px; }
+  .calc-res .grande { margin-top: 32px; }
+  .calc-ent { gap: 22px; }
+}
+
+/* ---------------------------------------------------------------- 3 passos */
+.passos { display: grid; gap: 24px; margin-bottom: 32px; }
+.passo { display: grid; grid-template-columns: 44px 1fr; }
+.passo .n { grid-row: 1 / 3; font-size: var(--t-titulo); line-height: var(--l-destaque); font-weight: 600; letter-spacing: -0.03em; color: var(--primaria); }
+.passo p { color: var(--texto-2); margin-top: 4px; }
+@media (min-width: 900px) {
+  .passos { grid-template-columns: repeat(3, 1fr); gap: 48px; margin-bottom: 44px; }
+  .passo { display: block; }
+  .passo .n { display: block; font-size: var(--t-abertura); line-height: 1; margin-bottom: 20px; }
+}
+
+/* ---------------------------------------------------------------- segurança */
+.seg > article { padding: 18px 0 20px; border-top: 1px solid var(--risco-claro); }
+.seg h3 { font-size: var(--t-bloco); line-height: var(--l-bloco); }
+.seg p { color: var(--texto-2); margin-top: 2px; }
+.docs { display: flex; flex-wrap: wrap; gap: 0 16px; margin-top: 8px; }
+#seguranca .sec-head { margin-bottom: 20px; }
+.ficha { display: grid; gap: 14px 48px; margin: 28px 0 0; padding-top: 24px; border-top: 1px solid var(--risco-claro); }
+.ficha dt { font-size: var(--t-2); color: var(--texto-2); }
+.ficha dd { margin: 0; font-weight: 500; }
+@media (min-width: 700px) { .ficha { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1024px) {
+  .seg-grade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); column-gap: 88px; }
+  .seg > article { padding: 22px 0 26px; }
+  .seg > article:first-child { border-top: 0; padding-top: 6px; }
+}
+
+/* ---------------------------------------------------------------- dúvidas */
+.faq-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+.faq-tab { border: 1px solid var(--borda); background: var(--superficie); color: var(--texto-2); padding: 0 6px; border-radius: var(--r-botao); font-size: var(--t-2); font-weight: 500; min-height: 44px; white-space: nowrap; }
+.faq-tab:hover { color: var(--texto); border-color: var(--borda-campo); }
+.faq-tab[aria-selected="true"] { background: var(--primaria-suave); color: var(--primaria); border-color: var(--primaria); }
+.faq-panel.hidden { display: none; }
+.faq-item { border-bottom: 1px solid var(--borda); }
+.faq-item > button { width: 100%; background: none; border: 0; text-align: left; display: flex; gap: 16px; justify-content: space-between; align-items: center; line-height: 1.4; padding: 16px 0; min-height: 60px; font-weight: 500; }
+.faq-item > button .ic { color: var(--texto-2); transition: transform var(--mov) var(--ease); }
+.faq-item.active > button .ic { transform: rotate(180deg); }
+.faq-content { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows var(--mov) var(--ease); }
+.faq-content > div { overflow: hidden; }
+.faq-item.active .faq-content { grid-template-rows: 1fr; visibility: visible; }
+.faq-content p { color: var(--texto-2); padding: 0 32px 24px 0; max-width: 46em; }
+.faq-mais { margin-top: 16px; color: var(--texto-2); }
+.faq-mais button { background: none; border: 0; color: var(--primaria); font-weight: 500; min-height: 44px; padding: 0; white-space: nowrap; }
+.faq-mais button:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (min-width: 700px) { .faq-tabs { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1024px) {
+  #duvidas .sec-head { margin-bottom: 36px; }
+  .faq-wrap { display: grid; grid-template-columns: 220px minmax(0, 1fr); column-gap: 88px; }
+  .faq-tabs { display: flex; flex-direction: column; gap: 0; grid-row: 1 / 9; margin: 0; }
+  .faq-tab { text-align: left; border: 0; border-left: 2px solid var(--borda); border-radius: 0; background: none; padding: 0 16px; font-size: var(--t-corpo); }
+  .faq-tab[aria-selected="true"] { background: none; border-left-color: var(--primaria); }
+  .faq-panel, .faq-mais { grid-column: 2; }
+  .faq-item > button { font-size: var(--t-bloco); }
+  .faq-panel .faq-item:first-child > button { padding-top: 6px; min-height: 48px; }
+}
+
+/* ---------------------------------------------------------------- a chamada final e o pedido de demonstração */
+.final-grid { display: grid; gap: 40px; }
+.final .btn-prim { margin-top: 24px; width: 100%; }
+.form-card { background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--r-janela); padding: 24px 20px; }
+.form-card .sub { color: var(--texto-2); margin-top: 4px; }
+.form-card .btn { margin-top: 20px; }
+.campos { display: grid; gap: 14px; margin-top: 20px; }
+.campo label { display: block; font-weight: 500; font-size: var(--t-2); line-height: var(--l-2); margin-bottom: 4px; white-space: nowrap; }
+.opc { font-weight: 400; color: var(--texto-2); }
+.campo input, .campo select { width: 100%; min-height: 48px; padding: 10px 14px; border-radius: var(--r-botao); border: 1px solid var(--borda-campo); background: var(--superficie); font: inherit; color: var(--texto); }
+.campo input:focus, .campo select:focus { outline: none; border-color: var(--primaria); box-shadow: 0 0 0 3px var(--primaria-suave); }
+.campo select { appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234A545A' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 18px; padding-right: 44px; }
+.mais > summary { min-height: 44px; }
+.mais-campos { display: grid; gap: 14px; padding: 4px 0 10px; }
+.ciclo-nota { min-width: 216px; }
+.erro-form { margin-top: 14px; padding: 12px 14px; border-radius: var(--r-botao); background: var(--perigo-fundo); color: var(--perigo-texto); font-size: var(--t-2); }
+.erro-form.hidden { display: none; }
+.privac { margin-top: 12px; font-size: var(--t-peq); line-height: var(--l-peq); color: var(--texto-2); }
+.privac a { white-space: nowrap; }
+.ok-form { text-align: center; padding: 24px 0; }
+.ok-form .bola { width: 56px; height: 56px; border-radius: 50%; background: var(--primaria-suave); color: var(--primaria); display: grid; place-items: center; margin: 0 auto 16px; }
+.ok-form p { color: var(--texto-2); margin-top: 8px; }
+@media (min-width: 560px) { .final .btn-prim { width: auto; } }
+@media (min-width: 640px) {
+  .form-card { padding: 32px; }
+  .campos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .campos .caixa-wa, .campos .mais { grid-column: 1 / -1; }
+  .mais-campos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+}
+@media (min-width: 1024px) { .final-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: 88px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+/* a dobra dos planos já fecha a seção: sem um segundo fio antes das perguntas */
+#planos { padding-bottom: 0; }

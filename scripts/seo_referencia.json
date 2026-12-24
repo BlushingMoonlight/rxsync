@@ -125,7 +125,7 @@
      "/assets/icones/rxsync-192.png 40x40 alt=\"\""
     ]
    },
-   "pesoKB": 360.8
+   "pesoKB": 421.7
   },
   "conectar.html": {
    "seo": {
@@ -233,7 +233,7 @@
     ],
     "imagens": []
    },
-   "pesoKB": 90.5
+   "pesoKB": 92.8
   },
   "guias/agenda-de-pacientes/index.html": {
    "seo": {
@@ -383,7 +383,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 97.2
+   "pesoKB": 105.9
   },
   "guias/agendamento-pelo-whatsapp/index.html": {
    "seo": {
@@ -518,7 +518,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 90
+   "pesoKB": 98.7
   },
   "guias/calculadora-faltas/index.html": {
    "seo": {
@@ -662,7 +662,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 90
+   "pesoKB": 98.7
   },
   "guias/cfm-whatsapp/index.html": {
    "seo": {
@@ -810,7 +810,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 101.7
+   "pesoKB": 110.4
   },
   "guias/confirmacao-de-consulta/index.html": {
    "seo": {
@@ -951,7 +951,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 94.9
+   "pesoKB": 103.5
   },
   "guias/escolher-sistema-whatsapp/index.html": {
    "seo": {
@@ -1096,7 +1096,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 91
+   "pesoKB": 99.7
   },
   "guias/ia-whatsapp-clinica-cfm/index.html": {
    "seo": {
@@ -1240,7 +1240,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 92.3
+   "pesoKB": 101
   },
   "guias/index.html": {
    "seo": {
@@ -1305,7 +1305,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 83.6
+   "pesoKB": 92.3
   },
   "guias/lembrete-de-consulta/index.html": {
    "seo": {
@@ -1452,7 +1452,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 95.9
+   "pesoKB": 104.5
   },
   "guias/lgpd-whatsapp-recepcao/index.html": {
    "seo": {
@@ -1597,7 +1597,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 94.1
+   "pesoKB": 102.7
   },
   "guias/lista-de-espera-e-encaixe/index.html": {
    "seo": {
@@ -1741,7 +1741,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 90.1
+   "pesoKB": 98.8
   },
   "guias/mensagens-prontas-recepcao/index.html": {
    "seo": {
@@ -1876,7 +1876,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 91.2
+   "pesoKB": 99.9
   },
   "guias/paciente-manda-audio/index.html": {
    "seo": {
@@ -2019,7 +2019,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 89.8
+   "pesoKB": 98.5
   },
   "guias/paciente-sem-resposta-whatsapp/index.html": {
    "seo": {
@@ -2154,7 +2154,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 92
+   "pesoKB": 100.6
   },
   "guias/reduzir-faltas-consultorio/index.html": {
    "seo": {
@@ -2299,7 +2299,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 92.4
+   "pesoKB": 101.1
   },
   "guias/secretaria-virtual/index.html": {
    "seo": {
@@ -2444,7 +2444,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 91.4
+   "pesoKB": 100.1
   },
   "guias/whatsapp-pessoal-e-da-clinica/index.html": {
    "seo": {
@@ -2578,7 +2578,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 90
+   "pesoKB": 98.6
   },
   "index.html": {
    "seo": {
@@ -2924,47 +2924,33 @@
      }
     ],
     "titulos": [
-     "h1: Sua clínica responde e marca consultas no WhatsApp, mesmo quando a recepção está ocupada.",
-     "h2: Faça o papel do paciente e teste a assistente.",
-     "h2: Quanto custa deixar mensagem sem resposta?",
-     "h3: consumidores brasileiros preferem falar com empresas por mensagem",
-     "h3: quando o paciente recebe lembrete por mensagem de texto",
-     "h2: Pronta em 3 passos, sem precisar entender de tecnologia.",
-     "h3: Crie a conta e comece o teste",
-     "h3: Conte como a clínica funciona",
-     "h3: Conecte o WhatsApp da clínica",
-     "h2: O que a assistente faz no WhatsApp da clínica",
+     "h1: A assistente virtual que atende o WhatsApp da sua clínica",
+     "h2: Faça o papel do paciente",
+     "h2: O que a assistente faz no WhatsApp",
+     "h3: Responde na hora",
+     "h3: Lembra e confirma",
+     "h3: Chama a equipe",
      "h3: Em todos os planos",
-     "h3: Responde na hora, 24 horas",
-     "h3: Marca e remarca no chat",
-     "h3: Lembra e confirma presença",
-     "h3: Entende áudio",
-     "h3: Fala do jeito da clínica",
-     "h3: Urgência vai para a equipe",
-     "h3: Link de pagamento",
-     "h3: A equipe assume quando quiser",
-     "h3: Sua agenda ou a nossa",
      "h3: No plano Gestão",
-     "h3: Lista de espera Gestão",
-     "h3: Avaliação no Google Gestão",
-     "h3: Retornos e quem sumiu Gestão",
-     "h3: Agenda por profissional Gestão",
-     "h3: Perguntas antes de agendar Gestão",
-     "h3: Lê fotos e PDFs Gestão",
-     "h2: Você acompanha tudo sem abrir conversa por conversa.",
-     "h2: Feita para as regras da saúde.",
+     "h2: O painel da clínica",
+     "h2: Quanto custa não responder?",
+     "h3: 8 em cada 10",
+     "h3: De 21% para 15%",
+     "h2: No ar em 3 passos",
+     "h3: Crie a conta",
+     "h3: Conte sobre a clínica",
+     "h3: Conecte o WhatsApp",
+     "h2: Feita para as regras da saúde",
      "h3: Só o administrativo",
-     "h3: A resolução do CFM sobre IA",
      "h3: Os dados são da sua clínica",
-     "h3: IA com transferência informada",
-     "h2: Preço fixo por mês, sem cobrança por mensagem.",
+     "h3: A resolução do CFM sobre IA",
+     "h2: Preço fixo por mês",
      "h3: Essencial",
-     "h3: Gestão",
+     "h3: Gestão Recomendado",
      "h3: Enterprise",
-     "h3: Implantação completa (opcional): R$ 999, uma vez só",
      "h2: Perguntas frequentes",
-     "h2: Teste no WhatsApp da sua clínica por 7 dias, de graça.",
-     "h3: Prefere ver uma demonstração antes?",
+     "h2: Teste no WhatsApp da sua clínica",
+     "h3: Prefere ver antes?",
      "h3: Pedido recebido!"
     ],
     "marcas": [
@@ -2978,11 +2964,11 @@
      "teste=gestao",
      "origem=mini_teste",
      "cta=mini_teste_ver_painel",
+     "cta=painel_ver_por_dentro",
      "teste=essencial",
      "origem=calculadora",
      "teste=gestao",
      "origem=como_funciona",
-     "cta=painel_ver_por_dentro",
      "cta=faq_perguntar_chat",
      "teste=gestao",
      "origem=final"
@@ -2997,16 +2983,13 @@
      "G-G5ZS8DRHNM"
     ],
     "imagens": [
-     "/assets/painel-da-clinica/assistente-valores-1x.webp 390x844 alt=\"Tela Assistente, Valores, convênios e regras: os preços, as formas de pagamento e os convênios que a assistente usa nas respostas\"",
-     "/assets/painel-da-clinica/hoje-celular-1x.webp 390x844 alt=\"Tela Hoje do painel no celular: Precisa de você, com um pedido de pessoa, e as consultas do dia\"",
-     "/assets/painel-da-clinica/agenda-celular-1x.webp 390x844 alt=\"Agenda do painel no celular: as consultas do dia, de quem a assistente marcou e de quem a equipe marcou\"",
-     "/assets/painel-da-clinica/pacientes-1x.webp 390x844 alt=\"Tela Pacientes: a busca e a lista de pacientes com a próxima consulta, com os telefones escondidos\"",
-     "/assets/painel-da-clinica/resultados-1x.webp 390x844 alt=\"Tela Resultados do painel: conversas, consultas marcadas pela assistente e pela equipe e a comparação com o período anterior\"",
-     "/assets/fotos/recepcao-balcao-1x.webp 320x240 alt=\"Balcão de recepção vazio, claro e organizado, com um vaso de flores secas e papéis num suporte de madeira\"",
-     "/assets/fotos/celular-balcao-1x.webp 560x315 alt=\"Celular sobre a mesa de madeira de um consultório, com um estetoscópio apoiado na tela\""
+     "/assets/painel-da-clinica/hoje-pc.webp 1280x800 alt=\"Tela Hoje do painel: Precisa de você, com um pedido de pessoa, e as consultas do dia\"",
+     "/assets/painel-da-clinica/agenda-pc.webp 1280x800 alt=\"Agenda do painel: as consultas do dia, de quem a assistente marcou e de quem a equipe marcou\"",
+     "/assets/painel-da-clinica/pacientes-pc.webp 1280x800 alt=\"Tela Pacientes: a busca e a lista de pacientes com a próxima consulta, com os telefones escondidos\"",
+     "/assets/painel-da-clinica/resultados-pc.webp 1280x800 alt=\"Tela Resultados do painel: conversas, consultas marcadas pela assistente e pela equipe e a comparação com o período anterior\""
     ]
    },
-   "pesoKB": 751.1
+   "pesoKB": 609.5
   },
   "material/clinica/index.html": {
    "seo": {
@@ -3206,7 +3189,7 @@
     ],
     "titulos": [
      "h1: A agenda, os pacientes e a assistente da clínica, num lugar só.",
-     "h2: Peça ao assistente de gestão, em palavras normais.",
+     "h2: Peça ao assistente de gestão",
      "h2: Um dia na clínica, pelo painel",
      "h3: Hoje",
      "h3: Agenda com a recepção",
@@ -3217,7 +3200,7 @@
      "h3: Equipe",
      "h3: Receber dos pacientes",
      "h2: O que vem em cada plano",
-     "h2: Teste o painel com a sua clínica por 7 dias.",
+     "h2: Teste na sua clínica",
      "h2: Navegação",
      "h2: Contato e legal"
     ],
@@ -3237,18 +3220,18 @@
      "G-G5ZS8DRHNM"
     ],
     "imagens": [
-     "/assets/painel-da-clinica/hoje-celular-1x.webp 390x844 alt=\"Tela Hoje do painel no celular: Precisa de você, com um pedido de pessoa, e as consultas do dia\"",
-     "/assets/painel-da-clinica/agenda-ipad-1x.webp 820x1000 alt=\"Agenda do painel no iPad: a semana com as consultas de dois médicos, o filtro por médico e o botão Nova consulta\"",
-     "/assets/painel-da-clinica/precisa-de-voce-1x.webp 390x844 alt=\"Bloco Precisa de você em Hoje: um paciente que pediu para falar com uma pessoa, com os botões Abrir no WhatsApp e Resolvido\"",
-     "/assets/painel-da-clinica/agenda-celular-1x.webp 390x844 alt=\"Agenda do painel no celular: as consultas do dia, de quem a assistente marcou e de quem a equipe marcou\"",
-     "/assets/painel-da-clinica/assistente-valores-1x.webp 390x844 alt=\"Tela Assistente, Valores, convênios e regras: os preços, as formas de pagamento e os convênios que a assistente usa nas respostas\"",
-     "/assets/painel-da-clinica/resultados-1x.webp 390x844 alt=\"Tela Resultados do painel: conversas, consultas marcadas pela assistente e pela equipe e a comparação com o período anterior\"",
-     "/assets/painel-da-clinica/pacientes-1x.webp 390x844 alt=\"Tela Pacientes: a busca e a lista de pacientes com a próxima consulta, com os telefones escondidos\"",
-     "/assets/painel-da-clinica/equipe-1x.webp 390x844 alt=\"Tela Equipe: o dono e duas pessoas da equipe, cada uma com o próprio e-mail\"",
-     "/assets/painel-da-clinica/receber-1x.webp 390x844 alt=\"Tela Receber dos pacientes: a escolha entre Meus links de pagamento e Asaas da clínica, o link da clínica e o link de cada tipo de consulta\""
+     "/assets/painel-da-clinica/assistente-celular-1x.webp 390x798 alt=\"Tela Assistente do painel no celular: a assistente conectada ao WhatsApp e o que ela sabe da clínica\"",
+     "/assets/painel-da-clinica/agenda-grande.webp 1840x1236 alt=\"Agenda do painel: a semana com as consultas de dois médicos, o filtro por médico e o botão Nova consulta\"",
+     "/assets/painel-da-clinica/hoje-grande.webp 1840x1236 alt=\"Bloco Precisa de você em Hoje: um paciente que pediu para falar com uma pessoa, com os botões Abrir no WhatsApp e Resolvido\"",
+     "/assets/painel-da-clinica/agenda-lista-grande.webp 1840x1236 alt=\"Agenda do painel em lista: as próximas consultas, com os filtros de novas, passadas, canceladas e não pagas\"",
+     "/assets/painel-da-clinica/valores-grande.webp 1840x1236 alt=\"Tela Assistente, Valores, convênios e regras: os preços, as formas de pagamento e os convênios que a assistente usa nas respostas\"",
+     "/assets/painel-da-clinica/resultados-grande.webp 1840x1236 alt=\"Tela Resultados do painel: conversas, consultas marcadas pela assistente e pela equipe e a comparação com o período anterior\"",
+     "/assets/painel-da-clinica/pacientes-grande.webp 1840x1236 alt=\"Tela Pacientes: a busca e a lista de pacientes com a próxima consulta, com os telefones escondidos\"",
+     "/assets/painel-da-clinica/equipe-grande.webp 1840x1236 alt=\"Tela Equipe: o dono e duas pessoas da equipe, cada uma com o próprio e-mail\"",
+     "/assets/painel-da-clinica/receber-grande.webp 1840x1236 alt=\"Tela Receber dos pacientes: a escolha entre Meus links de pagamento e Asaas da clínica, o link da clínica e o link de cada tipo de consulta\""
     ]
    },
-   "pesoKB": 999.4
+   "pesoKB": 1265
   },
   "painel/fonte/pagina.html": {
    "seo": {
@@ -3290,7 +3273,7 @@
      "/assets/icones/rxsync-192.png 40x40 alt=\"\""
     ]
    },
-   "pesoKB": 384.2
+   "pesoKB": 386.5
   },
   "parar-de-receber.html": {
    "seo": {
@@ -3504,19 +3487,21 @@
      "h1: Preços da RXSync",
      "h2: Os planos",
      "h3: Essencial",
-     "h3: Gestão",
+     "h3: Gestão Recomendado",
      "h3: Enterprise",
      "h2: Compare os planos",
      "h2: Implantação completa (opcional): R$ 999, uma vez só",
      "h2: Condições",
-     "h2: Perguntas sobre preço e contrato",
-     "h2: Teste a RXSync com a sua clínica por 7 dias.",
+     "h2: Preço e contrato",
+     "h2: Teste na sua clínica",
      "h2: Navegação",
      "h2: Contato e legal"
     ],
     "marcas": [
      "origem=precos_pagina_menu",
      "origem=precos_pagina_topo",
+     "origem=precos_pagina_essencial",
+     "origem=precos_pagina_gestao",
      "origem=precos_pagina_final"
     ],
     "eventos": [
@@ -3531,7 +3516,7 @@
     ],
     "imagens": []
    },
-   "pesoKB": 110.1
+   "pesoKB": 132.5
   },
   "privacidade.html": {
    "seo": {
@@ -3581,7 +3566,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 158.7
+   "pesoKB": 175
   },
   "termos/2026-10-v1.html": {
    "seo": {
@@ -4633,9 +4618,9 @@
    },
    "pesoKB": 504.6
   },
-  "termos/2027-01-v19.html": {
+  "termos/2026-12-v19.html": {
    "seo": {
-    "titulo": "Termos de Uso RXSync — versão 2027-01-v19",
+    "titulo": "Termos de Uso RXSync — versão 2026-12-v19",
     "descricao": null,
     "canonical": null,
     "robots": "noindex, follow",
@@ -4643,15 +4628,15 @@
      "og:type": "website",
      "og:site_name": "RXSync",
      "og:locale": "pt_BR",
-     "og:url": "https://rxsync.com.br/termos/2027-01-v19.html",
-     "og:title": "Termos de Uso RXSync — versão 2027-01-v19",
+     "og:url": "https://rxsync.com.br/termos/2026-12-v19.html",
+     "og:title": "Termos de Uso RXSync — versão 2026-12-v19",
      "og:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
      "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
      "og:image:width": "1200",
      "og:image:height": "630",
      "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
      "twitter:card": "summary_large_image",
-     "twitter:title": "Termos de Uso RXSync — versão 2027-01-v19",
+     "twitter:title": "Termos de Uso RXSync — versão 2026-12-v19",
      "twitter:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
      "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
     },
@@ -4690,11 +4675,11 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 505.8
+   "pesoKB": 505.9
   },
   "termos/index.html": {
    "seo": {
-    "titulo": "Termos de Uso RXSync — versão 2027-01-v19",
+    "titulo": "Termos de Uso RXSync — versão 2026-12-v19",
     "descricao": "Os Termos de Uso da RXSync na versão vigente: o serviço, o teste grátis, os planos e a cobrança, os dados e as responsabilidades da clínica e da RXSync.",
     "canonical": "https://rxsync.com.br/termos/",
     "robots": "index, follow",
@@ -4703,14 +4688,14 @@
      "og:site_name": "RXSync",
      "og:locale": "pt_BR",
      "og:url": "https://rxsync.com.br/termos/",
-     "og:title": "Termos de Uso RXSync — versão 2027-01-v19",
+     "og:title": "Termos de Uso RXSync — versão 2026-12-v19",
      "og:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
      "og:image": "https://rxsync.com.br/assets/og-rxsync.png",
      "og:image:width": "1200",
      "og:image:height": "630",
      "og:image:alt": "RXSync: a assistente da clínica que responde e marca consultas no WhatsApp, 24 horas",
      "twitter:card": "summary_large_image",
-     "twitter:title": "Termos de Uso RXSync — versão 2027-01-v19",
+     "twitter:title": "Termos de Uso RXSync — versão 2026-12-v19",
      "twitter:description": "RXSync: a assistente virtual que atende e marca consultas no WhatsApp da clínica, 24 horas.",
      "twitter:image": "https://rxsync.com.br/assets/og-rxsync.png"
     },
@@ -4749,7 +4734,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 506.1
+   "pesoKB": 522.2
   },
   "teste.html": {
    "seo": {

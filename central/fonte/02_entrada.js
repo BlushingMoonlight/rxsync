@@ -22,8 +22,13 @@ function lembrancaGuardar(v) { try { if (v) localStorage.setItem('central_lembra
 // A página guardou a lembrança nova: avisa o servidor (fim da folga de 24 horas da anterior).
 async function lembrancaNova(v) { if (!/^[0-9a-f]{64}$/.test(v || '')) return; lembrancaGuardar(v); await chamar('lembranca_usada', { lembranca: v }); }
 let ultimaRetomada = 0;
-async function entrada(mensagem) {
+async function entrada(mensagem, sozinha) {
   esquecerAssistente();   // a conversa com o assistente some ao sair (DEC-145)
+  // A aba esquecida: o aparelho lembrado só entra de novo quando a pessoa tocar.
+  if (sozinha && /^[0-9a-f]{64}$/.test(lembrancaLer())) {
+    const b = el('button', { class: 'btn pri plena', type: 'button', text: 'Voltar à Central', onclick: () => { b.disabled = true; entrada(); } });
+    telaEntrada(el('h2', { text: 'Sua sessão terminou' }), el('p', { class: 'mudo', text: 'A Central ficou 30 minutos sem uso. Este aparelho continua lembrado.' }), b); b.focus(); return;
+  }
   const r = await chamar('estado');
   if (r.ok && r.tem_senha === false) { lembrancaGuardar(''); return pedirCodigoSenha(true, mensagem); }
   // Aparelho lembrado: entra direto (no máximo uma tentativa por minuto, para nunca ficar em volta).

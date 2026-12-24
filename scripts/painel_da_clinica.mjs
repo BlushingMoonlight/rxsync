@@ -1,7 +1,7 @@
 // A página do painel (/painel-da-clinica/, rxsync-sistema DEC-199), com tudo o que é de fora bloqueado (nada sai para a
 // internet):
-//   1. em 390, 820 e 1024 px: nada rola para o lado; o print da abertura carrega; no celular só a Hoje (a Agenda do iPad
-//      nem é baixada), do iPad em diante a Agenda ao lado; todos os prints carregam ao rolar;
+//   1. em 390, 820 e 1024 px: nada rola para o lado; o print da abertura carrega; no celular só a Assistente (a Agenda na janela
+//      nem é baixada), do iPad em diante a Agenda na janela, com a Assistente na frente; todos os prints carregam ao rolar;
 //   2. a regra de segurança (CSP) não bloqueia nada;
 //   3. o chat do assistente de gestão: com "reduzir movimento", aparece inteiro na hora; sem, se escreve sozinho, a
 //      confirmação é o toque no botão "Confirmar" (nunca uma mensagem digitada) e termina com o resumo da agenda;
@@ -30,10 +30,10 @@ for (const w of [390, 820, 1024]) {
   const { ctx, p, baixados, erros } = await abrir(w, true);
   const larg = await p.evaluate(() => document.documentElement.scrollWidth);
   ok(larg <= w, `${w} px: nada rola para o lado (${larg} px)`);
-  ok(await p.evaluate(() => { const i = document.querySelector('.heroi .cel'); return i.complete && i.naturalWidth > 0; }), `${w} px: o print da Hoje carrega na abertura`);
+  ok(await p.evaluate(() => { const i = document.querySelector('.heroi .cel'); return i.complete && i.naturalWidth > 0; }), `${w} px: o print da Assistente carrega na abertura`);
   const ipadVisivel = await p.locator('.heroi .ipad').isVisible();
-  if (w < 820) ok(!ipadVisivel && !baixados.some(u => /agenda-ipad/.test(u)), `${w} px: só a Hoje na abertura (a Agenda do iPad nem é baixada)`);
-  else ok(ipadVisivel, `${w} px: a Agenda do iPad aparece ao lado da Hoje`);
+  if (w < 820) ok(!ipadVisivel && !baixados.some(u => /agenda-grande/.test(u)), `${w} px: só a Assistente na abertura (a Agenda na janela nem é baixada)`);
+  else ok(ipadVisivel, `${w} px: a Agenda na janela aparece ao lado da Assistente`);
   // rola até o fim para os prints que carregam sob demanda
   for (let y = 0; y < 30; y++) { await p.mouse.wheel(0, 700); await p.waitForTimeout(80); }
   await p.waitForTimeout(600);
@@ -83,7 +83,7 @@ for (const w of [390, 820, 1024]) {
   await p.locator('details.menu-m > summary').click();
   ok(await p.locator('.menu-m-lista a[href="/painel-da-clinica/"]').isVisible(), 'o menu do celular abre e tem "O painel da clínica"');
   const rod = await p.locator('footer.rodape').innerText();
-  ok(/O painel da clínica/.test(rod) && /Termos de Uso/.test(rod) && /Política de Privacidade/.test(rod) && /contato@rxsync\.com\.br/.test(rod) && /Guias/.test(rod), 'o rodapé do site completo, com "O painel da clínica"');
+  ok(/O painel da clínica/.test(rod) && /Termos de Uso/.test(rod) && /Privacidade/.test(rod) && /contato@rxsync\.com\.br/.test(rod) && /Guias/.test(rod), 'o rodapé do site completo, com "O painel da clínica"');
   for (const [url, nome] of [['/painel-da-clinica/', 'página do painel'], ['/contratar.html', 'contratar']]) {
     await p.goto(site.base + url, { waitUntil: 'load' });
     ok(!(await p.locator('.rxc-aviso').count()), `${nome}: com a escolha feita, o aviso de cookies não aparece`);
@@ -113,9 +113,9 @@ for (const w of [390, 820, 1280]) {
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
   const p = await ctx.newPage(); const baixados = []; p.on('requestfinished', q => baixados.push(q.url()));
   await p.goto(site.base + '/', { waitUntil: 'networkidle' });
-  // Os prints do tour (#gestao) só ao chegar na seção; o do passo 2 ("Como funciona", DEC-350) fica fora desta conta,
-  // porque no computador o "loading=lazy" do navegador já o baixa perto da abertura.
-  ok(!baixados.some(u => /\/assets\/painel-da-clinica\/(hoje-celular|agenda-celular|pacientes|resultados)-/.test(u)), `página inicial, ${w} px: os prints do tour do painel não são baixados na abertura`);
+  // Os prints do tour (#gestao) só quando a aba abre; o de Hoje, a aberta, fica fora desta conta: a página ficou curta, e o
+  // "loading=lazy" do navegador já o baixa perto da abertura.
+  ok(!baixados.some(u => /\/assets\/painel-da-clinica\/(agenda|pacientes|resultados)-(pc|cel)\.webp/.test(u)), `página inicial, ${w} px: os prints das abas fechadas do painel não são baixados na abertura`);
   ok(await p.evaluate(() => document.documentElement.scrollWidth) <= w, `página inicial, ${w} px: nada rola para o lado`);
   await p.locator('#gestao').scrollIntoViewIfNeeded(); await p.waitForTimeout(800);
   // O tour de 4 telas (DEC-350): abre em Hoje; só a tela escolhida fica à mostra; a aba Resultados mostra o print dela.

@@ -9,6 +9,7 @@
 //   5. o chat da Maria: abre ao toque (no botão e no "Pergunte no chat") e sozinho com ?suporte=1; o Chatwoot nunca
 //      carrega (saiu do site no passo 16, rxsync-sistema DEC-288);
 //   em todos, nenhum bloqueio da regra.
+// Com "reduzir movimento": sem a rolagem suave, o toque nunca cai numa página que ainda desliza (caía às vezes no WebKit).
 // Uso (precisa do Playwright): node scripts/index_csp.mjs
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
 import { contextoCsp, regraDa, provarBloqueio, conferidor } from './csp_comum.mjs';
@@ -26,8 +27,12 @@ const site = await servirSite(); const browser = await abrirNavegador();
 const INICIO = site.base + '/';
 
 // 1 e 2. A regra e o aviso de cookies
-let { ctx, page, erros, chamadas } = await contextoCsp(browser, { responder, viewport: { width: 390, height: 844 } });
+let { ctx, page, erros, chamadas } = await contextoCsp(browser, { reducedMotion: 'reduce', responder, viewport: { width: 390, height: 844 } });
 await page.goto(INICIO);
+await page.locator('.rxc-chat').waitFor({ state: 'attached' });
+await page.waitForTimeout(400);
+ok(await page.locator('.rxc-aviso').count() === 0 && !(await page.evaluate(() => window.__gaCarregou)), 'no celular, o aviso não cobre a primeira tela, e nada é medido');
+await page.evaluate(() => scrollTo({ top: 600, behavior: 'instant' }));
 await page.locator('.rxc-aviso').waitFor();
 const regra = await regraDa(page);
 ok(/default-src 'none'/.test(regra) && !/script-src[^;]*unsafe/.test(regra) && await provarBloqueio(page), 'a regra está na página (scripts presos à lista) e bloqueia de verdade');
@@ -48,7 +53,7 @@ await page.click('#mobile-menu-btn');
 await semBloqueio(page, 'o menu do celular');
 await ctx.close();
 
-({ ctx, page, erros, chamadas } = await contextoCsp(browser, { responder, antes: { fn: () => { try { localStorage.setItem('rx_cookies', 'nao'); } catch (e) {} } } }));
+({ ctx, page, erros, chamadas } = await contextoCsp(browser, { reducedMotion: 'reduce', responder, antes: { fn: () => { try { localStorage.setItem('rx_cookies', 'nao'); } catch (e) {} } } }));
 await page.goto(INICIO);
 // As Dúvidas: as abas e as respostas
 await page.locator('#faq-tab-4').click();
@@ -124,7 +129,7 @@ await semBloqueio(page, 'os botões que levam à contratação');
 await ctx.close();
 
 // 5 (fim). A janela da Maria abre sozinha com ?suporte=1 (o link de suporte da teste.html), sem o Chatwoot
-({ ctx, page, erros: erros } = await contextoCsp(browser, { responder }));
+({ ctx, page, erros: erros } = await contextoCsp(browser, { reducedMotion: 'reduce', responder }));
 await page.goto(INICIO + '?suporte=1');
 await page.locator('.rxm-janela').waitFor();
 ok(await page.locator('script[src*="rxsync-chatwoot-7680ea-187-127-49-110.sslip.io"]').count() === 0, '?suporte=1: a janela do chat abre sozinha, sem o Chatwoot');

@@ -43,7 +43,7 @@ export function montarPrecos(html = fs.readFileSync(PAGINA_PRECOS, 'utf8')) {
   const ini = '<!-- perguntas de preço: montadas pelo scripts/faq_montar.mjs a partir do scripts/faq.json (não edite à mão) -->', fim = '<!-- /perguntas de preço -->';
   const a = html.indexOf(ini), b = html.indexOf(fim);
   if (a < 0 || b < a) throw new Error(`${PAGINA_PRECOS}: faltam as marcas das perguntas de preço`);
-  const itens = ids.map(id => `    <details class="pergunta">\n      <summary>${esc(por[id].pergunta)}${SETA}</summary>\n      <p>${esc(por[id].resposta)}</p>\n    </details>`).join('\n');
+  const itens = ids.map(id => `    <details class="dobra pergunta">\n      <summary>${esc(por[id].pergunta)}</summary>\n      <p>${esc(por[id].resposta)}</p>\n    </details>`).join('\n');
   return html.slice(0, a + ini.length) + '\n' + itens + '\n    ' + html.slice(b);
 }
 

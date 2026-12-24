@@ -56,7 +56,7 @@ function chatConversa() {
     const txt = el('textarea', { class: 'entrada', id: 'chatTexto', rows: '1', 'aria-label': 'Sua pergunta', placeholder: 'Pergunte ou peça algo', enterkeyhint: 'send' });
     txt.addEventListener('input', () => cresce(txt));
     txt.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); chatEnviar(); } });
-    CHAT.corpo = [ZAP() ? el('p', { class: 'dica pad-x', text: 'Também no seu WhatsApp, pelos números autorizados.' }) : null,
+    CHAT.corpo = [ZAP() ? el('p', { class: 'dica pad-x', text: 'Também no WhatsApp da clínica, pelos números autorizados: comece a mensagem com “' + (nomeAssistente() || 'Assistente') + '”.' }) : null,
       el('div', { class: 'chat-msgs', id: 'chatMsgs', role: 'log', 'aria-live': 'polite', 'aria-label': 'Conversa com o assistente de gestão' }),
       el('div', { id: 'chatSugestoes' }, el('p', { class: 'legenda pad-x', text: 'Experimente pedir' }),
         el('div', { class: 'chat-sug' }, CHAT_SUGESTOES().map(t => el('button', { type: 'button', text: t, onclick: () => { txt.value = t; chatEnviar(); } })))),

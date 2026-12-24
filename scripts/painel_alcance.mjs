@@ -8,6 +8,7 @@
 // Safari. Uso (precisa do Playwright): node scripts/painel_alcance.mjs [painel|central] [--gravar]
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { abrirNavegador, servirSite, entrar as entrarCentral, CHAVES_LIGADAS } from './central_simulado.mjs';
+import { quadroSimulado } from './central_quadro_simulado.mjs';
 let falhas = 0; const ok = (c, m) => { if (!c) { console.log('✗ ' + m); falhas++; } else console.log('✓ ' + m); return c; };
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SO = process.argv.slice(2).find(a => ['painel', 'central'].includes(a));
@@ -60,7 +61,7 @@ function responderPainel(caminho, b) {
     if (b.acao === 'assistente_estado') return { ok: true, ativo: true, status: 'Ativo', pode_pausar: true };
     if (b.acao === 'equipe_listar') return { ok: true, limite: 3, pessoas: [{ id: 1, email: 'dono@clinica.test', papel: 'dono', situacao: 'ativa' }] };
     if (b.acao === 'acessos_recentes') return { ok: true, acessos: [{ quando: h(-2), o_que: 'Entrou', quem: 'dono · d•••@clinica.test', aparelho: 'iPad · Safari' }] };
-    return { ok: true, pendente: false, versao: '2027-01-v19' };
+    return { ok: true, pendente: false, versao: '2026-12-v19' };
   }
   if (caminho === 'autoedicao') {
     if (b.acao === 'abrir') return { ok: true, papel: 'dono', editaveis: { nome_exibicao: 'Clínica Sorriso', fuso_horario: 'America/Sao_Paulo', lembrete_ativo: 'SIM', assistente_dono_ativa: 'SIM', func_pagamento_link: 'SIM', func_reservio: 'SIM' },
@@ -388,6 +389,28 @@ if (!SO || SO === 'central') for (const largura of LARGURAS_CENTRAL) {
   for (const c of comGrupos(cam2, r2.arestas, pai2, r2, todosBotoes.central)) todosCaminhos.central.add(c);
   // Só em "central", não em "telas": as assistentes citam os lugares de "telas", e estes só existem com a chave ligada.
   await ctx2.close();
+  // A terceira rodada, com o quadro de Leads e de Clientes (o servidor que conhece o crm_quadro). As telas da segunda valem até o servidor novo entrar.
+  const ctx3 = await browser.newContext({ viewport: { width: largura, height: largura < 700 ? 800 : 900 }, isMobile: largura < 700, hasTouch: largura < 1024 });
+  const p3 = await ctx3.newPage(); p3.setDefaultTimeout(15000);
+  await entrarCentral(p3, site.base, { ...CHAVES_LIGADAS(), tela_leads_crm: 'SIM' }, [], quadroSimulado({ poucos: true }).respostas); await p3.waitForTimeout(300);
+  const esperadas3 = ['leads', 'leads/lista', 'leads/perdidos', 'clientes', 'clientes/lista', 'clientes/sairam'];
+  const rota3 = h => { const [a, b] = h.replace(/^#/, '').split('/'), r = a + '/' + b; return !TELAS_CENTRAL.includes(a) ? null : !b || !['leads', 'clientes'].includes(a) ? a : esperadas3.includes(r) ? r : /^(CLI|RX)-/.test(b) ? 'clientes/ficha' : a; };
+  const r3 = await explorar(p3, { inicio: 'hoje', so: x => esperadas3.includes(x), rotaDe: async (p, hash) => rota3(hash != null ? hash : await p.evaluate(() => location.hash.slice(1) || 'hoje')) || (hash != null ? null : 'hoje'),
+    repor: async (p, hash) => { await p.keyboard.press('Escape').catch(() => {}); await p.evaluate(x => { if (location.hash !== '#' + x) location.hash = x; }, hash); await p.waitForLoadState('networkidle').catch(() => {}); await p.waitForTimeout(250); } });
+  const faltam3 = esperadas3.filter(x => !r3.alcancadas.has(x));
+  ok(!faltam3.length && !r3.quebrados.length, `Central, ${largura} px, com o quadro: ${esperadas3.length - faltam3.length} de ${esperadas3.length} telas alcançadas só tocando` + lista([...faltam3, ...r3.quebrados]));
+  avisarDisposicao('Central com o quadro', largura, r3.disposicao);
+  const cam3 = caminhosPeloDiagrama(esperadas3, r3.arestas, pai2, { hoje: [] }, true).cam, botoes3 = {}; cam3.delete('hoje');
+  // O nome do exemplo sai ("Mover Clínica Vale do Sol" vira "Mover"; o cartão, com o texto todo, não é nome de botão), e a contagem colada também ("Perdidos1" vira "Perdidos").
+  const semNome = t => /^(Mover|Ações de) /.test(t) ? t.split(' ')[0] : t.replace(/^\d+(?=\p{Lu})|(?<=\p{Ll})\d+$/gu, ''), vale = t => !/Clínica Vale do Sol(?! ›|$)/.test(t),
+    // O "⋯" do cartão é da clínica: "Clientes › (a clínica) › Ações" e "Leads › (a clínica) › Mover", como na ficha.
+    lugar = c => c.split(' › ').map(t => t.startsWith('Ações de ') ? 'Clínica interna › Ações' : t.startsWith('Mover ') ? 'Clínica Vale do Sol › Mover' : semNome(t)).join(' › ');
+  for (const c of comGrupos(cam3, r3.arestas, pai2, r3, botoes3)) { const n = lugar(c); if (vale(n)) todosCaminhos.central.add(n); }
+  for (const [c, b] of Object.entries(botoes3)) { const n = lugar(c); if (vale(n)) todosBotoes.central[n] = [...new Set([...(todosBotoes.central[n] || []), ...b.map(semNome).filter(vale)])]; }
+  // A ficha ao lado: não é outra tela nem janela; os botões dela entram no caminho da pessoa.
+  await p3.evaluate(() => { location.hash = 'leads'; }); await p3.waitForSelector('.quadro'); await p3.waitForTimeout(300); await p3.evaluate(() => document.querySelector('.q-abre').click()); await p3.waitForSelector('.q-ficha .q-tempo');
+  todosCaminhos.central.add('Leads › Clínica Vale do Sol'); todosBotoes.central['Leads › Clínica Vale do Sol'] = [...new Set([...(todosBotoes.central['Leads › Clínica Vale do Sol'] || []), ...await p3.evaluate(() => [...document.querySelectorAll('.q-ficha button, .q-ficha a')].map(e => e.textContent.trim() || e.getAttribute('aria-label')))])];
+  await ctx3.close();
 }
 
 await browser.close(); site.fechar();

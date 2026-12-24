@@ -39,7 +39,7 @@ ok(/default-src 'none'/.test(await regraDa(page)) && !(await bloqueios(page)).le
 
 // 2. O "Aceitar" na página seguinte: o Google lê o endereço de chegada
 await page.goto(site.base + '/contratar.html');
-ok((t => t.includes('Usamos cookies do Google Analytics para medir as visitas, só se você aceitar') && !/Ads|anúncio/.test(t))(await page.locator('.rxc-aviso').textContent()), 'o aviso de cookies cita só o Google Analytics (sem o Google Ads)');
+ok((t => t.includes('Cookies para medir as visitas?') && !/Ads|anúncio/.test(t))(await page.locator('.rxc-aviso').textContent()), 'o aviso de cookies cita só o Google Analytics (sem o Google Ads)');
 await page.getByRole('button', { name: 'Aceitar' }).click();
 await page.waitForFunction(() => (window.dataLayer || []).some(a => a[0] === 'config'));
 let f = await fila(page);

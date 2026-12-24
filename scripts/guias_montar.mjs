@@ -195,10 +195,14 @@ function paginaGuia(g, ctx) {
   return pagina(ctx, { TITULO_PAGINA: esc(textoPuro(cab['titulo-busca'] || cab.titulo)) + ' | RXSync', TITULO: esc(textoPuro(cab.titulo)), DESCRICAO: esc(textoPuro(cab.descricao)), ROBOTS: cab.rascunho ? 'noindex, nofollow' : 'index, follow',
     URL: url, OG_TIPO: 'article', DADOS: dados, CONTEUDO: conteudo });
 }
-const linksSite = ctx => ({ MENU_GUIAS: ctx.temPublicado ? '<a href="/guias/">Guias</a>' : '', RODAPE_GUIAS: ctx.temPublicado ? '<li><a href="/guias/">Guias</a></li>' : '' });
+// Os guias que o rodapé do site cita (os mesmos da página inicial), só quando publicados.
+const GUIAS_NO_RODAPE = [['ia-whatsapp-clinica-cfm', 'IA e o CFM'], ['lgpd-whatsapp-recepcao', 'LGPD no WhatsApp']];
+const linksSite = ctx => ({ MENU_GUIAS: ctx.temPublicado ? '<a href="/guias/">Guias</a>' : '', RODAPE_GUIAS: ctx.temPublicado ? ['<li><a href="/guias/">Guias</a></li>',
+  ...GUIAS_NO_RODAPE.filter(([e]) => ctx.visiveis.has(e)).map(([e, nome]) => `<li><a href="/guias/${e}/">${nome}</a></li>`)].join('\n          ') : '' });
+
 function pagina(ctx, v) {
   const html = preencher(ctx.molde.pagina, { ...v, DADOS_ESTRUTURADOS: `<script type="application/ld+json">${JSON.stringify(v.DADOS).replace(/</g, '\\u003c')}</script>`,
-    ...linksSite(ctx), ORIGEM_TOPO: 'topo', RODAPE_COOKIES: '', CSP: '{{CSP}}' });
+    ...linksSite(ctx), ORIGEM_TOPO: 'topo', RODAPE_COOKIES: '', MENU_CHAT: '', CSP: '{{CSP}}' });
   return html.replace("default-src 'none'; {{CSP}}", () => cspPagina(html, PAGINA_GUIA));
 }
 function paginaGuias(ctx) {
@@ -231,13 +235,11 @@ export function menuSiteCom(html, tem) {
   let s = html.replace(/\n[^\n]*data-guias[^\n]*(?=\n)/g, '');
   if (!tem) return s;
   const por = (depois, novo) => { if (!s.includes(depois)) throw new Error(`index.html: não achei "${depois.trim()}" para pôr o link "Guias"`); s = s.replace(depois, depois + '\n' + novo); };
-  // No computador, o menu da página inicial já ocupa a largura toda em 1024 px: o "Guias" entra a partir de 1280 px, com
-  // um pouco menos de espaço entre os itens (no celular e no rodapé, sempre).
-  if (!s.includes('\n</head>')) throw new Error('index.html: não achei o </head>');
-  s = s.replace('\n</head>', '\n<style data-guias>.nav a[data-guias] { display: none; } @media (min-width: 1280px) { .nav a[data-guias] { display: inline-block; } .nav a { padding-left: 9px; padding-right: 9px; } }</style>\n</head>');
+  // O "Guias" do menu só aparece a partir de 1280 px (em 1024, o menu já ocupa a largura toda): a regra está no
+  // assets/ancora/institucional.css; no menu do celular e no rodapé, sempre.
   por('      <a href="#duvidas">Dúvidas</a>', '      <a href="/guias/" data-guias>Guias</a>');
   por('    <a class="item" href="#duvidas">Dúvidas</a>', '    <a class="item" href="/guias/" data-guias>Guias</a>');
-  por('          <li><a href="#duvidas">Dúvidas</a></li>', '          <li data-guias><a href="/guias/">Guias</a></li>');
+  por('        <h4 class="rodape-tit">Conteúdo</h4>\n        <ul>', '          <li data-guias><a href="/guias/">Guias</a></li>');
   return s;
 }
 
@@ -248,13 +250,22 @@ export function menuSiteCom(html, tem) {
 export const PAGINA_PAINEL = 'painel-da-clinica/index.html';
 export const PAGINA_PRECOS = 'precos/index.html';
 export const PAGINAS_SITE = { [PAGINA_PAINEL]: 'painel_pagina_menu', [PAGINA_PRECOS]: 'precos_pagina_menu' };
+// A Política (e o /termos/, pelo scripts/termos_fixo.mjs): o mesmo topo e o mesmo rodapé, sem nada do Google Analytics (as
+// duas não têm) e sem título novo no corpo do documento (os rótulos do rodapé para o leitor de tela viram parágrafo).
+export const DOCUMENTOS = ['privacidade.html'];
+const semMarcas = s => s.replace(/ data-origem="[^"]*"/g, '').replace(/<h2 class="sr">([^<]*)<\/h2>/g, '<p class="sr">$1</p>');
+export function topoRodapeDocumento(ctx = contexto()) {
+  const v = { ...linksSite(ctx), ORIGEM_TOPO: '', RODAPE_COOKIES: '', MENU_CHAT: '' };
+  return { topo: semMarcas(preencher(trechoDoMolde(ctx.molde.pagina, '<a href="#conteudo" class="pular">', '</header>'), v)), rodape: semMarcas(preencher(trechoDoMolde(ctx.molde.pagina, '<footer class="rodape">', '</footer>'), v)) };
+}
+const trechoDoMolde = (molde, ini, fim) => { const a = molde.indexOf(ini), b = molde.indexOf(fim, a); if (a < 0 || b < 0) throw new Error(`molde: não achei ${ini}`); return molde.slice(a, b + fim.length); };
 export function topoRodapeCom(html, ctx, arq = PAGINA_PAINEL) {
   const v = { ...linksSite(ctx), ORIGEM_TOPO: PAGINAS_SITE[arq],
-    RODAPE_COOKIES: '<li><button type="button" class="link-rodape" data-cookies>Preferências de cookies</button></li>' };
-  const molde = ctx.molde.pagina;
-  const trecho = (ini, fim) => { const a = molde.indexOf(ini), b = molde.indexOf(fim, a); if (a < 0 || b < 0) throw new Error(`molde: não achei ${ini}`); return molde.slice(a, b + fim.length); };
-  const topo = preencher(trecho('<a href="#conteudo" class="pular">', '</header>'), v);
-  const rodape = preencher(trecho('<footer class="rodape">', '</footer>'), v);
+    MENU_CHAT: '<button type="button" data-chat-menu>Falar no chat</button>',   // o chat só existe onde o consentimento.js roda: Preços e a página do painel
+    RODAPE_COOKIES: '<button type="button" class="link-rodape" data-cookies>Preferências de cookies</button>' };
+  const molde = ctx.molde.pagina, doc = DOCUMENTOS.includes(arq) ? topoRodapeDocumento(ctx) : null;
+  const topo = doc ? doc.topo : preencher(trechoDoMolde(molde, '<a href="#conteudo" class="pular">', '</header>'), v);
+  const rodape = doc ? doc.rodape : preencher(trechoDoMolde(molde, '<footer class="rodape">', '</footer>'), v);
   const trocar = (s, nome, novo) => {
     const ini = `<!-- ${nome} do site: montado pelo scripts/guias_montar.mjs a partir do guias/_fonte/molde.html (não edite à mão) -->`, fim = `<!-- /${nome} do site -->`;
     const a = s.indexOf(ini), b = s.indexOf(fim);
@@ -266,16 +277,18 @@ export function topoRodapeCom(html, ctx, arq = PAGINA_PAINEL) {
 
 // ---------------------------------------------------------------- montar tudo
 // previa: trata os rascunhos como publicados (só para o teste de tela ver a página Guias e o menu; nada é gravado).
+function contexto(previa = false) {
+  const molde = lerMolde(), guias = lerFontes(), lista = guias.filter(g => previa || !g.cab.rascunho);
+  return { molde, guias, lista, temPublicado: lista.length > 0, visiveis: new Set(lista.map(g => g.cab.endereco)), porEndereco: new Map(guias.map(g => [g.cab.endereco, g])) };
+}
 export function montar({ previa = false } = {}) {
-  const molde = lerMolde(), guias = lerFontes();
-  const lista = guias.filter(g => previa || !g.cab.rascunho);
-  const ctx = { molde, lista, temPublicado: lista.length > 0, visiveis: new Set(lista.map(g => g.cab.endereco)), porEndereco: new Map(guias.map(g => [g.cab.endereco, g])) };
+  const ctx = contexto(previa), { guias, lista } = ctx;
   const arquivos = {};
   for (const g of guias) arquivos[`guias/${g.cab.endereco}/index.html`] = paginaGuia(previa ? { ...g, cab: { ...g.cab, rascunho: false } } : g, ctx);
   if (lista.length) arquivos['guias/index.html'] = paginaGuias(ctx);
   arquivos['sitemap.xml'] = sitemapCom(fs.readFileSync(path.join(RAIZ, 'sitemap.xml'), 'utf8'), lista);
   arquivos['index.html'] = menuSiteCom(fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8'), lista.length > 0);
-  for (const f of Object.keys(PAGINAS_SITE)) if (fs.existsSync(path.join(RAIZ, f))) arquivos[f] = topoRodapeCom(fs.readFileSync(path.join(RAIZ, f), 'utf8'), ctx, f);
+  for (const f of [...Object.keys(PAGINAS_SITE), ...DOCUMENTOS]) if (fs.existsSync(path.join(RAIZ, f))) arquivos[f] = topoRodapeCom(fs.readFileSync(path.join(RAIZ, f), 'utf8'), ctx, f);
   return { arquivos, guias, publicados: lista };
 }
 // As páginas de guia que existem no repositório (para achar as que sobraram sem fonte).

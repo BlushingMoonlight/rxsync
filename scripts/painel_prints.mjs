@@ -35,9 +35,9 @@ const IND = { atual: { conversas: 312, agendadas_ia: 74, agendadas_manual: 41, t
   anterior: { conversas: 281, agendadas_ia: 63, agendadas_manual: 44, taxa_agendamento: 22, tempo_resposta_seg: 11, com_lembrete: 90, presenca_confirmada: 73, canceladas: 12, taxa_faltas: 8, fila_entradas: 9, vagas_repostas: 3 },
   serie: SERIE, semana: [1, 22, 26, 24, 21, 19, 3], hora: [0, 0, 0, 0, 0, 0, 0, 2, 9, 14, 12, 8, 4, 6, 11, 13, 10, 7, 5, 6, 8, 4, 2, 1],
   pesquisa: { enviadas: 60, respondidas: 41, media: 9.1, nps: 72, detratores: 2 }, tem_fila: true };
-const CHAMADOS = [{ id: 1, nome_paciente: 'Marta S.', telefone: tel(20), motivo: 'Pediu para falar com uma pessoa', urgente: false, criado_em: em(4, 9, 5) }];
+const CHAMADOS = [{ id: 1, nome_paciente: 'Lia S.', telefone: tel(20), motivo: 'Pediu para falar com uma pessoa', urgente: false, criado_em: em(4, 9, 30) }];
 const PACIENTES = NOMES.map((n, i) => ({ paciente_id: 'PAC-' + String(1040 + i), nome: n, telefone: tel(i), ultima_consulta: em(10 + (i % 20), 10).replace('2026-11', '2026-10'), proxima_consulta: i % 3 ? em(5 + (i % 3), 9) : null, conversou_em: em(3, 12) }));
-const EQUIPE = { ok: true, limite: 3, pessoas: [{ id: 1, email: 'clara@clinica.exemplo', papel: 'dono', situacao: 'ativa' }, { id: 2, email: 'recepcao@clinica.exemplo', papel: 'equipe', situacao: 'ativa', ultimo_acesso: '04/11/2026 08:40' }, { id: 3, email: 'financeiro@clinica.exemplo', papel: 'equipe', situacao: 'ativa', ultimo_acesso: '03/11/2026 17:10' }] };
+const EQUIPE = { ok: true, limite: 3, pessoas: [{ id: 1, email: 'clara@clinica.exemplo', papel: 'dono', situacao: 'ativa' }, { id: 2, email: 'lia@clinica.exemplo', papel: 'equipe', situacao: 'ativa', ultimo_acesso: '04/11/2026 08:40' }, { id: 3, email: 'rui@clinica.exemplo', papel: 'equipe', situacao: 'ativa', ultimo_acesso: '03/11/2026 17:10' }] };
 const EDITAVEIS = { nome_exibicao: 'Clínica Exemplo', fuso_horario: 'America/Sao_Paulo', assistente_dono_ativa: 'SIM', func_pagamento_link: 'SIM', func_medicos: 'SIM', func_fila: 'SIM',
   pagamento_link: 'https://pagamento.clinica.exemplo/consulta', pagamento_texto: 'Aceitamos Pix ou cartão.',
   politica_precos: 'Primeira consulta: R$ 380. Retorno em até 30 dias: sem custo. Consulta com o Dr. Rui: R$ 320.',
@@ -77,17 +77,40 @@ export function mascarar() {
   document.querySelectorAll('input, textarea').forEach(i => { if (re.test(i.value)) { re.lastIndex = 0; i.value = i.value.replace(re, (_, ddd, nove, fim) => `(${ddd}) ${nove ? '9' : ''}••••-${fim}`); } });
 }
 
+// Nada cortado no meio nem coberto: a linha ou o cartão que passaria da borda de baixo (ou da barra do celular) sai da foto, e o
+// balão do assistente de gestão também.
+export function limparBorda() {
+  const cel = innerWidth < 700, fixo = e => { for (let x = e; x && x !== document.body; x = x.parentElement) if (/fixed|sticky/.test(getComputedStyle(x).position)) return x; return null; };
+  let limite = innerHeight;
+  for (const e of document.querySelectorAll('nav, button, a')) {
+    const f = fixo(e); if (!f) continue;
+    const c = f.getBoundingClientRect();
+    if (cel && c.bottom >= innerHeight - 1 && c.height < 100 && c.width > innerWidth * 0.9) limite = Math.min(limite, c.top);
+    else if (c.top > innerHeight / 2 && c.height < 100) f.style.visibility = 'hidden';
+  }
+  const visitar = (e, lim) => { for (const x of e.children) {
+    const c = x.getBoundingClientRect(); if (fixo(x) === x && c.top > 0 && c.height < 100 || !c.height || c.top >= lim) continue;
+    // a coluna que rola por dentro termina antes da borda: o limite é o dela
+    if (c.bottom <= lim + 1) { if (c.height > 100) visitar(x, /auto|scroll/.test(getComputedStyle(x).overflowY) && x.scrollHeight > x.clientHeight + 1 ? c.bottom : lim); continue; }
+    if (c.top > lim - 70 || c.height < 200 && c.top > 100) x.style.visibility = 'hidden'; else visitar(x, lim);
+  } };
+  visitar(document.body, limite);
+  // o título da lista que saiu inteira sai junto
+  const aparece = e => { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) if (n.nodeValue.trim() && getComputedStyle(n.parentElement).visibility !== 'hidden' && n.parentElement.getBoundingClientRect().top < limite) return true; return false; };
+  for (const h of document.querySelectorAll('h2, h3')) { const prox = h.nextElementSibling; if (prox && h.getBoundingClientRect().height && !aparece(prox) && !prox.querySelector('input, textarea, canvas')) h.style.visibility = 'hidden'; }
+}
+
+// A altura de cada um é a que termina numa linha inteira, sem vazio acima da barra do celular.
 // Os prints: o nome do arquivo, a tela, a largura da tela, a altura da foto (em pontos de tela) e o que fazer antes.
 const PRINTS = [
-  { nome: 'hoje-celular', rota: 'hoje', largura: 390, altura: 844, alt: 'Tela Hoje do painel no celular: Precisa de você, com um pedido de pessoa, e as consultas do dia' },
-  { nome: 'agenda-ipad', rota: 'agenda', largura: 820, altura: 1000, alt: 'Agenda do painel no iPad: a semana com as consultas de dois médicos, o filtro por médico e o botão Nova consulta' },
-  { nome: 'precisa-de-voce', rota: 'hoje', largura: 390, altura: 844, alt: 'Bloco Precisa de você em Hoje: um paciente que pediu para falar com uma pessoa, com os botões Abrir no WhatsApp e Resolvido' },
-  { nome: 'agenda-celular', rota: 'agenda', largura: 390, altura: 844, antes: async p => { const v = p.locator('#calVisao'); if (await v.count()) await v.selectOption('dia'); }, alt: 'Agenda do painel no celular: as consultas do dia, de quem a assistente marcou e de quem a equipe marcou' },
-  { nome: 'assistente-valores', rota: 'assistente/valores', largura: 390, altura: 844, alt: 'Tela Assistente, Valores, convênios e regras: os preços, as formas de pagamento e os convênios que a assistente usa nas respostas' },
-  { nome: 'resultados', rota: 'resultados', largura: 390, altura: 844, alt: 'Tela Resultados do painel: conversas, consultas marcadas pela assistente e pela equipe e a comparação com o período anterior' },
-  { nome: 'pacientes', rota: 'pacientes', largura: 390, altura: 844, alt: 'Tela Pacientes: a busca e a lista de pacientes com a próxima consulta, com os telefones escondidos' },
-  { nome: 'equipe', rota: 'conta/equipe', largura: 390, altura: 844, alt: 'Tela Equipe: o dono e duas pessoas da equipe, cada uma com o próprio e-mail' },
-  { nome: 'receber', rota: 'agenda/horarios/pagamento', largura: 390, altura: 844, rolar: '#pagEscolhaTit', alt: 'Tela Receber dos pacientes: a escolha entre Meus links de pagamento e Asaas da clínica, o link da clínica e o link de cada tipo de consulta' }
+  { nome: 'assistente-celular', rota: 'assistente', largura: 390, altura: 798, alt: 'Tela Assistente do painel no celular: a assistente conectada ao WhatsApp e o que ela sabe da clínica' },
+  { nome: 'precisa-de-voce', rota: 'hoje', largura: 390, altura: 670, alt: 'Bloco Precisa de você em Hoje: um paciente que pediu para falar com uma pessoa, com os botões Abrir no WhatsApp e Resolvido' },
+  { nome: 'agenda-celular', rota: 'agenda', largura: 390, altura: 730, antes: async p => { const v = p.locator('#calVisao'); if (await v.count()) await v.selectOption('dia'); }, alt: 'Agenda do painel no celular: as consultas do dia, de quem a assistente marcou e de quem a equipe marcou' },
+  { nome: 'assistente-valores', rota: 'assistente/valores', largura: 390, altura: 700, alt: 'Tela Assistente, Valores, convênios e regras: os preços, as formas de pagamento e os convênios que a assistente usa nas respostas' },
+  { nome: 'resultados', rota: 'resultados', largura: 390, altura: 730, alt: 'Tela Resultados do painel: conversas, consultas marcadas pela assistente e pela equipe e a comparação com o período anterior' },
+  { nome: 'pacientes', rota: 'pacientes', largura: 390, altura: 740, alt: 'Tela Pacientes: a busca e a lista de pacientes com a próxima consulta, com os telefones escondidos' },
+  { nome: 'equipe', rota: 'conta/equipe', largura: 390, altura: 690, alt: 'Tela Equipe: o dono e duas pessoas da equipe, cada uma com o próprio e-mail' },
+  { nome: 'receber', rota: 'agenda/horarios/pagamento', largura: 390, altura: 760, rolar: '#pagEscolhaTit', alt: 'Tela Receber dos pacientes: a escolha entre Meus links de pagamento e Asaas da clínica, o link da clínica e o link de cada tipo de consulta' }
 ];
 
 // As fotos rodam só quando o script é chamado direto (o scripts/painel_capturas.mjs usa a clínica inventada daqui).
@@ -110,7 +133,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     await p.waitForTimeout(1200); if (pr.antes) { await pr.antes(p); await p.waitForTimeout(600); }
     await p.evaluate(mascarar);
     await p.evaluate(sel => { const e = sel && document.querySelector(sel); if (e) { const cab = document.querySelector('.topo, header'); window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - (cab ? cab.offsetHeight : 0) - 16); } else window.scrollTo(0, 0); }, pr.rolar || null);
-    await p.waitForTimeout(300);
+    await p.waitForTimeout(300); await p.evaluate(limparBorda);
     const png = await p.screenshot({ type: 'png' });
     // PNG → WebP em duas larguras (2x, a da foto; 1x, a metade), pelo canvas do próprio Chrome.
     const conv = await p.evaluate(async b64 => {

@@ -55,12 +55,24 @@ const qualCortado = page => page.evaluate(() => { const j = document.querySelect
     .filter(e => { const r = e.getBoundingClientRect(); return r.right > j.right + 1 || r.left < j.left - 1 || e.scrollWidth > e.clientWidth + 1; })
     .map(e => `${e.tagName.toLowerCase()}.${e.className} "${(e.textContent || e.placeholder || '').trim().slice(0, 40)}" ${Math.round(e.scrollWidth)}>${e.clientWidth}`).join(' | '); });
 
+// Na página inicial e na do painel, o botão do chat fica escondido com a abertura ([data-abertura]) na tela (DEC-497) e com o
+// teste ao vivo na tela: desce até o fim da página e toca.
+const tocarChat = async page => {
+  if (page.viewportSize().width < 1024) {   // no celular e no iPad em pé: "Falar no chat", no menu do topo ou no fim do contratar
+    const menu = page.locator('#mobile-menu-btn, .menu-m > summary');
+    if (await menu.count()) await menu.click();
+    await page.locator('[data-chat-menu]').click();
+    return;
+  }
+  if (await page.locator('[data-abertura]').count()) await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+  await page.locator('.rxc-chat').click();
+};
 // 1. Cada página, cada largura: abrir, olhar, fechar.
 for (const caminho of PAGINAS) for (const w of LARGURAS) {
   const { ctx, page } = await abrirPagina(caminho, w);
   const nome = `${caminho.split('?')[0]} em ${w} px`;
   const larguraAntes = await larguraPagina(page);
-  await page.click('.rxc-chat');
+  await tocarChat(page);
   await page.getByText('Escreva sua dúvida aqui. A resposta chega no seu WhatsApp, em poucos minutos.').waitFor();
   if (w === 390) {
     const visto = await page.evaluate(() => { const j = document.querySelector('.rxm-janela');
@@ -76,7 +88,7 @@ for (const caminho of PAGINAS) for (const w of LARGURAS) {
   const prob = [!(await largo(page, larguraAntes)) && 'a janela faz rolar para o lado', !(await letrasOk(page)) && 'letra abaixo de 12 px', (await cortado(page)) && 'cortado: ' + await qualCortado(page)].filter(Boolean).join('; ');
   ok(!prob, `${nome}: sem rolar para o lado, sem texto cortado, nada abaixo de 12 px${prob ? ' (' + prob + ')' : ''}`);
   await page.keyboard.press('Escape');
-  ok(await page.locator('.rxm-janela').isHidden() && await page.evaluate(() => document.activeElement && document.activeElement.classList.contains('rxc-chat')), `${nome}: "Esc" fecha e o foco volta ao botão`);
+  ok(await page.locator('.rxm-janela').isHidden() && await page.evaluate(() => document.activeElement && document.activeElement.matches('.rxc-chat, [data-chat-menu], #mobile-menu-btn, .menu-m > summary')), `${nome}: "Esc" fecha e o foco volta ao botão`);
   ok(await page.evaluate(() => !document.querySelector('[inert]')), `${nome}: ao fechar, nada fica inerte`);
   await semBloqueio(page, nome);
   await ctx.close();
@@ -86,7 +98,7 @@ for (const caminho of PAGINAS) for (const w of LARGURAS) {
 {
   modo = { maria: true, envio: 'ok' };
   const { ctx, page, chamadas } = await abrirPagina('/contratar.html?utm_source=google&utm_campaign=verao&gclid=XYZ', 390, { referer: 'https://www.Google.com/search?q=clinica-inventada' });
-  await page.click('.rxc-chat');
+  await tocarChat(page);
   await page.getByRole('button', { name: 'Quanto custa?' }).click();
   await page.getByText('Recebi. Para onde eu mando a resposta?').waitFor();
   ok(await page.evaluate(() => document.activeElement && document.activeElement.id === 'rxm-nome'), 'a sugestão leva ao contato, com o foco no nome');
@@ -129,7 +141,7 @@ for (const caminho of PAGINAS) for (const w of LARGURAS) {
     return r.fallback();
   });
   const t0 = Date.now();
-  await page.click('.rxc-chat');
+  await tocarChat(page);
   await page.getByText('Para falar com a RXSync agora,').waitFor({ timeout: 9000 });
   const passou = Date.now() - t0;
   ok(passou >= 4500 && passou < 7500, `sem resposta do estado, a janela espera 5 segundos e mostra o formulário de contato (${passou} ms)`);
@@ -155,7 +167,7 @@ for (const pg of ['/precos/', '/contratar.html']) {
   modo = { maria: false, envio: 'ok' };
   const { ctx, page } = await abrirPagina(pg, 390);
   if (pg === '/contratar.html') await page.fill('#nome', 'Pessoa Inventada');
-  await page.click('.rxc-chat');
+  await tocarChat(page);
   const [aba] = await Promise.all([ctx.waitForEvent('page'), page.getByRole('button', { name: 'Abrir o formulário de contato' }).click()]);
   await aba.waitForURL(u => u.pathname === '/' && u.hash === '#contato').catch(() => {});
   const u = new URL(aba.url());
@@ -178,18 +190,18 @@ for (const pg of ['/precos/', '/contratar.html']) {
     await new Promise(ok => setTimeout(ok, 800));
     return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ maria: m }) }).catch(() => {});
   });
-  await page.click('.rxc-chat');
+  await tocarChat(page);
   await page.getByText('Abrindo o chat…').waitFor();
   ok(await page.locator('#rxm-duvida').count() === 0 && await page.locator('.rxm-chip').count() === 0, 'enquanto o estado não chega: só "Abrindo o chat…", sem campo para escrever');
   await page.getByText('Para falar com a RXSync agora,').waitFor();
   await page.keyboard.press('Escape');
   resposta = true;
-  await page.click('.rxc-chat');
+  await tocarChat(page);
   await page.locator('#rxm-duvida').waitFor();
   ok(estados === 2 && await page.evaluate(() => document.activeElement && document.activeElement.id === 'rxm-duvida'),
     `com "não", a próxima abertura pergunta de novo e, com "sim", abre com o foco na dúvida (${estados} perguntas)`);
   await page.keyboard.press('Escape');
-  await page.click('.rxc-chat');
+  await tocarChat(page);
   await page.locator('#rxm-duvida').waitFor();
   ok(estados === 2, 'depois do "sim", abrir de novo não pergunta mais');
   await ctx.close();
@@ -198,7 +210,7 @@ for (const pg of ['/precos/', '/contratar.html']) {
 {
   modo = { maria: true, envio: 'equipe' };
   const { ctx, page } = await abrirPagina('/', 390);
-  await page.click('.rxc-chat');
+  await tocarChat(page);
   await page.fill('#rxm-duvida', DUVIDA); await page.keyboard.press('Enter');
   await page.fill('#rxm-nome', 'Pessoa Inventada'); await page.fill('#rxm-zap', '48900000702');
   await page.getByRole('button', { name: 'Receber a resposta no WhatsApp' }).click();
@@ -211,7 +223,7 @@ for (const pg of ['/precos/', '/contratar.html']) {
 {
   modo = { maria: true, envio: 'ok' };
   const { ctx, page } = await abrirPagina('/painel-da-clinica/', 390);
-  await page.click('.rxc-chat');
+  await tocarChat(page);
   await page.fill('#rxm-duvida', DUVIDA); await page.keyboard.press('Enter');
   await page.fill('#rxm-nome', 'Pessoa Inventada'); await page.fill('#rxm-zap', '48900000703')
   // Sem internet: o envio cai (a rota da página vence a do contexto).
@@ -231,7 +243,7 @@ for (const pg of ['/precos/', '/contratar.html']) {
 {
   modo = { maria: true, envio: 'limite' };
   const { ctx, page } = await abrirPagina('/precos/', 820);
-  await page.click('.rxc-chat');
+  await tocarChat(page);
   await page.getByRole('button', { name: 'Quero falar com uma pessoa' }).click();
   await page.getByText('Eu combino com você pelo WhatsApp um horário para conversar com o Jean, da RXSync.').waitFor();
   ok(await page.getByRole('button', { name: 'Pedir o contato no WhatsApp' }).count() === 1 && await page.getByText('Abrir o chat da equipe', { exact: false }).count() === 0,
@@ -247,7 +259,7 @@ for (const pg of ['/precos/', '/contratar.html']) {
 {
   modo = { maria: true, envio: 'ocupado' };
   const { ctx, page } = await abrirPagina('/', 390);
-  await page.click('.rxc-chat');
+  await tocarChat(page);
   await page.fill('#rxm-duvida', DUVIDA); await page.keyboard.press('Enter');
   await page.fill('#rxm-nome', 'Pessoa Inventada'); await page.fill('#rxm-zap', '48900000705')
   await page.getByRole('button', { name: 'Receber a resposta no WhatsApp' }).click();
