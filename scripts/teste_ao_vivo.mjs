@@ -63,7 +63,7 @@ for (const [largura, altura] of [[390, 844], [820, 1180], [1280, 800]]) {
   const foto0 = async n => { if (PASTA) await page.screenshot({ path: `${PASTA}/${largura}-${n}.png` }); };
   const foto = async n => { if (PASTA) { await parou(page); await foto0(n); } };
   await page.goto(site.base + '/');
-  ok(await page.locator('.hero-ctas .link-demo').evaluate(e => { const r = document.createRange(); r.selectNodeContents(e.firstChild); return r.getClientRects().length === 1; }), 'o link do topo cabe em uma linha' + L);
+  ok(await page.locator('.hero-ctas .btn-sec').evaluate(e => { const r = document.createRange(); r.selectNodeContents(e.firstChild); return r.getClientRects().length === 1; }), 'o botão "Testar aqui" da abertura cabe em uma linha' + L);
   await foto0('0-topo');
   await page.goto(site.base + '/#teste-ao-vivo');
   await parou(page);
@@ -73,7 +73,7 @@ for (const [largura, altura] of [[390, 844], [820, 1180], [1280, 800]]) {
   ok(await page.locator('.rxc-chat').count() === 0 || !(await page.locator('.rxc-chat').isVisible()), 'o botão flutuante do chat da RXSync não aparece por cima do teste' + L);
   await foto('1-abertura');
   // 2
-  await page.locator('#mtSug button', { hasText: 'Preciso de pediatra' }).click();
+  await page.locator('#mtSug button', { hasText: 'Pediatra' }).click();
   await page.locator('#mtContato').waitFor();
   ok(!doTeste(chamadas).length, 'a primeira mensagem não sai do navegador antes do contato' + L);
   ok(!(await page.isChecked('#mt_aceite_whatsapp')), 'a caixa do WhatsApp vem desmarcada' + L);

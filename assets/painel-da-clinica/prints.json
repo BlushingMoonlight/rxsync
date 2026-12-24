@@ -1,61 +1,61 @@
 {
   "_sobre": "Gerado por node scripts/painel_prints.mjs. painel_sha256 é o painel/index.html do dia dos prints: o verificar_site.mjs avisa quando o painel mudar.",
-  "painel_sha256": "f4247c83f007f7a5ecde93503fbbfe50dc8972a42ba9e8508f115a4c96827753",
+  "painel_sha256": "29061a6987e35be62e49cfb2d620071233be7f06f1fc7b19f508349cb3534b1f",
   "prints": [
     {
-      "nome": "hoje-celular",
-      "tela": "hoje",
+      "nome": "assistente-celular",
+      "tela": "assistente",
       "largura": 390,
-      "altura": 844,
-      "alt": "Tela Hoje do painel no celular: Precisa de você, com um pedido de pessoa, e as consultas do dia"
+      "altura": 798,
+      "alt": "Tela Assistente do painel no celular: a assistente conectada ao WhatsApp e o que ela sabe da clínica"
     },
     {
       "nome": "precisa-de-voce",
       "tela": "hoje",
       "largura": 390,
-      "altura": 844,
+      "altura": 670,
       "alt": "Bloco Precisa de você em Hoje: um paciente que pediu para falar com uma pessoa, com os botões Abrir no WhatsApp e Resolvido"
     },
     {
       "nome": "agenda-celular",
       "tela": "agenda",
       "largura": 390,
-      "altura": 844,
+      "altura": 730,
       "alt": "Agenda do painel no celular: as consultas do dia, de quem a assistente marcou e de quem a equipe marcou"
     },
     {
       "nome": "assistente-valores",
       "tela": "assistente/valores",
       "largura": 390,
-      "altura": 844,
+      "altura": 700,
       "alt": "Tela Assistente, Valores, convênios e regras: os preços, as formas de pagamento e os convênios que a assistente usa nas respostas"
     },
     {
       "nome": "resultados",
       "tela": "resultados",
       "largura": 390,
-      "altura": 844,
+      "altura": 730,
       "alt": "Tela Resultados do painel: conversas, consultas marcadas pela assistente e pela equipe e a comparação com o período anterior"
     },
     {
       "nome": "pacientes",
       "tela": "pacientes",
       "largura": 390,
-      "altura": 844,
+      "altura": 740,
       "alt": "Tela Pacientes: a busca e a lista de pacientes com a próxima consulta, com os telefones escondidos"
     },
     {
       "nome": "equipe",
       "tela": "conta/equipe",
       "largura": 390,
-      "altura": 844,
+      "altura": 690,
       "alt": "Tela Equipe: o dono e duas pessoas da equipe, cada uma com o próprio e-mail"
     },
     {
       "nome": "receber",
       "tela": "agenda/horarios/pagamento",
       "largura": 390,
-      "altura": 844,
+      "altura": 760,
       "alt": "Tela Receber dos pacientes: a escolha entre Meus links de pagamento e Asaas da clínica, o link da clínica e o link de cada tipo de consulta"
     }
   ]

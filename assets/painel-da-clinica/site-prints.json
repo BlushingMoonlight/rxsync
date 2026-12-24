@@ -1,43 +1,22 @@
 {
-  "_sobre": "Gerado por node scripts/site_prints.mjs. painel_sha256 é o painel/index.html do dia das fotos: o verificar_site.mjs avisa quando o painel mudar. destaque: o lugar da consulta de Juliana, em % da tela.",
+  "_sobre": "Gerado por node scripts/site_prints.mjs. painel_sha256 é o painel/index.html do dia das fotos: o verificar_site.mjs avisa quando o painel mudar.",
   "painel_sha256": "29061a6987e35be62e49cfb2d620071233be7f06f1fc7b19f508349cb3534b1f",
-  "destaque": {
-    "hero": {
-      "x": 56.61,
-      "y": 55,
-      "largura": 10.2,
-      "altura": 4.81
-    },
-    "hero820": {
-      "x": 53.17,
-      "y": 52.56,
-      "largura": 10.75,
-      "altura": 4.59
-    }
-  },
   "prints": {
-    "agenda-pc-1x": "1280x860",
-    "agenda-pc-2x": "2080x1398",
-    "agenda-tablet": "1640x1800",
-    "agenda-recorte": "538x496",
-    "hoje-pc": "1840x1236",
-    "agenda-pc": "1840x1236",
-    "pacientes-pc": "1840x1236",
-    "resultados-pc": "1840x1236",
-    "valores-pc": "1640x1195",
-    "hoje-cel": "780x1688",
-    "agenda-cel": "780x1688",
-    "pacientes-cel": "780x1688",
-    "resultados-cel": "780x1688",
-    "valores-cel": "780x1688",
-    "valores-recorte": "708x714",
-    "hoje-grande": "1840x1236",
+    "hoje-pc": "1840x1151",
+    "agenda-pc": "1840x1150",
+    "pacientes-pc": "1840x1150",
+    "resultados-pc": "1840x1150",
+    "hoje-cel": "780x1480",
+    "agenda-cel": "780x1480",
+    "pacientes-cel": "780x1480",
+    "resultados-cel": "780x1480",
+    "hoje-grande": "1840x1237",
     "agenda-grande": "1840x1236",
     "valores-grande": "1840x1236",
     "resultados-grande": "1840x1236",
     "pacientes-grande": "1840x1236",
     "equipe-grande": "1840x1236",
     "receber-grande": "1840x1236",
-    "agenda-tablet-1x": "820x900"
+    "agenda-lista-grande": "1840x1236"
   }
 }

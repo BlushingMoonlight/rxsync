@@ -131,17 +131,30 @@
     aviso.setAttribute('role', 'region');
     aviso.setAttribute('aria-label', 'Aviso de cookies');
     var p = document.createElement('p');
-    p.appendChild(document.createTextNode('Usamos cookies do Google Analytics para medir as visitas, só se você aceitar. Veja a '));
-    var a = document.createElement('a'); a.href = '/privacidade.html'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Política de Privacidade';
-    p.appendChild(a); p.appendChild(document.createTextNode('.'));
+    p.appendChild(document.createTextNode('Cookies para medir as visitas? '));
+    var a = document.createElement('a'); a.href = '/privacidade.html'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Política'; a.setAttribute('aria-label', 'Política de Privacidade');
+    p.appendChild(a);
     var acoes = document.createElement('div'); acoes.className = 'rxc-acoes';
     var sim = document.createElement('button'); sim.type = 'button'; sim.className = 'rxc-sim'; sim.textContent = 'Aceitar';
     var nao = document.createElement('button'); nao.type = 'button'; nao.className = 'rxc-nao'; nao.textContent = 'Só os necessários';
     sim.addEventListener('click', function () { gravar('sim'); fecharAviso(); ligarGA(); });
     nao.addEventListener('click', function () { gravar('nao'); fecharAviso(); if (gaLigado) location.reload(); });
-    acoes.appendChild(sim); acoes.appendChild(nao);
+    acoes.appendChild(nao); acoes.appendChild(sim);
     aviso.appendChild(p); aviso.appendChild(acoes);
     document.body.appendChild(aviso);
+  }
+
+  // No celular e no iPad em pé, nas páginas com a abertura ([data-abertura]), o aviso espera a pessoa descer um pouco, para não cobrir o
+  // produto na primeira tela. Até ela escolher, nada é medido, com o aviso à vista ou não.
+  function avisoNaHora() {
+    if (!document.querySelector('[data-abertura]') || window.innerWidth >= 1024) { mostrarAviso(); return; }
+    var ver = function () {
+      if (window.scrollY < 200) return;
+      window.removeEventListener('scroll', ver);
+      if (!ler()) mostrarAviso();
+    };
+    window.addEventListener('scroll', ver, { passive: true });
+    ver();
   }
 
   // ---------- o chat da Maria (rxsync-sistema DEC-266) ----------
@@ -196,6 +209,7 @@
     var jaViu = false; try { jaViu = sessionStorage.getItem('rx_chat_dica') === '1'; } catch (e) { /* aba privada */ }
     if (!jaViu) setTimeout(function mostrar() {
       if (!botao || document.querySelector('.rxc-aviso') || (window.rxChatMaria && window.rxChatMaria.aberta())) return;
+      if (!botao.getClientRects().length) return;   // sem o botão, sem o balão
       if (getComputedStyle(botao).visibility === 'hidden') { setTimeout(mostrar, 3000); return; }   // o botão está escondido: o balão espera por ele
       dica = document.createElement('button'); dica.type = 'button'; dica.className = 'rxc-dica'; dica.textContent = 'Dúvidas? Fale com a gente';
       dica.addEventListener('click', function () { fecharDica(); carregarMaria(true, botao); });
@@ -209,12 +223,22 @@
   // "Preferências de cookies" (data-cookies) em qualquer página com este script: o rodapé da página do painel e o da página do
   // anúncio usam só isto (rxsync-sistema DEC-200). Chamar duas vezes dá no mesmo (fecha e mostra o aviso de novo).
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-cookies]')) window.rxCookies.reabrir(); });
+  // "Falar no chat" (data-chat-menu), no menu do celular e no fim do contratar: o mesmo que o botão do canto. O menu fecha, e o
+  // foco volta para ele quando a janela fecha.
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-chat-menu]');
+    if (!b) return;
+    var d = b.closest('details'), volta = d ? d.querySelector('summary') : b.closest('#mobile-menu') ? document.getElementById('mobile-menu-btn') : b;
+    if (d) d.open = false;
+    if (typeof window.gtag === 'function') window.gtag('event', 'abrir_chat');
+    carregarMaria(true, volta);
+  });
   window.rxChat = { abrir: function () { carregarMaria(true); } };
 
   function iniciar() {
     var escolha = ler();
     if (escolha === 'sim') ligarGA();
-    else if (escolha !== 'nao') mostrarAviso();
+    else if (escolha !== 'nao') avisoNaHora();
     criarBotao();
     if ('requestIdleCallback' in window) window.requestIdleCallback(adiantar, { timeout: 8000 }); else setTimeout(adiantar, 4000);
     // O link de suporte (?suporte=1) abre a janela da Maria (rxsync-sistema DEC-266, Q-CM-6; DEC-288).
