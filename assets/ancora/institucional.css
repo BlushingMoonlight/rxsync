@@ -1,0 +1,98 @@
+/* =====================================================================================================
+   O visual institucional do site (rxsync-sistema DEC-497; protótipo aprovado pelo Jean em 23/12/2026): os tokens que só
+   o site usa, o topo, o rodapé e a janela do produto, iguais em todas as páginas públicas.
+   Vem depois do assets/ancora/tokens.css (as cores, os 8 tamanhos, os cantos e os tempos de sempre). Fica num arquivo à
+   parte porque o tokens.css entra também no painel e na Central, que não mudam de visual.
+   Quem usa: a página inicial (com o assets/css/inicio.css), os guias, a página do painel, a de preços, os Termos e a
+   Política. As cores novas moram só no :root daqui; nenhuma página escreve cor à mão.
+   ===================================================================================================== */
+:root {
+  --wrap: 1240px; --header-h: 72px;
+  /* os títulos grandes: só no site, só na abertura, na cabeça da seção e nos números (fora daqui, a escala de 8 tamanhos) */
+  --t-abertura: 34px; --t-secao: clamp(29px, 3.3vw, 44px); --t-cifra: clamp(56px, 7vw, 96px); --t-resultado: clamp(40px, 4.6vw, 60px); --t-preco: 48px; --t-momento: clamp(22px, 2.2vw, 28px);
+  /* o verde profundo: a mesma marca, mais escura, nas áreas grandes (embaixo do produto na abertura, Segurança e o rodapé) */
+  --profundo: #062F2A; --profundo-2: #0B3D36; --sobre: #F1F6F5; --sobre-2: #B4CBC6; --menta: #9FDCCB; --risco: rgba(241, 246, 245, .16);
+  /* os planos claros: o palco do produto e a divisória em cima deles */
+  --neblina: #EFF4F3; --risco-claro: rgba(21, 25, 28, .16); --risco-marca: rgba(10, 81, 72, .18); --janela-ponto: #C9D3D1;
+  /* a sombra da janela do produto: só na tela do painel e na conversa, nunca em cartão de texto */
+  --sombra-produto: 0 0 0 1px rgba(6, 47, 42, .10), 0 2px 6px rgba(6, 47, 42, .08), 0 32px 64px -16px rgba(6, 47, 42, .34);
+  --sombra-aparelho: 0 0 0 1px rgba(255, 255, 255, .14), 0 28px 60px -8px rgba(3, 22, 19, .55);
+  --sombra-alvo: 0 0 0 3px var(--primaria), 0 0 0 9px var(--risco-marca);
+}
+@media (min-width: 700px) { :root { --t-abertura: clamp(36px, 4.7vw, 62px); } }
+@media (min-width: 1024px) { :root { --t-abertura: clamp(40px, 3.62vw, 58px); } }
+
+/* o que só o leitor de tela lê e o "Pular para o conteúdo" */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.pular { position: absolute; left: -9999px; top: var(--e-2); z-index: 60; padding: var(--e-3) var(--e-4); background: var(--fundo); color: var(--texto); border: 1px solid var(--borda-campo); border-radius: var(--r-botao); }
+.pular:focus { left: var(--e-2); }
+
+/* ---------------------------------------------------------------- o topo
+   Na página inicial, o menu do celular abre pelo script (.btn-menu e .menu-m); nas outras, por <details> (sem script). */
+.topo { position: sticky; top: 0; z-index: 50; background: var(--fundo); border-bottom: 1px solid var(--borda); transition: border-color var(--mov) var(--ease); }
+#topo { border-bottom-color: transparent; } #topo.rolou { border-bottom-color: var(--borda); }
+.topo .wrap, .topo-faixa, .rodape-faixa { box-sizing: border-box; max-width: var(--wrap); margin: 0 auto; padding: 0 20px; }
+.topo .wrap, .topo-faixa { display: flex; align-items: center; justify-content: space-between; height: var(--header-h); gap: 16px; }
+.marca { display: inline-flex; align-items: center; gap: 10px; min-height: var(--alvo); text-decoration: none; font-weight: 600; font-size: var(--t-destaque); letter-spacing: var(--ls-titulo); color: var(--texto); }
+.marca-ic { width: 36px; height: 36px; border-radius: var(--r-botao); background: var(--primaria); color: var(--botao-texto); display: grid; place-items: center; }
+.marca-ic svg { width: 21px; height: 21px; }
+.nav { display: none; gap: 4px; }
+.nav a, .link-entrar { text-decoration: none; font-size: var(--t-2); line-height: 1.6; font-weight: 500; color: var(--texto-2); padding: 8px 12px; border-radius: var(--r-botao); white-space: nowrap; }
+.nav a { display: inline-flex; align-items: center; min-height: var(--alvo); box-sizing: border-box; }
+.nav a:hover, .link-entrar:hover { color: var(--texto); background: var(--superficie-2); }
+.topo-acoes { display: flex; align-items: center; gap: 8px; }
+.link-entrar { display: none; align-items: center; gap: 6px; min-height: var(--alvo); box-sizing: border-box; }
+.link-entrar svg { width: 16px; height: 16px; flex-shrink: 0; }
+/* uma chamada cheia só na primeira tela: a do topo é de contorno e ganha a cor quando a do título sai (só na inicial) */
+.topo .topo-cta { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; border: 1px solid; border-radius: var(--r-botao); font-weight: 600; text-decoration: none; min-height: var(--alvo); padding: 0 16px; font-size: var(--t-2); line-height: 1; white-space: nowrap; background: transparent; color: var(--texto); border-color: var(--borda-campo); }
+.topo .topo-cta:hover { background: var(--superficie-2); color: var(--texto); }
+.topo.mostrar-cta .topo-cta, .topo.mostrar-cta .topo-cta:hover { background: var(--primaria); color: var(--botao-texto); border-color: var(--primaria); }
+.btn-menu, .menu-m > summary { box-sizing: border-box; width: 44px; height: 44px; border-radius: var(--r-botao); border: 1px solid var(--borda); background: var(--superficie); color: var(--texto); display: grid; place-items: center; cursor: pointer; list-style: none; }
+.menu-m > summary svg { width: 20px; height: 20px; }
+.menu-m > summary::-webkit-details-marker { display: none; }
+.menu-m[open] > summary { background: var(--primaria-suave); color: var(--primaria); }
+div.menu-m { display: none; border-top: 1px solid var(--borda); background: var(--fundo); padding: 8px 16px 20px; max-height: calc(100dvh - var(--header-h)); overflow-y: auto; }
+div.menu-m.aberto { display: block; }
+.menu-m-lista { position: absolute; left: 0; right: 0; top: var(--header-h); z-index: 10; padding: 8px 16px 20px; max-height: calc(100dvh - var(--header-h)); box-sizing: border-box; overflow-y: auto; background: var(--fundo); border-top: 1px solid var(--borda); border-bottom: 1px solid var(--borda); }
+.menu-m a.item, .menu-m-lista a { display: block; padding: 14px 4px; font-size: var(--t-bloco); line-height: 1.6; font-weight: 600; color: var(--texto); text-decoration: none; border-bottom: 1px solid var(--borda); }
+.menu-m .acoes { display: grid; gap: 10px; margin-top: 16px; }
+@media (min-width: 640px) { .topo .wrap, .topo-faixa, .rodape-faixa { padding: 0 32px; } }
+@media (min-width: 1024px) { .nav { display: flex; } .link-entrar { display: inline-flex; } .btn-menu, .menu-m, div.menu-m.aberto { display: none; } }
+/* de 1024 a 1199 px, o menu e os dois botões cabem mesmo com a letra de reserva; o "Guias" entra a partir de 1280 px */
+@media (min-width: 1024px) and (max-width: 1199px) { .nav { gap: 0; } .nav a { padding: 8px 6px; } .topo .wrap, .topo-faixa { gap: 12px; } }
+.nav a[href="/guias/"] { display: none; }
+@media (min-width: 1280px) { .nav a[href="/guias/"] { display: inline-flex; } .nav a { padding-left: 9px; padding-right: 9px; } }
+@media (max-width: 767px) { #topo .topo-cta { display: none; } #topo.mostrar-cta .topo-cta { display: inline-flex; } }
+@media (max-width: 359px) { .topo .topo-cta, #topo.mostrar-cta .topo-cta { display: none; } }   /* letra maior do Android: o botão do menu continua na tela */
+
+/* a versão do documento, na Política e no /termos/, logo abaixo do topo */
+.doc-versao { box-sizing: border-box; max-width: 56rem; margin: 0 auto; padding: 24px 20px 0; font-size: var(--t-2); line-height: var(--l-2); color: var(--texto-2); }
+
+/* ---------------------------------------------------------------- a janela do produto: a tela do painel com a barra do navegador */
+.janela { margin: 0; border-radius: var(--r-cartao); overflow: hidden; background: var(--superficie); box-shadow: var(--sombra-produto); position: relative; }
+.janela-barra { display: flex; align-items: center; justify-content: center; height: 34px; background: var(--neblina); border-bottom: 1px solid var(--borda); font-size: var(--t-peq); line-height: var(--l-peq); color: var(--texto-2); position: relative; }
+.janela-barra::before { content: ""; position: absolute; left: 16px; top: 12px; width: 10px; height: 10px; border-radius: 50%; background: var(--janela-ponto); box-shadow: 16px 0 var(--janela-ponto), 32px 0 var(--janela-ponto); }
+.janela img { display: block; width: 100%; height: auto; }
+
+/* ---------------------------------------------------------------- o rodapé: verde profundo, por assunto, com a empresa e o CNPJ
+   A reserva embaixo deixa o botão flutuante do chat sem cobrir a última linha (WCAG 2.4.11). */
+.rodape { background: var(--profundo); color: var(--sobre-2); padding: 72px 0 var(--margem-foco); font-size: var(--t-corpo); line-height: 1.6; }
+.rodape :focus-visible { outline-color: var(--menta); }
+.rodape .marca, .rodape-tit { color: var(--sobre); }
+.rodape .marca-ic { background: var(--sobre); color: var(--profundo); }
+.rodape-grid { display: grid; gap: 40px 32px; grid-template-columns: 1fr 1fr; }
+.rodape-grid > div:first-child { grid-column: 1 / -1; }
+.rodape p.desc { margin: 14px 0 0; max-width: 300px; }
+.rodape .rodape-tit { font-size: var(--t-2); line-height: 1.15; font-weight: 500; letter-spacing: var(--ls-titulo); margin: 0 0 12px; }
+.rodape ul { list-style: none; margin: 0; padding: 0; display: grid; }
+.rodape li { line-height: 1.35; }
+.rodape a, .link-rodape { color: var(--sobre-2); text-decoration: none; }
+.rodape a:hover, .link-rodape:hover { color: var(--sobre); text-decoration: underline; }
+.link-rodape { background: none; border: 0; font: inherit; cursor: pointer; text-align: left; }
+/* no celular e no iPad, o alvo do toque tem 44 px; no computador, as linhas ficam mais juntas */
+.rodape li a, .link-rodape { display: inline-flex; align-items: center; min-height: var(--alvo); padding: 4px 0; box-sizing: border-box; line-height: 1.35; }
+.rodape-base { padding-top: 24px; border-top: 1px solid var(--risco); margin-top: 56px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: var(--t-2); }
+@media (max-width: 359px) { .rodape-grid { grid-template-columns: minmax(0, 1fr); } }   /* o e-mail inteiro cabe, sem rolar para o lado */
+@media (min-width: 700px) { .rodape-grid { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 1024px) { .rodape ul { gap: 10px; } .rodape li a, .link-rodape { min-height: 24px; padding: 0; } }
+@media (min-width: 1100px) { .rodape-grid { grid-template-columns: 1.5fr 1fr 1.25fr 1fr 1.3fr; } .rodape-grid > div:first-child { grid-column: auto; } }

@@ -38,9 +38,19 @@ navegador, celular 390 e iPad 820 e 1024 px sem rolar para o lado, contraste de 
   ("reduz X% das faltas"); diga o que a clínica pode fazer. Os Termos e a Política, que são texto jurídico, ficam de fora.
 - Texto: o mesmo nome do botão e do dicionário, sem jargão; versão escrita igual à do link.
 - Visual: o Âncora. Cores e tamanhos só do `assets/ancora/tokens.css` (as páginas do site usam também o
-  `assets/ancora/site.css`, depois do estilo de cada página); branco predominante, só a Inter (a Figtree saiu,
+  `assets/ancora/site.css`, depois do estilo de cada página); branco predominante (o verde profundo, só como na DEC-497), só a Inter (a Figtree saiu,
   rxsync-sistema DEC-367), a escala de 8 tamanhos, título numa cor só, os cantos do `tokens.css`, pesos até 600, sombra
   só no que flutua, animação até 250 ms, escuro só pela escolha da pessoa.
+- Visual institucional do site (rxsync-sistema DEC-497), só nas páginas públicas (o painel e a Central não mudam): o
+  `assets/ancora/institucional.css`, depois do `tokens.css`, é a única fonte dos títulos grandes (`--t-abertura`,
+  `--t-secao`, `--t-cifra`), do verde profundo (`--profundo`, permitido em área grande: embaixo do produto na abertura,
+  Segurança e rodapé), da sombra da janela do produto (`--sombra-produto`, só na tela do painel e na conversa, nunca em
+  cartão de texto) e do topo e do rodapé, iguais em todas as páginas. A página inicial leva a cópia dele e do
+  `assets/css/inicio.css` num `<style data-inicio>`: mudou um dos dois, rode `node scripts/inicio_estilo.mjs` e
+  `node scripts/csp.mjs`; nunca edite a cópia. O aviso de cookies é uma faixa fina embaixo, com "Aceitar" e "Só os
+  necessários" iguais. A seção com `data-abertura` esconde o botão e o balão do chat enquanto está na tela: eles nunca
+  cobrem o produto. As telas do painel no site saem do `node scripts/site_prints.mjs` (dados inventados); nada de foto de
+  banco na página inicial.
 - O `verificar_site.mjs` bloqueia a Figtree, tamanho de letra fora da escala, canto, sombra e tempo fora dos tokens,
   título de duas cores, cor e tamanho fora dos tokens, caminho que não existe, as palavras proibidas do CFM e
   gráfico de pizza, e avisa quando o PR muda tela sem "Fluxo e design".
@@ -74,7 +84,8 @@ navegador, celular 390 e iPad 820 e 1024 px sem rolar para o lado, contraste de 
   `central/` (fontes em `central/fonte/`, `node scripts/central_montar.mjs`). Nunca edite `painel/index.html` nem
   `central/index.html` à mão.
 - Guias: a fonte de cada um é um Markdown em `guias/_fonte/` (como escrever no `guias/_fonte/LEIA-ME.md`), montado por
-  `node scripts/guias_montar.mjs`. Nunca edite `guias/*/index.html` à mão. Um PR por guia; endereço publicado nunca
+  `node scripts/guias_montar.mjs` (que põe também o topo e o rodapé na página do painel, na de preços e na Política; no
+  `/termos/`, o `termos_fixo.mjs`; as versões numeradas dos Termos não mudam). Nunca edite `guias/*/index.html` à mão. Um PR por guia; endereço publicado nunca
   muda; rascunho com noindex e fora do sitemap; nenhum JavaScript nos guias.
 - FAQ da página inicial: sai do `scripts/faq.json` (gerado no `rxsync-sistema`) e do `scripts/faq_abas.json`, montado
   por `node scripts/faq_montar.mjs`. Nunca edite o FAQ à mão: a resposta muda no `rxsync-sistema`, por PR, e a cópia

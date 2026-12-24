@@ -424,7 +424,7 @@ for (const arq of ['painel/index.html']) {
 // as promessas sem prova não voltam ao texto antes de existirem (o histórico de versões fica de fora).
 {
   const pol = fs.readFileSync('privacidade.html', 'utf8');
-  const selo = (pol.match(/>Versão (\d{4}-\d{2}-v\d+)<\/span>/) || [])[1], texto = (pol.match(/<p><strong>Versão (\d{4}-\d{2}-v\d+)<\/strong>/) || [])[1],
+  const selo = (pol.match(/<p class="doc-versao">Versão (\d{4}-\d{2}-v\d+)<\/p>/) || [])[1], texto = (pol.match(/<p><strong>Versão (\d{4}-\d{2}-v\d+)<\/strong>/) || [])[1],
     hist = (pol.match(/<li><strong>(\d{4}-\d{2}-v\d+)<\/strong>, vigente/) || [])[1];
   if (!selo || selo !== texto || texto !== hist) erro(`privacidade.html: a versão do selo (${selo}), a do texto (${texto}) e a primeira do histórico (${hist}) têm de ser a mesma`);
   const corpoPol = pol.replace(/<li><strong>\d{4}-\d{2}-v\d+<\/strong>, vigente[\s\S]*?<\/li>/g, '');
@@ -546,6 +546,19 @@ if (avisosTermos) console.log(`⚠️ ${avisosTermos} citação(ões) de Termos 
       if (pj.painel_sha256 !== agora) console.log('::warning title=Prints do painel::o painel mudou depois dos prints da página do painel; rode node scripts/painel_prints.mjs e confira as fotos no PR.');
     } catch (e) { erro('assets/painel-da-clinica/prints.json: não consegui ler (rode node scripts/painel_prints.mjs)'); }
   }
+  // As telas grandes da página inicial e da página do painel (scripts/site_prints.mjs, rxsync-sistema DEC-497): o aviso
+  // quando o painel muda, e cada foto do site com o tamanho do arquivo (a proporção, para a página não pular).
+  try {
+    const sp = JSON.parse(fs.readFileSync('assets/painel-da-clinica/site-prints.json', 'utf8'));
+    const agora = (await import('node:crypto')).createHash('sha256').update(fs.readFileSync('painel/index.html')).digest('hex');
+    if (sp.painel_sha256 !== agora) console.log('::warning title=Telas grandes do site::o painel mudou depois das fotos; rode node scripts/site_prints.mjs e confira as fotos no PR.');
+    for (const f of ['index.html', 'painel-da-clinica/index.html']) for (const t of fs.readFileSync(f, 'utf8').match(/<(?:img|source)\b[^>]*>/g) || []) {
+      const nome = (t.match(/\/assets\/painel-da-clinica\/([\w-]+)\.webp/) || [])[1], real = nome && sp.prints[nome]; if (!real) continue;
+      if (!fs.existsSync(`assets/painel-da-clinica/${nome}.webp`)) erro(`${f}: a foto ${nome}.webp não existe (rode node scripts/site_prints.mjs)`);
+      const [w, h] = real.split('x').map(Number), tw = +(t.match(/\bwidth="(\d+)"/) || [])[1], th = +(t.match(/\bheight="(\d+)"/) || [])[1];
+      if (!tw || !th || Math.abs(tw / th - w / h) > 0.01) erro(`${f}: a foto ${nome}.webp tem ${real}, e a página diz ${tw}x${th} (a página pularia ao carregar)`);
+    }
+  } catch (e) { erro(`assets/painel-da-clinica/site-prints.json: não consegui conferir (${e.message}); rode node scripts/site_prints.mjs`); }
   // A página de preços (/precos/, decisão do Jean de 05/12/2026): no sitemap, com o caminho Início › Preços e o WebPage nos
   // dados estruturados, e com o link "Planos e preços" no rodapé da página inicial (o dos outros vem do molde dos guias).
   if (fs.existsSync('precos/index.html')) {
@@ -934,6 +947,20 @@ for (const arq of ['painel/app.js', 'painel/sw.js', 'painel/tour.js', 'painel/fa
       if (ms > MOV_MAX) erro(`${f}: animação de ${x[0]} (máximo ${MOV_MAX} ms; use os tempos --mov-* do tokens.css, DEC-367)`);
     }
   }
+  { const { comEstilo } = await import('./inicio_estilo.mjs'); const h = fs.readFileSync('index.html', 'utf8');
+    if (comEstilo(h) !== h) erro('index.html: o estilo de dentro não é a cópia do institucional.css e do inicio.css (rode node scripts/inicio_estilo.mjs e node scripts/csp.mjs, DEC-497)'); }
+  // O visual institucional do site (rxsync-sistema DEC-497): os títulos grandes, o verde profundo e a sombra da janela do
+  // produto moram só no :root do assets/ancora/institucional.css; nem ele (fora do :root) nem o estilo da página inicial
+  // escrevem cor, sombra ou tamanho de letra à mão; e nada disso entra no tokens.css, que é também do painel e da Central.
+  for (const f of ['assets/ancora/institucional.css', 'assets/css/inicio.css']) {
+    const t = semComent(fs.readFileSync(f, 'utf8')).replace(/:root\s*\{[^}]*\}/g, '').replace(/url\("data:[^"]*"\)/g, '');
+    for (const m of t.matchAll(/#[0-9a-fA-F]{3,8}\b(?=[^{}]*\})|rgba?\([^)]*\)|hsla?\([^)]*\)/g)) erro(`${f}: cor solta ${m[0]}; use uma variável do tokens.css ou do institucional.css (DEC-497)`);
+    for (const m of t.matchAll(/font-size:\s*([^;}]+)/g)) if (!/^(var\(--t-[\w-]+\)|inherit)$/.test(m[1].trim())) erro(`${f}: tamanho de letra ${m[1].trim()} fora dos tokens (DEC-497)`);
+    for (const m of t.matchAll(/(?:^|[;{\s])box-shadow:\s*([^;}]+)/g)) if (!/^(none|var\(--sombra-[\w-]+\)|0 0 0 3px var\(--[\w-]+\)|16px 0 var\(--janela-ponto\), 32px 0 var\(--janela-ponto\))$/.test(m[1].trim())) erro(`${f}: sombra ${m[1].trim()} fora dos tokens (DEC-497)`);
+  }
+  if (/--(profundo|t-abertura|t-secao|sombra-produto)\b/.test(tokens)) erro('assets/ancora/tokens.css: os tokens do visual do site ficam no assets/ancora/institucional.css (o painel e a Central não mudam, DEC-497)');
+  // O aviso de cookies: recusar é igual a aceitar (uma regra só para os dois botões).
+  if (/\.rxc-(sim|nao)\b/.test(semComent(fs.readFileSync('assets/css/consentimento.css', 'utf8')))) erro('assets/css/consentimento.css: "Aceitar" e "Só os necessários" têm o mesmo estilo (DEC-497)');
   // As páginas de uso (excluir a conta, parar de receber e o teste da assistente) saíram da paleta própria na etapa 4:
   // o <style> delas só com as variáveis do tokens.css, sem cor, tamanho de letra nem canto à mão (DEC-367).
   for (const f of ['conta-excluir.html', 'parar-de-receber.html', 'teste.html']) if (fs.existsSync(f)) {

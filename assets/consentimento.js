@@ -183,11 +183,20 @@
     botao.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.48 3 2 6.94 2 11.8c0 2.6 1.29 4.93 3.33 6.54L4.5 21.5l3.73-1.86c1.17.38 2.44.58 3.77.58 5.52 0 10-3.94 10-8.8S17.52 3 12 3Z"/></svg><i class="rxc-ponto" aria-hidden="true"></i>';
     botao.addEventListener('pointerdown', function () { carregarMaria(false); });
     botao.addEventListener('click', function () { if (typeof window.gtag === 'function') window.gtag('event', 'abrir_chat'); fecharDica(); carregarMaria(true, botao); });
+    // Com a abertura da página na tela (a seção [data-abertura]: o título e o produto), o botão e o balão ficam escondidos
+    // (consentimento.css), para não cobrir o produto; aparecem quando a pessoa passa dela (rxsync-sistema DEC-497).
+    var abertura = document.querySelector('[data-abertura]');
+    if (abertura && 'IntersectionObserver' in window) {
+      var avista = function (sim) { document.documentElement.classList.toggle('abertura-avista', sim); };
+      avista(abertura.getBoundingClientRect().bottom > 0);
+      new IntersectionObserver(function (e) { avista(e[e.length - 1].isIntersecting); }).observe(abertura);
+    }
     document.body.appendChild(botao);
     // Uma vez por visita, depois de 12 s, um balão curto ao lado do botão; some sozinho em 6 s ou ao tocar.
     var jaViu = false; try { jaViu = sessionStorage.getItem('rx_chat_dica') === '1'; } catch (e) { /* aba privada */ }
-    if (!jaViu) setTimeout(function () {
+    if (!jaViu) setTimeout(function mostrar() {
       if (!botao || document.querySelector('.rxc-aviso') || (window.rxChatMaria && window.rxChatMaria.aberta())) return;
+      if (getComputedStyle(botao).visibility === 'hidden') { setTimeout(mostrar, 3000); return; }   // o botão está escondido: o balão espera por ele
       dica = document.createElement('button'); dica.type = 'button'; dica.className = 'rxc-dica'; dica.textContent = 'Dúvidas? Fale com a gente';
       dica.addEventListener('click', function () { fecharDica(); carregarMaria(true, botao); });
       document.body.appendChild(dica);
