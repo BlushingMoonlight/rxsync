@@ -35,7 +35,7 @@ const IND = { atual: { conversas: 312, agendadas_ia: 74, agendadas_manual: 41, t
   anterior: { conversas: 281, agendadas_ia: 63, agendadas_manual: 44, taxa_agendamento: 22, tempo_resposta_seg: 11, com_lembrete: 90, presenca_confirmada: 73, canceladas: 12, taxa_faltas: 8, fila_entradas: 9, vagas_repostas: 3 },
   serie: SERIE, semana: [1, 22, 26, 24, 21, 19, 3], hora: [0, 0, 0, 0, 0, 0, 0, 2, 9, 14, 12, 8, 4, 6, 11, 13, 10, 7, 5, 6, 8, 4, 2, 1],
   pesquisa: { enviadas: 60, respondidas: 41, media: 9.1, nps: 72, detratores: 2 }, tem_fila: true };
-const CHAMADOS = [{ id: 1, nome_paciente: 'Marta S.', telefone: tel(20), motivo: 'Pediu para falar com uma pessoa', urgente: false, criado_em: em(4, 9, 5) }];
+const CHAMADOS = [{ id: 1, nome_paciente: 'Lia S.', telefone: tel(20), motivo: 'Pediu para falar com uma pessoa', urgente: false, criado_em: em(4, 9, 30) }];
 const PACIENTES = NOMES.map((n, i) => ({ paciente_id: 'PAC-' + String(1040 + i), nome: n, telefone: tel(i), ultima_consulta: em(10 + (i % 20), 10).replace('2026-11', '2026-10'), proxima_consulta: i % 3 ? em(5 + (i % 3), 9) : null, conversou_em: em(3, 12) }));
 const EQUIPE = { ok: true, limite: 3, pessoas: [{ id: 1, email: 'clara@clinica.exemplo', papel: 'dono', situacao: 'ativa' }, { id: 2, email: 'recepcao@clinica.exemplo', papel: 'equipe', situacao: 'ativa', ultimo_acesso: '04/11/2026 08:40' }, { id: 3, email: 'financeiro@clinica.exemplo', papel: 'equipe', situacao: 'ativa', ultimo_acesso: '03/11/2026 17:10' }] };
 const EDITAVEIS = { nome_exibicao: 'Clínica Exemplo', fuso_horario: 'America/Sao_Paulo', assistente_dono_ativa: 'SIM', func_pagamento_link: 'SIM', func_medicos: 'SIM', func_fila: 'SIM',

@@ -8,7 +8,7 @@
 // Nada sai para a internet. Uso (precisa do Playwright): node scripts/site_botoes.mjs   (NAVEGADOR=webkit: o motor do Safari)
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
 let falhas = 0; const ok = (c, m) => { if (!c) falhas++; console.log((c ? '✓ ' : '✗ ') + m); };
-const PAGINAS = ['', 'precos/', 'painel-da-clinica/', 'guias/', 'guias/cfm-whatsapp/', 'privacidade.html'];
+const PAGINAS = ['', 'precos/', 'painel-da-clinica/', 'guias/', 'guias/cfm-whatsapp/', 'privacidade.html', 'contratar.html'];
 const site = await servirSite(), browser = await abrirNavegador();
 const abrir = async (w, h, pg, cookies = 'nao') => {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' });
@@ -23,6 +23,7 @@ const ruins = p => p.evaluate(() => {
   const W = document.documentElement.clientWidth, fora = [];
   for (const e of new Set(document.querySelectorAll(PECAS))) {
     if (!e.getClientRects().length || getComputedStyle(e).visibility === 'hidden' || e.closest('[aria-hidden="true"], .sr, .pular') || !e.textContent.trim()) continue;
+    if (e.closest('details:not([open])') && !e.matches('summary')) continue;   // dentro de um menu ou dobra fechada: conferido depois de abrir
     if (e.matches('summary') && /\?$/.test(e.textContent.trim())) continue;   // a pergunta inteira pode ocupar duas linhas
     const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), rs = [];
     for (let n; (n = w.nextNode());) if (n.nodeValue.trim() && !n.parentElement.closest('.sr')) { const g = document.createRange(); g.selectNodeContents(n); rs.push(...g.getClientRects()); }
@@ -47,7 +48,7 @@ for (const w of [344, 384, 820]) for (const pg of PAGINAS) {
     await p.locator('#mtSug button').first().click(); await p.locator('#mtContato').waitFor(); r.push(...await ruins(p));
     await p.locator('#mtRecusar').click(); r.push(...await ruins(p));
   }
-  if (w < 700) { await p.evaluate(() => scrollTo(0, 0)); await p.locator(pg ? '.menu-m > summary' : '#mobile-menu-btn').click().catch(() => {}); r.push(...await ruins(p)); }
+  if (w < 700 && pg !== 'contratar.html') { await p.evaluate(() => scrollTo(0, 0)); await p.locator(pg ? '.menu-m > summary' : '#mobile-menu-btn').click().catch(() => {}); r.push(...await ruins(p)); }
   r = [...new Set(r)];
   ok(!r.length, 'todo botão, aba e etiqueta numa linha, sem corte: ' + L + (r.length ? '\n    ' + r.join('\n    ') : ''));
   await ctx.close();

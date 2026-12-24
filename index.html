@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pIhKf9GyaB0iLZk/OfPl+xIxsFoZoyHtUHiTXTUfv9k=' 'self' https://*.googletagmanager.com; style-src 'sha256-qOmzSzcumhAVXW1CvpWG/cEAHr3+tS9X//l4OaD48H4=' 'self'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7JWF1QaV1KMrtxoUgjVDsXAPXhBxG2yueuUGbwIm+/4=' 'self' https://*.googletagmanager.com; style-src 'sha256-PcsEHzrGtAJFOT3vEMXaI7oViYb2jORe0Ob1SGKOQmg=' 'self'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="only light">
     <meta name="theme-color" content="#FFFFFF">
@@ -84,6 +84,7 @@ div.menu-m { display: none; border-top: 1px solid var(--borda); background: var(
 div.menu-m.aberto { display: block; }
 .menu-m-lista { position: absolute; left: 0; right: 0; top: var(--header-h); z-index: 10; padding: 8px 16px 20px; max-height: calc(100dvh - var(--header-h)); box-sizing: border-box; overflow-y: auto; background: var(--fundo); border-top: 1px solid var(--borda); border-bottom: 1px solid var(--borda); }
 .menu-m a.item, .menu-m-lista a { display: block; padding: 12px 4px; font-size: var(--t-bloco); line-height: 1.5; font-weight: 500; color: var(--texto); text-decoration: none; border-bottom: 1px solid var(--borda); }
+.menu-m button[data-chat-menu] { display: block; width: 100%; padding: 12px 4px; font: inherit; font-size: var(--t-bloco); line-height: 1.5; font-weight: 500; text-align: left; color: var(--texto); background: none; border: 0; border-bottom: 1px solid var(--borda); cursor: pointer; }
 .menu-m .acoes { display: grid; gap: 10px; margin-top: 16px; }
 @media (min-width: 640px) { .topo .wrap, .topo-faixa, .rodape-faixa { padding: 0 32px; } }
 @media (min-width: 1024px) { .nav { display: flex; } .link-entrar { display: inline-flex; } .btn-menu, .menu-m, div.menu-m.aberto { display: none; } }
@@ -483,7 +484,9 @@ input[type=range] { display: block; width: 100%; height: 32px; margin: 2px 0 0; 
 .campo input, .campo select { width: 100%; min-height: 48px; padding: 10px 14px; border-radius: var(--r-botao); border: 1px solid var(--borda-campo); background: var(--superficie); font: inherit; color: var(--texto); }
 .campo input:focus, .campo select:focus { outline: none; border-color: var(--primaria); box-shadow: 0 0 0 3px var(--primaria-suave); }
 .campo select { appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234A545A' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 18px; padding-right: 44px; }
-.campos .caixa-wa { order: 5; margin-top: 4px; }
+.mais > summary { min-height: 44px; }
+.mais-campos { display: grid; gap: 14px; padding: 4px 0 10px; }
+.ciclo-nota { min-width: 216px; }
 .erro-form { margin-top: 14px; padding: 12px 14px; border-radius: var(--r-botao); background: var(--perigo-fundo); color: var(--perigo-texto); font-size: var(--t-2); }
 .erro-form.hidden { display: none; }
 .privac { margin-top: 12px; font-size: var(--t-peq); line-height: var(--l-peq); color: var(--texto-2); }
@@ -495,7 +498,8 @@ input[type=range] { display: block; width: 100%; height: 32px; margin: 2px 0 0; 
 @media (min-width: 640px) {
   .form-card { padding: 32px; }
   .campos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  .campos .caixa-wa { grid-column: 1 / -1; }
+  .campos .caixa-wa, .campos .mais { grid-column: 1 / -1; }
+  .mais-campos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 }
 @media (min-width: 1024px) { .final-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: 88px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
@@ -856,6 +860,7 @@ input[type=range] { display: block; width: 100%; height: 32px; margin: 2px 0 0; 
     <a class="item" href="#planos">Preços</a>
     <a class="item" href="#duvidas">Dúvidas</a>
     <a class="item" href="/guias/" data-guias>Guias</a>
+    <button type="button" class="item" data-chat-menu>Falar no chat</button>
     <div class="acoes">
       <a href="/contratar.html" class="btn btn-prim" data-teste="gestao" data-origem="menu_mobile">Começar grátis</a>
       <a href="/painel/" class="btn btn-sec">Entrar no painel</a>
@@ -978,7 +983,7 @@ input[type=range] { display: block; width: 100%; height: 32px; margin: 2px 0 0; 
       <article class="momento">
         <div class="momento-txt"><h3>Lembra e confirma</h3><p>O lembrete sai no horário que você escolher.</p></div>
         <div class="falas" role="img" aria-label="Exemplo de conversa: na véspera, a assistente virtual da clínica lembra o paciente da consulta das 14:00, ele responde que confirma e ela agradece."><p class="falas-dia">Na véspera, 14:00</p>
-          <div class="b b-in">Olá, Rafael! Aqui é a assistente virtual de Clínica Bem Estar. Passando para lembrar da sua consulta amanhã, às 14:00. Você consegue comparecer? Se sim, é só responder <strong>confirmo</strong>.</div>
+          <div class="b b-in">Olá, Rafael! Aqui é a assistente virtual de Vila Modelo Odontologia. Passando para lembrar da sua consulta amanhã, às 14:00. Você consegue comparecer? Se sim, é só responder <strong>confirmo</strong>.</div>
           <div class="b b-out">Confirmo</div>
           <div class="b b-in">Obrigada por confirmar, Rafael!</div></div>
       </article>
@@ -1175,7 +1180,7 @@ input[type=range] { display: block; width: 100%; height: 32px; margin: 2px 0 0; 
           <button type="button" data-ciclo="mensal" aria-pressed="true">Mensal</button>
           <button type="button" data-ciclo="anual" aria-pressed="false">Anual</button>
         </div>
-        <p class="ciclo-nota">Até 2 meses grátis no anual</p>
+        <p class="ciclo-nota" data-mensal="Até 2 meses grátis no anual" data-anual="Contrato de 12 meses">Até 2 meses grátis no anual</p>
       </div>
     </div>
 
@@ -1184,7 +1189,7 @@ input[type=range] { display: block; width: 100%; height: 32px; margin: 2px 0 0; 
         <h3>Essencial</h3>
         <p class="para">Para quem quer parar de perder pacientes no WhatsApp.</p>
         <div class="preco"><span class="moeda">R$</span><span class="val" data-mensal="299" data-anual="269,10">299</span><span class="per">/mês</span></div>
-        <p class="preco-sub" data-mensal="Sem fidelidade" data-anual="12x, ou R$&nbsp;2.990 à vista. Contrato de 12 meses.">Sem fidelidade</p>
+        <p class="preco-sub" data-mensal="Sem fidelidade" data-anual="12x ou R$&nbsp;2.990 à vista">Sem fidelidade</p>
         <button type="button" class="btn btn-sec btn-full" data-contratar="essencial" data-rotulo="Essencial">Começar grátis</button>
         <details class="dobra dobra-p"><summary>O que inclui</summary>
         <ul class="inc">
@@ -1205,7 +1210,7 @@ input[type=range] { display: block; width: 100%; height: 32px; margin: 2px 0 0; 
         <h3>Gestão <span class="tag">Recomendado</span></h3>
         <p class="para">Para encher a agenda e gastar menos tempo com gestão.</p>
         <div class="preco"><span class="moeda">R$</span><span class="val" data-mensal="599" data-anual="539,10">599</span><span class="per">/mês</span></div>
-        <p class="preco-sub" data-mensal="Sem fidelidade" data-anual="12x, ou R$&nbsp;5.990 à vista. Contrato de 12 meses.">Sem fidelidade</p>
+        <p class="preco-sub" data-mensal="Sem fidelidade" data-anual="12x ou R$&nbsp;5.990 à vista">Sem fidelidade</p>
         <button type="button" class="btn btn-prim btn-full" data-contratar="gestao" data-rotulo="Gestão">Começar grátis</button>
         <details class="dobra dobra-p"><summary>O que inclui</summary>
         <ul class="inc">
@@ -1425,13 +1430,14 @@ input[type=range] { display: block; width: 100%; height: 32px; margin: 2px 0 0; 
     <form id="formDemo" class="form-card" novalidate>
       <input type="text" id="empresa_site" name="empresa_site" tabindex="-1" autocomplete="off" aria-hidden="true" class="isca">
       <h3>Prefere ver antes?</h3>
-      <p class="sub">Nossa equipe chama você no WhatsApp para marcar uma demonstração.</p>
+      <p class="sub">Nossa equipe chama você no WhatsApp.</p>
       <div class="campos">
         <div class="campo"><label for="nome">Seu nome</label><input type="text" id="nome" name="nome" required autocomplete="name" placeholder="Ex.: Dra. Ana Souza"></div>
         <div class="campo"><label for="clinica">Nome da clínica</label><input type="text" id="clinica" name="clinica" required autocomplete="organization" placeholder="Ex.: Clínica Bem Estar"></div>
         <div class="campo"><label for="email">E-mail</label><input type="email" id="email" name="email" required autocomplete="email" inputmode="email" placeholder="voce@suaclinica.com.br"></div>
         <div class="campo"><label for="telefone">WhatsApp</label><input type="tel" id="telefone" name="telefone" required autocomplete="tel" inputmode="tel" placeholder="(48) 99999-9999"></div>
         <label class="caixa-wa"><input type="checkbox" id="aceite_whatsapp" name="aceite_whatsapp"><span>Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pela assistente virtual dela. <span class="opc">(opcional)</span></span></label>
+        <details class="dobra dobra-p mais" id="maisDetalhes"><summary>Mais detalhes</summary><div class="mais-campos">
         <div class="campo"><label for="software">Sistema de agenda <span class="opc">(opcional)</span></label>
           <select id="software" name="software_gestao">
             <option value="" selected>Selecione</option>
@@ -1452,6 +1458,7 @@ input[type=range] { display: block; width: 100%; height: 32px; margin: 2px 0 0; 
             <option value="Gestão">Gestão</option>
             <option value="Enterprise">Enterprise</option>
           </select></div>
+        </div></details>
       </div>
       <p id="erroFormDemo" class="erro-form hidden" role="alert"></p>
       <button type="submit" id="btnFormDemo" class="btn btn-sec btn-full">Pedir demonstração</button>
@@ -1559,7 +1566,7 @@ input[type=range] { display: block; width: 100%; height: 32px; margin: 2px 0 0; 
         document.querySelectorAll('[data-ciclo]').forEach(function (b) {
             b.setAttribute('aria-pressed', b.dataset.ciclo === cicloAtual ? 'true' : 'false');
         });
-        document.querySelectorAll('.plano [data-mensal]').forEach(function (el) {
+        document.querySelectorAll('#planos [data-mensal]').forEach(function (el) {
             el.textContent = el.getAttribute('data-' + cicloAtual);
         });
         evento('trocar_ciclo', { 'ciclo': cicloAtual });
@@ -1571,7 +1578,7 @@ input[type=range] { display: block; width: 100%; height: 32px; margin: 2px 0 0; 
             var planSelect = document.getElementById('plano');
             if (planSelect) {
                 for (var i = 0; i < planSelect.options.length; i++) {
-                    if (planSelect.options[i].value === planName) { planSelect.selectedIndex = i; break; }
+                    if (planSelect.options[i].value === planName) { planSelect.selectedIndex = i; document.getElementById('maisDetalhes').open = true; break; }
                 }
             }
         }
@@ -1657,7 +1664,7 @@ input[type=range] { display: block; width: 100%; height: 32px; margin: 2px 0 0; 
             btn.setAttribute('aria-expanded', aberto);
             btn.setAttribute('aria-label', aberto ? 'Fechar menu' : 'Abrir menu');
         });
-        menu.querySelectorAll('a').forEach(function (el) { el.addEventListener('click', fechar); });
+        menu.querySelectorAll('a, button').forEach(function (el) { el.addEventListener('click', fechar); });
         window.addEventListener('resize', function () { if (window.innerWidth >= 1024) fechar(); });
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fechar(); });
     })();

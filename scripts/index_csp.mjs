@@ -28,6 +28,10 @@ const INICIO = site.base + '/';
 // 1 e 2. A regra e o aviso de cookies
 let { ctx, page, erros, chamadas } = await contextoCsp(browser, { responder, viewport: { width: 390, height: 844 } });
 await page.goto(INICIO);
+await page.locator('.rxc-chat').waitFor({ state: 'attached' });
+await page.waitForTimeout(400);
+ok(await page.locator('.rxc-aviso').count() === 0 && !(await page.evaluate(() => window.__gaCarregou)), 'no celular, o aviso não cobre a primeira tela, e nada é medido');
+await page.evaluate(() => scrollTo({ top: 600, behavior: 'instant' }));
 await page.locator('.rxc-aviso').waitFor();
 const regra = await regraDa(page);
 ok(/default-src 'none'/.test(regra) && !/script-src[^;]*unsafe/.test(regra) && await provarBloqueio(page), 'a regra está na página (scripts presos à lista) e bloqueia de verdade');

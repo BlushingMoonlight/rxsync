@@ -25,7 +25,8 @@ const COMPUTADOR = [1280, 860], INICIAL = [1280, 800], CELULAR = [390, 744];   /
 // Cada foto: a tela, o tamanho da janela, a hora, o que fazer antes e os arquivos que saem dela ([nome, largura] ou, no
 // recorte, [nome, largura, [x, y, largura, altura]], em pontos da foto, que tem o dobro da janela).
 const FOTOS = [
-  { nome: 'hoje', rota: 'hoje', tela: INICIAL, sai: [['hoje-pc', 1840]] },
+  { nome: 'hoje', rota: 'hoje', tela: [1180, 738],   // nesta largura, os três números de 30 dias ficam um embaixo do outro, sem espaço vazio
+    sai: [['hoje-pc', 1840]] },
   { nome: 'agenda', rota: 'agenda', tela: INICIAL, sai: [['agenda-pc', 1840]] },
   { nome: 'pacientes', rota: 'pacientes', tela: INICIAL, sai: [['pacientes-pc', 1840]] },
   { nome: 'resultados', rota: 'resultados', tela: INICIAL, antes: descer(215), sai: [['resultados-pc', 1840]] },
@@ -68,7 +69,7 @@ for (const foto of FOTOS) {
     const cel = innerWidth < 700, fixo = e => { for (let x = e; x && x !== document.body; x = x.parentElement) if (/fixed|sticky/.test(getComputedStyle(x).position)) return x; return null; };
     let limite = innerHeight;
     if (cel) for (const e of document.querySelectorAll('nav, button, a')) { const f = fixo(e); if (!f) continue; const c = f.getBoundingClientRect(); if (c.bottom >= innerHeight - 1 && c.height < 100 && c.width > innerWidth * 0.9) limite = Math.min(limite, c.top); else if (c.top > innerHeight / 2) f.style.visibility = 'hidden'; }
-    const visitar = e => { for (const x of e.children) { const c = x.getBoundingClientRect(); if (fixo(x) === x && c.top > 0 || !c.height || c.top >= limite || c.bottom <= limite + 1) continue; if (c.height < 200 && c.top > 100) x.style.visibility = 'hidden'; else visitar(x); } };
+    const visitar = e => { for (const x of e.children) { const c = x.getBoundingClientRect(); if (fixo(x) === x && c.top > 0 || !c.height || c.top >= limite || c.bottom <= limite + 1) continue; if (c.top > limite - 70 || c.height < 200 && c.top > 100) x.style.visibility = 'hidden'; else visitar(x); } };
     visitar(document.body);
   });
   const png = await p.screenshot({ type: 'png' });

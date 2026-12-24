@@ -69,7 +69,7 @@ ok(!/Nada pendente agora|Nenhuma consulta hoje/.test(txt), 'Hoje: a falha não v
 await t.foto('hoje-falha');
 t.est.falham = [];
 await t.p.locator('#hojeAtencao').getByRole('button', { name: 'Tentar de novo' }).click();
-await t.p.locator('#hojeAtencao').getByText('Marta S.').first().waitFor(); await t.p.locator('#hojeLinha .linha').first().waitFor();
+await t.p.locator('#hojeAtencao').getByText('Lia S.').first().waitFor(); await t.p.locator('#hojeLinha .linha').first().waitFor();
 ok(!(await t.p.locator('#hojeCorpo').getByText('Não deu para carregar').count()), 'Hoje: "Tentar de novo" traz os pedidos e as consultas');
 await t.fechar();
 t = await abrir(['agenda_chamados']);

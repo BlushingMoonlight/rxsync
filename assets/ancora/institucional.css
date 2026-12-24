@@ -53,6 +53,7 @@ div.menu-m { display: none; border-top: 1px solid var(--borda); background: var(
 div.menu-m.aberto { display: block; }
 .menu-m-lista { position: absolute; left: 0; right: 0; top: var(--header-h); z-index: 10; padding: 8px 16px 20px; max-height: calc(100dvh - var(--header-h)); box-sizing: border-box; overflow-y: auto; background: var(--fundo); border-top: 1px solid var(--borda); border-bottom: 1px solid var(--borda); }
 .menu-m a.item, .menu-m-lista a { display: block; padding: 12px 4px; font-size: var(--t-bloco); line-height: 1.5; font-weight: 500; color: var(--texto); text-decoration: none; border-bottom: 1px solid var(--borda); }
+.menu-m button[data-chat-menu] { display: block; width: 100%; padding: 12px 4px; font: inherit; font-size: var(--t-bloco); line-height: 1.5; font-weight: 500; text-align: left; color: var(--texto); background: none; border: 0; border-bottom: 1px solid var(--borda); cursor: pointer; }
 .menu-m .acoes { display: grid; gap: 10px; margin-top: 16px; }
 @media (min-width: 640px) { .topo .wrap, .topo-faixa, .rodape-faixa { padding: 0 32px; } }
 @media (min-width: 1024px) { .nav { display: flex; } .link-entrar { display: inline-flex; } .btn-menu, .menu-m, div.menu-m.aberto { display: none; } }

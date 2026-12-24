@@ -58,6 +58,12 @@ const qualCortado = page => page.evaluate(() => { const j = document.querySelect
 // Na página inicial e na do painel, o botão do chat fica escondido com a abertura ([data-abertura]) na tela (DEC-497) e com o
 // teste ao vivo na tela: desce até o fim da página e toca.
 const tocarChat = async page => {
+  if (page.viewportSize().width < 700) {   // no celular: "Falar no chat", no menu do topo ou no fim do contratar
+    const menu = page.locator('#mobile-menu-btn, .menu-m > summary');
+    if (await menu.count()) await menu.click();
+    await page.locator('[data-chat-menu]').click();
+    return;
+  }
   if (await page.locator('[data-abertura]').count()) await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
   await page.locator('.rxc-chat').click();
 };
@@ -82,7 +88,7 @@ for (const caminho of PAGINAS) for (const w of LARGURAS) {
   const prob = [!(await largo(page, larguraAntes)) && 'a janela faz rolar para o lado', !(await letrasOk(page)) && 'letra abaixo de 12 px', (await cortado(page)) && 'cortado: ' + await qualCortado(page)].filter(Boolean).join('; ');
   ok(!prob, `${nome}: sem rolar para o lado, sem texto cortado, nada abaixo de 12 px${prob ? ' (' + prob + ')' : ''}`);
   await page.keyboard.press('Escape');
-  ok(await page.locator('.rxm-janela').isHidden() && await page.evaluate(() => document.activeElement && document.activeElement.classList.contains('rxc-chat')), `${nome}: "Esc" fecha e o foco volta ao botão`);
+  ok(await page.locator('.rxm-janela').isHidden() && await page.evaluate(() => document.activeElement && document.activeElement.matches('.rxc-chat, [data-chat-menu], #mobile-menu-btn, .menu-m > summary')), `${nome}: "Esc" fecha e o foco volta ao botão`);
   ok(await page.evaluate(() => !document.querySelector('[inert]')), `${nome}: ao fechar, nada fica inerte`);
   await semBloqueio(page, nome);
   await ctx.close();

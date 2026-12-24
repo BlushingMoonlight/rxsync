@@ -202,7 +202,7 @@ const linksSite = ctx => ({ MENU_GUIAS: ctx.temPublicado ? '<a href="/guias/">Gu
 
 function pagina(ctx, v) {
   const html = preencher(ctx.molde.pagina, { ...v, DADOS_ESTRUTURADOS: `<script type="application/ld+json">${JSON.stringify(v.DADOS).replace(/</g, '\\u003c')}</script>`,
-    ...linksSite(ctx), ORIGEM_TOPO: 'topo', RODAPE_COOKIES: '', CSP: '{{CSP}}' });
+    ...linksSite(ctx), ORIGEM_TOPO: 'topo', RODAPE_COOKIES: '', MENU_CHAT: '', CSP: '{{CSP}}' });
   return html.replace("default-src 'none'; {{CSP}}", () => cspPagina(html, PAGINA_GUIA));
 }
 function paginaGuias(ctx) {
@@ -255,12 +255,13 @@ export const PAGINAS_SITE = { [PAGINA_PAINEL]: 'painel_pagina_menu', [PAGINA_PRE
 export const DOCUMENTOS = ['privacidade.html'];
 const semMarcas = s => s.replace(/ data-origem="[^"]*"/g, '').replace(/<h2 class="sr">([^<]*)<\/h2>/g, '<p class="sr">$1</p>');
 export function topoRodapeDocumento(ctx = contexto()) {
-  const v = { ...linksSite(ctx), ORIGEM_TOPO: '', RODAPE_COOKIES: '' };
+  const v = { ...linksSite(ctx), ORIGEM_TOPO: '', RODAPE_COOKIES: '', MENU_CHAT: '' };
   return { topo: semMarcas(preencher(trechoDoMolde(ctx.molde.pagina, '<a href="#conteudo" class="pular">', '</header>'), v)), rodape: semMarcas(preencher(trechoDoMolde(ctx.molde.pagina, '<footer class="rodape">', '</footer>'), v)) };
 }
 const trechoDoMolde = (molde, ini, fim) => { const a = molde.indexOf(ini), b = molde.indexOf(fim, a); if (a < 0 || b < 0) throw new Error(`molde: não achei ${ini}`); return molde.slice(a, b + fim.length); };
 export function topoRodapeCom(html, ctx, arq = PAGINA_PAINEL) {
   const v = { ...linksSite(ctx), ORIGEM_TOPO: PAGINAS_SITE[arq],
+    MENU_CHAT: '<button type="button" data-chat-menu>Falar no chat</button>',   // o chat só existe onde o consentimento.js roda: Preços e a página do painel
     RODAPE_COOKIES: '<button type="button" class="link-rodape" data-cookies>Preferências de cookies</button>' };
   const molde = ctx.molde.pagina, doc = DOCUMENTOS.includes(arq) ? topoRodapeDocumento(ctx) : null;
   const topo = doc ? doc.topo : preencher(trechoDoMolde(molde, '<a href="#conteudo" class="pular">', '</header>'), v);

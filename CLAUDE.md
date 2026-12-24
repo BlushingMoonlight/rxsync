@@ -111,6 +111,8 @@ navegador, celular 390 e iPad 820 e 1024 px sem rolar para o lado, contraste de 
   um sistema só (principal, secundário e link, a mesma altura e o mesmo canto); a página inicial tem até 11.000 px no
   celular e 8.000 px no computador, com cada tela do produto uma vez só. O que é detalhe vai numa dobra (`<details>`), com
   o texto na página. O `scripts/site_botoes.mjs` confere.
+- No celular (abaixo de 700 px), nada flutua em cima da página: o chat abre pelo "Falar no chat" (no menu do topo; no
+  contratar, no fim da página) e pelo "Pergunte no chat" das Perguntas; o aviso de cookies espera a pessoa descer.
 - Testes: `node scripts/testes_tela.mjs` (todos, no Chrome; `NAVEGADOR=webkit` roda no motor do Safari). O
   `verificar_site.mjs` confere também a CSP de cada página (`scripts/csp.mjs`), o limite de 400 KB do painel e as
   regras da P12.

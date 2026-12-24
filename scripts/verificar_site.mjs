@@ -573,7 +573,7 @@ if (avisosTermos) console.log(`⚠️ ${avisosTermos} citação(ões) de Termos 
     } catch (e) { erro(`precos/index.html: dados estruturados inválidos (${e.message})`); }
     const ix = fs.readFileSync('index.html', 'utf8'), rod = ix.slice(ix.indexOf('<footer'));
     if (!/<a href="\/precos\/">Planos e preços<\/a>/.test(rod)) erro('index.html: falta o link "Planos e preços" para /precos/ no rodapé');
-    // Uma chamada só (método de produto): todos os botões da página levam ao mesmo "Começar 7 dias grátis".
+    // Uma chamada só (método de produto): todos os botões da página levam ao mesmo "Começar grátis".
     const destinos = new Set([...pg.matchAll(/<a [^>]*data-origem="[^"]*"[^>]*>/g)].map(m => (m[0].match(/href="([^"]*)"/) || [])[1]));
     if (destinos.size !== 1) erro(`precos/index.html: uma chamada só; os botões levam a ${[...destinos].join(', ')}`);
   }
