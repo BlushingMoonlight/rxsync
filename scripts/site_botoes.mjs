@@ -19,10 +19,11 @@ const abrir = async (w, h, pg, cookies = 'nao') => {
 };
 // As peças que não podem quebrar: o texto numa linha só, dentro da peça, da tela e de quem a corta.
 const ruins = p => p.evaluate(() => {
-  const PECAS = 'a.btn, button:not([data-faq]), [role="tab"], .btn, .tag, .link, .mt-selo, .dia-ok, .topo-cta, .rodape a, summary, .campo label';
+  const PECAS = 'a.btn, button:not([data-faq]), [role="tab"], .btn, .tag, .link, .mt-selo, .dia-ok, .topo-cta, .rodape a, summary, .campo label, thead th';
   const W = document.documentElement.clientWidth, fora = [];
   for (const e of new Set(document.querySelectorAll(PECAS))) {
     if (!e.getClientRects().length || getComputedStyle(e).visibility === 'hidden' || e.closest('[aria-hidden="true"], .sr, .pular') || !e.textContent.trim()) continue;
+    if (e.matches('th') && e.closest('.doc')) continue;   // as tabelas dos documentos rolam dentro delas
     if (e.closest('details:not([open])') && !e.matches('summary')) continue;   // dentro de um menu ou dobra fechada: conferido depois de abrir
     if (e.matches('summary') && /\?$/.test(e.textContent.trim())) continue;   // a pergunta inteira pode ocupar duas linhas
     const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), rs = [];

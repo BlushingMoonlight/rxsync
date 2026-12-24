@@ -58,7 +58,7 @@ const qualCortado = page => page.evaluate(() => { const j = document.querySelect
 // Na página inicial e na do painel, o botão do chat fica escondido com a abertura ([data-abertura]) na tela (DEC-497) e com o
 // teste ao vivo na tela: desce até o fim da página e toca.
 const tocarChat = async page => {
-  if (page.viewportSize().width < 700) {   // no celular: "Falar no chat", no menu do topo ou no fim do contratar
+  if (page.viewportSize().width < 1024) {   // no celular e no iPad em pé: "Falar no chat", no menu do topo ou no fim do contratar
     const menu = page.locator('#mobile-menu-btn, .menu-m > summary');
     if (await menu.count()) await menu.click();
     await page.locator('[data-chat-menu]').click();

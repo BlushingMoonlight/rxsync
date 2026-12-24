@@ -8,20 +8,26 @@
 // É uma ferramenta, não um teste (fica na lista FERRAMENTAS do testes_tela.mjs).
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url';
 import { abrirNavegador, servirSite } from './central_simulado.mjs';
-import { N8N, AGORA, responder, mascarar } from './painel_prints.mjs';
+import { N8N, AGORA, responder, mascarar, limparBorda } from './painel_prints.mjs';
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SAIDA = path.join(RAIZ, 'assets', 'painel-da-clinica');
 const bemEstar = r => JSON.parse(JSON.stringify(r).replaceAll('Dra. Clara', 'Dra. Ana').replaceAll('Clínica Exemplo', 'Clínica Bem Estar').replaceAll('clara@clinica', 'ana@clinica'));
 
 function dados(caminho, b, foto) {
   const r = foto.exemplo ? responder(caminho, b) : bemEstar(responder(caminho, b));
+  // a consulta que a assistente marca na conversa da abertura: Juliana M., quinta, às 9h30, com a Dra. Ana
+  if (!foto.exemplo && b.acao === 'agenda_listar' && Array.isArray(r.data) && r.data.length) {
+    r.data = r.data.filter(c => !(c.inicio.startsWith('2026-11-05') && ['12', '13'].includes(c.inicio.slice(11, 13))));
+    r.data.push({ id: 900, nome_paciente: 'Juliana M.', telefone_paciente: '48900000000', servico: 'Consulta', inicio: '2026-11-05T12:30:00.000Z', fim: '2026-11-05T13:20:00.000Z', status: 'agendado', visto: true, criado_por: 'ia', presenca: null, medico_id: 1, pago_em: null });
+  }
   if (b.acao === 'indicadores') delete r.data.pesquisa;
   if (b.acao === 'abrir') r.editaveis = { ...r.editaveis, func_lembretes: 'SIM', lembrete_horarios: '24,2' };   // o site vende o lembrete: a foto o mostra ligado
   return r;
 }
 const verDia = async p => { const v = p.locator('#calVisao'); if (await v.count()) { await v.selectOption('dia'); await p.waitForTimeout(600); } };
+const verQuinta = async p => { await verDia(p); await p.locator('#calProx').click(); await p.waitForTimeout(600); };
 const descer = px => async p => { await p.waitForTimeout(1500); await p.evaluate(y => { scrollTo(0, y); document.querySelectorAll('main, #app, .conteudo').forEach(e => { e.scrollTop = y; }); }, px); await p.waitForTimeout(2000); };
-const COMPUTADOR = [1280, 860], INICIAL = [1280, 800], CELULAR = [390, 744];   // as da inicial são mais baixas: a tela inteira cabe na seção, sem corte
+const COMPUTADOR = [1280, 860], INICIAL = [1280, 800], CELULAR = [390, 740];   // as da inicial são mais baixas: a tela inteira cabe na seção, sem corte
 // Cada foto: a tela, o tamanho da janela, a hora, o que fazer antes e os arquivos que saem dela ([nome, largura] ou, no
 // recorte, [nome, largura, [x, y, largura, altura]], em pontos da foto, que tem o dobro da janela).
 const FOTOS = [
@@ -30,13 +36,13 @@ const FOTOS = [
   { nome: 'agenda', rota: 'agenda', tela: INICIAL, sai: [['agenda-pc', 1840]] },
   { nome: 'pacientes', rota: 'pacientes', tela: INICIAL, sai: [['pacientes-pc', 1840]] },
   { nome: 'resultados', rota: 'resultados', tela: INICIAL, antes: descer(215), sai: [['resultados-pc', 1840]] },
-  { nome: 'c-hoje', rota: 'hoje', tela: CELULAR, sai: [['hoje-cel', 780]] },
-  { nome: 'c-agenda', rota: 'agenda', tela: CELULAR, antes: verDia, sai: [['agenda-cel', 780]] },
+  { nome: 'c-hoje', rota: 'hoje', tela: [390, 670], sai: [['hoje-cel', 780]] },
+  { nome: 'c-agenda', rota: 'agenda', tela: CELULAR, antes: verQuinta, sai: [['agenda-cel', 780]] },
   { nome: 'c-pacientes', rota: 'pacientes', tela: CELULAR, sai: [['pacientes-cel', 780]] },
   { nome: 'c-resultados', rota: 'resultados', tela: CELULAR, sai: [['resultados-cel', 780]] },
   // a página do painel (/painel-da-clinica/): as mesmas telas, na "Clínica Exemplo"
   ...[['hoje', 'hoje'], ['agenda', 'agenda'], ['valores', 'assistente/valores'], ['resultados', 'resultados', descer(170)], ['pacientes', 'pacientes'], ['equipe', 'conta/equipe'], ['receber', 'agenda/horarios/pagamento']]
-    .map(([n, rota, antes]) => ({ nome: 'g-' + n, rota, tela: COMPUTADOR, antes, exemplo: true, sai: [[n + '-grande', 1840]] }))
+    .map(([n, rota, antes]) => ({ nome: 'g-' + n, rota, tela: n === 'hoje' ? [1180, 793] : COMPUTADOR, antes, exemplo: true, sai: [[n + '-grande', 1840]] }))
 ];
 
 const so = process.argv[2] ? process.argv[2].split(',') : null, resumoArq = path.join(SAIDA, 'site-prints.json');
@@ -61,17 +67,7 @@ for (const foto of FOTOS) {
   await p.goto(site.base + '/painel/#' + foto.rota); await p.locator('#app').waitFor({ state: 'visible' }); await p.waitForTimeout(1200);
   if (foto.antes) await foto.antes(p);
   await p.evaluate(mascarar);
-  // o balão do assistente de gestão fica fora da foto: ele cobriria a tela
-  await p.evaluate(() => document.querySelectorAll('button, a').forEach(e => { const c = e.getBoundingClientRect(); if (getComputedStyle(e).position === 'fixed' && (c.width < 80 && c.top > 600 || /Assistente de gestão/.test(e.textContent))) e.style.visibility = 'hidden'; }));
-  // na inicial, nada cortado no meio: a linha ou o cartão que passaria da borda de baixo (ou da barra do celular) sai da foto, e o
-  // botão flutuante do celular também, que cobriria a lista
-  if (!foto.exemplo) await p.evaluate(() => {
-    const cel = innerWidth < 700, fixo = e => { for (let x = e; x && x !== document.body; x = x.parentElement) if (/fixed|sticky/.test(getComputedStyle(x).position)) return x; return null; };
-    let limite = innerHeight;
-    if (cel) for (const e of document.querySelectorAll('nav, button, a')) { const f = fixo(e); if (!f) continue; const c = f.getBoundingClientRect(); if (c.bottom >= innerHeight - 1 && c.height < 100 && c.width > innerWidth * 0.9) limite = Math.min(limite, c.top); else if (c.top > innerHeight / 2) f.style.visibility = 'hidden'; }
-    const visitar = e => { for (const x of e.children) { const c = x.getBoundingClientRect(); if (fixo(x) === x && c.top > 0 || !c.height || c.top >= limite || c.bottom <= limite + 1) continue; if (c.top > limite - 70 || c.height < 200 && c.top > 100) x.style.visibility = 'hidden'; else visitar(x); } };
-    visitar(document.body);
-  });
+  await p.evaluate(limparBorda);
   const png = await p.screenshot({ type: 'png' });
   for (const [nome, largura, corte] of foto.sai) {
     const [w, h, b64] = await p.evaluate(async ([b64, largura, corte]) => {

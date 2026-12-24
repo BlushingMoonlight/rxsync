@@ -16,10 +16,10 @@
 .rxc-ponto{position:absolute;top:6px;right:6px;width:12px;height:12px;border-radius:50%;background:var(--ok-texto);border:2px solid var(--superficie)}
 .rxc-dica{position:fixed;right:88px;bottom:26px;z-index:45;max-width:calc(100vw - 120px);min-height:var(--alvo);padding:0 var(--e-3);border-radius:var(--r-cartao);border:1px solid var(--borda);background:var(--superficie);color:var(--texto);font-family:var(--fonte);font-size:var(--t-2);line-height:var(--l-2);font-weight:500;cursor:pointer;margin-bottom:env(safe-area-inset-bottom)}
 .rxc-aviso button:focus-visible,.rxc-chat:focus-visible,.rxc-dica:focus-visible,.rxc-aviso a:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
-/* no celular, o botão flutuante sai: ele cobriria botão, campo e texto. O chat abre pelo "Falar no chat" (o menu do topo; no
-   contratar, o fim da página) e pelo "Pergunte no chat" das Perguntas */
+/* no celular e no iPad em pé, o botão flutuante sai: ele cobriria botão, campo, texto e a seta das dobras. O chat abre pelo
+   "Falar no chat" (o menu do topo; no contratar, o fim da página) e pelo "Pergunte no chat" das Perguntas */
+@media (max-width:1023px){ .rxc-chat,.rxc-dica{display:none} }
 @media (max-width:699px){
-  .rxc-chat,.rxc-dica{display:none}
   .rxc-aviso{left:12px;width:calc(100vw - 24px);bottom:calc(12px + env(safe-area-inset-bottom));padding:10px 12px 12px}
   .rxc-acoes{margin-top:8px}
   body:has(.rxc-aviso){padding-bottom:104px}

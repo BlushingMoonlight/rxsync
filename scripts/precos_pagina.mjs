@@ -42,8 +42,8 @@ for (const w of [390, 820, 1024]) {
   ok(precos.implantacao === P.implantacao, `a Implantação completa na tela é a oficial (${precos.implantacao})`);
   ok((await p.title()).includes(`R$ ${P.essencial.mensal}/mês`), 'a <title> diz o preço de entrada oficial');
   const botoes = await p.evaluate(() => [...document.querySelectorAll('a[data-origem]')].map(a => [a.dataset.origem, a.getAttribute('href'), a.textContent.trim()]));
-  ok(botoes.length === 3 && botoes.every(([, h]) => h === '/contratar.html') && botoes.map(b => b[0]).join() === 'precos_pagina_menu,precos_pagina_topo,precos_pagina_final',
-    'uma chamada só: os botões levam ao contratar sem a origem no endereço (precos_pagina_menu, precos_pagina_topo e precos_pagina_final)');
+  ok(botoes.length === 5 && botoes.every(([, h]) => h === '/contratar.html') && botoes.map(b => b[0]).join() === 'precos_pagina_menu,precos_pagina_topo,precos_pagina_essencial,precos_pagina_gestao,precos_pagina_final',
+    'uma chamada só: os botões levam ao contratar sem a origem no endereço (menu, topo, os dois planos e o final)');
   ok(botoes.filter(b => b[0] !== 'precos_pagina_menu').every(b => b[2] === 'Começar grátis'), 'a chamada é "Começar grátis"');
   const perguntas = p.locator('details.pergunta');
   ok(await perguntas.count() >= 3, `as perguntas de preço (${await perguntas.count()})`);

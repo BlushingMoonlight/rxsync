@@ -50,7 +50,9 @@
 .menu-m > summary::-webkit-details-marker { display: none; }
 .menu-m[open] > summary { background: var(--primaria-suave); color: var(--primaria); }
 div.menu-m { display: none; border-top: 1px solid var(--borda); background: var(--fundo); padding: 8px 16px 20px; max-height: calc(100dvh - var(--header-h)); overflow-y: auto; }
-div.menu-m.aberto { display: block; }
+/* o menu aberto ocupa a tela abaixo do topo, e o "Começar grátis" do topo sai: fica só o do menu */
+div.menu-m.aberto { display: block; position: absolute; left: 0; right: 0; top: 100%; box-sizing: border-box; height: calc(100dvh - var(--header-h)); }
+#topo:has(.menu-m.aberto) .topo-cta { display: none; }
 .menu-m-lista { position: absolute; left: 0; right: 0; top: var(--header-h); z-index: 10; padding: 8px 16px 20px; max-height: calc(100dvh - var(--header-h)); box-sizing: border-box; overflow-y: auto; background: var(--fundo); border-top: 1px solid var(--borda); border-bottom: 1px solid var(--borda); }
 .menu-m a.item, .menu-m-lista a { display: block; padding: 12px 4px; font-size: var(--t-bloco); line-height: 1.5; font-weight: 500; color: var(--texto); text-decoration: none; border-bottom: 1px solid var(--borda); }
 .menu-m button[data-chat-menu] { display: block; width: 100%; padding: 12px 4px; font: inherit; font-size: var(--t-bloco); line-height: 1.5; font-weight: 500; text-align: left; color: var(--texto); background: none; border: 0; border-bottom: 1px solid var(--borda); cursor: pointer; }
@@ -74,9 +76,9 @@ div.menu-m.aberto { display: block; }
 .janela img { display: block; width: 100%; height: auto; }
 
 /* ---------------------------------------------------------------- o rodapé: branco, por assunto, com a empresa e o CNPJ
-   A reserva embaixo deixa o botão flutuante do chat sem cobrir a última linha (WCAG 2.4.11). No celular, duas colunas com
+   No computador, a reserva embaixo deixa o botão flutuante do chat sem cobrir a última linha (WCAG 2.4.11). No celular, duas colunas com
    nomes curtos: nenhum link quebra em duas linhas. */
-.rodape { background: var(--fundo); color: var(--texto-2); border-top: 1px solid var(--borda); padding: 48px 0 var(--margem-foco); font-size: var(--t-2); line-height: var(--l-2); }
+.rodape { background: var(--fundo); color: var(--texto-2); border-top: 1px solid var(--borda); padding: 48px 0 32px; font-size: var(--t-2); line-height: var(--l-2); }
 .rodape-grid { display: grid; gap: 32px 16px; grid-template-columns: 1fr max-content; }
 .rodape-grid > div:first-child { grid-column: 1 / -1; }
 .rodape p.desc { margin: 8px 0 0; max-width: 300px; }
@@ -92,5 +94,5 @@ div.menu-m.aberto { display: block; }
 .rodape-base { padding-top: 20px; border-top: 1px solid var(--borda); margin-top: 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; }
 @media (max-width: 359px) { .rodape-grid { column-gap: 12px; } }
 @media (min-width: 700px) { .rodape { padding-top: 64px; } .rodape-grid { grid-template-columns: repeat(4, auto); justify-content: space-between; } }
-@media (min-width: 1024px) { .rodape ul { gap: 6px; } .rodape li, .rodape li a, .link-rodape { min-height: 24px; } }
+@media (min-width: 1024px) { .rodape { padding-bottom: var(--margem-foco); } .rodape ul { gap: 6px; } .rodape li, .rodape li a, .link-rodape { min-height: 24px; } }
 @media (min-width: 1100px) { .rodape-grid { grid-template-columns: minmax(0, 300px) repeat(4, auto); } .rodape-grid > div:first-child { grid-column: auto; } }

@@ -131,7 +131,7 @@
     aviso.setAttribute('role', 'region');
     aviso.setAttribute('aria-label', 'Aviso de cookies');
     var p = document.createElement('p');
-    p.appendChild(document.createTextNode('Medir as visitas com o Google Analytics? '));
+    p.appendChild(document.createTextNode('Cookies para medir as visitas? '));
     var a = document.createElement('a'); a.href = '/privacidade.html'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Política'; a.setAttribute('aria-label', 'Política de Privacidade');
     p.appendChild(a);
     var acoes = document.createElement('div'); acoes.className = 'rxc-acoes';
@@ -144,10 +144,10 @@
     document.body.appendChild(aviso);
   }
 
-  // No celular, nas páginas com a abertura ([data-abertura]), o aviso espera a pessoa descer um pouco, para não cobrir o
+  // No celular e no iPad em pé, nas páginas com a abertura ([data-abertura]), o aviso espera a pessoa descer um pouco, para não cobrir o
   // produto na primeira tela. Até ela escolher, nada é medido, com o aviso à vista ou não.
   function avisoNaHora() {
-    if (!document.querySelector('[data-abertura]') || window.innerWidth >= 700) { mostrarAviso(); return; }
+    if (!document.querySelector('[data-abertura]') || window.innerWidth >= 1024) { mostrarAviso(); return; }
     var ver = function () {
       if (window.scrollY < 200) return;
       window.removeEventListener('scroll', ver);
@@ -209,7 +209,7 @@
     var jaViu = false; try { jaViu = sessionStorage.getItem('rx_chat_dica') === '1'; } catch (e) { /* aba privada */ }
     if (!jaViu) setTimeout(function mostrar() {
       if (!botao || document.querySelector('.rxc-aviso') || (window.rxChatMaria && window.rxChatMaria.aberta())) return;
-      if (!botao.getClientRects().length) return;   // no celular, sem o botão, sem o balão
+      if (!botao.getClientRects().length) return;   // sem o botão, sem o balão
       if (getComputedStyle(botao).visibility === 'hidden') { setTimeout(mostrar, 3000); return; }   // o botão está escondido: o balão espera por ele
       dica = document.createElement('button'); dica.type = 'button'; dica.className = 'rxc-dica'; dica.textContent = 'Dúvidas? Fale com a gente';
       dica.addEventListener('click', function () { fecharDica(); carregarMaria(true, botao); });

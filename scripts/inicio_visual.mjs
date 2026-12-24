@@ -34,8 +34,8 @@ for (const [w, h] of [[1440, 900], [1280, 800], [1024, 768], [820, 1180], [390, 
     await p.evaluate(() => document.getElementById('duvidas').scrollIntoView({ behavior: 'instant' }));
     await p.waitForFunction(() => getComputedStyle(document.querySelector('.rxc-chat')).visibility === 'visible');
     await p.clock.runFor(4000);
-    if (w < 700) {   // no celular, o botão flutuante não existe: ele cobria botão, campo e texto
-      ok(!(await p.locator('.rxc-chat').isVisible()) && !(await p.locator('.rxc-dica').count()), 'no celular, nada do chat flutua em cima da página' + L);
+    if (w < 1024) {   // no celular e no iPad em pé, o botão flutuante não existe: ele cobria botão, campo e texto
+      ok(!(await p.locator('.rxc-chat').isVisible()) && !(await p.locator('.rxc-dica').count()), 'nada do chat flutua em cima da página' + L);
       await p.locator('#mobile-menu-btn').click(); await p.locator('#mobile-menu [data-chat-menu]').click(); await p.locator('.rxm-janela').waitFor();
       ok(await p.locator('#mobile-menu').isHidden(), '"Falar no chat", no menu, abre a janela e fecha o menu' + L);
       await ctx.close();
@@ -50,8 +50,8 @@ for (const [w, h] of [[1440, 900], [1280, 800], [1024, 768], [820, 1180], [390, 
   // 2
   {
     const { ctx, p } = await abrir(w, h, { cookies: null });
-    if (w < 700) {
-      await p.waitForTimeout(400); ok(!(await p.locator('.rxc-aviso').count()), 'no celular, o aviso não aparece na primeira tela' + L);
+    if (w < 1024) {
+      await p.waitForTimeout(400); ok(!(await p.locator('.rxc-aviso').count()), 'o aviso não aparece na primeira tela' + L);
       await p.evaluate(() => scrollTo({ top: 600, behavior: 'instant' }));
     }
     await p.locator('.rxc-aviso').waitFor(); await p.waitForFunction(() => getComputedStyle(document.querySelector('.rxc-aviso')).position === 'fixed');

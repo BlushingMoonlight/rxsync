@@ -952,13 +952,22 @@ for (const arq of ['painel/app.js', 'painel/sw.js', 'painel/tour.js', 'painel/fa
   // O visual institucional do site (rxsync-sistema DEC-497): os títulos grandes, o verde profundo e a sombra da janela do
   // produto moram só no :root do assets/ancora/institucional.css; nem ele (fora do :root) nem o estilo da página inicial
   // escrevem cor, sombra ou tamanho de letra à mão; e nada disso entra no tokens.css, que é também do painel e da Central.
-  for (const f of ['assets/ancora/institucional.css', 'assets/css/inicio.css']) {
+  for (const f of ['assets/ancora/institucional.css', 'assets/ancora/pecas.css', 'assets/css/inicio.css']) {
     const t = semComent(fs.readFileSync(f, 'utf8')).replace(/:root\s*\{[^}]*\}/g, '').replace(/url\("data:[^"]*"\)/g, '');
     for (const m of t.matchAll(/#[0-9a-fA-F]{3,8}\b(?=[^{}]*\})|rgba?\([^)]*\)|hsla?\([^)]*\)/g)) erro(`${f}: cor solta ${m[0]}; use uma variável do tokens.css ou do institucional.css (DEC-497)`);
     for (const m of t.matchAll(/font-size:\s*([^;}]+)/g)) if (!/^(var\(--t-[\w-]+\)|inherit)$/.test(m[1].trim())) erro(`${f}: tamanho de letra ${m[1].trim()} fora dos tokens (DEC-497)`);
     for (const m of t.matchAll(/(?:^|[;{\s])box-shadow:\s*([^;}]+)/g)) if (!/^(none|var\(--sombra-[\w-]+\)|0 0 0 3px var\(--[\w-]+\)|16px 0 var\(--janela-ponto\), 32px 0 var\(--janela-ponto\))$/.test(m[1].trim())) erro(`${f}: sombra ${m[1].trim()} fora dos tokens (DEC-497)`);
   }
   if (/--(profundo|t-abertura|t-secao|sombra-produto)\b/.test(tokens)) erro('assets/ancora/tokens.css: os tokens do visual do site ficam no assets/ancora/institucional.css (o painel e a Central não mudam, DEC-497)');
+  // Nenhuma página usa uma variável que ninguém define (rxsync-sistema DEC-499): o navegador ignora a linha em silêncio, e o tamanho
+  // ou a sombra some. Vale o que a página escreve e o que os estilos dela trazem; os Termos numerados e as pranchetas ficam de fora.
+  for (const f of htmls.filter(f => !/^(_pranchetas|termos[\\/]20)/.test(f))) {
+    const s = fs.readFileSync(f, 'utf8'), folhas = [...s.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="\/?([^"?]+)"/g)].map(m => m[1]).filter(a => fs.existsSync(a)).map(a => fs.readFileSync(a, 'utf8'));
+    const css = semComent([...folhas, ...[...s.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map(m => m[1]), ...[...s.matchAll(/\sstyle="([^"]*)"/g)].map(m => m[1])].join('\n'));
+    const js = [...s.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]).join('\n');
+    const tem = new Set([...css.matchAll(/(--[\w-]+)\s*:/g), ...js.matchAll(/(--[\w-]+)/g)].map(m => m[1]));
+    for (const v of new Set([...css.matchAll(/var\(\s*(--[\w-]+)\s*\)/g)].map(m => m[1]))) if (!tem.has(v) && !v.startsWith('--tw-')) erro(`${f}: usa var(${v}), que nenhum estilo da página define`);
+  }
   // O aviso de cookies: recusar é igual a aceitar (uma regra só para os dois botões).
   if (/\.rxc-(sim|nao)\b/.test(semComent(fs.readFileSync('assets/css/consentimento.css', 'utf8')))) erro('assets/css/consentimento.css: "Aceitar" e "Só os necessários" têm o mesmo estilo (DEC-497)');
   // As páginas de uso (excluir a conta, parar de receber e o teste da assistente) saíram da paleta própria na etapa 4:

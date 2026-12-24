@@ -383,7 +383,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 104.7
+   "pesoKB": 105
   },
   "guias/agendamento-pelo-whatsapp/index.html": {
    "seo": {
@@ -518,7 +518,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 97.5
+   "pesoKB": 97.8
   },
   "guias/calculadora-faltas/index.html": {
    "seo": {
@@ -662,7 +662,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 97.5
+   "pesoKB": 97.8
   },
   "guias/cfm-whatsapp/index.html": {
    "seo": {
@@ -810,7 +810,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 109.2
+   "pesoKB": 109.5
   },
   "guias/confirmacao-de-consulta/index.html": {
    "seo": {
@@ -951,7 +951,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 102.3
+   "pesoKB": 102.7
   },
   "guias/escolher-sistema-whatsapp/index.html": {
    "seo": {
@@ -1096,7 +1096,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 98.5
+   "pesoKB": 98.8
   },
   "guias/ia-whatsapp-clinica-cfm/index.html": {
    "seo": {
@@ -1240,7 +1240,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 99.8
+   "pesoKB": 100.1
   },
   "guias/index.html": {
    "seo": {
@@ -1305,7 +1305,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 91.1
+   "pesoKB": 91.4
   },
   "guias/lembrete-de-consulta/index.html": {
    "seo": {
@@ -1452,7 +1452,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 103.4
+   "pesoKB": 103.7
   },
   "guias/lgpd-whatsapp-recepcao/index.html": {
    "seo": {
@@ -1597,7 +1597,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 101.5
+   "pesoKB": 101.9
   },
   "guias/lista-de-espera-e-encaixe/index.html": {
    "seo": {
@@ -1741,7 +1741,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 97.6
+   "pesoKB": 97.9
   },
   "guias/mensagens-prontas-recepcao/index.html": {
    "seo": {
@@ -1876,7 +1876,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 98.7
+   "pesoKB": 99
   },
   "guias/paciente-manda-audio/index.html": {
    "seo": {
@@ -2019,7 +2019,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 97.3
+   "pesoKB": 97.6
   },
   "guias/paciente-sem-resposta-whatsapp/index.html": {
    "seo": {
@@ -2154,7 +2154,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 99.5
+   "pesoKB": 99.8
   },
   "guias/reduzir-faltas-consultorio/index.html": {
    "seo": {
@@ -2299,7 +2299,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 99.9
+   "pesoKB": 100.2
   },
   "guias/secretaria-virtual/index.html": {
    "seo": {
@@ -2444,7 +2444,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 98.9
+   "pesoKB": 99.2
   },
   "guias/whatsapp-pessoal-e-da-clinica/index.html": {
    "seo": {
@@ -2578,7 +2578,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 97.4
+   "pesoKB": 97.8
   },
   "index.html": {
    "seo": {
@@ -2948,7 +2948,6 @@
      "h3: Essencial",
      "h3: Gestão Recomendado",
      "h3: Enterprise",
-     "h3: Implantação completa (opcional): R$ 999, uma vez só",
      "h2: Perguntas frequentes",
      "h2: Teste no WhatsApp da sua clínica",
      "h3: Prefere ver antes?",
@@ -2990,7 +2989,7 @@
      "/assets/painel-da-clinica/resultados-pc.webp 1280x800 alt=\"Tela Resultados do painel: conversas, consultas marcadas pela assistente e pela equipe e a comparação com o período anterior\""
     ]
    },
-   "pesoKB": 605.5
+   "pesoKB": 606.8
   },
   "material/clinica/index.html": {
    "seo": {
@@ -3190,7 +3189,7 @@
     ],
     "titulos": [
      "h1: A agenda, os pacientes e a assistente da clínica, num lugar só.",
-     "h2: Peça ao assistente de gestão, em palavras normais.",
+     "h2: Peça ao assistente de gestão",
      "h2: Um dia na clínica, pelo painel",
      "h3: Hoje",
      "h3: Agenda com a recepção",
@@ -3201,7 +3200,7 @@
      "h3: Equipe",
      "h3: Receber dos pacientes",
      "h2: O que vem em cada plano",
-     "h2: Teste o painel com a sua clínica por 7 dias.",
+     "h2: Teste na sua clínica",
      "h2: Navegação",
      "h2: Contato e legal"
     ],
@@ -3232,7 +3231,7 @@
      "/assets/painel-da-clinica/receber-grande.webp 1840x1236 alt=\"Tela Receber dos pacientes: a escolha entre Meus links de pagamento e Asaas da clínica, o link da clínica e o link de cada tipo de consulta\""
     ]
    },
-   "pesoKB": 1357.5
+   "pesoKB": 1232.7
   },
   "painel/fonte/pagina.html": {
    "seo": {
@@ -3488,19 +3487,21 @@
      "h1: Preços da RXSync",
      "h2: Os planos",
      "h3: Essencial",
-     "h3: Gestão",
+     "h3: Gestão Recomendado",
      "h3: Enterprise",
      "h2: Compare os planos",
      "h2: Implantação completa (opcional): R$ 999, uma vez só",
      "h2: Condições",
-     "h2: Perguntas sobre preço e contrato",
-     "h2: Teste a RXSync com a sua clínica por 7 dias.",
+     "h2: Preço e contrato",
+     "h2: Teste na sua clínica",
      "h2: Navegação",
      "h2: Contato e legal"
     ],
     "marcas": [
      "origem=precos_pagina_menu",
      "origem=precos_pagina_topo",
+     "origem=precos_pagina_essencial",
+     "origem=precos_pagina_gestao",
      "origem=precos_pagina_final"
     ],
     "eventos": [
@@ -3515,7 +3516,7 @@
     ],
     "imagens": []
    },
-   "pesoKB": 119.5
+   "pesoKB": 131.2
   },
   "privacidade.html": {
    "seo": {
@@ -3565,7 +3566,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 173.1
+   "pesoKB": 173.4
   },
   "termos/2026-10-v1.html": {
    "seo": {
@@ -4674,7 +4675,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 519.8
+   "pesoKB": 520.1
   },
   "teste.html": {
    "seo": {

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mma3sSS9e/v5oUJ+0UTu+7rJKP8XbNA0FJK1dLz8k0E=' 'self' https://*.googletagmanager.com; style-src 'sha256-7KGga5Xo96UWALXrY4EK6qGJQiYnIzHL5DO49iy2IXI=' 'self'; font-src 'self'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mma3sSS9e/v5oUJ+0UTu+7rJKP8XbNA0FJK1dLz8k0E=' 'self' https://*.googletagmanager.com; style-src 'sha256-5MCcztpwRGHscY7kViUoXpJExhn7xcNeENTtkqjGY68=' 'self'; font-src 'self'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="only light">
 <meta name="theme-color" content="#FFFFFF">
@@ -33,78 +33,55 @@
 <link rel="stylesheet" href="/assets/ancora/guias.css">
 <link rel="stylesheet" href="/assets/ancora/site.css">
 <link rel="stylesheet" href="/assets/ancora/institucional.css">
+<link rel="stylesheet" href="/assets/ancora/pecas.css">
 <link rel="stylesheet" href="/assets/ancora/moldura.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://rxsync.com.br/#organizacao", "name": "RXSync", "alternateName": "RXSync Tecnologia e Automação em Saúde", "url": "https://rxsync.com.br/", "logo": "https://rxsync.com.br/assets/logo-rxsync.png"}, {"@type": "WebPage", "@id": "https://rxsync.com.br/painel-da-clinica/", "url": "https://rxsync.com.br/painel-da-clinica/", "name": "Painel da clínica: agenda de consultas e pacientes", "description": "Veja o painel da RXSync por dentro: a agenda de consultas, os pacientes, o que precisa de você hoje e os resultados da assistente. Teste 7 dias grátis.", "inLanguage": "pt-BR", "isPartOf": {"@id": "https://rxsync.com.br/#site"}, "publisher": {"@id": "https://rxsync.com.br/#organizacao"}, "breadcrumb": {"@id": "https://rxsync.com.br/painel-da-clinica/#caminho"}}, {"@type": "BreadcrumbList", "@id": "https://rxsync.com.br/painel-da-clinica/#caminho", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Início", "item": "https://rxsync.com.br/"}, {"@type": "ListItem", "position": 2, "name": "Painel da clínica", "item": "https://rxsync.com.br/painel-da-clinica/"}]}]}</script>
 <style>
-  body { margin: 0; background: var(--fundo); color: var(--texto); font-family: var(--fonte); font-size: var(--t-corpo); line-height: var(--l-corpo); }
-  .dentro { box-sizing: border-box; max-width: var(--wrap); margin: 0 auto; padding: 0 20px; }
-  @media (min-width: 640px) { .dentro { padding: 0 32px; } }
-  h1, h2, h3 { font-family: var(--fonte); font-weight: 600; color: var(--texto); }
-  .rotulo { display: inline-block; color: var(--primaria); font-weight: 600; font-size: var(--t-peq); margin: 0 0 var(--e-3); }
-  .tag-g { display: inline-flex; align-items: center; min-height: 24px; padding: 0 var(--e-2); border-radius: var(--r-capsula); background: var(--primaria-suave); color: var(--primaria); font-family: var(--fonte); font-size: var(--t-peq); font-weight: 600; vertical-align: middle; }
-  .chamada { display: inline-flex; align-items: center; justify-content: center; min-height: var(--alvo-principal); padding: 0 var(--e-6); border-radius: var(--r-botao); background: var(--primaria); color: var(--botao-texto); font-weight: 600; text-decoration: none; }
-  .chamada:hover { background: var(--primaria-forte); }
-  .link-sec { display: inline-flex; align-items: center; min-height: var(--alvo); color: var(--texto); font-weight: 500; }
-  .lead { font-size: var(--t-bloco); line-height: var(--l-bloco); color: var(--texto-2); margin: 0 0 var(--e-6); max-width: 52ch; }
-  main section { padding: 64px 0; }
-  @media (min-width: 1024px) { main section { padding: 112px 0; } }
-  #um-dia { background: var(--superficie-2); }
-  main h2 { font-size: var(--t-secao); line-height: 1.12; letter-spacing: -0.028em; text-wrap: balance; margin: 0 0 var(--e-4); max-width: 20em; }
-  .print { display: block; height: auto; max-width: 100%; border: 1px solid var(--borda); border-radius: var(--r-cartao); background: var(--superficie); }
-  /* 1. Abertura */
-  main .heroi { padding: 48px 0 0; }
-  .heroi h1 { font-size: var(--t-abertura); letter-spacing: -0.034em; line-height: 1.07; margin: 0 0 var(--e-5); max-width: 17em; text-wrap: balance; }
-  .heroi .acoes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-3) var(--e-6); }
-  .heroi .nota { margin: var(--e-4) 0 0; color: var(--texto-2); font-size: var(--t-2); }
-  /* o produto grande em cima do verde profundo: a Agenda na janela e a Hoje no celular; no celular, só a Hoje */
-  .cena { margin-top: 44px; padding-bottom: 56px; background: linear-gradient(var(--fundo) 0 120px, var(--profundo) 120px); }
+  /* só o que é desta página: a seção, o botão, a etiqueta e a comparação vêm do assets/ancora/pecas.css */
+  body { margin: 0; background: var(--fundo); color: var(--texto); font-family: var(--fonte); font-size: var(--t-corpo); line-height: 1.5; font-variant-numeric: tabular-nums; }
+  .tag { display: inline-block; vertical-align: 1px; }
+  main .h2 { max-width: 20em; }
+  /* 1. Abertura: o produto em cima do verde profundo; no celular, só a Hoje */
+  .heroi { padding: 40px 0 0; }
+  .heroi h1 { font-size: var(--t-abertura); letter-spacing: -0.034em; line-height: 1.08; margin: 0; max-width: 17em; text-wrap: balance; }
+  .lead { text-wrap: pretty; }
+  .heroi .lead { max-width: 34em; }
+  .heroi .acoes-par { margin-top: 20px; }
+  .heroi .nota { margin: 10px 0 0; color: var(--texto-2); font-size: var(--t-2); line-height: var(--l-2); }
+  .cena { margin-top: 28px; padding: 28px 0 40px; background: var(--profundo); }
   .telas { position: relative; container-type: inline-size; }
-  .telas .moldura { box-shadow: var(--sombra-aparelho); }
   .telas .ipad { display: none; }
-  @media (min-width: 820px) { .telas .ipad { display: block; width: 86%; } .telas .moldura { --mw-escala: clamp(220px, 23cqi, 280px); position: absolute; right: 0; bottom: 0; z-index: 1; } }
-  /* 2. Assistente de gestão: o chat em texto */
-  .gestao-grade { display: grid; gap: var(--e-8); align-items: start; }
-  @media (min-width: 900px) { .gestao-grade { grid-template-columns: 1fr 1fr; } }
-  .pontos { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e-3); }
-  .pontos li { display: flex; gap: var(--e-3); align-items: flex-start; }
-  .pontos li::before { content: ""; flex: none; width: 8px; height: 8px; margin-top: 0.6em; border-radius: 50%; background: var(--primaria); }
-  .chat { border: 1px solid var(--borda); border-radius: var(--r-cartao); background: var(--superficie-2); padding: var(--e-4); display: flex; flex-direction: column; gap: var(--e-3); }
-  .chat .quando { align-self: center; color: var(--texto-2); font-size: var(--t-peq); }
-  .chat .msg { max-width: 86%; padding: var(--e-3) var(--e-4); border-radius: var(--r-cartao); white-space: pre-line; font-size: var(--t-2); line-height: var(--l-2); }
-  .chat .eu { align-self: flex-end; background: var(--primaria); color: var(--botao-texto); }
-  .chat .ele { align-self: flex-start; background: var(--superficie); border: 1px solid var(--borda); }
-  .chat .botoes { align-self: flex-start; display: flex; gap: var(--e-2); }
-  .chat .botoes span { display: inline-flex; align-items: center; min-height: var(--alvo); padding: 0 var(--e-4); border-radius: var(--r-botao); border: 1px solid var(--borda-campo); background: var(--superficie); font-weight: 600; font-size: var(--t-2); }
+  @media (max-width: 819px) { .telas .moldura { width: 100%; max-width: 420px; padding: 0; border-radius: var(--r-janela); background: none; } .telas .moldura-tela { aspect-ratio: auto; border-radius: var(--r-janela); } }
+  @media (min-width: 820px) { .heroi { padding: 72px 0 0; } .heroi .acoes-par { margin-top: 28px; } .cena { margin-top: 48px; padding: 56px 0; } .telas .ipad { display: block; width: 86%; } .telas .moldura { --mw-escala: clamp(200px, 23cqi, 270px); position: absolute; right: 0; bottom: 0; z-index: 1; box-shadow: var(--sombra-produto); } }
+  /* 2. O assistente de gestão: a mesma conversa da página inicial */
+  .gestao-grade { display: grid; gap: 32px; align-items: start; }
+  .gestao-grade .pontos { margin-top: 24px; }
+  .chat { border-radius: var(--r-janela); background: var(--neblina); padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .chat .quando { align-self: center; color: var(--texto-2); font-size: var(--t-peq); line-height: var(--l-peq); padding: 4px 0; }
+  .chat .msg, .chat .mudou { max-width: 86%; padding: 9px 13px 10px; border-radius: var(--r-janela); white-space: pre-line; font-size: var(--t-2); line-height: var(--l-2); }
+  .chat .eu { align-self: flex-end; background: var(--fala-paciente); border-bottom-right-radius: var(--r-marcar); }
+  .chat .ele { align-self: flex-start; background: var(--superficie); border-bottom-left-radius: var(--r-marcar); }
+  .chat .botoes { align-self: flex-start; display: flex; gap: 8px; }
+  .chat .botoes span { display: inline-flex; align-items: center; justify-content: center; min-width: 104px; min-height: var(--alvo); padding: 0 16px; border-radius: var(--r-botao); border: 1px solid var(--borda-campo); background: var(--superficie); font-weight: 600; font-size: var(--t-2); }
   .chat .botoes .confirmar { background: var(--primaria); border-color: var(--primaria); color: var(--botao-texto); }
   .chat .botoes .confirmar.tocado { background: var(--primaria-forte); outline: 3px solid var(--foco); outline-offset: 2px; }
-  .chat .mudou { align-self: flex-start; max-width: 86%; padding: var(--e-3) var(--e-4); border-radius: var(--r-cartao); background: var(--ok-fundo); color: var(--ok-texto); font-size: var(--t-2); }
+  .chat .mudou { align-self: flex-start; background: var(--ok-fundo); color: var(--ok-texto); }
   .chat .mudou strong { display: block; font-weight: 600; }
-  .legenda { margin: var(--e-3) 0 0; color: var(--texto-2); font-size: var(--t-peq); }
+  .legenda { margin: 8px 0 0; color: var(--texto-2); font-size: var(--t-peq); }
   /* a transição só ao aparecer: esconder é na hora (o navegador pode ter desenhado a conversa antes de o script rodar) */
   .chat.anima .passo { opacity: 0; transform: translateY(6px); }
   .chat.anima .passo.vis { opacity: 1; transform: none; transition: opacity var(--mov-entra) var(--ease-entra), transform var(--mov-entra) var(--ease-entra); }
   @media (prefers-reduced-motion: reduce) { .chat.anima .passo { opacity: 1; transform: none; transition: none; } }
-  /* 3 e 4. Um dia na clínica e a clínica inteira: cada tela grande com o texto ao lado, trocando de lado; no celular, a foto do celular, com a borda do aparelho */
-  .dia { list-style: none; margin: var(--e-10) 0 0; padding: 0; display: grid; gap: 56px; }
-  .dia li { display: grid; gap: var(--e-6); align-items: center; }
-  .dia h3 { font-size: var(--t-momento); line-height: 1.2; margin: 0 0 var(--e-2); }
-  .dia p { margin: 0; color: var(--texto-2); }
-  @media (max-width: 699px) { .dia .janela { width: 100%; max-width: 340px; box-sizing: border-box; margin: 0 auto; border-radius: 28px; border: 7px solid var(--texto); } .dia .janela-barra { display: none; } }
-  @media (min-width: 1024px) { .dia { gap: 96px; margin-top: 64px; } .dia li { grid-template-columns: minmax(0, .42fr) minmax(0, 1fr); gap: 56px; } .dia li:nth-child(even) { grid-template-columns: minmax(0, 1fr) minmax(0, .42fr); } .dia li:nth-child(even) .texto { order: 2; } }
-  /* 5. Planos */
-  .tabela { overflow-x: auto; margin: var(--e-6) 0 var(--e-4); }
-  table { border-collapse: collapse; width: 100%; min-width: 300px; font-size: var(--t-2); }
-  th, td { text-align: left; padding: var(--e-3); border-bottom: 1px solid var(--borda); vertical-align: top; }
-  thead th { font-weight: 600; color: var(--texto-2); }
-  td { font-variant-numeric: tabular-nums; }
-  tbody th { font-weight: 500; width: 55%; }
-  .sim { color: var(--ok-texto); font-weight: 600; }
-  .nao { color: var(--texto-2); }
-  /* 6. Chamada final */
-  .fim { text-align: center; }
-  .fim p { color: var(--texto-2); margin: 0 auto var(--e-6); max-width: 46ch; }
-  .fim h2 { margin-left: auto; margin-right: auto; }
-  .fim .ver-antes { margin: var(--e-4) auto 0; }
+  @media (min-width: 900px) { .gestao-grade { grid-template-columns: 1fr 1fr; gap: 72px; } }
+  /* 3 e 4. Cada tela grande com o texto ao lado, trocando de lado; no celular, a foto do celular */
+  .dia { list-style: none; margin: 32px 0 0; padding: 0; display: grid; gap: 48px; }
+  .dia li { display: grid; gap: 16px; align-items: center; }
+  .dia h3 { font-size: var(--t-destaque); line-height: var(--l-destaque); letter-spacing: var(--ls-titulo); }
+  .dia p { margin: 4px 0 0; color: var(--texto-2); }
+  @media (max-width: 699px) { .dia .janela { border-radius: var(--r-janela); } }
+  @media (min-width: 1024px) { .dia { gap: 88px; margin-top: 56px; } .dia h3 { font-size: var(--t-sub); line-height: var(--l-sub); } .dia li { grid-template-columns: minmax(0, .42fr) minmax(0, 1fr); gap: 56px; } .dia li:nth-child(even) { grid-template-columns: minmax(0, 1fr) minmax(0, .42fr); } .dia li:nth-child(even) .texto { order: 2; } }
+  .comparar { margin-top: 24px; }
+  .fim .acoes-par { margin-top: 24px; }
 </style>
 </head>
 <body>
@@ -148,33 +125,31 @@
 <!-- /topo do site -->
 <main id="conteudo">
   <!-- 1. Abertura -->
-  <section class="heroi" data-abertura><div class="dentro">
-    <span class="rotulo">Painel da clínica</span>
+  <section class="heroi" data-abertura><div class="wrap">
     <h1>A agenda, os pacientes e a assistente da clínica, num lugar só.</h1>
     <p class="lead">Veja a agenda, os resultados e o que precisa de atenção hoje, e mude na hora o que a assistente responde.</p>
-    <div class="acoes">
-      <a class="chamada" href="/contratar.html" data-origem="painel_pagina_topo">Começar grátis</a>
-      <a class="link-sec" href="#assistente-de-gestao">Ver o painel por dentro</a>
+    <div class="acoes-par">
+      <a class="btn btn-prim" href="/contratar.html" data-origem="painel_pagina_topo">Começar grátis</a>
+      <a class="btn btn-sec" href="#assistente-de-gestao">Ver por dentro</a>
     </div>
     <p class="nota">Funciona no celular, no iPad e no computador, sem instalar nada.</p>
   </div>
-  <div class="cena"><div class="dentro">
+  <div class="cena"><div class="wrap">
     <div class="telas">
       <div class="moldura"><div class="moldura-tela"><img class="print cel" src="/assets/painel-da-clinica/hoje-celular-1x.webp" srcset="/assets/painel-da-clinica/hoje-celular-1x.webp 1x, /assets/painel-da-clinica/hoje-celular-2x.webp 2x" width="390" height="844" fetchpriority="high" alt="Tela Hoje do painel no celular: Precisa de você, com um pedido de pessoa, e as consultas do dia"></div></div>
-      <div class="janela ipad"><div class="janela-barra" aria-hidden="true">rxsync.com.br/painel</div><img src="/assets/painel-da-clinica/agenda-grande.webp" width="1840" height="1236" loading="lazy" decoding="async" alt="Agenda do painel: a semana com as consultas de dois médicos, o filtro por médico e o botão Nova consulta"></div>
+      <div class="janela ipad"><img src="/assets/painel-da-clinica/agenda-grande.webp" width="1840" height="1236" loading="lazy" decoding="async" alt="Agenda do painel: a semana com as consultas de dois médicos, o filtro por médico e o botão Nova consulta"></div>
     </div>
   </div></div></section>
 
   <!-- 2. Assistente de gestão (todos os planos no painel; o WhatsApp no Gestão) -->
-  <section id="assistente-de-gestao"><div class="dentro gestao-grade">
+  <section class="sec" id="assistente-de-gestao"><div class="wrap gestao-grade">
     <div>
-      <span class="rotulo">Assistente de gestão</span>
-      <h2>Peça ao assistente de gestão, em palavras normais.</h2>
+      <h2 class="h2">Peça ao assistente de gestão</h2>
       <p class="lead">Em todos os planos, ele responde sobre a agenda e os números e, se você deixar, faz a mudança.</p>
       <ul class="pontos">
         <li>Antes de mudar algo, ele mostra o que vai mudar e pede a sua confirmação. Ele só muda com "Pode fazer alterações" ligado.</li>
         <li>Não gostou? "Desfazer", logo abaixo do que mudou, vale por 24 horas.</li>
-        <li><span class="tag-g">Gestão</span> Também no WhatsApp de até 3 números, com o resumo diário da agenda.</li>
+        <li><span class="tag tag-suave">Gestão</span> Também no WhatsApp de até 3 números, com o resumo diário da agenda.</li>
       </ul>
     </div>
     <div>
@@ -207,62 +182,65 @@ Responda aqui para perguntar ou mudar algo na agenda.</div>
   </div></section>
 
   <!-- 3. Um dia na clínica -->
-  <section id="um-dia"><div class="dentro">
-    <h2>Um dia na clínica, pelo painel</h2>
+  <section class="sec sec-clara" id="um-dia"><div class="wrap">
+    <h2 class="h2">Um dia na clínica, pelo painel</h2>
     <ul class="dia">
       <li><div class="texto"><h3>Hoje</h3><p>Comece o dia pelo Hoje: as consultas do dia e, no alto, o que precisa de você, como quem pediu uma pessoa e as urgências.</p></div>
-        <div class="janela"><div class="janela-barra" aria-hidden="true">rxsync.com.br/painel</div><picture><source media="(max-width: 699px)" srcset="/assets/painel-da-clinica/precisa-de-voce-1x.webp 1x, /assets/painel-da-clinica/precisa-de-voce-2x.webp 2x" width="390" height="844"><img src="/assets/painel-da-clinica/hoje-grande.webp" width="1840" height="1236" loading="lazy" decoding="async" alt="Bloco Precisa de você em Hoje: um paciente que pediu para falar com uma pessoa, com os botões Abrir no WhatsApp e Resolvido"></picture></div></li>
-      <li><div class="texto"><h3>Agenda com a recepção</h3><p>A recepção marca na mesma agenda e vê o que a assistente marcou e o que foi cancelado. Por profissional: <span class="tag-g">Gestão</span></p></div>
-        <div class="janela"><div class="janela-barra" aria-hidden="true">rxsync.com.br/painel</div><picture><source media="(max-width: 699px)" srcset="/assets/painel-da-clinica/agenda-celular-1x.webp 1x, /assets/painel-da-clinica/agenda-celular-2x.webp 2x" width="390" height="844"><img src="/assets/painel-da-clinica/agenda-grande.webp" width="1840" height="1236" loading="lazy" decoding="async" alt="Agenda do painel: as consultas do dia, de quem a assistente marcou e de quem a equipe marcou"></picture></div></li>
+        <div class="janela"><picture><source media="(max-width: 699px)" srcset="/assets/painel-da-clinica/precisa-de-voce-1x.webp 1x, /assets/painel-da-clinica/precisa-de-voce-2x.webp 2x" width="390" height="670"><img src="/assets/painel-da-clinica/hoje-grande.webp" width="1840" height="1236" loading="lazy" decoding="async" alt="Bloco Precisa de você em Hoje: um paciente que pediu para falar com uma pessoa, com os botões Abrir no WhatsApp e Resolvido"></picture></div></li>
+      <li><div class="texto"><h3>Agenda com a recepção</h3><p>A recepção marca na mesma agenda e vê o que a assistente marcou e o que foi cancelado. Por profissional: <span class="tag tag-suave">Gestão</span></p></div>
+        <div class="janela"><picture><source media="(max-width: 699px)" srcset="/assets/painel-da-clinica/agenda-celular-1x.webp 1x, /assets/painel-da-clinica/agenda-celular-2x.webp 2x" width="390" height="730"><img src="/assets/painel-da-clinica/agenda-grande.webp" width="1840" height="1236" loading="lazy" decoding="async" alt="Agenda do painel: as consultas do dia, de quem a assistente marcou e de quem a equipe marcou"></picture></div></li>
       <li><div class="texto"><h3>O que a assistente responde</h3><p>Mudou um valor ou um horário? Você altera no painel, e a assistente já responde com a informação nova.</p></div>
-        <div class="janela"><div class="janela-barra" aria-hidden="true">rxsync.com.br/painel</div><picture><source media="(max-width: 699px)" srcset="/assets/painel-da-clinica/assistente-valores-1x.webp 1x, /assets/painel-da-clinica/assistente-valores-2x.webp 2x" width="390" height="844"><img src="/assets/painel-da-clinica/valores-grande.webp" width="1840" height="1236" loading="lazy" decoding="async" alt="Tela Assistente, Valores, convênios e regras: os preços, as formas de pagamento e os convênios que a assistente usa nas respostas"></picture></div></li>
+        <div class="janela"><picture><source media="(max-width: 699px)" srcset="/assets/painel-da-clinica/assistente-valores-1x.webp 1x, /assets/painel-da-clinica/assistente-valores-2x.webp 2x" width="390" height="700"><img src="/assets/painel-da-clinica/valores-grande.webp" width="1840" height="1236" loading="lazy" decoding="async" alt="Tela Assistente, Valores, convênios e regras: os preços, as formas de pagamento e os convênios que a assistente usa nas respostas"></picture></div></li>
       <li><div class="texto"><h3>Resultados</h3><p>Conversas, consultas marcadas, presenças confirmadas e o tempo da 1ª resposta, comparados com o período anterior.</p></div>
-        <div class="janela"><div class="janela-barra" aria-hidden="true">rxsync.com.br/painel</div><picture><source media="(max-width: 699px)" srcset="/assets/painel-da-clinica/resultados-1x.webp 1x, /assets/painel-da-clinica/resultados-2x.webp 2x" width="390" height="844"><img src="/assets/painel-da-clinica/resultados-grande.webp" width="1840" height="1236" loading="lazy" decoding="async" alt="Tela Resultados do painel: conversas, consultas marcadas pela assistente e pela equipe e a comparação com o período anterior"></picture></div></li>
+        <div class="janela"><picture><source media="(max-width: 699px)" srcset="/assets/painel-da-clinica/resultados-1x.webp 1x, /assets/painel-da-clinica/resultados-2x.webp 2x" width="390" height="730"><img src="/assets/painel-da-clinica/resultados-grande.webp" width="1840" height="1236" loading="lazy" decoding="async" alt="Tela Resultados do painel: conversas, consultas marcadas pela assistente e pela equipe e a comparação com o período anterior"></picture></div></li>
     </ul>
   </div></section>
 
   <!-- 4. Para a clínica inteira -->
-  <section id="clinica-inteira"><div class="dentro">
-    <h2>Para a clínica inteira</h2>
+  <section class="sec" id="clinica-inteira"><div class="wrap">
+    <h2 class="h2">Para a clínica inteira</h2>
     <ul class="dia">
-      <li><div class="texto"><h3>Pacientes <span class="tag-g">Gestão</span></h3><p>Busque pelo nome ou pelo telefone, veja as consultas de cada um e traga a lista de uma planilha.</p></div>
-        <div class="janela"><div class="janela-barra" aria-hidden="true">rxsync.com.br/painel</div><picture><source media="(max-width: 699px)" srcset="/assets/painel-da-clinica/pacientes-1x.webp 1x, /assets/painel-da-clinica/pacientes-2x.webp 2x" width="390" height="844"><img src="/assets/painel-da-clinica/pacientes-grande.webp" width="1840" height="1236" loading="lazy" decoding="async" alt="Tela Pacientes: a busca e a lista de pacientes com a próxima consulta, com os telefones escondidos"></picture></div></li>
+      <li><div class="texto"><h3>Pacientes <span class="tag tag-suave">Gestão</span></h3><p>Busque pelo nome ou pelo telefone, veja as consultas de cada um e traga a lista de uma planilha.</p></div>
+        <div class="janela"><picture><source media="(max-width: 699px)" srcset="/assets/painel-da-clinica/pacientes-1x.webp 1x, /assets/painel-da-clinica/pacientes-2x.webp 2x" width="390" height="740"><img src="/assets/painel-da-clinica/pacientes-grande.webp" width="1840" height="1236" loading="lazy" decoding="async" alt="Tela Pacientes: a busca e a lista de pacientes com a próxima consulta, com os telefones escondidos"></picture></div></li>
       <li><div class="texto"><h3>Equipe</h3><p>Até 3 pessoas da equipe, cada uma com o próprio e-mail e a própria senha.</p></div>
-        <div class="janela"><div class="janela-barra" aria-hidden="true">rxsync.com.br/painel</div><picture><source media="(max-width: 699px)" srcset="/assets/painel-da-clinica/equipe-1x.webp 1x, /assets/painel-da-clinica/equipe-2x.webp 2x" width="390" height="844"><img src="/assets/painel-da-clinica/equipe-grande.webp" width="1840" height="1236" loading="lazy" decoding="async" alt="Tela Equipe: o dono e duas pessoas da equipe, cada uma com o próprio e-mail"></picture></div></li>
-      <li><div class="texto"><h3>Receber dos pacientes</h3><p>Depois de marcar, a assistente manda o seu link de pagamento ou um do Asaas da clínica. Por tipo de consulta: <span class="tag-g">Gestão</span></p></div>
-        <div class="janela"><div class="janela-barra" aria-hidden="true">rxsync.com.br/painel</div><picture><source media="(max-width: 699px)" srcset="/assets/painel-da-clinica/receber-1x.webp 1x, /assets/painel-da-clinica/receber-2x.webp 2x" width="390" height="844"><img src="/assets/painel-da-clinica/receber-grande.webp" width="1840" height="1236" loading="lazy" decoding="async" alt="Tela Receber dos pacientes: a escolha entre Meus links de pagamento e Asaas da clínica, o link da clínica e o link de cada tipo de consulta"></picture></div></li>
+        <div class="janela"><picture><source media="(max-width: 699px)" srcset="/assets/painel-da-clinica/equipe-1x.webp 1x, /assets/painel-da-clinica/equipe-2x.webp 2x" width="390" height="690"><img src="/assets/painel-da-clinica/equipe-grande.webp" width="1840" height="1236" loading="lazy" decoding="async" alt="Tela Equipe: o dono e duas pessoas da equipe, cada uma com o próprio e-mail"></picture></div></li>
+      <li><div class="texto"><h3>Receber dos pacientes</h3><p>Depois de marcar, a assistente manda o seu link de pagamento ou um do Asaas da clínica. Por tipo de consulta: <span class="tag tag-suave">Gestão</span></p></div>
+        <div class="janela"><picture><source media="(max-width: 699px)" srcset="/assets/painel-da-clinica/receber-1x.webp 1x, /assets/painel-da-clinica/receber-2x.webp 2x" width="390" height="760"><img src="/assets/painel-da-clinica/receber-grande.webp" width="1840" height="1236" loading="lazy" decoding="async" alt="Tela Receber dos pacientes: a escolha entre Meus links de pagamento e Asaas da clínica, o link da clínica e o link de cada tipo de consulta"></picture></div></li>
     </ul>
   </div></section>
 
   <!-- 5. O que vem em cada plano -->
-  <section id="planos"><div class="dentro">
-    <h2>O que vem em cada plano</h2>
-    <div class="tabela">
-      <table>
-        <thead><tr><th scope="col">No painel</th><th scope="col">Essencial</th><th scope="col">Gestão</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Hoje e Resultados</th><td class="sim">Sim</td><td class="sim">Sim</td></tr>
-          <tr><th scope="row">Agenda com a recepção</th><td class="sim">Sim</td><td class="sim">Sim</td></tr>
-          <tr><th scope="row">Mudar o que a assistente responde</th><td class="sim">Sim</td><td class="sim">Sim</td></tr>
-          <tr><th scope="row">Equipe com até 3 pessoas</th><td class="sim">Sim</td><td class="sim">Sim</td></tr>
-          <tr><th scope="row">Receber dos pacientes</th><td class="sim">Sim</td><td class="sim">Sim</td></tr>
-          <tr><th scope="row">Link de pagamento por tipo de consulta</th><td class="nao"><span aria-hidden="true">—</span><span class="sr">Não</span></td><td class="sim">Sim</td></tr>
-          <tr><th scope="row">Agenda por profissional e Lista de espera</th><td class="nao"><span aria-hidden="true">—</span><span class="sr">Não</span></td><td class="sim">Sim</td></tr>
-          <tr><th scope="row">Pacientes</th><td class="nao"><span aria-hidden="true">—</span><span class="sr">Não</span></td><td class="sim">Sim</td></tr>
-          <tr><th scope="row">Assistente de gestão no painel</th><td class="sim">Sim</td><td class="sim">Sim</td></tr>
-          <tr><th scope="row">Assistente de gestão no seu WhatsApp</th><td class="nao"><span aria-hidden="true">—</span><span class="sr">Não</span></td><td class="sim">Sim</td></tr>
+  <section class="sec sec-clara" id="planos"><div class="wrap">
+    <h2 class="h2">O que vem em cada plano</h2>
+    <div class="comparar dois">
+      <table role="table">
+        <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">No painel</th><th scope="col" role="columnheader">Essencial</th><th scope="col" role="columnheader">Gestão</th></tr></thead>
+        <tbody role="rowgroup">
+          <tr role="row"><th scope="row" role="rowheader">Hoje e Resultados</th><td role="cell">Sim</td><td role="cell">Sim</td></tr>
+          <tr role="row"><th scope="row" role="rowheader">Agenda com a recepção</th><td role="cell">Sim</td><td role="cell">Sim</td></tr>
+          <tr role="row"><th scope="row" role="rowheader">Mudar o que a assistente responde</th><td role="cell">Sim</td><td role="cell">Sim</td></tr>
+          <tr role="row"><th scope="row" role="rowheader">Equipe com até 3 pessoas</th><td role="cell">Sim</td><td role="cell">Sim</td></tr>
+          <tr role="row"><th scope="row" role="rowheader">Receber dos pacientes</th><td role="cell">Sim</td><td role="cell">Sim</td></tr>
+          <tr role="row"><th scope="row" role="rowheader">Link de pagamento por tipo de consulta</th><td role="cell"><span aria-hidden="true">—</span><span class="sr">Não</span></td><td role="cell">Sim</td></tr>
+          <tr role="row"><th scope="row" role="rowheader">Agenda por profissional e Lista de espera</th><td role="cell"><span aria-hidden="true">—</span><span class="sr">Não</span></td><td role="cell">Sim</td></tr>
+          <tr role="row"><th scope="row" role="rowheader">Pacientes</th><td role="cell"><span aria-hidden="true">—</span><span class="sr">Não</span></td><td role="cell">Sim</td></tr>
+          <tr role="row"><th scope="row" role="rowheader">Assistente de gestão no painel</th><td role="cell">Sim</td><td role="cell">Sim</td></tr>
+          <tr role="row"><th scope="row" role="rowheader">Assistente de gestão no seu WhatsApp</th><td role="cell"><span aria-hidden="true">—</span><span class="sr">Não</span></td><td role="cell">Sim</td></tr>
         </tbody>
       </table>
     </div>
-    <p>No teste grátis, você usa tudo do Gestão. <a href="/#planos">Ver os planos e os preços</a></p>
+    <p class="planos-nota">No teste grátis, você usa tudo do Gestão.</p>
+    <a href="/precos/" class="link">Ver os preços</a>
   </div></section>
 
   <!-- 6. Chamada final -->
-  <section class="fim"><div class="dentro">
-    <h2>Teste o painel com a sua clínica por 7 dias.</h2>
-    <p>Sem cartão. Os 7 dias contam a partir do dia em que a assistente entra no ar.</p>
-    <a class="chamada" href="/contratar.html" data-origem="painel_pagina_final">Começar grátis</a>
-    <p class="ver-antes">Prefere ver antes? <a href="/#contato">Peça uma demonstração</a></p>
+  <section class="sec fim"><div class="wrap">
+    <h2 class="h2">Teste na sua clínica</h2>
+    <p class="lead">7 dias grátis, sem cartão, contados de quando a assistente entra no ar.</p>
+    <div class="acoes-par">
+      <a class="btn btn-prim" href="/contratar.html" data-origem="painel_pagina_final">Começar grátis</a>
+      <a class="btn btn-sec" href="/#contato">Demonstração</a>
+    </div>
   </div></section>
 </main>
 <!-- rodapé do site: montado pelo scripts/guias_montar.mjs a partir do guias/_fonte/molde.html (não edite à mão) -->
