@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mma3sSS9e/v5oUJ+0UTu+7rJKP8XbNA0FJK1dLz8k0E=' 'self' https://*.googletagmanager.com; style-src 'sha256-5MCcztpwRGHscY7kViUoXpJExhn7xcNeENTtkqjGY68=' 'self'; font-src 'self'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mma3sSS9e/v5oUJ+0UTu+7rJKP8XbNA0FJK1dLz8k0E=' 'self' https://*.googletagmanager.com; style-src 'sha256-Y81FGlnAKCwCK4lfI5utyFCT4V2jyqeAFtjppoGTZpU=' 'self'; font-src 'self'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="only light">
 <meta name="theme-color" content="#FFFFFF">
@@ -27,7 +27,7 @@
 <meta name="twitter:title" content="Painel da clínica: agenda de consultas e pacientes | RXSync">
 <meta name="twitter:description" content="A agenda, os pacientes e a assistente da clínica, num lugar só. Veja o painel por dentro e teste 7 dias grátis.">
 <meta name="twitter:image" content="https://rxsync.com.br/assets/og-rxsync.png">
-<link rel="preload" as="image" href="/assets/painel-da-clinica/hoje-celular-1x.webp" imagesrcset="/assets/painel-da-clinica/hoje-celular-1x.webp 1x, /assets/painel-da-clinica/hoje-celular-2x.webp 2x">
+<link rel="preload" as="image" href="/assets/painel-da-clinica/assistente-celular-1x.webp" imagesrcset="/assets/painel-da-clinica/assistente-celular-1x.webp 1x, /assets/painel-da-clinica/assistente-celular-2x.webp 2x">
 <link rel="stylesheet" href="/assets/fontes/fontes.css">
 <link rel="stylesheet" href="/assets/ancora/tokens.css">
 <link rel="stylesheet" href="/assets/ancora/guias.css">
@@ -51,7 +51,8 @@
   .cena { margin-top: 28px; padding: 28px 0 40px; background: var(--profundo); }
   .telas { position: relative; container-type: inline-size; }
   .telas .ipad { display: none; }
-  @media (max-width: 819px) { .telas .moldura { width: 100%; max-width: 420px; padding: 0; border-radius: var(--r-janela); background: none; } .telas .moldura-tela { aspect-ratio: auto; border-radius: var(--r-janela); } }
+  .telas .moldura-tela { aspect-ratio: auto; }
+  @media (max-width: 819px) { .telas .moldura { width: 100%; max-width: 420px; padding: 0; border-radius: var(--r-janela); background: none; } .telas .moldura-tela { border-radius: var(--r-janela); } }
   @media (min-width: 820px) { .heroi { padding: 72px 0 0; } .heroi .acoes-par { margin-top: 28px; } .cena { margin-top: 48px; padding: 56px 0; } .telas .ipad { display: block; width: 86%; } .telas .moldura { --mw-escala: clamp(200px, 23cqi, 270px); position: absolute; right: 0; bottom: 0; z-index: 1; box-shadow: var(--sombra-produto); } }
   /* 2. O assistente de gestão: a mesma conversa da página inicial */
   .gestao-grade { display: grid; gap: 32px; align-items: start; }
@@ -136,7 +137,7 @@
   </div>
   <div class="cena"><div class="wrap">
     <div class="telas">
-      <div class="moldura"><div class="moldura-tela"><img class="print cel" src="/assets/painel-da-clinica/hoje-celular-1x.webp" srcset="/assets/painel-da-clinica/hoje-celular-1x.webp 1x, /assets/painel-da-clinica/hoje-celular-2x.webp 2x" width="390" height="844" fetchpriority="high" alt="Tela Hoje do painel no celular: Precisa de você, com um pedido de pessoa, e as consultas do dia"></div></div>
+      <div class="moldura"><div class="moldura-tela"><img class="print cel" src="/assets/painel-da-clinica/assistente-celular-1x.webp" srcset="/assets/painel-da-clinica/assistente-celular-1x.webp 1x, /assets/painel-da-clinica/assistente-celular-2x.webp 2x" width="390" height="798" fetchpriority="high" alt="Tela Assistente do painel no celular: a assistente conectada ao WhatsApp e o que ela sabe da clínica"></div></div>
       <div class="janela ipad"><img src="/assets/painel-da-clinica/agenda-grande.webp" width="1840" height="1236" loading="lazy" decoding="async" alt="Agenda do painel: a semana com as consultas de dois médicos, o filtro por médico e o botão Nova consulta"></div>
     </div>
   </div></div></section>
@@ -188,7 +189,7 @@ Responda aqui para perguntar ou mudar algo na agenda.</div>
       <li><div class="texto"><h3>Hoje</h3><p>Comece o dia pelo Hoje: as consultas do dia e, no alto, o que precisa de você, como quem pediu uma pessoa e as urgências.</p></div>
         <div class="janela"><picture><source media="(max-width: 699px)" srcset="/assets/painel-da-clinica/precisa-de-voce-1x.webp 1x, /assets/painel-da-clinica/precisa-de-voce-2x.webp 2x" width="390" height="670"><img src="/assets/painel-da-clinica/hoje-grande.webp" width="1840" height="1236" loading="lazy" decoding="async" alt="Bloco Precisa de você em Hoje: um paciente que pediu para falar com uma pessoa, com os botões Abrir no WhatsApp e Resolvido"></picture></div></li>
       <li><div class="texto"><h3>Agenda com a recepção</h3><p>A recepção marca na mesma agenda e vê o que a assistente marcou e o que foi cancelado. Por profissional: <span class="tag tag-suave">Gestão</span></p></div>
-        <div class="janela"><picture><source media="(max-width: 699px)" srcset="/assets/painel-da-clinica/agenda-celular-1x.webp 1x, /assets/painel-da-clinica/agenda-celular-2x.webp 2x" width="390" height="730"><img src="/assets/painel-da-clinica/agenda-grande.webp" width="1840" height="1236" loading="lazy" decoding="async" alt="Agenda do painel: as consultas do dia, de quem a assistente marcou e de quem a equipe marcou"></picture></div></li>
+        <div class="janela"><picture><source media="(max-width: 699px)" srcset="/assets/painel-da-clinica/agenda-celular-1x.webp 1x, /assets/painel-da-clinica/agenda-celular-2x.webp 2x" width="390" height="730"><img src="/assets/painel-da-clinica/agenda-lista-grande.webp" width="1840" height="1236" loading="lazy" decoding="async" alt="Agenda do painel em lista: as próximas consultas, com os filtros de novas, passadas, canceladas e não pagas"></picture></div></li>
       <li><div class="texto"><h3>O que a assistente responde</h3><p>Mudou um valor ou um horário? Você altera no painel, e a assistente já responde com a informação nova.</p></div>
         <div class="janela"><picture><source media="(max-width: 699px)" srcset="/assets/painel-da-clinica/assistente-valores-1x.webp 1x, /assets/painel-da-clinica/assistente-valores-2x.webp 2x" width="390" height="700"><img src="/assets/painel-da-clinica/valores-grande.webp" width="1840" height="1236" loading="lazy" decoding="async" alt="Tela Assistente, Valores, convênios e regras: os preços, as formas de pagamento e os convênios que a assistente usa nas respostas"></picture></div></li>
       <li><div class="texto"><h3>Resultados</h3><p>Conversas, consultas marcadas, presenças confirmadas e o tempo da 1ª resposta, comparados com o período anterior.</p></div>

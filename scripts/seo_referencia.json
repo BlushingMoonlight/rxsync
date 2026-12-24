@@ -383,7 +383,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 105
+   "pesoKB": 105.9
   },
   "guias/agendamento-pelo-whatsapp/index.html": {
    "seo": {
@@ -518,7 +518,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 97.8
+   "pesoKB": 98.7
   },
   "guias/calculadora-faltas/index.html": {
    "seo": {
@@ -662,7 +662,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 97.8
+   "pesoKB": 98.7
   },
   "guias/cfm-whatsapp/index.html": {
    "seo": {
@@ -810,7 +810,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 109.5
+   "pesoKB": 110.4
   },
   "guias/confirmacao-de-consulta/index.html": {
    "seo": {
@@ -951,7 +951,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 102.7
+   "pesoKB": 103.5
   },
   "guias/escolher-sistema-whatsapp/index.html": {
    "seo": {
@@ -1096,7 +1096,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 98.8
+   "pesoKB": 99.7
   },
   "guias/ia-whatsapp-clinica-cfm/index.html": {
    "seo": {
@@ -1240,7 +1240,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 100.1
+   "pesoKB": 101
   },
   "guias/index.html": {
    "seo": {
@@ -1305,7 +1305,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 91.4
+   "pesoKB": 92.3
   },
   "guias/lembrete-de-consulta/index.html": {
    "seo": {
@@ -1452,7 +1452,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 103.7
+   "pesoKB": 104.5
   },
   "guias/lgpd-whatsapp-recepcao/index.html": {
    "seo": {
@@ -1597,7 +1597,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 101.9
+   "pesoKB": 102.7
   },
   "guias/lista-de-espera-e-encaixe/index.html": {
    "seo": {
@@ -1741,7 +1741,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 97.9
+   "pesoKB": 98.8
   },
   "guias/mensagens-prontas-recepcao/index.html": {
    "seo": {
@@ -1876,7 +1876,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 99
+   "pesoKB": 99.9
   },
   "guias/paciente-manda-audio/index.html": {
    "seo": {
@@ -2019,7 +2019,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 97.6
+   "pesoKB": 98.5
   },
   "guias/paciente-sem-resposta-whatsapp/index.html": {
    "seo": {
@@ -2154,7 +2154,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 99.8
+   "pesoKB": 100.6
   },
   "guias/reduzir-faltas-consultorio/index.html": {
    "seo": {
@@ -2299,7 +2299,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 100.2
+   "pesoKB": 101.1
   },
   "guias/secretaria-virtual/index.html": {
    "seo": {
@@ -2444,7 +2444,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 99.2
+   "pesoKB": 100.1
   },
   "guias/whatsapp-pessoal-e-da-clinica/index.html": {
    "seo": {
@@ -2578,7 +2578,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 97.8
+   "pesoKB": 98.6
   },
   "index.html": {
    "seo": {
@@ -2989,7 +2989,7 @@
      "/assets/painel-da-clinica/resultados-pc.webp 1280x800 alt=\"Tela Resultados do painel: conversas, consultas marcadas pela assistente e pela equipe e a comparação com o período anterior\""
     ]
    },
-   "pesoKB": 606.8
+   "pesoKB": 609.5
   },
   "material/clinica/index.html": {
    "seo": {
@@ -3220,10 +3220,10 @@
      "G-G5ZS8DRHNM"
     ],
     "imagens": [
-     "/assets/painel-da-clinica/hoje-celular-1x.webp 390x844 alt=\"Tela Hoje do painel no celular: Precisa de você, com um pedido de pessoa, e as consultas do dia\"",
+     "/assets/painel-da-clinica/assistente-celular-1x.webp 390x798 alt=\"Tela Assistente do painel no celular: a assistente conectada ao WhatsApp e o que ela sabe da clínica\"",
      "/assets/painel-da-clinica/agenda-grande.webp 1840x1236 alt=\"Agenda do painel: a semana com as consultas de dois médicos, o filtro por médico e o botão Nova consulta\"",
      "/assets/painel-da-clinica/hoje-grande.webp 1840x1236 alt=\"Bloco Precisa de você em Hoje: um paciente que pediu para falar com uma pessoa, com os botões Abrir no WhatsApp e Resolvido\"",
-     "/assets/painel-da-clinica/agenda-grande.webp 1840x1236 alt=\"Agenda do painel: as consultas do dia, de quem a assistente marcou e de quem a equipe marcou\"",
+     "/assets/painel-da-clinica/agenda-lista-grande.webp 1840x1236 alt=\"Agenda do painel em lista: as próximas consultas, com os filtros de novas, passadas, canceladas e não pagas\"",
      "/assets/painel-da-clinica/valores-grande.webp 1840x1236 alt=\"Tela Assistente, Valores, convênios e regras: os preços, as formas de pagamento e os convênios que a assistente usa nas respostas\"",
      "/assets/painel-da-clinica/resultados-grande.webp 1840x1236 alt=\"Tela Resultados do painel: conversas, consultas marcadas pela assistente e pela equipe e a comparação com o período anterior\"",
      "/assets/painel-da-clinica/pacientes-grande.webp 1840x1236 alt=\"Tela Pacientes: a busca e a lista de pacientes com a próxima consulta, com os telefones escondidos\"",
@@ -3231,7 +3231,7 @@
      "/assets/painel-da-clinica/receber-grande.webp 1840x1236 alt=\"Tela Receber dos pacientes: a escolha entre Meus links de pagamento e Asaas da clínica, o link da clínica e o link de cada tipo de consulta\""
     ]
    },
-   "pesoKB": 1232.7
+   "pesoKB": 1265
   },
   "painel/fonte/pagina.html": {
    "seo": {
@@ -3516,7 +3516,7 @@
     ],
     "imagens": []
    },
-   "pesoKB": 131.2
+   "pesoKB": 132.5
   },
   "privacidade.html": {
    "seo": {
@@ -3566,7 +3566,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 173.4
+   "pesoKB": 174.2
   },
   "termos/2026-10-v1.html": {
    "seo": {
@@ -4675,7 +4675,7 @@
     "ids": [],
     "imagens": []
    },
-   "pesoKB": 520.1
+   "pesoKB": 521
   },
   "teste.html": {
    "seo": {

@@ -3,11 +3,11 @@
   "painel_sha256": "29061a6987e35be62e49cfb2d620071233be7f06f1fc7b19f508349cb3534b1f",
   "prints": [
     {
-      "nome": "hoje-celular",
-      "tela": "hoje",
+      "nome": "assistente-celular",
+      "tela": "assistente",
       "largura": 390,
-      "altura": 844,
-      "alt": "Tela Hoje do painel no celular: Precisa de você, com um pedido de pessoa, e as consultas do dia"
+      "altura": 798,
+      "alt": "Tela Assistente do painel no celular: a assistente conectada ao WhatsApp e o que ela sabe da clínica"
     },
     {
       "nome": "precisa-de-voce",

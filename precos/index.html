@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-E7dAWKWl9FJAEbscyM+WzmXVlYtBAVgH7uinX2yOJSE=' 'self' https://*.googletagmanager.com; style-src 'sha256-bf+k2ZaPEsplr+j9tNGT5GUSn0sTPaTDHRo3BkU1AHs=' 'self'; font-src 'self'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-E7dAWKWl9FJAEbscyM+WzmXVlYtBAVgH7uinX2yOJSE=' 'self' https://*.googletagmanager.com; style-src 'sha256-EDnq/2L8d3RO38gBbznod6s8+2H+tPQnsNKM0P8rQjM=' 'self'; font-src 'self'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="only light">
 <meta name="theme-color" content="#FFFFFF">
@@ -47,9 +47,9 @@
   .comparar + .link, .perguntas + .link { margin-top: 16px; }
   .duas { display: grid; gap: 40px 88px; }
   .duas h2 { font-size: var(--t-destaque); line-height: var(--l-destaque); letter-spacing: var(--ls-titulo); margin: 0 0 16px; }
-  .perguntas { max-width: 760px; }
+  @media (min-width: 1024px) { #perguntas > .wrap { display: grid; grid-template-columns: minmax(0, .6fr) minmax(0, 1fr); column-gap: 88px; } #perguntas > .wrap::before { grid-column: 1 / -1; } #perguntas > .wrap > :not(.sec-head) { grid-column: 2; } #perguntas .sec-head { grid-row: 2 / 4; } }
   .fim .acoes-par { margin-top: 24px; }
-  @media (min-width: 700px) { .heroi { padding: 72px 0 0; } .heroi .btn { margin-top: 28px; } }
+  @media (min-width: 700px) { .nota { max-width: none; } .heroi { padding: 72px 0 0; } .heroi .btn { margin-top: 28px; } }
   @media (min-width: 820px) { .duas { grid-template-columns: 1fr 1fr; } }
 </style>
 </head>

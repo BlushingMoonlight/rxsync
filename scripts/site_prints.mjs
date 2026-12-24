@@ -20,12 +20,14 @@ function dados(caminho, b, foto) {
     r.data = r.data.filter(c => !(c.inicio.startsWith('2026-11-05') && ['12', '13'].includes(c.inicio.slice(11, 13))));
     r.data.push({ id: 900, nome_paciente: 'Juliana M.', telefone_paciente: '48900000000', servico: 'Consulta', inicio: '2026-11-05T12:30:00.000Z', fim: '2026-11-05T13:20:00.000Z', status: 'agendado', visto: true, criado_por: 'ia', presenca: null, medico_id: 1, pago_em: null });
   }
+  if (!foto.exemplo && b.acao === 'agenda_listar' && Array.isArray(r.data)) r.data.forEach(c => { c.visto = true; });   // sem consulta nova para ver: as do dia cabem na foto da Hoje
   if (b.acao === 'indicadores') delete r.data.pesquisa;
   if (b.acao === 'abrir') r.editaveis = { ...r.editaveis, func_lembretes: 'SIM', lembrete_horarios: '24,2' };   // o site vende o lembrete: a foto o mostra ligado
   return r;
 }
 const verDia = async p => { const v = p.locator('#calVisao'); if (await v.count()) { await v.selectOption('dia'); await p.waitForTimeout(600); } };
 const verQuinta = async p => { await verDia(p); await p.locator('#calProx').click(); await p.waitForTimeout(600); };
+const verProximas = async p => { await p.getByRole('button', { name: 'Lista', exact: true }).click(); await p.getByRole('button', { name: /^Próximas/ }).click(); await p.waitForTimeout(600); };
 const descer = px => async p => { await p.waitForTimeout(1500); await p.evaluate(y => { scrollTo(0, y); document.querySelectorAll('main, #app, .conteudo').forEach(e => { e.scrollTop = y; }); }, px); await p.waitForTimeout(2000); };
 const COMPUTADOR = [1280, 860], INICIAL = [1280, 800], CELULAR = [390, 740];   // as da inicial são mais baixas: a tela inteira cabe na seção, sem corte
 // Cada foto: a tela, o tamanho da janela, a hora, o que fazer antes e os arquivos que saem dela ([nome, largura] ou, no
@@ -36,12 +38,12 @@ const FOTOS = [
   { nome: 'agenda', rota: 'agenda', tela: INICIAL, sai: [['agenda-pc', 1840]] },
   { nome: 'pacientes', rota: 'pacientes', tela: INICIAL, sai: [['pacientes-pc', 1840]] },
   { nome: 'resultados', rota: 'resultados', tela: INICIAL, antes: descer(215), sai: [['resultados-pc', 1840]] },
-  { nome: 'c-hoje', rota: 'hoje', tela: [390, 670], sai: [['hoje-cel', 780]] },
+  { nome: 'c-hoje', rota: 'hoje', tela: CELULAR, sai: [['hoje-cel', 780]] },
   { nome: 'c-agenda', rota: 'agenda', tela: CELULAR, antes: verQuinta, sai: [['agenda-cel', 780]] },
   { nome: 'c-pacientes', rota: 'pacientes', tela: CELULAR, sai: [['pacientes-cel', 780]] },
   { nome: 'c-resultados', rota: 'resultados', tela: CELULAR, sai: [['resultados-cel', 780]] },
   // a página do painel (/painel-da-clinica/): as mesmas telas, na "Clínica Exemplo"
-  ...[['hoje', 'hoje'], ['agenda', 'agenda'], ['valores', 'assistente/valores'], ['resultados', 'resultados', descer(170)], ['pacientes', 'pacientes'], ['equipe', 'conta/equipe'], ['receber', 'agenda/horarios/pagamento']]
+  ...[['hoje', 'hoje'], ['agenda', 'agenda'], ['valores', 'assistente/valores'], ['resultados', 'resultados', descer(170)], ['pacientes', 'pacientes'], ['equipe', 'conta/equipe'], ['receber', 'agenda/horarios/pagamento'], ['agenda-lista', 'agenda', verProximas]]
     .map(([n, rota, antes]) => ({ nome: 'g-' + n, rota, tela: n === 'hoje' ? [1180, 793] : COMPUTADOR, antes, exemplo: true, sai: [[n + '-grande', 1840]] }))
 ];
 

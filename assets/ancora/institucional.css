@@ -48,16 +48,21 @@
 .btn-menu, .menu-m > summary { box-sizing: border-box; width: 44px; height: 44px; margin-right: -10px; padding: 0; border-radius: var(--r-botao); border: 0; background: none; color: var(--texto); display: grid; place-items: center; cursor: pointer; list-style: none; }
 .btn-menu svg, .menu-m > summary svg { width: 24px; height: 24px; }
 .menu-m > summary::-webkit-details-marker { display: none; }
-.menu-m[open] > summary { background: var(--primaria-suave); color: var(--primaria); }
-div.menu-m { display: none; border-top: 1px solid var(--borda); background: var(--fundo); padding: 8px 16px 20px; max-height: calc(100dvh - var(--header-h)); overflow-y: auto; }
+/* com o menu aberto, as três linhas viram um × */
+.btn-menu path, .menu-m > summary path { transform-origin: 12px 12px; transition: transform var(--mov) var(--ease), opacity var(--mov) var(--ease); }
+.btn-menu[aria-expanded="true"] path:nth-child(1), .menu-m[open] > summary path:nth-child(1) { transform: rotate(45deg) translateY(6px); }
+.btn-menu[aria-expanded="true"] path:nth-child(2), .menu-m[open] > summary path:nth-child(2) { opacity: 0; }
+.btn-menu[aria-expanded="true"] path:nth-child(3), .menu-m[open] > summary path:nth-child(3) { transform: rotate(-45deg) translateY(-6px); }
+@media (prefers-reduced-motion: reduce) { .btn-menu path, .menu-m > summary path { transition: none; } }
+div.menu-m { display: none; border-top: 1px solid var(--borda); background: var(--fundo); padding: 8px 20px 20px; max-height: calc(100dvh - var(--header-h)); overflow-y: auto; }
 /* o menu aberto ocupa a tela abaixo do topo, e o "Começar grátis" do topo sai: fica só o do menu */
 div.menu-m.aberto { display: block; position: absolute; left: 0; right: 0; top: 100%; box-sizing: border-box; height: calc(100dvh - var(--header-h)); }
 #topo:has(.menu-m.aberto) .topo-cta { display: none; }
-.menu-m-lista { position: absolute; left: 0; right: 0; top: var(--header-h); z-index: 10; padding: 8px 16px 20px; max-height: calc(100dvh - var(--header-h)); box-sizing: border-box; overflow-y: auto; background: var(--fundo); border-top: 1px solid var(--borda); border-bottom: 1px solid var(--borda); }
-.menu-m a.item, .menu-m-lista a { display: block; padding: 12px 4px; font-size: var(--t-bloco); line-height: 1.5; font-weight: 500; color: var(--texto); text-decoration: none; border-bottom: 1px solid var(--borda); }
-.menu-m button[data-chat-menu] { display: block; width: 100%; padding: 12px 4px; font: inherit; font-size: var(--t-bloco); line-height: 1.5; font-weight: 500; text-align: left; color: var(--texto); background: none; border: 0; border-bottom: 1px solid var(--borda); cursor: pointer; }
+.menu-m-lista { position: absolute; left: 0; right: 0; top: var(--header-h); z-index: 10; padding: 8px 20px 20px; max-height: calc(100dvh - var(--header-h)); box-sizing: border-box; overflow-y: auto; background: var(--fundo); border-top: 1px solid var(--borda); border-bottom: 1px solid var(--borda); }
+.menu-m a.item, .menu-m-lista a { display: block; padding: 12px 0; font-size: var(--t-bloco); line-height: 1.5; font-weight: 500; color: var(--texto); text-decoration: none; border-bottom: 1px solid var(--borda); }
+.menu-m button[data-chat-menu] { display: block; width: 100%; padding: 12px 0; font: inherit; font-size: var(--t-bloco); line-height: 1.5; font-weight: 500; text-align: left; color: var(--texto); background: none; border: 0; border-bottom: 1px solid var(--borda); cursor: pointer; }
 .menu-m .acoes { display: grid; gap: 10px; margin-top: 16px; }
-@media (min-width: 640px) { .topo .wrap, .topo-faixa, .rodape-faixa { padding: 0 32px; } }
+@media (min-width: 640px) { .topo .wrap, .topo-faixa, .rodape-faixa { padding: 0 32px; } div.menu-m, .menu-m-lista { padding-left: 32px; padding-right: 32px; } }
 @media (min-width: 1024px) { .nav { display: flex; } .link-entrar { display: inline-flex; } .btn-menu, .menu-m, div.menu-m.aberto { display: none; } }
 /* de 1024 a 1199 px, o menu e os dois botões cabem mesmo com a letra de reserva; o "Guias" entra a partir de 1280 px */
 @media (min-width: 1024px) and (max-width: 1199px) { .nav { gap: 0; } .nav a { padding: 8px 6px; } .topo .wrap, .topo-faixa { gap: 12px; } }
@@ -94,5 +99,7 @@ div.menu-m.aberto { display: block; position: absolute; left: 0; right: 0; top: 
 .rodape-base { padding-top: 20px; border-top: 1px solid var(--borda); margin-top: 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; }
 @media (max-width: 359px) { .rodape-grid { column-gap: 12px; } }
 @media (min-width: 700px) { .rodape { padding-top: 64px; } .rodape-grid { grid-template-columns: repeat(4, auto); justify-content: space-between; } }
+/* no iPad em pé, a empresa na linha de cima, e os cookies e a cidade juntos na de baixo */
+@media (min-width: 700px) and (max-width: 1023px) { .rodape-base:has(.link-rodape) > span:first-child { flex-basis: 100%; } }
 @media (min-width: 1024px) { .rodape { padding-bottom: var(--margem-foco); } .rodape ul { gap: 6px; } .rodape li, .rodape li a, .link-rodape { min-height: 24px; } }
 @media (min-width: 1100px) { .rodape-grid { grid-template-columns: minmax(0, 300px) repeat(4, auto); } .rodape-grid > div:first-child { grid-column: auto; } }

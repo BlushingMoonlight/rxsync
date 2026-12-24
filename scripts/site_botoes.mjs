@@ -3,6 +3,7 @@
 //   1. as dobras (<details>) abertas, os dois ciclos dos planos e todas as abas das Dúvidas;
 //   2. os botões têm a mesma altura e o mesmo canto, e os empilhados e os pares, a mesma largura;
 //   3. o título da abertura tem até 3 linhas no celular, e os das seções, até 2;
+//   5. a 320, 344 e 360 px, a página não rola para o lado, e a dobra "Implantação completa" mostra só "R$ 999", com a seta dentro;
 //   4. a abertura inteira, com o produto, cabe na primeira tela do celular (384×832), e a página não passa de 11.000 px no
 //      celular nem de 8.000 px no computador (1440 px).
 // Nada sai para a internet. Uso (precisa do Playwright): node scripts/site_botoes.mjs   (NAVEGADOR=webkit: o motor do Safari)
@@ -33,6 +34,7 @@ const ruins = p => p.evaluate(() => {
     const nome = '"' + e.textContent.trim().replace(/\s+/g, ' ').slice(0, 40) + '"';
     if (fim - topo > linha * 1.5) fora.push(nome + ' em mais de uma linha');
     else if (dir > c.right + 1 || esq < c.left - 1) fora.push(nome + ' passa da própria caixa');
+    else if (e.matches('summary') && e.scrollWidth > e.clientWidth + 1) fora.push(nome + ' empurra a seta para fora da linha');
     else if (dir > W || esq < 0) fora.push(nome + ' passa da tela');
     else for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) if (getComputedStyle(a).overflowX !== 'visible') { const k = a.getBoundingClientRect(); if (dir > k.right + 1 || esq < k.left - 1) { fora.push(nome + ' cortado na borda'); break; } }
   }
@@ -52,6 +54,13 @@ for (const w of [344, 384, 820]) for (const pg of PAGINAS) {
   if (w < 700 && pg !== 'contratar.html') { await p.evaluate(() => scrollTo(0, 0)); await p.locator(pg ? '.menu-m > summary' : '#mobile-menu-btn').click().catch(() => {}); r.push(...await ruins(p)); }
   r = [...new Set(r)];
   ok(!r.length, 'todo botão, aba e etiqueta numa linha, sem corte: ' + L + (r.length ? '\n    ' + r.join('\n    ') : ''));
+  await ctx.close();
+}
+// A dobra "Implantação completa" com o preço na linha, e a página sem rolar para o lado, nos celulares estreitos.
+for (const w of [320, 344, 360]) {
+  const { ctx, p } = await abrir(w, 780, ''), L = ` (${w} px)`;
+  const r = await p.evaluate(() => { const s = [...document.querySelectorAll('.planos-dobras summary')].find(e => /Implantação completa/.test(e.textContent)); return { largo: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth), dentro: s.scrollWidth <= s.clientWidth, texto: s.innerText.replace(/\s+/g, ' ').trim() }; });
+  ok(r.largo <= w && r.dentro && r.texto === 'Implantação completa R$ 999', `a página não rola para o lado, e a dobra da implantação mostra o preço com a seta dentro (${r.texto}; ${r.largo} px)` + L);
   await ctx.close();
 }
 for (const w of [344, 384, 820, 1440]) {

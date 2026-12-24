@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QB0E/mwLnvChVrz/NynWiLcs7X99GJUvkDhAPLXjUH4=' 'self' https://*.googletagmanager.com; style-src 'sha256-t55rCFxrhBNYyNeRg93IksnAkCNDKdlQLHbNBo7AOkc=' 'self'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QB0E/mwLnvChVrz/NynWiLcs7X99GJUvkDhAPLXjUH4=' 'self' https://*.googletagmanager.com; style-src 'sha256-Q0SYBsKZ7mnu2pS9Xt+JQ/8Ewj/P2ZGOBgXSt/kaUSs=' 'self'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="only light">
     <meta name="theme-color" content="#FFFFFF">
@@ -79,15 +79,19 @@
 .btn-menu, .menu-m > summary { box-sizing: border-box; width: 44px; height: 44px; margin-right: -10px; padding: 0; border-radius: var(--r-botao); border: 0; background: none; color: var(--texto); display: grid; place-items: center; cursor: pointer; list-style: none; }
 .btn-menu svg, .menu-m > summary svg { width: 24px; height: 24px; }
 .menu-m > summary::-webkit-details-marker { display: none; }
-.menu-m[open] > summary { background: var(--primaria-suave); color: var(--primaria); }
-div.menu-m { display: none; border-top: 1px solid var(--borda); background: var(--fundo); padding: 8px 16px 20px; max-height: calc(100dvh - var(--header-h)); overflow-y: auto; }
+.btn-menu path, .menu-m > summary path { transform-origin: 12px 12px; transition: transform var(--mov) var(--ease), opacity var(--mov) var(--ease); }
+.btn-menu[aria-expanded="true"] path:nth-child(1), .menu-m[open] > summary path:nth-child(1) { transform: rotate(45deg) translateY(6px); }
+.btn-menu[aria-expanded="true"] path:nth-child(2), .menu-m[open] > summary path:nth-child(2) { opacity: 0; }
+.btn-menu[aria-expanded="true"] path:nth-child(3), .menu-m[open] > summary path:nth-child(3) { transform: rotate(-45deg) translateY(-6px); }
+@media (prefers-reduced-motion: reduce) { .btn-menu path, .menu-m > summary path { transition: none; } }
+div.menu-m { display: none; border-top: 1px solid var(--borda); background: var(--fundo); padding: 8px 20px 20px; max-height: calc(100dvh - var(--header-h)); overflow-y: auto; }
 div.menu-m.aberto { display: block; position: absolute; left: 0; right: 0; top: 100%; box-sizing: border-box; height: calc(100dvh - var(--header-h)); }
 #topo:has(.menu-m.aberto) .topo-cta { display: none; }
-.menu-m-lista { position: absolute; left: 0; right: 0; top: var(--header-h); z-index: 10; padding: 8px 16px 20px; max-height: calc(100dvh - var(--header-h)); box-sizing: border-box; overflow-y: auto; background: var(--fundo); border-top: 1px solid var(--borda); border-bottom: 1px solid var(--borda); }
-.menu-m a.item, .menu-m-lista a { display: block; padding: 12px 4px; font-size: var(--t-bloco); line-height: 1.5; font-weight: 500; color: var(--texto); text-decoration: none; border-bottom: 1px solid var(--borda); }
-.menu-m button[data-chat-menu] { display: block; width: 100%; padding: 12px 4px; font: inherit; font-size: var(--t-bloco); line-height: 1.5; font-weight: 500; text-align: left; color: var(--texto); background: none; border: 0; border-bottom: 1px solid var(--borda); cursor: pointer; }
+.menu-m-lista { position: absolute; left: 0; right: 0; top: var(--header-h); z-index: 10; padding: 8px 20px 20px; max-height: calc(100dvh - var(--header-h)); box-sizing: border-box; overflow-y: auto; background: var(--fundo); border-top: 1px solid var(--borda); border-bottom: 1px solid var(--borda); }
+.menu-m a.item, .menu-m-lista a { display: block; padding: 12px 0; font-size: var(--t-bloco); line-height: 1.5; font-weight: 500; color: var(--texto); text-decoration: none; border-bottom: 1px solid var(--borda); }
+.menu-m button[data-chat-menu] { display: block; width: 100%; padding: 12px 0; font: inherit; font-size: var(--t-bloco); line-height: 1.5; font-weight: 500; text-align: left; color: var(--texto); background: none; border: 0; border-bottom: 1px solid var(--borda); cursor: pointer; }
 .menu-m .acoes { display: grid; gap: 10px; margin-top: 16px; }
-@media (min-width: 640px) { .topo .wrap, .topo-faixa, .rodape-faixa { padding: 0 32px; } }
+@media (min-width: 640px) { .topo .wrap, .topo-faixa, .rodape-faixa { padding: 0 32px; } div.menu-m, .menu-m-lista { padding-left: 32px; padding-right: 32px; } }
 @media (min-width: 1024px) { .nav { display: flex; } .link-entrar { display: inline-flex; } .btn-menu, .menu-m, div.menu-m.aberto { display: none; } }
 @media (min-width: 1024px) and (max-width: 1199px) { .nav { gap: 0; } .nav a { padding: 8px 6px; } .topo .wrap, .topo-faixa { gap: 12px; } }
 .nav a[href="/guias/"] { display: none; }
@@ -114,6 +118,7 @@ div.menu-m.aberto { display: block; position: absolute; left: 0; right: 0; top: 
 .rodape-base { padding-top: 20px; border-top: 1px solid var(--borda); margin-top: 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; }
 @media (max-width: 359px) { .rodape-grid { column-gap: 12px; } }
 @media (min-width: 700px) { .rodape { padding-top: 64px; } .rodape-grid { grid-template-columns: repeat(4, auto); justify-content: space-between; } }
+@media (min-width: 700px) and (max-width: 1023px) { .rodape-base:has(.link-rodape) > span:first-child { flex-basis: 100%; } }
 @media (min-width: 1024px) { .rodape { padding-bottom: var(--margem-foco); } .rodape ul { gap: 6px; } .rodape li, .rodape li a, .link-rodape { min-height: 24px; } }
 @media (min-width: 1100px) { .rodape-grid { grid-template-columns: minmax(0, 300px) repeat(4, auto); } .rodape-grid > div:first-child { grid-column: auto; } }
 .ic-s { width: 16px; height: 16px; flex-shrink: 0; }
@@ -159,6 +164,7 @@ a.btn, button.btn { min-height: var(--alvo-principal); }
 .dobra[open] > summary::after { transform: rotate(-135deg); margin-top: 5px; }
 .dobra > summary:hover { color: var(--primaria); }
 .dobra > summary .extra { margin-left: auto; font-weight: 400; font-size: var(--t-2); color: var(--texto-2); }
+@media (max-width: 379px) { .dobra > summary .extra-op { display: none; } }   
 .pergunta > summary { white-space: normal; padding: 14px 0; }
 .pergunta > p { margin: 0; padding: 0 32px 24px 0; max-width: 46em; color: var(--texto-2); }
 .dobra-corpo { padding: 8px 0 32px; }
@@ -1056,7 +1062,7 @@ input[type=range] { display: block; width: 100%; height: 32px; margin: 2px 0 0; 
       </div>
       <div class="tour-tela">
         <figure id="tela-hoje">
-          <div class="janela"><picture><source media="(max-width: 699px)" srcset="/assets/painel-da-clinica/hoje-cel.webp" width="780" height="1340"><img src="/assets/painel-da-clinica/hoje-pc.webp" width="1280" height="800" loading="lazy" decoding="async" alt="Tela Hoje do painel: Precisa de você, com um pedido de pessoa, e as consultas do dia"></picture></div>
+          <div class="janela"><picture><source media="(max-width: 699px)" srcset="/assets/painel-da-clinica/hoje-cel.webp" width="780" height="1480"><img src="/assets/painel-da-clinica/hoje-pc.webp" width="1280" height="800" loading="lazy" decoding="async" alt="Tela Hoje do painel: Precisa de você, com um pedido de pessoa, e as consultas do dia"></picture></div>
           <figcaption>Quem pediu uma pessoa vem antes das consultas do dia. Clínica de exemplo.</figcaption>
         </figure>
         <figure id="tela-agenda">
@@ -1285,7 +1291,7 @@ input[type=range] { display: block; width: 100%; height: 32px; margin: 2px 0 0; 
       </table>
         </div>
       </details>
-      <details class="dobra"><summary>Implantação completa <span class="extra">R$&nbsp;999, opcional</span></summary>
+      <details class="dobra"><summary>Implantação completa <span class="extra">R$&nbsp;999<span class="extra-op">, opcional</span></span></summary>
         <div class="dobra-corpo">
           <ul class="pontos">
             <li>Paga uma vez só: configuramos a assistente com você e deixamos o WhatsApp e o painel prontos.</li>

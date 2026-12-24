@@ -50,6 +50,7 @@ a.btn, button.btn { min-height: var(--alvo-principal); }
 .dobra[open] > summary::after { transform: rotate(-135deg); margin-top: 5px; }
 .dobra > summary:hover { color: var(--primaria); }
 .dobra > summary .extra { margin-left: auto; font-weight: 400; font-size: var(--t-2); color: var(--texto-2); }
+@media (max-width: 379px) { .dobra > summary .extra-op { display: none; } }   /* no celular estreito, só o preço */
 /* a pergunta pode ocupar duas linhas */
 .pergunta > summary { white-space: normal; padding: 14px 0; }
 .pergunta > p { margin: 0; padding: 0 32px 24px 0; max-width: 46em; color: var(--texto-2); }
