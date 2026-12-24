@@ -14,7 +14,7 @@ const CRM_PARADA = { prospeccao_pausada: 'a prospecção está pausada', fora_do
   parar_tudo: 'a Maria está parada', numero_da_assistente: 'o número é de uma assistente' };
 const CRM_TEMP = { quente: ['Quente', 'ok'], morno: ['Morno', 'atencao'], frio: ['Frio', ''] };
 const CRM_FEITO = { escreveu: 'A Maria escreveu', respondeu: 'A pessoa respondeu', so_robo: 'Só um robô respondeu', passou_ao_jean: 'A Maria passou para você', fim_das_tentativas: 'Acabaram as tentativas', sem_interesse: 'Disse que não quer',
-  agora_nao: 'Pediu para falar depois', acao_mudou: 'Você mudou a próxima ação', acao_feita: 'Você marcou como feito', dono_mudou: 'Mudou quem cuida', nota: 'Sua nota', proposta: 'Você mandou a proposta', conversou: 'Você conversou com a pessoa',
+  agora_nao: 'Pediu para falar depois', acao_mudou: 'Você mudou a próxima ação', acao_feita: 'Você marcou como feito', dono_mudou: 'Mudou quem cuida', resolveu: 'Você resolveu', moveu: 'Você moveu', resolvido: 'A Maria viu que já está resolvido', retorno_marcado: 'A Maria marcou o retorno', reuniao: 'Reunião marcada', interesse: 'Mostrou interesse', nota: 'Sua nota', proposta: 'Você mandou a proposta', conversou: 'Você conversou com a pessoa',
   plano_mudou: 'Você mudou o plano provável', perdido: 'Marcado como perdido', reabriu: 'Reaberto', chegou: 'Chegou pelo site', pedido: 'Pediu uma demonstração', teste_ao_vivo: 'Fez o teste ao vivo', chat: 'Escreveu no chat do site',
   cadastro: 'Começou o cadastro', conta: 'Criou a conta', no_ar: 'Foi ao ar', plano: 'Escolheu o plano', cobranca: 'Recebeu a cobrança', pagou: 'Pagou', cancelou: 'Cancelou', teste_encerrado: 'O teste terminou' };
 const CRM_ASSUNTO = { abertura: 'Abertura', retorno: 'Retorno', duvida: 'Dúvida', preco: 'Preço', link: 'Link do teste', teste: 'Teste', configuracao: 'Configuração', fim_do_teste: 'Fim do teste', outro: '' };
@@ -48,7 +48,7 @@ const crmFalar = (l, tom) => leadWa(l.telefone) ? el('a', { class: 'btn ' + tom,
 
 // ---------- o que o Jean muda (nível 1, com "Desfazer"; "Pediu para não chamar" é nível 2, porque apaga)
 // Se a Maria ou outro aparelho mudou o lead no meio, o servidor recusa pela versão, e a tela mostra o estado novo.
-const crmOp = op => ({ nivel: 1, silencioso: true, erro: r => { rapida(r.mensagem || 'Não consegui. Tente de novo.'); if (r.versao_velha) rotear(); }, ...op });
+const crmOp = op => ({ nivel: 1, silencioso: true, erro: r => { rapida(r.mensagem || 'Não consegui. Tente de novo.'); if (r.versao_velha) redesenhar(); }, ...op });
 const crmChave = l => ({ lead: l.lead, versao: l.versao });
 async function crmFim(pedido, texto) { const r = await pedido; if (r) rapida(r.mensagem || texto, r.pode_desfazer && r.registro_id ? leadDesfazer(r) : null); return r; }
 // "Mudar" e "Feito" abrem a mesma folha: o "Feito" fecha a ação de agora e já marca a próxima, numa gravação só (todo lead aberto tem uma).
@@ -67,16 +67,16 @@ const crmPlano = l => { const p = l.plano || {}; return crmFim(fazer('crm_plano'
   campos: [{ k: 'plano', rot: 'Plano', opcoes: [['essencial', 'Essencial'], ['gestao', 'Gestão'], ['enterprise', 'Enterprise']], valor: p.plano || 'essencial' }, { k: 'ciclo', rot: 'Pagamento', opcoes: [['mensal', 'Mensal'], ['anual', 'Anual']], valor: p.ciclo || 'mensal' }] })), 'Plano provável mudado.'); };
 const crmNota = l => crmFim(fazer('crm_nota', { lead: l.lead }, crmOp({ titulo: 'Escrever uma nota', texto: 'Só você vê. Não escreva dado de paciente.', botao: 'Salvar',
   campos: [{ k: 'nota', rot: 'Nota', longo: true, obrig: true, max: 500, erro: 'Escreva a nota.' }] })), 'Nota guardada.');
-const crmReabrir = l => crmFim(fazer('crm_reabrir', crmChave(l), crmOp({})), 'De volta ao funil.');
+const crmReabrir = l => crmFim(fazer('crm_reabrir', crmChave(l), crmOp({})), 'De volta aos leads.');
 async function crmPerder(l) {
   const v = await pedirAcao('crm_perdido', crmChave(l), { nivel: 1, titulo: 'Marcar como perdido', botao: 'Marcar como perdido', perigo: true,
-    texto: crmPessoa(l) + '. Se a pessoa voltar a escrever, ela volta ao funil sozinha.',
+    texto: crmPessoa(l) + '. Se a pessoa voltar a escrever, o cartão volta sozinho.',
     campos: [{ k: 'motivo', rot: 'Por quê', radio: ['nao_quis', 'sem_resposta', 'preco', 'ja_tem_outro', 'falta_funcao', 'nao_e_o_publico', 'parou'].map(k => [k, CRM_MOTIVO[k]]), obrig: true, erro: 'Escolha o motivo.' }] });
   if (!v) return null;
   const parou = v.motivo === 'parou';
   return crmFim(fazer('crm_perdido', v, crmOp({ nivel: parou ? 2 : 1, rotuloNivel: 'apaga o contato', titulo: 'Apagar e não chamar mais', botao: 'Apagar o contato', perigo: true,
     texto: 'Os dados de ' + crmPessoa(l) + ' saem daqui e da Maria agora, e ninguém escreve de novo. Fica só um código que não permite ler o número. Não tem volta.' + (l.cliente_id ? ' O cadastro da clínica segue as regras dele, em Ações.' : ''),
-    depois: () => ir(parou || !l.cliente_id ? 'leads/perdidos' : 'clientes/' + encodeURIComponent(l.cliente_id) + '/acompanhamento') })), parou ? 'Contato apagado.' : 'Marcado como perdido.');
+    depois: () => noQuadro() ? (qFechar(), qAtualizar({ forca: true })) : ir(parou || !l.cliente_id ? 'leads/perdidos' : 'clientes/' + encodeURIComponent(l.cliente_id) + '/acompanhamento') })), parou ? 'Contato apagado.' : 'Marcado como perdido.');
 }
 
 // ---------- as listas
@@ -176,8 +176,10 @@ async function telaCrm(c, [visao, etapa]) {
 }
 
 // ---------- a pessoa e o Acompanhamento da ficha (os mesmos blocos)
-const crmLinhaTempo = a => { const nome = a.quem === 'maria' && a.o_que === 'escreveu' ? 'A Maria escreveu' : a.quem === 'jean' && a.o_que === 'escreveu' ? 'Você escreveu' : crmNome(CRM_FEITO, a.o_que);
-  const sub = a.texto || (a.assunto ? crmNome(CRM_ASSUNTO, a.assunto) : '') || (a.motivo ? crmNome(CRM_MOTIVO, a.motivo) : '');
+// O nome do que aconteceu e o detalhe, para a linha do tempo daqui e a da ficha ao lado (09_quadro.js).
+const crmFeito = a => [a.quem === 'maria' && a.o_que === 'escreveu' ? 'A Maria escreveu' : a.quem === 'jean' && a.o_que === 'escreveu' ? 'Você escreveu' : crmNome(CRM_FEITO, a.o_que),
+  a.o_que === 'moveu' ? 'Para ' + qNomeCol('leads', a.assunto) : a.texto || (a.assunto ? crmNome(CRM_ASSUNTO, a.assunto) : '') || (a.motivo ? crmNome(CRM_MOTIVO, a.motivo) : '')];
+const crmLinhaTempo = a => { const [nome, sub] = crmFeito(a);
   return el('li', {}, el('div', { class: 'linha-t' }, el('span', { class: 't1', text: nome }), el('span', { class: 'q num', text: crmQuando(a.em) }), sub ? el('span', { class: 'mudo peq texto-t', text: sub }) : null)); };
 const crmAconteceu = l => cartao('O que aconteceu', l.lead ? btn('Escrever uma nota', () => crmNota(l), 'fant') : null, (l.atividades || []).length ? el('ul', { class: 'lista' }, l.atividades.map(crmLinhaTempo)) : vazio('Nada registrado ainda.', 'relogio'));
 const crmProxima = l => cartao('Próxima ação', null, corpo(el('p', { class: 'forte', text: l.acao ? crmAcaoTxt(l) : 'Nenhuma marcada' }),
@@ -186,19 +188,20 @@ const crmProxima = l => cartao('Próxima ação', null, corpo(el('p', { class: '
     btn(l.dono === 'jean' ? 'A Maria cuida' : 'Eu cuido', () => crmMudarDono(l), 'fant'))));
 const crmSeFechar = l => { const p = l.plano || {}; return cartao('Se fechar', null, corpo(dados([['Plano provável', [p.nome || 'Essencial', p.ciclo].filter(Boolean).join(', ')], ['Por mês', Number(p.valor) ? fmtReal(p.valor) : 'sem preço combinado'],
   p.por_que ? ['Por que este plano', p.por_que] : null]), el('div', { class: 'acoes mt' }, btn('Mudar o plano', () => crmPlano(l), 'sec')))); };
-const crmFimDaTela = l => el('div', { class: 'acoes-fim' }, btn('Mudar a etapa', () => crmMover(l), 'sec'), btn('Marcar como perdido', () => crmPerder(l), 'perigo-sec'));
+const crmFimDaTela = l => l.quadro === 'clientes' ? null : el('div', { class: 'acoes-fim' }, btn('Mudar a etapa', () => crmMover(l), 'sec'), btn('Marcar como perdido', () => crmPerder(l), 'perigo-sec'));
 const crmEtiquetas = l => el('div', { class: 'etqs' }, etq(l.etapa_codigo === 'perdido' ? 'Perdido' + (l.motivo_codigo ? ': ' + crmNome(CRM_MOTIVO, l.motivo_codigo).replace(/^./, s => s.toLowerCase()) : '') : crmEtapa(l.etapa_codigo), l.etapa_codigo === 'perdido' ? '' : 'info'),
   l.etapa_codigo === 'perdido' ? null : [crmTemp(l), crmSinais(l), etq(crmCuida(l.dono).replace(/^./, s => s.toUpperCase()) + (l.dono ? ' cuida' : ''), '', true)]);
 // O que a pessoa pediu no site: o pedido, o teste ao vivo, o cadastro e a dúvida do chat (o que já saiu pelos prazos não aparece).
-function crmPediu(l) {
+function crmPediuCorpo(l) {
   const f = l.fontes_detalhe || [], de = t => { const x = f.find(y => y.fonte === t); return x ? x.detalhe || {} : null; }, ped = de('pedido'), tst = de('teste'), cad = de('cadastro'), cht = de('chat');
   const linhas = [ped && ped.plano_interesse ? ['Plano de interesse', ped.plano_interesse] : null, ped && ped.sistema_atual ? ['Sistema de agenda', ped.sistema_atual] : null,
     tst ? ['Teste ao vivo', [tst.especialidade, pl(tst.mensagens, 'mensagem', 'mensagens'), tst.marcou_consulta ? 'marcou uma consulta de exemplo' : 'não marcou'].filter(Boolean).join(' · ')] : null,
     cad ? ['Cadastro', [cad.plano, cad.ciclo].filter(Boolean).join(', ') || 'parado antes do plano'] : null, cht && cht.duvida ? ['Dúvida no chat', cht.duvida] : null].filter(Boolean);
   const conversa = tst && Array.isArray(tst.conversa) ? tst.conversa : [];
-  return linhas.length ? cartao('O que pediu', null, corpo(dados(linhas), conversa.length ? el('details', { class: 'mt' }, el('summary', { text: 'Ver a conversa do teste' }),
-    el('ul', { class: 'lista' }, conversa.map(t => el('li', {}, el('div', { class: 't2', text: (t.r === 'a' ? 'Assistente: ' : 'Pessoa: ') + String(t.t || '') }))))) : null)) : null;
+  return linhas.length ? el('div', {}, dados(linhas), conversa.length ? el('details', { class: 'mt' }, el('summary', { text: 'Ver a conversa do teste' }),
+    el('ul', { class: 'lista' }, conversa.map(t => el('li', {}, el('div', { class: 't2', text: (t.r === 'a' ? 'Assistente: ' : 'Pessoa: ') + String(t.t || '') }))))) : null) : null;
 }
+const crmPediu = l => { const x = crmPediuCorpo(l); return x ? cartao('O que pediu', null, corpo(x)) : null; };
 async function telaPessoa(c, id) {
   const volta = est.rotaLeads || 'leads';
   topo('Lead', [['Leads', volta], ['Lead']], volta);
@@ -221,7 +224,7 @@ async function abaAcompanhamento(c, x) {
   trocar(c, cartao(null, null, corpo(el('div', { class: 'mt' }, esqueleto()))));
   const r = await chamar('crm_lead', { cliente_id: x.cliente_id });
   if (!r.ok) { trocar(c, el('div', { class: 'aviso perigo', role: 'alert' }, icone('alerta'), el('div', { text: r.mensagem || 'Não consegui carregar o acompanhamento.' })), el('div', { class: 'acoes' }, btn('Tentar de novo', () => abaAcompanhamento(c, x), 'sec'))); return; }
-  const l = r.dados || {};
+  const l = { quadro: x.quadro, ...(r.dados || {}) };
   // O cliente que paga: só o histórico dele com a Maria (a próxima ação e o funil são dos leads).
   if (x.relacao !== 'lead' || !l.lead) { trocar(c, crmAconteceu(l)); return; }
   const perdido = l.etapa_codigo === 'perdido';

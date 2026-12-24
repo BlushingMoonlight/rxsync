@@ -30,8 +30,9 @@ function secaoAtiva() { const [a, id] = (location.hash || '#hoje').slice(1).spli
   // A ficha é uma só; a de quem ainda não paga pertence a Leads (rxsync-sistema DEC-458).
   if (a === 'clientes' && id && ehLead(decodeURIComponent(id))) return 'leads';
   return a === 'mais' ? 'mais' : (SECOES.find(s => s.id === a) || { id: 'hoje' }).id; }
+est.quadros = {};   // cliente_id → 'leads' ou 'clientes': o quadro em que a clínica está; sem ele (o servidor de antes), vale a relação
 est.relacao = {};   // cliente_id → 'lead' ou 'cliente', dito pelo servidor na lista e na ficha
-const ehLead = id => crmLigado() && est.relacao[id] === 'lead';
+const ehLead = id => crmLigado() && (est.quadros[id] ? est.quadros[id] === 'leads' : est.relacao[id] === 'lead');
 function montarNav() {
   // IA da Central (DEC-145): o balão do canto de baixo (rxsync-sistema DEC-326, no lugar do ícone do alto), só com a chave
   // tela_assistente ligada; some com a conversa aberta.
@@ -48,7 +49,7 @@ function montarNav() {
   const cont = id => est.contadores[id] ? el('span', { class: id === 'hoje' ? 'contador alarme' : 'contador', text: est.contadores[id], 'aria-label': est.contadores[id] + (id === 'avisos' ? (est.contadores[id] === 1 ? ' aviso pede ação' : ' avisos pedem ação') : ' pendências') }) : null;
   const lat = $('lateral');
   trocar(lat, el('div', { class: 'cab' }, el('img', { class: 'marca', src: '/assets/icones/rxsync-192.png', alt: '', width: '32', height: '32' }), el('div', { class: 'nome' }, 'Central RXSync', el('small', { text: 'Administração' })),
-    el('button', { class: 'btn-ic', type: 'button', 'aria-label': est.recolhida ? 'Abrir o menu' : 'Recolher o menu', 'aria-expanded': String(!est.recolhida), onclick: () => { est.recolhida = !est.recolhida; $('app').classList.toggle('recolhida', est.recolhida); montarNav(); } }, icone(est.recolhida ? 'expandir' : 'recolher'))));
+    el('button', { class: 'btn-ic', type: 'button', 'aria-label': est.recolhida ? 'Abrir o menu' : 'Recolher o menu', 'aria-expanded': String(!est.recolhida), onclick: () => { est.recolhida = !est.recolhida; q.abriu = !est.recolhida; q.recolhi = false; $('app').classList.toggle('recolhida', est.recolhida); montarNav(); } }, icone(est.recolhida ? 'expandir' : 'recolher'))));
   let grupo = '';
   for (const s of SECOES.filter(visivel)) {
     if (s.grupo !== grupo) { grupo = s.grupo; lat.append(el('div', { class: 'grupo-nav', text: grupo })); }
@@ -85,7 +86,7 @@ async function rotear() {
   const [nome, ...resto] = (location.hash || '#hoje').slice(1).split('/').map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
   const t = TELAS[nome] ? nome : 'hoje';
   montarNav();
-  trocar($('camada'));
+  trocar($('camada')); sairDoQuadro(t === 'leads' || (t === 'clientes' && (!resto[0] || ['sairam', 'precisa'].includes(resto[0]))));
   const c = $('conteudo'); trocar(c, esqueleto());
   try { await TELAS[t](c, resto); } catch (e) { trocar(c, el('div', { class: 'aviso perigo', role: 'alert' }, icone('alerta'), el('div', {}, el('b', { text: 'Algo deu errado nesta tela. ' }), 'Toque em Atualizar para tentar de novo.'))); }
   c.focus({ preventScroll: true });
@@ -109,7 +110,7 @@ async function listaClientes() {
   if (!ligada('tela_clientes')) return [];
   const r = await chamar('clientes');
   est.clientes = r.ok ? r.dados.clientes : [];
-  for (const x of est.clientes) if (x.relacao) est.relacao[x.cliente_id] = x.relacao;
+  for (const x of est.clientes) { if (x.relacao) est.relacao[x.cliente_id] = x.relacao; if (x.quadro) est.quadros[x.cliente_id] = x.quadro; }
   return est.clientes;
 }
 function abrirBusca() {
@@ -125,7 +126,7 @@ function abrirBusca() {
     // Com o CRM (rxsync-sistema DEC-458), quem ainda não tem conta também é achado aqui, pelo nome ou pelo telefone.
     const ld = q ? leads.filter(l => !l.cliente_id).slice(0, 8) : [];
     itens = [...ld.map(l => ({ rota: 'leads/' + encodeURIComponent(l.lead), no: el('button', { class: 'linha', type: 'button', role: 'option', tabindex: '-1' }, el('span', { class: 'icone-caixa' }, icone('leads')),
-        el('div', { class: 'cresce' }, el('div', { class: 't1', text: crmPessoa(l) }), el('div', { class: 't2', text: crmEtapa(l.etapa_codigo) }))) })),
+        el('div', { class: 'cresce' }, el('div', { class: 't1', text: crmPessoa(l) }), el('div', { class: 't2', text: l.coluna ? qNomeCol(l.quadro || 'leads', l.coluna) : crmEtapa(l.etapa_codigo) }))) })),
       ...cl.map(x => ({ rota: 'clientes/' + encodeURIComponent(x.cliente_id), no: el('button', { class: 'linha cli', type: 'button', role: 'option', tabindex: '-1' },
       el('span', { class: 'avatar ' + tomDe(x), text: iniciais(x.nome), 'aria-hidden': 'true' }), el('div', { class: 'cresce' }, el('div', { class: 't1', text: x.nome }), el('div', { class: 't2', text: x.cliente_id + ' · ' + planoMostrado(x) })), etq(rotuloStatus(x), tomDe(x))) })),
       ...tl.map(t => ({ rota: t.rota, no: el('button', { class: 'linha', type: 'button', role: 'option', tabindex: '-1' }, el('span', { class: 'icone-caixa' }, icone(t.ic)), el('div', { class: 'cresce' }, el('div', { class: 't1', text: t.nome }), el('div', { class: 't2', text: t.desc }))) }))];

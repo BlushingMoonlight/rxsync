@@ -86,11 +86,12 @@ const FILTROS_CLI = [['todos', 'Todas', x => !x.saiu], ['ar', 'No ar', x => !x.s
   ['congeladas', 'Congeladas', x => x.status === 'Congelado'],
   ['fora', 'Canceladas e excluídas', x => !!x.saiu],
   ['interna', 'Clínicas de teste', x => !!x.interna && !['Excluir agora', 'Dados apagados'].includes(x.status)]];
-// Com o CRM dos leads ligado (rxsync-sistema DEC-458), Clientes tem só quem já paga: o teste e o cadastro parado ficam em Leads.
-const ehCliente = x => !x.interna && x.relacao !== 'lead' && !['Excluir agora', 'Dados apagados'].includes(x.status);
-const FILTROS_PAGA = [['todos', 'Todos', ehCliente], ['atraso', 'Em atraso', x => ehCliente(x) && (x.em_atraso === true || /atraso/i.test(x.situacao_nome || ''))], ['pausadas', 'Pausadas', x => ehCliente(x) && rotuloStatus(x) === 'Pausada'],
+// Com o CRM dos leads ligado, Clientes tem quem está no quadro de Clientes: dos 7 dias de teste em diante. Com o servidor de antes
+// (sem o campo quadro), só quem já paga.
+const ehCliente = x => !x.interna && (x.quadro ? x.quadro === 'clientes' && x.coluna !== 'saiu' : x.relacao !== 'lead') && !['Excluir agora', 'Dados apagados'].includes(x.status);
+const FILTROS_PAGA = [['todos', 'Todos', ehCliente], ['teste', 'Em teste', x => ehCliente(x) && x.coluna === 'teste'], ['atraso', 'Em atraso', x => ehCliente(x) && (x.quadro ? x.coluna === 'atraso' : x.em_atraso === true || /atraso/i.test(x.situacao_nome || ''))], ['pausadas', 'Pausadas', x => ehCliente(x) && rotuloStatus(x) === 'Pausada'],
   ['suspensas', 'Suspensas', x => ehCliente(x) && x.status === 'Suspenso'], ['congeladas', 'Congeladas', x => ehCliente(x) && x.status === 'Congelado'],
-  ['interna', 'Clínicas de teste', x => !!x.interna && !['Excluir agora', 'Dados apagados'].includes(x.status)], ['apagados', 'Dados apagados', x => ['Excluir agora', 'Dados apagados'].includes(x.status)]];
+  ['interna', 'Clínicas de teste', x => !!x.interna && !['Excluir agora', 'Dados apagados'].includes(x.status)], ['sairam', 'Saíram', x => !x.interna && x.quadro === 'clientes' && x.coluna === 'saiu' && !['Excluir agora', 'Dados apagados'].includes(x.status)], ['apagados', 'Dados apagados', x => ['Excluir agora', 'Dados apagados'].includes(x.status)]];
 const filtrosCli = () => crmLigado() ? FILTROS_PAGA : FILTROS_CLI;
 // O selo da clínica: "Pausada" (no ar, com a assistente parada) e "Congelada" no lugar do status do cadastro.
 const saiuHoje = x => !!x.saiu || (!!x.cancelar_em && String(x.cancelar_em) <= hojeISO());
@@ -119,7 +120,7 @@ function listaDeClientes(todos, selecionado) {
       el('span', { class: 'avatar ' + tomDe(x), text: iniciais(x.nome), 'aria-hidden': 'true' }),
       el('div', { class: 'cresce' }, el('div', { class: 't1', text: x.nome }), el('div', { class: 't2', text: `${x.cliente_id} · ${planoMostrado(x)} · ${fmtNum(x.mensagens_mes)} de ${fmtNum(x.franquia)}` + (x.whatsapp && x.whatsapp !== 'open' ? ' · WhatsApp fora' : '') }), barraUso(x.mensagens_mes, x.franquia)),
       el('div', { class: 'direita' }, x.interna ? etq('clínica de teste', '', true) : null, etq(rotuloStatus(x), tomDe(x)))))));
-    if (!vis.length) trocar(lista, el('li', {}, vazio(!crmLigado() ? 'Nenhuma clínica com esse filtro.' : q || est.filtroCli !== 'todos' ? 'Nenhum cliente com esse nome ou filtro. Quem ainda não paga fica em Leads.' : 'Nenhum cliente pagando ainda. Quem está no teste fica em Leads.', 'clientes')));
+    if (!vis.length) trocar(lista, el('li', {}, vazio(!crmLigado() ? 'Nenhuma clínica com esse filtro.' : todos.some(x => x.quadro) ? 'Nenhum cliente com esse nome ou filtro. Quem ainda não começou os 7 dias fica em Leads.' : q || est.filtroCli !== 'todos' ? 'Nenhum cliente com esse nome ou filtro. Quem ainda não paga fica em Leads.' : 'Nenhum cliente pagando ainda. Quem está no teste fica em Leads.', 'clientes')));
   };
   busca.oninput = () => { est.buscaCli = busca.value; desenhar(); };
   desenhar();
@@ -133,15 +134,18 @@ function excluirLote(ids) {
     depois: () => { est.selCli = null; est.clientes = null; rotear(); } });
 }
 TELAS.clientes = async (c, [id, aba]) => {
+  // #clientes abre o quadro e #clientes/sairam, quem saiu (09_quadro.js); com o servidor de antes, a lista. #clientes/lista é a lista.
+  if (crmLigado() && ligada('tela_clientes') && (!id || ['sairam', 'precisa'].includes(id)) && await (id === 'sairam' ? telaFora(c, 'clientes') : telaQuadro(c, 'clientes', id ? { filtro: { precisa: true } } : {}))) return;
+  if (['lista', 'sairam', 'precisa'].includes(id)) id = '';
   // A ficha de um lead abre na largura toda: ele não está na lista de Clientes ao lado.
   const largo = matchMedia('(min-width: 1024px)').matches;
-  if (id && largo && crmLigado() && !est.relacao[id]) await listaClientes();
+  if (id && largo && crmLigado() && !est.relacao[id] && !est.quadros[id]) await listaClientes();
   if (!id || (largo && !ehLead(id))) {
     topo('Clientes', id ? [['Clientes', 'clientes'], ['…']] : [['Clientes']]);
     if (!ligada('tela_clientes')) { if (falhou(c, { desligada: true, chave: 'tela_clientes' }, 'Clientes')) return; }
     const todos = await listaClientes();
     const ativas = todos.filter(x => !x.saiu);
-    const cab = crmLigado() ? cabecalho('Clientes', 'quem já pagou uma mensalidade') : cabecalho('Clientes', `${fmtNum(ativas.length)} ${ativas.length === 1 ? 'clínica' : 'clínicas'} · ${fmtNum(ativas.filter(x => x.ativo && x.modalidade === 'contratado').length)} no ar`);
+    const novo = todos.some(x => x.quadro), cab = crmLigado() ? cabecalho('Clientes', novo ? 'dos 7 dias de teste em diante' : 'quem já pagou uma mensalidade', ...(novo && !id ? [qModo('lista', 'clientes')] : [])) : cabecalho('Clientes', `${fmtNum(ativas.length)} ${ativas.length === 1 ? 'clínica' : 'clínicas'} · ${fmtNum(ativas.filter(x => x.ativo && x.modalidade === 'contratado').length)} no ar`);
     if (!id) { trocar(c, cab, largo ? el('div', { class: 'mestre-detalhe' }, listaDeClientes(todos), cartao(null, null, vazio('Escolha uma clínica na lista para ver a ficha.', 'clientes'))) : listaDeClientes(todos)); return; }
     const detalhe = el('div', { class: 'pilha' }, esqueleto());
     trocar(c, cab, el('div', { class: 'mestre-detalhe' }, listaDeClientes(todos, id), detalhe));
@@ -165,7 +169,8 @@ async function ficha(alvo, id, aba, embutida) {
   if (r.desligada || !r.ok) { topo('Clínica', [['Clientes', 'clientes'], ['Clínica']], 'clientes'); falhou(alvo, r, 'Clínica'); return; }
   const x = r.cliente;
   if (x.relacao && est.relacao[x.cliente_id] !== x.relacao) est.relacao[x.cliente_id] = x.relacao;
-  const lead = ehLead(x.cliente_id); if (crmLigado()) montarNav();   // o menu marca Leads ou Clientes, conforme quem é
+  if (x.quadro) est.quadros[x.cliente_id] = x.quadro;
+  const lead = ehLead(x.cliente_id), noFunil = lead || (crmLigado() && x.relacao === 'lead'); if (crmLigado()) montarNav();   // o menu marca Leads ou Clientes, conforme quem é
   const volta = lead ? est.rotaLeads || 'leads' : 'clientes';
   topo(x.nome, [[lead ? 'Leads' : 'Clientes', volta], ...(aba === 'acompanhamento' ? [[x.nome]] : [[x.nome, 'clientes/' + encodeURIComponent(x.cliente_id)], [nomeAba]])], embutida ? null : volta);
   const pode = podeEm(x);
@@ -173,8 +178,8 @@ async function ficha(alvo, id, aba, embutida) {
     el('div', { class: 'ficha-cab' }, el('span', { class: 'avatar ' + tomDe(x), text: iniciais(x.nome), 'aria-hidden': 'true' }),
       el('div', { class: 'texto' }, el(embutida ? 'h2' : 'h1', { class: 'nome-ficha', text: x.nome }),
         el('div', { class: 'etqs' }, etq(rotuloStatus(x), tomDe(x)), etq(planoMostrado(x), 'info', true), etq(x.cliente_id, '', true), x.interna ? etq('clínica de teste', '', true) : null, ehTesteCobranca(x) ? etq('teste da cobrança', 'atencao') : null)),
-      el('div', { class: 'acoes' }, lead ? [crmFalar(x, 'pri'), btn('Ações', () => menuAcoes(x), 'sec', 'mais')] : null, ligada('tela_assistente') ? btn('Perguntar ao assistente', () => abrirAssistente('Sobre a ' + x.cliente_id + ' (' + x.nome + '): '), 'sec', 'assistente') : null,
-        lead ? null : btn('Ações', () => menuAcoes(x), 'sec', 'mais'))),
+      el('div', { class: 'acoes' }, noFunil ? [crmFalar(x, 'pri'), btn('Ações', () => menuAcoes(x), 'sec', 'mais')] : null, ligada('tela_assistente') ? btn('Perguntar ao assistente', () => abrirAssistente('Sobre a ' + x.cliente_id + ' (' + x.nome + '): '), 'sec', 'assistente') : null,
+        noFunil ? null : btn('Ações', () => menuAcoes(x), 'sec', 'mais'))),
     el('div', { class: 'abas' + (abas.length > ABAS.length ? ' quebra' : ''), role: 'tablist', 'aria-label': 'Partes da ficha' }, abas.map(([k, n]) => el('button', { role: 'tab', type: 'button', 'aria-selected': String(aba === k), onclick: () => irCliente(x.cliente_id, k) }, n)))));
   const conteudo = el('div', { class: 'pilha', role: 'tabpanel', 'aria-label': nomeAba });
   trocar(alvo, el('div', { class: 'pilha ficha' }, cab, conteudo));
@@ -550,7 +555,7 @@ function menuAcoes(x) {
   }
   // 3) Os perigosos, depois de uma linha.
   const antesPerigosos = itens.length;
-  if (ehLead(x.cliente_id)) item('Marcar como perdido', 'Sai do funil, com o motivo. Se a pessoa voltar, ela volta ao funil.', doLead(crmPerder), true);
+  if (ehLead(x.cliente_id)) item('Marcar como perdido', 'Sai dos leads, com o motivo. Se a pessoa voltar a escrever, ela volta sozinha.', doLead(crmPerder), true);
   if (pode('editar_situacao')) {
     if (!parada) item('Suspender', 'Nível 3. Equipe: só volta pela Central. Inadimplência: volta ao pagar.', () => fazer('situacao_suspender', { cliente_id: x.cliente_id }, { titulo: 'Suspender ' + x.nome, nome: x.nome, botao: 'Suspender a clínica', ok: 'Suspensa.',
       texto: 'A assistente para de atender os pacientes desta clínica na hora. O aviso vai para Avisos (sem dados pessoais).', linhas: [['Situação', st, 'Suspenso'], ['Assistente', x.ativo ? 'atendendo' : 'parada', 'parada']],

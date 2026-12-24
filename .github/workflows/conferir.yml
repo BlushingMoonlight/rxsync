@@ -156,3 +156,8 @@ jobs:
           node scripts/testes_tela.mjs inicio_
         env:
           NAVEGADOR: webkit
+      # O quadro da Central: o arraste com o dedo e a atualização sozinha no motor do Safari (o do iPad).
+      - if: always()
+        run: node scripts/testes_tela.mjs central_quadro
+        env:
+          NAVEGADOR: webkit
