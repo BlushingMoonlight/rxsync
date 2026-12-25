@@ -90,6 +90,7 @@ export const PAGINAS = {
   'termos/2026-12-v16.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
   'termos/2026-12-v17.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
   'termos/2026-12-v18.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
+  'termos/2026-12-v19.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
   // O endereço fixo (/termos/, DEC-281): a cópia da versão mais nova, com a mesma regra dela.
   'termos/index.html': { script: "'self'", estilo: "'self'", img: "'self' data:", connect: "'none'" },
 };

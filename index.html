@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QB0E/mwLnvChVrz/NynWiLcs7X99GJUvkDhAPLXjUH4=' 'self' https://*.googletagmanager.com; style-src 'sha256-Q0SYBsKZ7mnu2pS9Xt+JQ/8Ewj/P2ZGOBgXSt/kaUSs=' 'self'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-T4mMg4S4XT6jxb7APqsRPVr5YxVwXDcG8Ig5B6cBv6g=' 'self' https://*.googletagmanager.com; style-src 'sha256-Q0SYBsKZ7mnu2pS9Xt+JQ/8Ewj/P2ZGOBgXSt/kaUSs=' 'self'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="only light">
     <meta name="theme-color" content="#FFFFFF">
@@ -1144,7 +1144,7 @@ input[type=range] { display: block; width: 100%; height: 32px; margin: 2px 0 0; 
     </div>
     <ol class="passos">
       <li class="passo"><span class="n">1</span><h3>Crie a conta</h3><p>Nome, e-mail e WhatsApp da clínica. Leva poucos minutos.</p></li>
-      <li class="passo"><span class="n">2</span><h3>Conte sobre a clínica</h3><p>Um formulário guiado, de cerca de 10 minutos. O responsável técnico aprova.</p></li>
+      <li class="passo"><span class="n">2</span><h3>Conte sobre a clínica</h3><p>Um formulário guiado, de cerca de 10 minutos. Se quiser, o responsável técnico registra a aprovação ali mesmo.</p></li>
       <li class="passo"><span class="n">3</span><h3>Conecte o WhatsApp</h3><p>Leia um QR Code com o celular da clínica. Antes, você pode testar.</p></li>
     </ol>
     <div class="acoes-par pilha">
@@ -1159,7 +1159,7 @@ input[type=range] { display: block; width: 100%; height: 32px; margin: 2px 0 0; 
   <div class="wrap seg-grade">
     <div class="sec-head">
       <h2 class="h2" id="titulo-seg">Feita para as regras da saúde</h2>
-      <p class="docs"><a href="/termos/2026-12-v18.html" class="link" target="_blank" rel="noopener">Termos de Uso</a><a href="/privacidade.html" class="link" target="_blank" rel="noopener">Política de Privacidade</a></p>
+      <p class="docs"><a href="/termos/2026-12-v19.html" class="link" target="_blank" rel="noopener">Termos de Uso</a><a href="/privacidade.html" class="link" target="_blank" rel="noopener">Política de Privacidade</a></p>
     </div>
     <div>
       <div class="seg">
@@ -1524,7 +1524,7 @@ input[type=range] { display: block; width: 100%; height: 32px; margin: 2px 0 0; 
         <h4 class="rodape-tit">Legal</h4>
         <ul>
           <li><a href="#seguranca">Segurança</a></li>
-          <li><a href="/termos/2026-12-v18.html" target="_blank" rel="noopener">Termos de Uso</a></li>
+          <li><a href="/termos/2026-12-v19.html" target="_blank" rel="noopener">Termos de Uso</a></li>
           <li><a href="/privacidade.html" target="_blank" rel="noopener">Privacidade</a></li>
         </ul>
       </div>
@@ -2022,7 +2022,7 @@ input[type=range] { display: block; width: 100%; height: 32px; margin: 2px 0 0; 
             var btn = el('mtBtn'), d;
             enviando = true; btn.disabled = true; btn.textContent = 'Só um instante…';
             try {
-                d = await postar('mini-teste-iniciar', { nome: nome, telefone: fone, aceite_whatsapp: true, versao_politica: '2026-12-v43', empresa_site: '',
+                d = await postar('mini-teste-iniciar', { nome: nome, telefone: fone, aceite_whatsapp: true, versao_politica: '2026-12-v44', empresa_site: '',
                     pagina: (window.rxPagina ? window.rxPagina() : location.origin + location.pathname) });
             } catch (e) { d = { mensagem: 'Sem conexão agora. Confira a internet e tente de novo.' }; }
             enviando = false; btn.disabled = false; btn.textContent = 'Continuar o teste';
