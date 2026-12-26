@@ -1,0 +1,120 @@
+# Limpeza única dos ramos antigos, já dentro da main ou de PR com merge (pedido do Jean, 26/12/2026).
+# Apaga só o ramo que ainda aponta para um dos commits da lista; a main e qualquer ramo com trabalho novo ficam.
+# Este arquivo sai num PR logo depois de rodar.
+name: Limpar ramos antigos
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/limpar-ramos-antigos.yml']
+permissions:
+  contents: write
+concurrency:
+  group: limpar-ramos-antigos
+  cancel-in-progress: false
+jobs:
+  limpar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Apagar os ramos da lista
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMITS: |
+            063604dcaa85ffe5ff77f8fb07512bcf7750634b
+            08a1c902832c1d9af1464a71b3eaa85c5bd47b42
+            116b7420c512d631efef1ed32b3a28ebe36cfab6
+            14f4eb0afc3522cd94164d26f4f7f80b9f94f499
+            162f540820f959f224a4b351ec9e2740e90c987b
+            1d7f2612e8e7fd62f480351aa47b37a164253e5e
+            1ddf2e3513c231d8820b9c560080a1905e9d3345
+            244105086db369f6f3f8c3bc5a55bf2006ac5c1d
+            260cdef093dac2a8a19ec76b139225efe7d8be05
+            302fe690757d35371e962083eda936af8875509e
+            362db80d181db939a7b86ebeff725dff58a945ad
+            3ddeb8825013b6a1634aace0e6dba644bf9d7c72
+            3ea28f72c3fcedebf8e3a6e9cc9de902dddc84ca
+            4c28ea3c93ba66cd269b2ed8124aab32a91ce4a4
+            52c1e8609fe05c9aba350fa5974235b7d5351a61
+            5adf984d93849778eb58a770b8bfdb9d201e5fee
+            5ce40f42a9c435034a583f04fc7edb120393b807
+            5d10487abaf94a1bb0fba21f09ad57cab3e0208c
+            5d17c9e03f4e20dfee3eb984f3886bbdf585451d
+            5d2e08408b8e60837222b459589e6fd1acb50d21
+            5eda76952dd815db739df1c0637c3942065e8e99
+            60045da0f6d213fc161430773caf91e3c7d1d785
+            6815137ddd7837bc0ad9a26179ab5dc4d9703f4a
+            6ef21be764f2745ad012aaabea33c1e86f5ca15b
+            71c3a057dd102a9de7da30c2a958bfdada2ba2db
+            74949058468d5ced8414253eb2d2c17b5b833e0d
+            75f50d1d56f23449ca2c1e931335c3df1f2b3cc6
+            76f3ae90802be77652f1b5ec5e0151a9bbec210d
+            7761a1e07a73cb867c619ca66007b0dbe925ee75
+            792cd348f877a2c86c76e499b75a9ee3a4cef296
+            795be09c6a83ffc0c5f0316f708eb9ef016ac5cb
+            7abe49fb7c13c81d640b92f1247163b6119fc439
+            7b031094632540cb8d4fef3296511072745777cc
+            7bb615cae4bf8f0be06ceae1c13fa0ecb7b558c3
+            7d854051cba8edf3a90a097808ec5932daadbf3e
+            805473d96ffc3b1bc2afe6aa4d1e5a9aacf3f3b2
+            830ded5c9a613f9eb89b5ff8d2297b84bf59b1e9
+            83b43750822665e238adcc28780a0f1b307e2085
+            86e75acb3e00e2c3e1eeba8e67f939fe3401a4d3
+            883ad1cde84ecb3d4be4dca798d8dec067a51d02
+            888e4862cee101e8d02141c5182395ca502bd5d9
+            88d7104d29ad6414e2276546b5d1b93d6f290029
+            8c8c1d693b6ee0ac45f40d3355c1b430e3504089
+            939f10b56a63b60c8365099c048864f070b192e3
+            93c57042d5ae7c312eb43a67ec452d3c69f87963
+            94b8e85d5df0ed852001537cc604c82d5612619f
+            953bccc37eb03f270fec38aa8e68822551a6ab1f
+            9a4bf26a39ed4ce5231732b987dad47d498bc951
+            a40d8249fb8680667d47752338b6a8ddb06bfeae
+            a67067a901fefdd5ee8572c57416ce25df3b109c
+            a8008a5159a591ceafac1ba25323ae4b3284c3a7
+            b26bc6c78d65d16dfcc40434f8921aafe84d50b8
+            b2a2ab8b40d4c314971e7f645c143df2bc623eb4
+            b741878a7bfe599afaee953df2ab5643a1a99836
+            b80f0b0721ff18582770cec346dc63084cee8d63
+            b814be2b8178e1c9cea98b74df86dd16542ea308
+            bb90386d0b70d84b7c10de2262a21d227bd91218
+            be8783644224f931e43a39ca795691ea6772db9b
+            c0d9c11091ad2e2a572073cd9ef41239c2a4549f
+            c0dedf659751a0babc368e044de853675f28df79
+            c4f5c96e15315bc3f083f819329239dc7746349c
+            c5b91891b8849d42665e573dbccacee2e98378eb
+            c7b20bb7f88162a125c200ddfa55bd2d860b3173
+            c7b7fd963dc1ff513c754cffaa3979efc02a241c
+            cb1dbd58d9c71d8cc0e7bfe8beafdb6a74cc5211
+            cc397c9c4e85ff17e48b7416704165b3613559e1
+            ccd810a9817dfc4d23d1037ea527096420dce709
+            ceeaaf3545c3826e0bfe062f9b05c5a60dae9622
+            d06e888902b222ec3797dd241b0425a52d558a0d
+            d50d1797a5a3e0ee33194c4e31e120d5c5cc5f34
+            d7281e18519e7315aea397475d4fdc7d895d6801
+            d731e3b8f302885f8d4a6a7aca1604cc69a47c9b
+            d83d1f617fc6048a8bffe9d3a9fb9c7b00e17a1a
+            dabb494d29a03848638303cf3bc408fc9b9fc0e6
+            dee09d0f5660806a87859573a0bbf28a6dc7ae56
+            dfb72cdeaf8bb3491d130bc71624b7e5856cdc34
+            dffe934448645c8808b92280a2803a8521d26936
+            e087463b83b679345345fb63624f0c3567323134
+            e910e129fb84df30e356e2e9ca0d9f10dd15d258
+            ec46b39d816ffc22e20c21d37b95a4cb86ff3376
+            ecc1c13f31ce590c038b4dfc2564b32218218113
+            f1f36ab70d9601f1cd9d992ef4f0f2533610cb55
+            f2292252f3e78fe45bede8b684f5ad7c01b86a11
+            f61b995bdf93e00c0d40ab6209bc4fad3d62a4bf
+            f8a6e3822c52663c3323cf351a5b31da41c83865
+            ffb2a4094815941dda265c1824ab13bbeadea43b
+        run: |
+          set -euo pipefail
+          printf '%s\n' "$COMMITS" | grep -E '^[0-9a-f]{40}$' | sort -u > lista.txt
+          gh api --paginate "repos/$GITHUB_REPOSITORY/git/matching-refs/heads/" --jq '.[] | [.object.sha, .ref] | @tsv' > ramos.txt
+          apagados=0; ficaram=0
+          while IFS=$'\t' read -r sha ref; do
+            if [ "$ref" = "refs/heads/main" ] || ! grep -qx "$sha" lista.txt; then ficaram=$((ficaram+1)); continue; fi
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/$ref" --silent
+            apagados=$((apagados+1))
+          done < ramos.txt
+          echo "Apagados: $apagados. Ficaram: $ficaram."
+          test "$apagados" -gt 0
